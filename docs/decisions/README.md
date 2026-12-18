@@ -1,0 +1,14 @@
+# Architecture Decision Records
+
+Short records of decisions that are hard to reverse (format: context → decision → consequences).
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-python-package-layout.md) | Python package lives in `core/statflow_core` | Accepted |
+| [0002](0002-toolbox-layout.md) | Node manifests in `toolboxes/<tb>/nodes/<node>/`, loaded by file path | Accepted |
+| [0003](0003-sflow-format.md) | `.sflow` v1 is a UTF-8 JSON document | Accepted |
+| [0004](0004-sidecar-protocol.md) | Sidecar protocol: random port, per-launch token, stdin-EOF shutdown | Accepted |
+| [0005](0005-charts.md) | Charts are Vega-Lite specs computed in Python, rendered CSP-safe | Accepted |
+| [0006](0006-phase0-dependencies.md) | No PyArrow/Polars/DuckDB in Phase 0 | Accepted (revisit Phase 1) |
+| [0007](0007-licence-policy.md) | Runtime dependency licence policy | Accepted |
+| [0008](0008-release-assets.md) | Own release script for exact asset names | Accepted |

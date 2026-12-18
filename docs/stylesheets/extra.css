@@ -1,0 +1,11 @@
+.sf-hero { text-align: center; padding: 1.5rem 0 0.5rem; }
+.sf-hero img { width: 88px; }
+.sf-hero h1 { margin: 0.5rem 0 0.25rem; font-weight: 700; }
+.sf-hero p.sf-promise { font-size: 1.25rem; margin: 0 0 1.25rem; }
+.sf-download { display: inline-block; padding: 0.8rem 1.6rem; border-radius: 0.6rem; font-weight: 700;
+  background: #1f6fb2; color: #fff !important; font-size: 1.05rem; }
+.sf-download:hover { background: #185a91; }
+.sf-small { font-size: 0.8rem; opacity: 0.85; }
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.sf-card { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.6rem; padding: 1rem; }
+.sf-card h3 { margin-top: 0; }
