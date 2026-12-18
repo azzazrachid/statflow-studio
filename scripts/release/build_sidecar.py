@@ -25,8 +25,22 @@ TARGET = ROOT / "apps" / "desktop" / "src-tauri" / "resources" / "core"
 EXE = "statflow-core.exe" if sys.platform == "win32" else "statflow-core"
 
 EXCLUDES = [
-    "tkinter", "matplotlib", "IPython", "jupyter", "notebook", "pytest", "PyInstaller", "setuptools",
-    "pip", "mypy", "ruff", "pandas.tests", "numpy.tests", "pydoc", "lib2to3", "unittest",
+    "tkinter",
+    "matplotlib",
+    "IPython",
+    "jupyter",
+    "notebook",
+    "pytest",
+    "PyInstaller",
+    "setuptools",
+    "pip",
+    "mypy",
+    "ruff",
+    "pandas.tests",
+    "numpy.tests",
+    "pydoc",
+    "lib2to3",
+    "unittest",
 ]
 
 
@@ -36,23 +50,36 @@ def build() -> Path:
     sep = os.pathsep
     args = [
         str(ROOT / "scripts" / "release" / "sidecar_entry.py"),
-        "--name", "statflow-core",
+        "--name",
+        "statflow-core",
         "--onedir",
         "--console",  # the shell starts it with CREATE_NO_WINDOW; a console build keeps stdout reliable
         "--noconfirm",
         "--clean",
-        "--log-level", "WARN",
-        "--distpath", str(BUILD / "dist"),
-        "--workpath", str(BUILD / "work"),
-        "--specpath", str(BUILD),
-        "--paths", str(ROOT / "core"),
-        "--add-data", f"{ROOT / 'toolboxes'}{sep}toolboxes",
-        "--add-data", f"{ROOT / 'sample_data'}{sep}sample_data",
-        "--add-data", f"{ROOT / 'core' / 'statflow_core' / 'nodes' / 'schema'}{sep}statflow_core/nodes/schema",
-        "--collect-submodules", "statflow_core",
-        "--collect-submodules", "uvicorn",
-        "--collect-data", "jsonschema_specifications",
-        "--icon", str(ROOT / "apps" / "desktop" / "src-tauri" / "icons" / "icon.ico"),
+        "--log-level",
+        "WARN",
+        "--distpath",
+        str(BUILD / "dist"),
+        "--workpath",
+        str(BUILD / "work"),
+        "--specpath",
+        str(BUILD),
+        "--paths",
+        str(ROOT / "core"),
+        "--add-data",
+        f"{ROOT / 'toolboxes'}{sep}toolboxes",
+        "--add-data",
+        f"{ROOT / 'sample_data'}{sep}sample_data",
+        "--add-data",
+        f"{ROOT / 'core' / 'statflow_core' / 'nodes' / 'schema'}{sep}statflow_core/nodes/schema",
+        "--collect-submodules",
+        "statflow_core",
+        "--collect-submodules",
+        "uvicorn",
+        "--collect-data",
+        "jsonschema_specifications",
+        "--icon",
+        str(ROOT / "apps" / "desktop" / "src-tauri" / "icons" / "icon.ico"),
     ]
     for mod in EXCLUDES:
         args += ["--exclude-module", mod]
@@ -78,7 +105,11 @@ def smoke_test(exe: Path) -> None:
     t0 = time.perf_counter()
     proc = subprocess.Popen(
         [str(exe), "--port", "0", "--exit-on-stdin-eof"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, text=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        text=True,
     )
     try:
         assert proc.stdout is not None
@@ -89,8 +120,9 @@ def smoke_test(exe: Path) -> None:
         base = f"http://127.0.0.1:{port}"
 
         def call(path: str, body: dict | None = None) -> dict:
-            req = urllib.request.Request(base + path, headers={"X-StatFlow-Token": token,
-                                                                "Content-Type": "application/json"})
+            req = urllib.request.Request(
+                base + path, headers={"X-StatFlow-Token": token, "Content-Type": "application/json"}
+            )
             if body is not None:
                 req.data = json.dumps(body).encode()
             for _ in range(100):
@@ -118,8 +150,10 @@ def smoke_test(exe: Path) -> None:
         statuses = {k: v["status"] for k, v in res.items()}
         if set(statuses.values()) != {"done"}:
             raise SystemExit(f"smoke test failed: {json.dumps(res, indent=1)[:2000]}")
-        print(f"smoke test OK — core v{health['version']}, {health['nodes']} nodes, "
-              f"cold start to first answer {cold:.2f} s, statuses {statuses}")
+        print(
+            f"smoke test OK — core v{health['version']}, {health['nodes']} nodes, "
+            f"cold start to first answer {cold:.2f} s, statuses {statuses}"
+        )
     finally:
         assert proc.stdin is not None
         proc.stdin.close()  # exit-on-stdin-eof

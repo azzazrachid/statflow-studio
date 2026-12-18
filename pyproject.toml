@@ -67,3 +67,6 @@ addopts = "-ra"
 [tool.coverage.run]
 source = ["core/statflow_core", "toolboxes"]
 omit = ["core/statflow_core/__main__.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/release/post_release.py" = ["E501"]  # Markdown release-notes template

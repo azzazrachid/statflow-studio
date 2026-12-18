@@ -17,10 +17,30 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # permissive and weak-copyleft licences compatible with distributing an AGPL-3.0 application
 ALLOWED = [
-    r"\bMIT\b", r"\bBSD\b", r"Apache", r"\bISC\b", r"\bPSF\b", r"Python Software Foundation", r"\bMPL\b",
-    r"Mozilla Public License", r"\bZlib\b", r"Unlicense", r"\b0BSD\b", r"CC0", r"OFL", r"SIL Open Font",
-    r"BlueOak", r"\bLGPL", r"AGPL", r"GPL-3\.0", r"GPLv3", r"CC-BY-4\.0", r"Artistic", r"Python-2\.0",
-    r"\bHPND\b", r"WTFPL",
+    r"\bMIT\b",
+    r"\bBSD\b",
+    r"Apache",
+    r"\bISC\b",
+    r"\bPSF\b",
+    r"Python Software Foundation",
+    r"\bMPL\b",
+    r"Mozilla Public License",
+    r"\bZlib\b",
+    r"Unlicense",
+    r"\b0BSD\b",
+    r"CC0",
+    r"OFL",
+    r"SIL Open Font",
+    r"BlueOak",
+    r"\bLGPL",
+    r"AGPL",
+    r"GPL-3\.0",
+    r"GPLv3",
+    r"CC-BY-4\.0",
+    r"Artistic",
+    r"Python-2\.0",
+    r"\bHPND\b",
+    r"WTFPL",
 ]
 # known packages whose metadata lacks a licence string (verified manually, recorded in ADR 0007)
 MANUAL = {}
@@ -33,27 +53,57 @@ def allowed(lic: str) -> bool:
 def python_runtime() -> list[dict[str, str]]:
     req = subprocess.run(
         ["uv", "export", "--no-dev", "--no-hashes", "--no-emit-project", "--format", "requirements-txt"],
-        cwd=ROOT, capture_output=True, encoding="utf-8", check=True,
+        cwd=ROOT,
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
     ).stdout
-    names = sorted({re.split(r"[=<>\[; ]", line)[0] for line in req.splitlines()
-                    if line and not line.startswith(("#", " ", "-"))})
+    names = sorted(
+        {
+            re.split(r"[=<>\[; ]", line)[0]
+            for line in req.splitlines()
+            if line and not line.startswith(("#", " ", "-"))
+        }
+    )
     out = subprocess.run(
         [sys.executable, "-m", "piplicenses", "--format=json", "--with-urls", "--packages", *names],
-        cwd=ROOT, capture_output=True, encoding="utf-8", check=True,
+        cwd=ROOT,
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
     ).stdout
-    return [{"name": p["Name"], "version": p["Version"], "license": MANUAL.get(p["Name"], p["License"]),
-             "url": p.get("URL", "")} for p in json.loads(out)]
+    return [
+        {
+            "name": p["Name"],
+            "version": p["Version"],
+            "license": MANUAL.get(p["Name"], p["License"]),
+            "url": p.get("URL", ""),
+        }
+        for p in json.loads(out)
+    ]
 
 
 def npm_runtime() -> list[dict[str, str]]:
-    out = subprocess.run("pnpm licenses list --prod --json", cwd=ROOT / "apps" / "web", capture_output=True,
-                         encoding="utf-8", check=True, shell=True).stdout
+    out = subprocess.run(
+        "pnpm licenses list --prod --json",
+        cwd=ROOT / "apps" / "web",
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+        shell=True,
+    ).stdout
     rows = []
     for lic, pkgs in json.loads(out).items():
         for p in pkgs:
             for v in p.get("versions", [p.get("version", "")]):
-                rows.append({"name": p["name"], "version": v, "license": MANUAL.get(p["name"], lic),
-                             "url": p.get("homepage", "") or ""})
+                rows.append(
+                    {
+                        "name": p["name"],
+                        "version": v,
+                        "license": MANUAL.get(p["name"], lic),
+                        "url": p.get("homepage", "") or "",
+                    }
+                )
     return sorted(rows, key=lambda r: r["name"].lower())
 
 

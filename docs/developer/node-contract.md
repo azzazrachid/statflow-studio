@@ -38,6 +38,7 @@ and `column_kind`).
 ```python
 from statflow_core.nodes.types import NodeContext, NodeError
 
+
 def run(inputs, params, ctx: NodeContext):
     df = inputs["table"]
     if params["drop_missing"]:
@@ -45,7 +46,7 @@ def run(inputs, params, ctx: NodeContext):
     if df.empty:
         raise NodeError("The table is empty.", why="No rows are left.", fix="Check the filters upstream.")
     n = int(len(df))
-    ctx.extra["interpretation"] = ctx.interpret(n=n)   # only computed values
+    ctx.extra["interpretation"] = ctx.interpret(n=n)  # only computed values
     return {"n": n}
 ```
 

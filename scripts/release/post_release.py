@@ -132,8 +132,17 @@ def publish(tag: str, version: str, assets: list[Path]) -> None:
     notes_file.write_text(notes(version, tag), encoding="utf-8")
     exists = subprocess.run(["gh", "release", "view", tag], capture_output=True).returncode == 0
     if not exists:
-        cmd = ["gh", "release", "create", tag, "--title", f"StatFlow Studio {tag}", "--notes-file", str(notes_file),
-               "--verify-tag"]
+        cmd = [
+            "gh",
+            "release",
+            "create",
+            tag,
+            "--title",
+            f"StatFlow Studio {tag}",
+            "--notes-file",
+            str(notes_file),
+            "--verify-tag",
+        ]
         if version.startswith("0."):
             cmd.append("--prerelease")
         else:

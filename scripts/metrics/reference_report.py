@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT))
 
 from statflow_core import __version__  # noqa: E402
+
 from tests.reference.test_reference import CASES, load_case, run_case  # noqa: E402
 
 
@@ -33,8 +34,10 @@ def main() -> None:
             ok = diff <= tol
             n_total += 1
             n_pass += ok
-            rows.append(f"| {case['id']} | {case['node']} | {key} | {expected} | {value:.10g} | {diff:.3g} | "
-                        f"{rel:.3g} | {'PASS' if ok else 'FAIL'} |")
+            rows.append(
+                f"| {case['id']} | {case['node']} | {key} | {expected} | {value:.10g} | {diff:.3g} | "
+                f"{rel:.3g} | {'PASS' if ok else 'FAIL'} |"
+            )
     out = ROOT / "docs" / "benchmarks" / "reference_validation.md"
     out.write_text(
         "# Reference validation\n\n"
