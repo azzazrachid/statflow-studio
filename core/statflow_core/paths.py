@@ -1,0 +1,55 @@
+"""Locate bundled resources (toolboxes, sample data) and the per-user data directory.
+
+Works in three situations: a source checkout, an installed wheel, and a PyInstaller-frozen sidecar.
+Never hard-codes paths; handles spaces and non-ASCII characters (pathlib everywhere).
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+
+def _frozen_root() -> Path | None:
+    meipass = getattr(sys, "_MEIPASS", None)
+    return Path(meipass) if meipass else None
+
+
+def resource_root() -> Path:
+    """Directory that contains `toolboxes/` and `sample_data/`."""
+    env = os.environ.get("STATFLOW_RESOURCE_ROOT")
+    if env:
+        return Path(env)
+    frozen = _frozen_root()
+    if frozen is not None:
+        return frozen
+    # source checkout: core/statflow_core/paths.py -> repo root
+    return Path(__file__).resolve().parents[2]
+
+
+def toolbox_dirs() -> list[Path]:
+    """Built-in toolboxes plus any extra plugin directories from STATFLOW_PLUGIN_PATH."""
+    dirs = [resource_root() / "toolboxes"]
+    extra = os.environ.get("STATFLOW_PLUGIN_PATH", "")
+    dirs += [Path(p) for p in extra.split(os.pathsep) if p]
+    return [d for d in dirs if d.is_dir()]
+
+
+def sample_data_dir() -> Path:
+    return resource_root() / "sample_data"
+
+
+def user_data_dir() -> Path:
+    """Per-user writable directory (uploads, cache, logs)."""
+    env = os.environ.get("STATFLOW_DATA_DIR")
+    if env:
+        base = Path(env)
+    elif sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "StatFlow Studio"
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support" / "StatFlow Studio"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "statflow-studio"
+    base.mkdir(parents=True, exist_ok=True)
+    return base

@@ -1,0 +1,299 @@
+"""DAG executor with content-hash caching.
+
+Re-running an unchanged workflow returns cached outputs; re-opening a project and re-running yields
+identical results (and identical hashes) without calling any LLM.
+"""
+
+from __future__ import annotations
+
+import time
+import traceback
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from statflow_core.data.preview import make_preview
+from statflow_core.graph.cache import OutputCache
+from statflow_core.graph.hashing import file_fingerprint, node_hash
+from statflow_core.graph.model import Workflow
+from statflow_core.nodes.manifest import NodeManifest
+from statflow_core.nodes.registry import NodeRegistry
+from statflow_core.nodes.types import NodeContext, NodeError
+from statflow_core.paths import sample_data_dir, user_data_dir
+
+SAMPLE_SCHEME = "sample://"
+
+
+class WorkflowError(ValueError):
+    """Structural problem with the workflow (cycle, unknown node, bad connection)."""
+
+
+def resolve_file(value: str, project_dir: Path | None = None) -> Path:
+    if value.startswith(SAMPLE_SCHEME):
+        return sample_data_dir() / value[len(SAMPLE_SCHEME) :]
+    p = Path(value).expanduser()
+    if not p.is_absolute() and project_dir is not None:
+        p = project_dir / p
+    return p
+
+
+@dataclass
+class NodeResult:
+    node_id: str
+    status: str  # done | cached | error | skipped
+    hash: str | None = None
+    duration_ms: float = 0.0
+    outputs: dict[str, Any] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+    error: dict[str, str] | None = None
+    info: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self, with_previews: bool = True) -> dict[str, Any]:
+        d: dict[str, Any] = {
+            "node_id": self.node_id,
+            "status": self.status,
+            "hash": self.hash,
+            "duration_ms": round(self.duration_ms, 2),
+            "warnings": self.warnings,
+            "error": self.error,
+            "info": self.info,
+        }
+        if with_previews:
+            d["outputs"] = {k: make_preview(v) for k, v in self.outputs.items()}
+        return d
+
+
+def topological_order(workflow: Workflow) -> list[str]:
+    ids = [n.id for n in workflow.nodes]
+    if len(ids) != len(set(ids)):
+        raise WorkflowError("Two nodes share the same id.")
+    indeg = dict.fromkeys(ids, 0)
+    children: dict[str, list[str]] = defaultdict(list)
+    for e in workflow.edges:
+        if e.source not in indeg or e.target not in indeg:
+            raise WorkflowError(f"Connection {e.source} → {e.target} refers to a missing node.")
+        children[e.source].append(e.target)
+        indeg[e.target] += 1
+    queue = deque(i for i in ids if indeg[i] == 0)
+    order: list[str] = []
+    while queue:
+        n = queue.popleft()
+        order.append(n)
+        for c in children[n]:
+            indeg[c] -= 1
+            if indeg[c] == 0:
+                queue.append(c)
+    if len(order) != len(ids):
+        raise WorkflowError("The workflow contains a loop. Remove one connection to break it.")
+    return order
+
+
+def ancestors(workflow: Workflow, targets: list[str]) -> set[str]:
+    parents: dict[str, list[str]] = defaultdict(list)
+    for e in workflow.edges:
+        parents[e.target].append(e.source)
+    seen: set[str] = set()
+    stack = list(targets)
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        stack.extend(parents[n])
+    return seen
+
+
+class Executor:
+    def __init__(self, registry: NodeRegistry, cache: OutputCache | None = None) -> None:
+        self.registry = registry
+        self.cache = cache if cache is not None else OutputCache()
+
+    def validate(self, workflow: Workflow) -> list[str]:
+        order = topological_order(workflow)
+        for n in workflow.nodes:
+            if n.type not in self.registry:
+                raise WorkflowError(f"Unknown node type '{n.type}' (node {n.id}).")
+        for e in workflow.edges:
+            src = self.registry.get(workflow.node(e.source).type)
+            dst = self.registry.get(workflow.node(e.target).type)
+            out = {p["id"]: p for p in src.outputs}.get(e.source_port)
+            inp = {p["id"]: p for p in dst.inputs}.get(e.target_port)
+            if out is None:
+                raise WorkflowError(f"{src.data['name']} has no output '{e.source_port}'.")
+            if inp is None:
+                raise WorkflowError(f"{dst.data['name']} has no input '{e.target_port}'.")
+            if out["type"] != inp["type"]:
+                raise WorkflowError(
+                    f"Cannot connect {out['type']} output of {src.data['name']} "
+                    f"to {inp['type']} input of {dst.data['name']}."
+                )
+        seen: set[tuple[str, str]] = set()
+        for e in workflow.edges:
+            key = (e.target, e.target_port)
+            if key in seen:
+                raise WorkflowError(f"Input '{e.target_port}' of node {e.target} has two connections.")
+            seen.add(key)
+        return order
+
+    def run(
+        self,
+        workflow: Workflow,
+        targets: list[str] | None = None,
+        project_dir: Path | None = None,
+    ) -> dict[str, NodeResult]:
+        order = self.validate(workflow)
+        wanted = ancestors(workflow, targets) if targets else set(order)
+        incoming: dict[str, dict[str, tuple[str, str]]] = defaultdict(dict)
+        for e in workflow.edges:
+            incoming[e.target][e.target_port] = (e.source, e.source_port)
+
+        results: dict[str, NodeResult] = {}
+        for node_id in order:
+            if node_id not in wanted:
+                continue
+            wnode = workflow.node(node_id)
+            manifest = self.registry.get(wnode.type)
+            results[node_id] = self._run_node(
+                wnode.id, wnode.params, manifest, incoming[node_id], results, project_dir
+            )
+        return results
+
+    def _run_node(
+        self,
+        node_id: str,
+        raw_params: dict[str, Any],
+        manifest: NodeManifest,
+        links: dict[str, tuple[str, str]],
+        results: dict[str, NodeResult],
+        project_dir: Path | None,
+    ) -> NodeResult:
+        # upstream state
+        for port in manifest.inputs:
+            link = links.get(port["id"])
+            if link is None:
+                if port.get("optional"):
+                    continue
+                return NodeResult(
+                    node_id,
+                    "error",
+                    error=NodeError(
+                        f"Input '{port.get('label', port['id'])}' is not connected.",
+                        why="This node needs data from another node.",
+                        fix="Drag a connection from a node's output to this input.",
+                        code="missing_input",
+                    ).to_dict(),
+                )
+            parent = results.get(link[0])
+            if parent is None or parent.status in {"error", "skipped"}:
+                return NodeResult(
+                    node_id,
+                    "skipped",
+                    error={
+                        "message": "Waiting for an upstream node that failed.",
+                        "why": f"Node {link[0]} did not produce a result.",
+                        "fix": "Fix the node marked in red first.",
+                        "code": "upstream_failed",
+                    },
+                )
+        try:
+            params = manifest.resolve_params(raw_params)
+            fingerprints: list[str] = []
+            for spec in manifest.parameters:
+                if spec["type"] == "file" and params.get(spec["id"]):
+                    path = resolve_file(params[spec["id"]], project_dir)
+                    params[spec["id"]] = str(path)
+                    fingerprints.append(file_fingerprint(path))
+            parent_hashes = []
+            for port in manifest.inputs:
+                link = links.get(port["id"])
+                if link is not None:
+                    parent_hashes.append(f"{port['id']}={results[link[0]].hash}:{link[1]}")
+            # params containing resolved absolute paths are hashed via fingerprints, not path strings,
+            # so a project moved to another folder or machine keeps the same hashes
+            hashable = {
+                k: v
+                for k, v in params.items()
+                if not any(s["id"] == k and s["type"] == "file" for s in manifest.parameters)
+            }
+            h = node_hash(manifest.id, manifest.version, hashable, fingerprints, parent_hashes)
+        except NodeError as exc:
+            return NodeResult(node_id, "error", error=exc.to_dict())
+
+        cached = self.cache.get(h)
+        if cached is not None:
+            return NodeResult(
+                node_id,
+                "cached",
+                hash=h,
+                outputs=cached["outputs"],
+                warnings=list(cached["warnings"]),
+                info=dict(cached["info"]),
+            )
+
+        inputs: dict[str, Any] = {}
+        for port in manifest.inputs:
+            link = links.get(port["id"])
+            if link is not None:
+                inputs[port["id"]] = results[link[0]].outputs[link[1]]
+
+        ctx = NodeContext(
+            node_id=node_id, manifest_dir=manifest.directory, data_dir=user_data_dir(), manifest=manifest.data
+        )
+        t0 = time.perf_counter()
+        try:
+            outputs = manifest.run_function()(inputs, params, ctx)
+            _check_outputs(manifest, outputs)
+        except NodeError as exc:
+            return NodeResult(node_id, "error", hash=h, duration_ms=_ms(t0), error=exc.to_dict())
+        except Exception as exc:  # pragma: no cover - defensive: unexpected bug in a node
+            return NodeResult(
+                node_id,
+                "error",
+                hash=h,
+                duration_ms=_ms(t0),
+                error={
+                    "message": f"{manifest.data['name']} stopped unexpectedly.",
+                    "why": f"{type(exc).__name__}: {exc}",
+                    "fix": "Check the parameters; if it keeps happening, report a bug with the details.",
+                    "code": "internal_error",
+                    "trace": traceback.format_exc(limit=5),
+                },
+            )
+        self.cache.put(h, {"outputs": outputs, "warnings": list(ctx.warnings), "info": dict(ctx.extra)})
+        return NodeResult(
+            node_id,
+            "done",
+            hash=h,
+            duration_ms=_ms(t0),
+            outputs=outputs,
+            warnings=list(ctx.warnings),
+            info=dict(ctx.extra),
+        )
+
+
+def _ms(t0: float) -> float:
+    return (time.perf_counter() - t0) * 1000.0
+
+
+_TYPE_CHECKS: dict[str, type | tuple[type, ...]] = {
+    "table": pd.DataFrame,
+    "chart": dict,
+    "text": str,
+    "scalar": (int, float, str, bool),
+}
+
+
+def _check_outputs(manifest: NodeManifest, outputs: Any) -> None:
+    if not isinstance(outputs, dict):
+        raise TypeError(f"{manifest.id}.run() must return a dict of outputs")
+    for port in manifest.outputs:
+        if port["id"] not in outputs:
+            if port.get("optional"):
+                continue
+            raise TypeError(f"{manifest.id} did not return output '{port['id']}'")
+        expected = _TYPE_CHECKS.get(port["type"])
+        if expected is not None and not isinstance(outputs[port["id"]], expected):
+            raise TypeError(f"{manifest.id} output '{port['id']}' must be {port['type']}")
