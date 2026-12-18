@@ -148,7 +148,7 @@ STUDENTS = wf(
 def _run(path: Path, *cmd: str) -> str:
     env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8"}
     proc = subprocess.run(
-        [*cmd, str(path)], capture_output=True, text=True, encoding="utf-8", env=env, timeout=300
+        [*cmd, str(path)], capture_output=True, text=True, encoding="utf-8", env=env, timeout=300, cwd=path.parent
     )
     assert proc.returncode == 0, proc.stderr[-3000:]
     return proc.stdout
