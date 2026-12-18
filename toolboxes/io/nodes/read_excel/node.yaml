@@ -26,6 +26,8 @@ help:
   glossary: [variable, observation]
 interpretation_template: "Read {{ rows }} rows and {{ cols }} columns from sheet '{{ sheet }}'."
 code_template:
-  r: readxl::read_excel("{{ path }}", sheet = "{{ sheet }}")
-  python: pd.read_excel("{{ path }}", sheet_name="{{ sheet }}")
+  python: |-
+    {{ out }} = pd.read_excel({{ path | py }}, sheet_name={{ (sheet or 0) | py }}, header={{ header_row - 1 }})
+  r: |-
+    {{ out }} <- as.data.frame(readxl::read_excel({{ path | r }}, sheet = {{ (sheet or 1) | r }}, skip = {{ header_row - 1 }}))
 citations: []

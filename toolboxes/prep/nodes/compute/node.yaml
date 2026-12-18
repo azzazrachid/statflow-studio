@@ -27,6 +27,10 @@ help:
   glossary: [variable, transformation, scale_score]
 interpretation_template: "Created {{ name }}{% if missing %} ({{ missing }} missing values){% endif %}."
 code_template:
-  python: df["{{ name }}"] = ...  # {{ formula }}
-  r: "{{ inp }}${{ name }} <- with({{ inp }}, {{ formula }})"
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    {{ out }}[{{ name | py }}] = {{ formula | pyexpr(out) }}
+  r: |-
+    {{ out }} <- {{ inp }}
+    {{ out }}[[{{ name | r }}]] <- {{ formula | rexpr(out) }}
 citations: []

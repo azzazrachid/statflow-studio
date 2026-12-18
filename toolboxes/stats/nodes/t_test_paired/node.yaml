@@ -60,8 +60,37 @@ interpretation_template:
     Paired t-test: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d_z = {{ cohen_dz | num }}, mean
     difference = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
 code_template:
-  r: t.test({{ first }}, {{ second }}, paired = TRUE)
-  python: scipy.stats.ttest_rel(first, second)
+  python: |-
+    {% if layout == 'long' %}
+    _w = {{ inp }}.pivot_table(index={{ subject | py }}, columns={{ group | py }}, values={{ outcome | py }}, aggfunc="first")
+    _levels = {% if level_first and level_second %}[{{ level_first | py }}, {{ level_second | py }}]{% else %}sorted(_w.columns)[:2]{% endif %}
+
+    _pair = _w[_levels].dropna()
+    _x, _y = _pair[_levels[0]].astype(float), _pair[_levels[1]].astype(float)
+    {% else %}
+    _pair = {{ inp }}[[{{ first | py }}, {{ second | py }}]].apply(pd.to_numeric, errors="coerce").dropna()
+    _x, _y = _pair[{{ first | py }}], _pair[{{ second | py }}]
+    {% endif %}
+    {{ out }} = stats.ttest_rel(_x, _y, alternative={{ alternative | py }})
+    _ci = {{ out }}.confidence_interval({{ confidence }})
+    print("Paired t-test: t(%d) = %.4f, p = %.4g" % ({{ out }}.df, {{ out }}.statistic, {{ out }}.pvalue))
+    print("Mean difference = %.4f, %d%% CI [%.4f, %.4f]" % ((_x - _y).mean(), round({{ confidence }} * 100), _ci.low, _ci.high))
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    {% if layout == 'long' %}
+    .levels <- {% if level_first and level_second %}c({{ level_first | r }}, {{ level_second | r }}){% else %}sort(unique(as.character({{ inp }}[[{{ group | r }}]])))[1:2]{% endif %}
+
+    .a <- {{ inp }}[as.character({{ inp }}[[{{ group | r }}]]) == .levels[1], c({{ subject | r }}, {{ outcome | r }})]
+    .b <- {{ inp }}[as.character({{ inp }}[[{{ group | r }}]]) == .levels[2], c({{ subject | r }}, {{ outcome | r }})]
+    .pair <- na.omit(merge(.a, .b, by = {{ subject | r }}, suffixes = c(".first", ".second")))
+    .x <- .pair[[{{ (outcome ~ '.first') | r }}]]; .y <- .pair[[{{ (outcome ~ '.second') | r }}]]
+    {% else %}
+    .pair <- na.omit({{ inp }}[c({{ first | r }}, {{ second | r }})])
+    .x <- .pair[[{{ first | r }}]]; .y <- .pair[[{{ second | r }}]]
+    {% endif %}
+    {{ out }} <- t.test(.x, .y, paired = TRUE, alternative = {{ alternative | replace('-', '.') | r }}, conf.level = {{ confidence }})
+    print({{ out }})
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."
   - "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science. Frontiers in Psychology, 4, 863."

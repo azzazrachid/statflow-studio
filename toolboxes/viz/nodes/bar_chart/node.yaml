@@ -36,6 +36,27 @@ help:
   glossary: [bar_chart, confidence_interval, mean]
 interpretation_template: "Highest: {{ top }} ({{ top_value | num }}); lowest: {{ bottom }} ({{ bottom_value | num }})."
 code_template:
-  python: df.groupby("{{ x }}")["{{ y }}"].mean().plot.bar()
-  r: barplot(table({{ inp }}${{ x }}))
+  python: |-
+    {% if statistic in ['count', 'percent'] %}
+    _t = {% if group %}pd.crosstab({{ inp }}[{{ x | py }}], {{ inp }}[{{ group | py }}]){% else %}{{ inp }}[{{ x | py }}].value_counts().sort_index(){% endif %}
+
+    {% if statistic == 'percent' %}
+    _t = 100 * _t / _t.sum()
+    {% endif %}
+    {% else %}
+    _t = {{ inp }}.groupby({% if group %}[{{ x | py }}, {{ group | py }}]{% else %}{{ x | py }}{% endif %})[{{ y | py }}].{{ statistic }}(){% if group %}.unstack(){% endif %}
+
+    {% endif %}
+    _t.plot.{{ 'barh' if horizontal else 'bar' }}()
+    plt.show()
+  r: |-
+    {% if statistic in ['count', 'percent'] %}
+    .t <- table({% if group %}{{ inp }}[[{{ group | r }}]], {% endif %}{{ inp }}[[{{ x | r }}]])
+    {% if statistic == 'percent' %}
+    .t <- 100 * prop.table(.t{% if group %}, 2{% endif %})
+    {% endif %}
+    {% else %}
+    .t <- tapply({{ inp }}[[{{ y | r }}]], list({% if group %}{{ inp }}[[{{ group | r }}]], {% endif %}{{ inp }}[[{{ x | r }}]]), {{ statistic }}, na.rm = TRUE)
+    {% endif %}
+    barplot(.t, beside = TRUE, horiz = {{ horizontal | r }}{% if group %}, legend.text = TRUE{% endif %})
 citations: []

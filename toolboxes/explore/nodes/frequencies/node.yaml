@@ -40,6 +40,17 @@ interpretation_template:
     {% endfor %}
   technical: Percentages of all cases; valid % excludes missing values.
 code_template:
-  r: table({{ inp }}${{ columns[0] }}, useNA = "ifany")
-  python: df["{{ columns[0] }}"].value_counts(dropna=False)
+  python: |-
+    for _c in {% if columns %}{{ columns | py }}{% else %}[c for c in {{ inp }}.columns if not pd.api.types.is_numeric_dtype({{ inp }}[c])]{% endif %}:
+        _f = {{ inp }}[_c].value_counts(dropna=False){% if order == 'values' %}.sort_index(){% endif %}
+
+        print(pd.DataFrame({"n": _f, "percent": (100 * _f / _f.sum()).round(1)}))
+    {{ out }} = _f
+  r: |-
+    for (.c in {% if columns %}{{ columns | r }}{% else %}names({{ inp }})[!vapply({{ inp }}, is.numeric, logical(1))]{% endif %}) {
+      .f <- table({{ inp }}[[.c]], useNA = "ifany", dnn = .c){% if order == 'count' %}; .f <- sort(.f, decreasing = TRUE){% endif %}
+
+      print(cbind(n = .f, percent = round(100 * prop.table(.f), 1)))
+    }
+    {{ out }} <- .f
 citations: []

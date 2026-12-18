@@ -46,7 +46,15 @@ interpretation_template:
     One-sample t-test against {{ mu | num }}: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }},
     d = {{ cohen_d | num }}, M = {{ mean | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
 code_template:
-  r: t.test({{ inp }}${{ column }}, mu = {{ mu }})
-  python: scipy.stats.ttest_1samp(x, {{ mu }})
+  python: |-
+    _x = pd.to_numeric({{ inp }}[{{ column | py }}], errors="coerce").dropna()
+    {{ out }} = stats.ttest_1samp(_x, {{ mu }}, alternative={{ alternative | py }})
+    _ci = {{ out }}.confidence_interval({{ confidence }})
+    print("t(%d) = %.4f, p = %.4g; mean = %.4f, %d%% CI [%.4f, %.4f]" % ({{ out }}.df, {{ out }}.statistic, {{ out }}.pvalue, _x.mean(), round({{ confidence }} * 100), _ci.low, _ci.high))
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    {{ out }} <- t.test({{ inp }}[[{{ column | r }}]], mu = {{ mu }}, alternative = {{ alternative | replace('-', '.') | r }}, conf.level = {{ confidence }})
+    print({{ out }})
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."

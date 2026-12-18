@@ -36,6 +36,45 @@ help:
 interpretation_template: >-
   Read {{ rows }} responses and {{ columns }} questions from a {{ platform_name }} export{% if dropped %}; removed {{ dropped }} technical column(s){% endif %}{% if converted %}; {{ converted }} rating question(s) converted to numbers{% endif %}.
 code_template:
-  r: "read.csv('{{ path }}')"
-  python: "pd.read_csv(r'{{ path }}')"
+  python: |-
+    {% if excel %}{{ out }} = pd.read_excel({{ path | py }}, dtype=object)
+    {% else %}{{ out }} = pd.read_csv({{ path | py }}, sep={{ csv_sep | py }}, encoding={{ csv_encoding | py }}, dtype=str, keep_default_na=False)
+    {% endif %}
+    {{ out }} = {{ out }}.replace({"": pd.NA, "N/A": pd.NA, "n/a": pd.NA})
+    {% if plan %}
+    {% if plan.complete_only %}{{ out }} = {{ out }}[{{ out }}["submitdate"].notna()]  # completed responses only
+    {% endif %}
+    {% if plan.drop %}{{ out }} = {{ out }}.drop(columns={{ plan.drop | py }})  # technical columns
+    {% endif %}
+    {% if plan.rename %}{{ out }} = {{ out }}.rename(columns={{ plan.rename | py }})
+    {% endif %}
+    {{ out }} = {{ out }}.reset_index(drop=True)
+    {% for col in plan.numeric %}
+    {{ out }}[{{ col | py }}] = pd.to_numeric({{ out }}[{{ col | py }}])
+    {% endfor %}
+    {% for col, mapping in plan.answer_maps.items() %}
+    {{ out }}[{{ col | py }}] = {{ out }}[{{ col | py }}].map({{ mapping | py }}).astype("Int64")
+    {% endfor %}
+    {% endif %}
+  r: |-
+    {% if excel %}{{ out }} <- as.data.frame(readxl::read_excel({{ path | r }}, col_types = "text"))
+    {% else %}{{ out }} <- read.csv({{ path | r }}, sep = {{ csv_sep | r }}, fileEncoding = {{ csv_encoding_r | r }}, colClasses = "character",
+      check.names = FALSE, na.strings = c("", "N/A", "n/a"))
+    {% endif %}
+    {% if plan %}
+    {% if plan.complete_only %}{{ out }} <- {{ out }}[!is.na({{ out }}$submitdate), , drop = FALSE]  # completed responses only
+    {% endif %}
+    {% if plan.drop %}{{ out }} <- {{ out }}[, setdiff(names({{ out }}), {{ plan.drop | r }}), drop = FALSE]  # technical columns
+    {% endif %}
+    {% if plan.rename %}.old <- {{ plan.rename.keys() | list | r }}
+    names({{ out }})[match(.old, names({{ out }}))] <- {{ plan.rename.values() | list | r }}
+    {% endif %}
+    rownames({{ out }}) <- NULL
+    {% for col in plan.numeric %}
+    {{ out }}[[{{ col | r }}]] <- as.numeric({{ out }}[[{{ col | r }}]])
+    {% endfor %}
+    {% for col, mapping in plan.answer_maps.items() %}
+    {{ out }}[[{{ col | r }}]] <- unname({{ mapping | r }}[{{ out }}[[{{ col | r }}]]])
+    {% endfor %}
+    {% endif %}
 citations: []

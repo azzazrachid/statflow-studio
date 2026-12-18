@@ -28,7 +28,10 @@ help:
   glossary: [median, quartile, iqr, outlier]
 interpretation_template: "{% for g in groups %}{{ g.group }}: median {{ g.median | num }}, middle half from {{ g.q1 | num }} to {{ g.q3 | num }}{% if g.n_out %}, {{ g.n_out }} unusual value(s){% endif %}. {% endfor %}"
 code_template:
-  python: df.boxplot(column="{{ column }}", by="{{ group }}")
-  r: boxplot({{ column }} ~ {{ group }}, data = {{ inp }})
+  python: |-
+    {{ inp }}.boxplot(column={{ column | py }}{% if group %}, by={{ group | py }}{% endif %}, grid=False)
+    plt.show()
+  r: |-
+    boxplot({% if group %}{{ column | bt }} ~ {{ group | bt }}, data = {{ inp }}{% else %}{{ inp }}[[{{ column | r }}]], ylab = {{ column | r }}{% endif %}, col = "#56B4E9")
 citations:
   - "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley."

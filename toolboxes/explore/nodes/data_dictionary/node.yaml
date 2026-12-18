@@ -28,6 +28,13 @@ interpretation_template:
   explanation: "{% if with_missing %}{{ with_missing }} variable(s) have missing values; the most is {{ most_missing }}.{% else %}No variable has missing values.{% endif %} Change a type or level with Convert types."
   technical: "Measurement levels come from the file when it stores them (SPSS), otherwise they are guessed from the values."
 code_template:
-  python: df.info()
-  r: str({{ inp }})
+  python: |-
+    {{ out }} = pd.DataFrame({"type": {{ inp }}.dtypes.astype(str), "non_missing": {{ inp }}.notna().sum(),
+        "missing": {{ inp }}.isna().sum(), "distinct": {{ inp }}.nunique()})
+    print({{ out }})
+  r: |-
+    str({{ inp }})
+    {{ out }} <- data.frame(variable = names({{ inp }}), type = vapply({{ inp }}, function(v) class(v)[1], ""),
+      missing = colSums(is.na({{ inp }})), distinct = vapply({{ inp }}, function(v) length(unique(na.omit(v))), 0L))
+    print({{ out }}, row.names = FALSE)
 citations: []

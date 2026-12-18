@@ -45,8 +45,15 @@ interpretation_template:
     {% for r in rows %}{{ r.test }}: p {{ r.p | p }} → adjusted p {{ r.p_adj | p }}. {% endfor %}
   technical: "p-values were adjusted for {{ n }} tests with the {{ method_name }} method (α = {{ alpha }})."
 code_template:
-  r: p.adjust(c({{ "p1, p2, ..." }}), method = "{{ method }}")
-  python: "from statsmodels.stats.multitest import multipletests  # method: {{ method }}"
+  python: |-
+    from statsmodels.stats.multitest import multipletests
+    _p = [{% for v in input_vars %}{{ v }}_p{{ ', ' if not loop.last }}{% endfor %}]
+    _reject, {{ out }}, _, _ = multipletests(_p, alpha={{ alpha }}, method={{ {'holm': 'holm', 'bonferroni': 'bonferroni', 'BH': 'fdr_bh'}[method] | py }})
+    print(pd.DataFrame({"p": _p, "adjusted_p": {{ out }}, "significant": _reject}))
+  r: |-
+    .p <- c({% for v in input_vars %}{{ v }}_p{{ ', ' if not loop.last }}{% endfor %})
+    {{ out }} <- p.adjust(.p, method = {{ method | r }})
+    print(data.frame(p = .p, adjusted_p = {{ out }}, significant = {{ out }} < {{ alpha }}))
 citations:
   - "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65–70."
   - "Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate. Journal of the Royal Statistical Society B, 57(1), 289–300."

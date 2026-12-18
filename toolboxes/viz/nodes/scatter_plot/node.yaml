@@ -28,6 +28,20 @@ help:
   glossary: [scatter_plot, correlation, regression, outlier]
 interpretation_template: "{{ n }} points{% if slope is not none %}; the trend line rises by {{ slope | num }} in {{ y }} per unit of {{ x }} (r = {{ r | apa }}){% endif %}."
 code_template:
-  python: df.plot.scatter(x="{{ x }}", y="{{ y }}")
-  r: plot({{ y }} ~ {{ x }}, data = {{ inp }})
+  python: |-
+    _d = {{ inp }}[[{{ x | py }}, {{ y | py }}]].apply(pd.to_numeric, errors="coerce").dropna()
+    plt.figure()
+    plt.scatter(_d[{{ x | py }}], _d[{{ y | py }}], alpha=0.6, color="#0072B2")
+    {% if trend %}
+    _slope, _intercept = np.polyfit(_d[{{ x | py }}], _d[{{ y | py }}], 1)
+    _xs = np.linspace(_d[{{ x | py }}].min(), _d[{{ x | py }}].max(), 100)
+    plt.plot(_xs, _intercept + _slope * _xs, color="#D55E00")
+    {% endif %}
+    plt.xlabel({{ x | py }}); plt.ylabel({{ y | py }})
+    plt.show()
+  r: |-
+    plot({{ y | bt }} ~ {{ x | bt }}, data = {{ inp }}, pch = 19, col = adjustcolor("#0072B2", 0.6))
+    {% if trend %}
+    abline(lm({{ y | bt }} ~ {{ x | bt }}, data = {{ inp }}), col = "#D55E00", lwd = 2)
+    {% endif %}
 citations: []

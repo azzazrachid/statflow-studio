@@ -45,8 +45,19 @@ interpretation_template:
     Linear regression (OLS), N = {{ n }}: R² = {{ r2 | apa }}, adjusted R² = {{ adj_r2 | apa }}, F({{ df1 | df }}, {{ df2 | df }}) =
     {{ f | num }}, p {{ p | p }}, residual SE = {{ sigma | num }}, AIC = {{ aic | num }}.
 code_template:
-  r: summary(lm({{ outcome }} ~ {{ predictors | join(' + ') }}, data = {{ inp }}))
-  python: statsmodels.formula.api.ols("{{ outcome }} ~ {{ predictors | join(' + ') }}", data=df).fit().summary()
+  python: |-
+    import statsmodels.formula.api as smf
+    _d = {{ inp }}[{{ ([outcome] + predictors) | py }}].dropna()
+    {{ out }} = smf.ols({{ ('Q(' ~ (outcome | py) ~ ') ~ ' ~ py_rhs) | py }}, data=_d).fit()
+    print({{ out }}.summary())
+    print({{ out }}.conf_int(alpha={{ 1 - confidence }}))
+    {{ out }}_p = {{ out }}.f_pvalue
+  r: |-
+    {{ out }} <- lm({{ outcome | bt }} ~ {{ r_rhs }}, data = {{ inp }})
+    print(summary({{ out }}))
+    print(confint({{ out }}, level = {{ confidence }}))
+    .f <- summary({{ out }})$fstatistic
+    {{ out }}_p <- unname(pf(.f[1], .f[2], .f[3], lower.tail = FALSE))
 citations:
   - "Fox, J. (2016). Applied regression analysis and generalized linear models (3rd ed.). Sage."
   - "Cook, R. D. (1977). Detection of influential observation in linear regression. Technometrics, 19(1), 15–18."

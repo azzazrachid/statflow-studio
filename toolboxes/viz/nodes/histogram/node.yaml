@@ -50,11 +50,18 @@ interpretation_template: >-
   bar ({{ peak_count }} values) covers {{ peak_lo | fmt }} to {{ peak_hi | fmt }}.{% if missing %}
   {{ missing }} missing values are not shown.{% endif %}
 code_template:
-  python: |
-    import matplotlib.pyplot as plt
-    {{ inp }}[{{ column | tojson }}].dropna().plot.hist(bins={{ bins_arg }})
-  r: |
-    hist({{ inp }}[[{{ column | tojson }}]], breaks = {{ bins_arg }})
+  python: |-
+    _col = {% if column %}{{ column | py }}{% else %}{{ inp }}.select_dtypes("number").columns[0]{% endif %}
+
+    _x = pd.to_numeric({{ inp }}[_col], errors="coerce").dropna()
+    plt.figure()
+    plt.hist(_x, bins={{ (bins or 'auto') | py }}, color="#0072B2", edgecolor="white")
+    plt.xlabel(_col); plt.ylabel("Count")
+    plt.show()
+  r: |-
+    .col <- {% if column %}{{ column | r }}{% else %}names({{ inp }})[vapply({{ inp }}, is.numeric, logical(1))][1]{% endif %}
+
+    hist({{ inp }}[[.col]], breaks = {{ bins if bins else '"Sturges"' }}, col = "#0072B2", border = "white", main = .col, xlab = .col)
 citations:
   - "Freedman, D., & Diaconis, P. (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie, 57(4), 453–476."
   - "Sturges, H. A. (1926). The choice of a class interval. Journal of the American Statistical Association, 21(153), 65–66."

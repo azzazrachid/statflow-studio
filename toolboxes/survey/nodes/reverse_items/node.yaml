@@ -36,6 +36,21 @@ help:
 interpretation_template: >-
   Reversed {{ n }} item(s) on a {{ low }}–{{ high }} scale{% if mode == 'new' %} into new variables ({{ names }}){% endif %}.
 code_template:
-  r: "{{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})] <- {{ low }} + {{ high }} - {{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})]"
-  python: "df[{{ items }}] = {{ low }} + {{ high }} - df[{{ items }}]"
+  python: |-
+    _items = {{ items | py }}
+    _low = {% if scale_min is not none %}{{ scale_min }}{% else %}{{ inp }}[_items].min().min()  # lowest answer given{% endif %}
+
+    _high = {% if scale_max is not none %}{{ scale_max }}{% else %}{{ inp }}[_items].max().max()  # highest answer given{% endif %}
+
+    {{ out }} = {{ inp }}.copy()
+    for _c in _items:
+        {{ out }}[_c{% if mode == 'new' %} + {{ suffix | py }}{% endif %}] = _low + _high - {{ inp }}[_c]
+  r: |-
+    .items <- {{ items | r }}
+    .low <- {% if scale_min is not none %}{{ scale_min }}{% else %}min(unlist({{ inp }}[.items]), na.rm = TRUE)  # lowest answer given{% endif %}
+
+    .high <- {% if scale_max is not none %}{{ scale_max }}{% else %}max(unlist({{ inp }}[.items]), na.rm = TRUE)  # highest answer given{% endif %}
+
+    {{ out }} <- {{ inp }}
+    for (.c in .items) {{ out }}[[{% if mode == 'new' %}paste0(.c, {{ suffix | r }}){% else %}.c{% endif %}]] <- .low + .high - {{ inp }}[[.c]]
 citations: []

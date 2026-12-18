@@ -34,7 +34,62 @@ help:
   glossary: [missing_value, imputation, listwise_deletion]
 interpretation_template: "{% if converted %}{{ converted }} coded values made missing. {% endif %}{{ action }}"
 code_template:
-  python: df.replace({{ codes }}, np.nan)
-  r: "{{ inp }}[{{ inp }} == -99] <- NA"
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    _cols = {% if columns %}{{ columns | py }}{% else %}list({{ out }}.columns){% endif %}
+
+    {% if num_codes or text_codes %}
+    for _c in _cols:  # user-missing codes
+        if pd.api.types.is_numeric_dtype({{ out }}[_c]):
+            {{ out }}[_c] = {{ out }}[_c].mask({{ out }}[_c].isin({{ num_codes | py }}))
+        else:
+            {{ out }}[_c] = {{ out }}[_c].mask({{ out }}[_c].astype("string").str.strip().isin({{ text_codes | py }}).fillna(False))
+    {% endif %}
+    {% if strategy == 'drop_rows' %}
+    {{ out }} = {{ out }}.dropna(subset=_cols).reset_index(drop=True)
+    {% elif strategy in ['mean', 'median'] %}
+    for _c in _cols:
+        if pd.api.types.is_numeric_dtype({{ out }}[_c]):
+            {{ out }}[_c] = {{ out }}[_c].fillna({{ out }}[_c].{{ strategy }}())
+    {% elif strategy == 'mode' %}
+    for _c in _cols:
+        _m = {{ out }}[_c].mode(dropna=True)
+        if not _m.empty:
+            {{ out }}[_c] = {{ out }}[_c].fillna(_m.iloc[0])
+    {% elif strategy == 'value' %}
+    for _c in _cols:
+        {{ out }}[_c] = {{ out }}[_c].fillna(float({{ value | py }}) if pd.api.types.is_numeric_dtype({{ out }}[_c]) else {{ value | py }})
+    {% elif strategy == 'flag' %}
+    for _c in _cols:
+        if {{ out }}[_c].isna().any():
+            {{ out }}[_c + "_missing"] = {{ out }}[_c].isna().astype(int)
+    {% endif %}
+  r: |-
+    {{ out }} <- {{ inp }}
+    .cols <- {% if columns %}{{ columns | r }}{% else %}names({{ out }}){% endif %}
+
+    {% if num_codes or text_codes %}
+    for (.c in .cols) {  # user-missing codes
+      if (is.numeric({{ out }}[[.c]])) {
+        {{ out }}[[.c]][{{ out }}[[.c]] %in% {{ num_codes | r }}] <- NA
+      } else {
+        {{ out }}[[.c]][trimws(as.character({{ out }}[[.c]])) %in% {{ text_codes | r }}] <- NA
+      }
+    }
+    {% endif %}
+    {% if strategy == 'drop_rows' %}
+    {{ out }} <- {{ out }}[complete.cases({{ out }}[.cols]), , drop = FALSE]
+    {% elif strategy in ['mean', 'median'] %}
+    for (.c in .cols) if (is.numeric({{ out }}[[.c]])) {{ out }}[[.c]][is.na({{ out }}[[.c]])] <- {{ strategy }}({{ out }}[[.c]], na.rm = TRUE)
+    {% elif strategy == 'mode' %}
+    for (.c in .cols) {
+      .t <- table({{ out }}[[.c]])
+      if (length(.t)) {{ out }}[[.c]][is.na({{ out }}[[.c]])] <- type.convert(names(.t)[which.max(.t)], as.is = TRUE)
+    }
+    {% elif strategy == 'value' %}
+    for (.c in .cols) {{ out }}[[.c]][is.na({{ out }}[[.c]])] <- if (is.numeric({{ out }}[[.c]])) as.numeric({{ value | r }}) else {{ value | r }}
+    {% elif strategy == 'flag' %}
+    for (.c in .cols) if (anyNA({{ out }}[[.c]])) {{ out }}[[paste0(.c, "_missing")]] <- as.integer(is.na({{ out }}[[.c]]))
+    {% endif %}
 citations:
   - "Little, R. J. A., & Rubin, D. B. (2019). Statistical analysis with missing data (3rd ed.). Wiley."

@@ -37,6 +37,43 @@ help:
   glossary: [date, duration]
 interpretation_template: "{{ parsed }} of {{ total }} values read as dates{% if failed %} ({{ failed }} could not be read){% endif %}."
 code_template:
-  python: df["{{ column }}"] = pd.to_datetime(df["{{ column }}"], dayfirst=True)
-  r: as.Date({{ inp }}${{ column }}, tryFormats = c("%d/%m/%Y", "%Y-%m-%d"))
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    {% macro parse(col) %}{% if format == 'excel_serial' %}pd.to_datetime(pd.to_numeric({{ inp }}[{{ col | py }}], errors="coerce"), unit="D", origin="1899-12-30"){% elif format == 'iso' %}pd.to_datetime({{ inp }}[{{ col | py }}], errors="coerce", format="ISO8601"){% elif format == 'month_first' %}pd.to_datetime({{ inp }}[{{ col | py }}], errors="coerce", dayfirst=False, format="mixed"){% else %}pd.to_datetime({{ inp }}[{{ col | py }}], errors="coerce", dayfirst=True, format="mixed"){% endif %}{% endmacro %}
+    _d = {{ parse(column) }}
+    {{ out }}[{{ column | py }}] = _d
+    {% for part in ['year', 'month', 'day', 'quarter'] %}
+    {% if params[part] %}
+    {{ out }}[{{ (column ~ '_' ~ part) | py }}] = _d.dt.{{ part }}.astype("Int64")
+    {% endif %}
+    {% endfor %}
+    {% if weekday %}
+    {{ out }}[{{ (column ~ '_weekday') | py }}] = (_d.dt.dayofweek + 1).astype("Int64")
+    {% endif %}
+    {% if days_until %}
+    {{ out }}[{{ ('days_' ~ column ~ '_to_' ~ days_until) | py }}] = ({{ parse(days_until) }} - _d).dt.days
+    {% endif %}
+  r: |-
+    {{ out }} <- {{ inp }}
+    {% macro parse(col) %}{% if format == 'excel_serial' %}as.Date(as.numeric({{ inp }}[[{{ col | r }}]]), origin = "1899-12-30"){% elif format == 'iso' %}as.Date(as.character({{ inp }}[[{{ col | r }}]]), format = "%Y-%m-%d"){% elif format == 'month_first' %}as.Date(as.character({{ inp }}[[{{ col | r }}]]), tryFormats = c("%m/%d/%Y", "%m-%d-%Y"), optional = TRUE){% else %}as.Date(as.character({{ inp }}[[{{ col | r }}]]), tryFormats = c("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y"), optional = TRUE){% endif %}{% endmacro %}
+    .d <- {{ parse(column) }}
+    {{ out }}[[{{ column | r }}]] <- .d
+    {% if year %}
+    {{ out }}[[{{ (column ~ '_year') | r }}]] <- as.integer(format(.d, "%Y"))
+    {% endif %}
+    {% if month %}
+    {{ out }}[[{{ (column ~ '_month') | r }}]] <- as.integer(format(.d, "%m"))
+    {% endif %}
+    {% if day %}
+    {{ out }}[[{{ (column ~ '_day') | r }}]] <- as.integer(format(.d, "%d"))
+    {% endif %}
+    {% if quarter %}
+    {{ out }}[[{{ (column ~ '_quarter') | r }}]] <- (as.integer(format(.d, "%m")) - 1) %/% 3 + 1
+    {% endif %}
+    {% if weekday %}
+    {{ out }}[[{{ (column ~ '_weekday') | r }}]] <- as.integer(format(.d, "%u"))
+    {% endif %}
+    {% if days_until %}
+    {{ out }}[[{{ ('days_' ~ column ~ '_to_' ~ days_until) | r }}]] <- as.numeric({{ parse(days_until) }} - .d)
+    {% endif %}
 citations: []

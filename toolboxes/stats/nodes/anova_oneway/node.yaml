@@ -57,10 +57,44 @@ interpretation_template:
     {{ method }}: F({{ df1 | df }}, {{ df2 | df }}) = {{ statistic | num }}, p {{ p | p }}, η² = {{ eta_sq | apa }},
     ω² = {{ omega_sq | apa }}.{% if posthoc_name %} Post hoc: {{ posthoc_name }}.{% endif %}
 code_template:
-  r: |
-    summary(aov({{ outcome }} ~ {{ group }}, data = {{ inp }}))
-    TukeyHSD(aov({{ outcome }} ~ {{ group }}, data = {{ inp }}))
-  python: scipy.stats.f_oneway(*groups); scipy.stats.tukey_hsd(*groups)
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _levels = sorted(_d[{{ group | py }}].unique())
+    _groups = [_d.loc[_d[{{ group | py }}] == _l, {{ outcome | py }}].astype(float) for _l in _levels]
+    {% if variant == 'auto' %}
+    _variant = "welch" if stats.levene(*_groups, center="median").pvalue < 0.05 else "classic"  # Brown-Forsythe test
+    {% else %}
+    _variant = {{ variant | py }}
+    {% endif %}
+    if _variant == "classic":
+        {{ out }} = stats.f_oneway(*_groups)
+        print("One-way ANOVA: F(%d, %d) = %.4f, p = %.4g" % (len(_groups) - 1, len(_d) - len(_groups), {{ out }}.statistic, {{ out }}.pvalue))
+    {% if post_hoc in ['auto', 'tukey'] %}
+        print(stats.tukey_hsd(*_groups))
+    {% endif %}
+    else:
+        from statsmodels.stats.oneway import anova_oneway
+        {{ out }} = anova_oneway(_groups, use_var="unequal")
+        print("Welch's ANOVA: F(%d, %.2f) = %.4f, p = %.4g" % ({{ out }}.df_num, {{ out }}.df_denom, {{ out }}.statistic, {{ out }}.pvalue))
+    {% if post_hoc in ['auto', 'games_howell'] %}
+        # Games-Howell comparisons: see StatFlow's report (not available in SciPy).
+    {% endif %}
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    .d <- {{ inp }}[complete.cases({{ inp }}[c({{ outcome | r }}, {{ group | r }})]), ]
+    .d[[{{ group | r }}]] <- factor(.d[[{{ group | r }}]])
+    {% if variant == 'auto' %}
+    .dev <- abs(.d[[{{ outcome | r }}]] - ave(.d[[{{ outcome | r }}]], .d[[{{ group | r }}]], FUN = median))
+    .equal <- anova(lm(.dev ~ .d[[{{ group | r }}]]))[["Pr(>F)"]][1] >= 0.05  # Brown-Forsythe test
+    {% else %}
+    .equal <- {{ (variant == 'classic') | r }}
+    {% endif %}
+    {{ out }} <- oneway.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d, var.equal = .equal)
+    print({{ out }})
+    {% if post_hoc in ['auto', 'tukey'] %}
+    if (.equal) print(TukeyHSD(aov({{ outcome | bt }} ~ {{ group | bt }}, data = .d)))
+    {% endif %}
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Welch, B. L. (1951). On the comparison of several mean values: An alternative approach. Biometrika, 38(3/4), 330–336."
   - "Tukey, J. W. (1949). Comparing individual means in the analysis of variance. Biometrics, 5(2), 99–114."

@@ -73,8 +73,27 @@ interpretation_template:
     {{ method }}: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d = {{ cohen_d | num }},
     Hedges' g = {{ hedges_g | num }}, mean difference = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
 code_template:
-  r: t.test({{ outcome }} ~ {{ group }}, data = {{ inp }}, var.equal = {{ 'TRUE' if variant == 'student' else 'FALSE' }})
-  python: scipy.stats.ttest_ind(a, b, equal_var={{ variant == 'student' }})
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _levels = {% if first and second %}[{{ first | py }}, {{ second | py }}]{% else %}sorted(_d[{{ group | py }}].unique())[:2]{% endif %}
+
+    _a = _d.loc[_d[{{ group | py }}] == _levels[0], {{ outcome | py }}].astype(float)
+    _b = _d.loc[_d[{{ group | py }}] == _levels[1], {{ outcome | py }}].astype(float)
+    {{ out }} = stats.ttest_ind(_a, _b, equal_var={{ (variant == 'student') | py }}, alternative={{ alternative | py }})
+    _ci = {{ out }}.confidence_interval({{ confidence }})
+    print("%s vs %s: t(%.2f) = %.4f, p = %.4g" % (_levels[0], _levels[1], {{ out }}.df, {{ out }}.statistic, {{ out }}.pvalue))
+    print("Mean difference = %.4f, %d%% CI [%.4f, %.4f]" % (_a.mean() - _b.mean(), round({{ confidence }} * 100), _ci.low, _ci.high))
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    .d <- {{ inp }}[complete.cases({{ inp }}[c({{ outcome | r }}, {{ group | r }})]), ]
+    .levels <- {% if first and second %}c({{ first | r }}, {{ second | r }}){% else %}sort(unique(as.character(.d[[{{ group | r }}]])))[1:2]{% endif %}
+
+    .d <- .d[as.character(.d[[{{ group | r }}]]) %in% .levels, ]
+    .d[[{{ group | r }}]] <- factor(as.character(.d[[{{ group | r }}]]), levels = .levels)
+    {{ out }} <- t.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d, var.equal = {{ (variant == 'student') | r }},
+      alternative = {{ alternative | replace('-', '.') | r }}, conf.level = {{ confidence }})
+    print({{ out }})
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Welch, B. L. (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika, 34(1–2), 28–35."
   - "Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Erlbaum."

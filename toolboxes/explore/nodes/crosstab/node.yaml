@@ -37,6 +37,16 @@ interpretation_template:
   explanation: "{% if percent != 'none' %}Percentages are computed {{ percent_text }}.{% endif %} Use the chi-square test to check whether the two variables are related."
   technical: "Counts{% if weight %} weighted by {{ weight }}{% endif %}; missing values excluded."
 code_template:
-  r: table({{ inp }}${{ row }}, {{ inp }}${{ column }})
-  python: pd.crosstab(df["{{ row }}"], df["{{ column }}"])
+  python: |-
+    {{ out }} = pd.crosstab({{ inp }}[{{ row | py }}], {{ inp }}[{{ column | py }}]{% if weight %}, values={{ inp }}[{{ weight | py }}], aggfunc="sum"{% endif %}).fillna(0)
+    print({{ out }})
+    {% if percent != 'none' %}
+    print((100 * pd.crosstab({{ inp }}[{{ row | py }}], {{ inp }}[{{ column | py }}]{% if weight %}, values={{ inp }}[{{ weight | py }}], aggfunc="sum"{% endif %}, normalize={{ {'row': 'index', 'column': 'columns', 'total': 'all'}[percent] | py }})).round(1))
+    {% endif %}
+  r: |-
+    {{ out }} <- xtabs({% if weight %}{{ weight | bt }} {% endif %}~ {{ row | bt }} + {{ column | bt }}, data = {{ inp }})
+    print({{ out }})
+    {% if percent != 'none' %}
+    print(round(100 * prop.table({{ out }}{% if percent == 'row' %}, 1{% elif percent == 'column' %}, 2{% endif %}), 1))
+    {% endif %}
 citations: []

@@ -42,10 +42,12 @@ interpretation_template: |-
   {{ r.variable }}: mean {{ r.mean | fmt }} (SD {{ r.sd | fmt }}), median {{ r.median | fmt }}, n = {{ r.n }}{% if r.missing %}, {{ r.missing }} missing{% endif %}.
   {% endfor %}
 code_template:
-  python: |
-    {{ out }} = {{ inp }}[{{ columns | tojson }}].describe()
-  r: |
-    summary({{ inp }}[, {{ columns | tojson }}])
+  python: |-
+    {{ out }} = {{ inp }}[{% if columns %}{{ columns | py }}{% else %}list({{ inp }}.columns){% endif %}].describe(include="all").T
+    print({{ out }})
+  r: |-
+    {{ out }} <- summary({{ inp }}[{% if columns %}{{ columns | r }}{% else %}names({{ inp }}){% endif %}])
+    print({{ out }})
 citations:
   - "Joanes, D. N., & Gill, C. A. (1998). Comparing measures of sample skewness and kurtosis. The Statistician, 47(1), 183–189."
   - "Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361–365."

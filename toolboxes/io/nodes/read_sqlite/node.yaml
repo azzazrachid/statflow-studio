@@ -26,6 +26,11 @@ help:
   glossary: [database, sql]
 interpretation_template: "Read {{ rows }} rows and {{ cols }} columns from {{ source }}."
 code_template:
-  r: DBI::dbGetQuery(DBI::dbConnect(RSQLite::SQLite(), "{{ path }}"), "{{ query }}")
-  python: pd.read_sql_query("{{ query }}", sqlite3.connect("{{ path }}"))
+  python: |-
+    with sqlite3.connect({{ path | py }}) as _con:
+        {{ out }} = pd.read_sql_query({{ sql | py }}, _con)
+  r: |-
+    .con <- DBI::dbConnect(RSQLite::SQLite(), {{ path | r }})
+    {{ out }} <- DBI::dbGetQuery(.con, {{ sql | r }})
+    DBI::dbDisconnect(.con)
 citations: []

@@ -33,6 +33,48 @@ help:
   glossary: [measurement_level, nominal, ordinal, scale]
 interpretation_template: "{{ n }} variable(s) converted to {{ to }}{% if failed %}; {{ failed }} value(s) could not be converted{% endif %}."
 code_template:
-  python: df[cols] = df[cols].apply(pd.to_numeric, errors="coerce")
-  r: "{{ inp }}$x <- as.numeric({{ inp }}$x)"
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    for _c in {{ columns | py }}:
+    {% if to == 'number' %}
+        _s = {{ out }}[_c].astype("string").str.strip(){% if decimal_comma %}.str.replace(".", "", regex=False).str.replace(",", ".", regex=False){% endif %}
+
+        {{ out }}[_c] = pd.to_numeric(_s, errors="coerce")
+    {% elif to == 'text' %}
+        {{ out }}[_c] = {{ out }}[_c].astype("string")
+    {% elif to == 'category' %}
+        {{ out }}[_c] = {{ out }}[_c].astype("category")
+    {% elif to == 'ordered' %}
+        _levels = {{ order_list | py }} or sorted({{ out }}[_c].dropna().unique())
+        {{ out }}[_c] = pd.Categorical({{ out }}[_c], categories=_levels, ordered=True)
+    {% elif to == 'date' %}
+        {{ out }}[_c] = pd.to_datetime({{ out }}[_c], errors="coerce", dayfirst=True, format="mixed")
+    {% else %}
+        _map = {"yes": True, "no": False, "true": True, "false": False, "1": True, "0": False, "oui": True, "non": False, "نعم": True, "لا": False}
+        {{ out }}[_c] = {{ out }}[_c].astype("string").str.strip().str.lower().map(_map).astype("boolean")
+    {% endif %}
+  r: |-
+    {{ out }} <- {{ inp }}
+    for (.c in {{ columns | r }}) {
+    {% if to == 'number' %}
+      .s <- trimws(as.character({{ out }}[[.c]]))
+    {% if decimal_comma %}
+      .s <- gsub(",", ".", gsub(".", "", .s, fixed = TRUE), fixed = TRUE)
+    {% endif %}
+      {{ out }}[[.c]] <- suppressWarnings(as.numeric(.s))
+    {% elif to == 'text' %}
+      {{ out }}[[.c]] <- as.character({{ out }}[[.c]])
+    {% elif to == 'category' %}
+      {{ out }}[[.c]] <- factor({{ out }}[[.c]])
+    {% elif to == 'ordered' %}
+      .levels <- {% if order_list %}{{ order_list | r }}{% else %}sort(unique(na.omit({{ out }}[[.c]]))){% endif %}
+
+      {{ out }}[[.c]] <- factor({{ out }}[[.c]], levels = .levels, ordered = TRUE)
+    {% elif to == 'date' %}
+      {{ out }}[[.c]] <- as.Date(as.character({{ out }}[[.c]]), tryFormats = c("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"), optional = TRUE)
+    {% else %}
+      .map <- c(yes = TRUE, no = FALSE, true = TRUE, false = FALSE, "1" = TRUE, "0" = FALSE, oui = TRUE, non = FALSE)
+      {{ out }}[[.c]] <- unname(.map[tolower(trimws(as.character({{ out }}[[.c]])))])
+    {% endif %}
+    }
 citations: []

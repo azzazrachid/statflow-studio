@@ -40,6 +40,38 @@ help:
   glossary: [recode, reverse_scoring, ordinal]
 interpretation_template: "{{ changed }} values of {{ column }} changed{% if new_name %}, saved as {{ new_name }}{% endif %}."
 code_template:
-  python: df["{{ new_name or column }}"] = df["{{ column }}"].map({...})
-  r: dplyr::recode({{ inp }}${{ column }}, ...)
+  python: |-
+    _s = {{ inp }}[{{ column | py }}]
+    _num = pd.to_numeric(_s, errors="coerce")
+    _txt = _s.astype("string")
+    _done = pd.Series(False, index=_s.index)
+    _new = pd.Series(None, index=_s.index, dtype=object)
+    {% for rule in rules %}
+    _m = {% if rule.is_else %}~_done{% else %}({{ rule.py }}) & ~_done{% endif %}
+
+    _new[_m] = {{ rule.target | py }}
+    _done |= _m
+    {% endfor %}
+    {% if other == 'keep' %}
+    _new[~_done] = _s[~_done]
+    {% endif %}
+    {{ out }} = {{ inp }}.copy()
+    {{ out }}[{{ (new_name or column) | py }}] = {% if ordered %}pd.Categorical(_new, categories={{ rules | map(attribute='target') | unique | list | py }}, ordered=True){% else %}_new.infer_objects(){% endif %}
+  r: |-
+    .s <- {{ inp }}[[{{ column | r }}]]
+    .num <- suppressWarnings(as.numeric(as.character(.s)))
+    .txt <- as.character(.s)
+    .done <- rep(FALSE, length(.s))
+    .new <- rep(NA_character_, length(.s))
+    {% for rule in rules %}
+    .m <- {% if rule.is_else %}!.done{% else %}({{ rule.r }}) & !.done{% endif %}
+
+    .new[.m] <- {{ rule.target | string | r }}
+    .done <- .done | .m
+    {% endfor %}
+    {% if other == 'keep' %}
+    .new[!.done] <- .txt[!.done]
+    {% endif %}
+    {{ out }} <- {{ inp }}
+    {{ out }}[[{{ (new_name or column) | r }}]] <- {% if ordered %}factor(.new, levels = unique({{ rules | map(attribute='target') | map('string') | list | r }}), ordered = TRUE){% else %}type.convert(.new, as.is = TRUE){% endif %}
 citations: []

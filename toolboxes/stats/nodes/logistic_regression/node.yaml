@@ -43,8 +43,24 @@ interpretation_template:
     Logistic regression, N = {{ n }} ({{ n_event }} events): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}, p {{ p | p }},
     AIC = {{ aic | num }}, McFadden R² = {{ mcfadden_r2 | apa }}, Nagelkerke R² = {{ nagelkerke_r2 | apa }}.
 code_template:
-  r: summary(glm({{ outcome }} ~ {{ predictors | join(' + ') }}, family = binomial, data = {{ inp }}))
-  python: statsmodels.formula.api.logit("{{ outcome }} ~ {{ predictors | join(' + ') }}", data=df).fit().summary()
+  python: |-
+    import statsmodels.formula.api as smf
+    _d = {{ inp }}[{{ ([outcome] + predictors) | py }}].dropna()
+    _event = {{ event | py }} or sorted(_d[{{ outcome | py }}].astype(str).unique())[1]
+    _d["_event"] = (_d[{{ outcome | py }}].astype(str) == _event).astype(int)
+    {{ out }} = smf.logit({{ ('_event ~ ' ~ py_rhs) | py }}, data=_d).fit(disp=False)
+    print({{ out }}.summary())
+    print("Odds ratios:"); print(np.exp({{ out }}.params))
+    {{ out }}_p = {{ out }}.llr_pvalue
+  r: |-
+    .d <- na.omit({{ inp }}[c({{ ([outcome] + predictors) | r }})])
+    .event <- {% if event %}{{ event | r }}{% else %}sort(unique(as.character(.d[[{{ outcome | r }}]])))[2]{% endif %}
+
+    .d$.event <- as.integer(as.character(.d[[{{ outcome | r }}]]) == .event)
+    {{ out }} <- glm(.event ~ {{ r_rhs }}, family = binomial, data = .d)
+    print(summary({{ out }}))
+    print(exp(cbind(OR = coef({{ out }}), confint.default({{ out }}, level = {{ confidence }}))))
+    {{ out }}_p <- pchisq({{ out }}$null.deviance - {{ out }}$deviance, {{ out }}$df.null - {{ out }}$df.residual, lower.tail = FALSE)
 citations:
   - "Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). Applied logistic regression (3rd ed.). Wiley."
   - "Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. Biometrika, 78(3), 691–692."

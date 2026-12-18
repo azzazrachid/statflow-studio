@@ -38,7 +38,58 @@ help:
   glossary: [outlier, iqr, z_score, winsorizing]
 interpretation_template: "{{ n_out }} outlier value(s) found in {{ n_cols }} variable(s); action: {{ action }}."
 code_template:
-  python: q1, q3 = df[c].quantile([.25, .75]); outlier = (df[c] < q1 - {{ k }} * (q3 - q1)) | (df[c] > q3 + {{ k }} * (q3 - q1))
-  r: boxplot.stats({{ inp }}$x, coef = {{ k }})$out
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    _cols = {% if columns %}{{ columns | py }}{% else %}[c for c in {{ inp }}.columns if pd.api.types.is_numeric_dtype({{ inp }}[c]) and not pd.api.types.is_bool_dtype({{ inp }}[c])]{% endif %}
+
+    _any = pd.Series(False, index={{ inp }}.index)
+    for _c in _cols:
+        _x = {{ inp }}[_c].dropna().astype(float)
+    {% if method == 'iqr' %}
+        _q1, _q3 = np.quantile(_x, [0.25, 0.75])
+        _lo, _hi = _q1 - {{ k }} * (_q3 - _q1), _q3 + {{ k }} * (_q3 - _q1)
+    {% else %}
+        _lo, _hi = _x.mean() - {{ k }} * _x.std(ddof=1), _x.mean() + {{ k }} * _x.std(ddof=1)
+    {% endif %}
+        _m = (({{ inp }}[_c] < _lo) | ({{ inp }}[_c] > _hi)).fillna(False)
+        _any |= _m
+    {% if action == 'flag' %}
+        {{ out }}[_c + "_outlier"] = _m.astype(int)
+    {% elif action == 'missing' %}
+        {{ out }}[_c] = {{ out }}[_c].mask(_m)
+    {% elif action == 'winsorize' %}
+        {{ out }}[_c] = {{ out }}[_c].clip(_lo, _hi)
+    {% endif %}
+    {% if action == 'remove' %}
+    {{ out }} = {{ out }}[~_any].reset_index(drop=True)
+    {% endif %}
+    print("%d value(s) outside the limits" % _any.sum())
+  r: |-
+    {{ out }} <- {{ inp }}
+    .cols <- {% if columns %}{{ columns | r }}{% else %}names({{ inp }})[vapply({{ inp }}, is.numeric, logical(1))]{% endif %}
+
+    .any <- rep(FALSE, nrow({{ inp }}))
+    for (.c in .cols) {
+      .x <- {{ inp }}[[.c]]
+    {% if method == 'iqr' %}
+      .q <- quantile(.x, c(0.25, 0.75), na.rm = TRUE, type = 7)
+      .lo <- .q[[1]] - {{ k }} * diff(.q); .hi <- .q[[2]] + {{ k }} * diff(.q)
+    {% else %}
+      .lo <- mean(.x, na.rm = TRUE) - {{ k }} * sd(.x, na.rm = TRUE); .hi <- mean(.x, na.rm = TRUE) + {{ k }} * sd(.x, na.rm = TRUE)
+    {% endif %}
+      .m <- !is.na(.x) & (.x < .lo | .x > .hi)
+      .any <- .any | .m
+    {% if action == 'flag' %}
+      {{ out }}[[paste0(.c, "_outlier")]] <- as.integer(.m)
+    {% elif action == 'missing' %}
+      {{ out }}[[.c]][.m] <- NA
+    {% elif action == 'winsorize' %}
+      {{ out }}[[.c]] <- pmin(pmax(.x, .lo), .hi)
+    {% endif %}
+    }
+    {% if action == 'remove' %}
+    {{ out }} <- {{ out }}[!.any, , drop = FALSE]
+    {% endif %}
+    cat(sum(.any), "value(s) outside the limits\n")
 citations:
   - "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley."

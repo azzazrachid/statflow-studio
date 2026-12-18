@@ -32,6 +32,10 @@ help:
   glossary: [long_format, wide_format, pivot_table]
 interpretation_template: "{{ rows }} rows × {{ new_cols }} new columns from {{ names_from }}."
 code_template:
-  python: df.pivot_table(index={{ id_columns | tojson }}, columns="{{ names_from }}", values="{{ values_from }}", aggfunc="{{ aggregate }}")
-  r: tidyr::pivot_wider({{ inp }}, names_from = {{ names_from }}, values_from = {{ values_from }})
+  python: |-
+    {{ out }} = {{ inp }}.pivot_table(index={{ id_columns | py }}, columns={{ names_from | py }}, values={{ values_from | py }}, aggfunc={{ aggregate | py }}).reset_index()
+    {{ out }}.columns.name = None
+  r: |-
+    {{ out }} <- as.data.frame(tidyr::pivot_wider({{ inp }}, id_cols = tidyr::all_of({{ id_columns | r }}), names_from = tidyr::all_of({{ names_from | r }}),
+      values_from = tidyr::all_of({{ values_from | r }}), values_fn = {% if aggregate == 'first' %}function(v) v[1]{% elif aggregate == 'count' %}length{% else %}function(v) {{ aggregate }}(v, na.rm = TRUE){% endif %}))
 citations: []

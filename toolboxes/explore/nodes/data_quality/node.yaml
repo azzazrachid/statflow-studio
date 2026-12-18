@@ -29,7 +29,15 @@ interpretation_template:
   explanation: "Completeness {{ completeness | pct(0) }}, unique rows {{ uniqueness | pct(0) }}, valid types {{ validity | pct(0) }}, consistent labels {{ consistency | pct(0) }}, values without extremes {{ plausibility | pct(0) }}, useful columns {{ structure | pct(0) }}. Fixes are suggestions: look at each one before applying it."
   technical: "Score = 30 × completeness + 15 × uniqueness + 20 × validity + 15 × consistency + 10 × plausibility + 10 × structure (ADR 0013)."
 code_template:
-  python: df.isna().mean(); df.duplicated().sum()
-  r: summary({{ inp }})
+  python: |-
+    {{ out }} = pd.DataFrame({"missing_pct": (100 * {{ inp }}.isna().mean()).round(1), "distinct": {{ inp }}.nunique()})
+    print({{ out }})
+    print("Duplicate rows:", {{ inp }}.duplicated().sum())
+    # StatFlow's Data Quality Score (ADR 0013) is computed in the app.
+  r: |-
+    {{ out }} <- data.frame(missing_pct = round(100 * colMeans(is.na({{ inp }})), 1))
+    print({{ out }})
+    cat("Duplicate rows:", sum(duplicated({{ inp }})), "\n")
+    # StatFlow's Data Quality Score (ADR 0013) is computed in the app.
 citations:
   - "Wang, R. Y., & Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. Journal of Management Information Systems, 12(4), 5–33."

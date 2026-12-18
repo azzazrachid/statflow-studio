@@ -50,8 +50,25 @@ interpretation_template:
   technical: >-
     Kruskal–Wallis test: H({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, ε² = {{ epsilon_sq | apa }}, N = {{ n }}.
 code_template:
-  r: kruskal.test({{ outcome }} ~ {{ group }}, data = {{ inp }})
-  python: scipy.stats.kruskal(*groups)
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _levels = sorted(_d[{{ group | py }}].unique())
+    _groups = [_d.loc[_d[{{ group | py }}] == _l, {{ outcome | py }}].astype(float) for _l in _levels]
+    {{ out }} = stats.kruskal(*_groups)
+    print("Kruskal-Wallis: H(%d) = %.4f, p = %.4g" % (len(_groups) - 1, {{ out }}.statistic, {{ out }}.pvalue))
+    {% if post_hoc == 'dunn' %}
+    # Dunn's comparisons ({{ adjust }} adjustment): see StatFlow's report, or the scikit-posthocs package.
+    {% endif %}
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    .d <- {{ inp }}[complete.cases({{ inp }}[c({{ outcome | r }}, {{ group | r }})]), ]
+    .d[[{{ group | r }}]] <- factor(.d[[{{ group | r }}]])
+    {{ out }} <- kruskal.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d)
+    print({{ out }})
+    {% if post_hoc == 'dunn' %}
+    # Dunn's comparisons ({{ adjust }} adjustment): dunn.test::dunn.test(.d[[{{ outcome | r }}]], .d[[{{ group | r }}]], method = {{ adjust | r }})
+    {% endif %}
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. Journal of the American Statistical Association, 47(260), 583–621."
   - "Dunn, O. J. (1964). Multiple comparisons using rank sums. Technometrics, 6(3), 241–252."

@@ -46,8 +46,25 @@ interpretation_template:
     Cronbach's α = {{ alpha | num(3) }} ({{ ci(ci_low, ci_high, 3, confidence) }}, Feldt), standardised α = {{ alpha_std | num(3) }},
     McDonald's ω total = {{ omega | num(3) }} (one-factor minimum-residual solution), mean inter-item r = {{ mean_r | num(3) }}, k = {{ k }}, n = {{ n }}.
 code_template:
-  r: "psych::alpha({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})])"
-  python: "# Cronbach's alpha: k/(k-1) * (1 - sum(item variances) / variance(total))"
+  python: |-
+    _x = {{ inp }}[{{ items | py }}].apply(pd.to_numeric, errors="coerce").dropna()
+    {% for c in reverse %}
+    _x[{{ c | py }}] = {{ scale_min if scale_min is not none else '_x.min().min()' }} + {{ scale_max if scale_max is not none else '_x.max().max()' }} - _x[{{ c | py }}]  # reversed
+    {% endfor %}
+    _k = _x.shape[1]
+    _cov = _x.cov()
+    {{ out }} = _k / (_k - 1) * (1 - np.trace(_cov) / _cov.values.sum())
+    print("Cronbach's alpha = %.3f (n = %d, k = %d)" % ({{ out }}, len(_x), _k))
+    for _c in _x.columns:
+        print("  %s: corrected item-total r = %.3f" % (_c, _x[_c].corr(_x.drop(columns=_c).sum(axis=1))))
+  r: |-
+    .x <- na.omit({{ inp }}[{{ items | r }}])
+    {% for c in reverse %}
+    .x[[{{ c | r }}]] <- {{ scale_min if scale_min is not none else 'min(.x)' }} + {{ scale_max if scale_max is not none else 'max(.x)' }} - .x[[{{ c | r }}]]  # reversed
+    {% endfor %}
+    {{ out }} <- psych::alpha(.x, check.keys = FALSE)
+    print({{ out }})
+    print(psych::omega(.x, nfactors = 1, plot = FALSE)$omega.tot)
 citations:
   - "Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. Psychometrika, 16(3), 297–334."
   - "McDonald, R. P. (1999). Test theory: A unified treatment. Erlbaum."

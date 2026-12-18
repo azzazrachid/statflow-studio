@@ -25,6 +25,14 @@ help:
   glossary: [variable]
 interpretation_template: "{{ cols }} columns kept{% if renamed %}, {{ renamed }} renamed{% endif %}."
 code_template:
-  python: df[{{ keep | tojson }}].rename(columns={...})
-  r: dplyr::select({{ inp }}, ...)
+  python: |-
+    {{ out }} = {{ inp }}[{% if keep %}{{ keep | py }}{% else %}[c for c in {{ inp }}.columns if c not in {{ drop | py }}]{% endif %}].copy()
+    {% if rename_map %}
+    {{ out }} = {{ out }}.rename(columns={{ rename_map | py }})
+    {% endif %}
+  r: |-
+    {{ out }} <- {{ inp }}[, {% if keep %}{{ keep | r }}{% else %}setdiff(names({{ inp }}), {{ drop | r }}){% endif %}, drop = FALSE]
+    {% if rename_map %}
+    names({{ out }})[match({{ rename_map.keys() | list | r }}, names({{ out }}))] <- {{ rename_map.values() | list | r }}
+    {% endif %}
 citations: []

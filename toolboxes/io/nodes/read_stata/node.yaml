@@ -23,7 +23,11 @@ help:
   glossary: [value_label, variable_label]
 interpretation_template: "Read {{ rows }} rows and {{ cols }} variables ({{ n_labels }} with value labels)."
 code_template:
-  r: haven::read_dta("{{ path }}")
-  python: pyreadstat.read_dta("{{ path }}")
+  python: |-
+    import pyreadstat
+    {{ out }}, _meta = pyreadstat.read_dta({{ path | py }}, apply_value_formats={{ apply_labels | py }})
+  r: |-
+    {{ out }} <- haven::read_dta({{ path | r }})
+    {{ out }} <- as.data.frame({% if apply_labels %}haven::as_factor({{ out }}){% else %}haven::zap_labels({{ out }}){% endif %})
 citations:
   - "Fajardo, O. (2018–). pyreadstat. https://github.com/Roche/pyreadstat"

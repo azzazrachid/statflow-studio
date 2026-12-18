@@ -52,9 +52,11 @@ help:
 interpretation_template: >-
   The file contains {{ n_rows }} rows (observations) and {{ n_cols }} columns (variables).
 code_template:
-  python: |
-    import pandas as pd
-    {{ out }} = pd.read_csv({{ path | tojson }}, sep={{ sep | tojson }}, decimal={{ decimal | tojson }})
-  r: |
-    {{ out }} <- read.csv({{ path | tojson }}, sep = {{ sep | tojson }}, dec = {{ decimal | tojson }})
+  python: |-
+    {{ out }} = pd.read_csv({{ path | py }}, sep={{ csv_sep | py }}, decimal={{ decimal | py }}, encoding={{ csv_encoding | py }})
+    print({{ out }}.shape)
+  r: |-
+    {{ out }} <- read.csv({{ path | r }}, sep = {{ csv_sep | r }}, dec = {{ decimal | r }}, fileEncoding = {{ csv_encoding_r | r }},
+      check.names = FALSE, na.strings = c("", "NA"))
+    print(dim({{ out }}))
 citations: []

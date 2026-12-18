@@ -55,8 +55,25 @@ interpretation_template:
     Mann–Whitney test ({{ method_used }}{{ ', continuity correction' if correction_used else '' }}): W = {{ statistic | num }},
     p {{ p | p }}, r_rb = {{ rank_biserial | apa }}, n₁ = {{ n_a }}, n₂ = {{ n_b }}.
 code_template:
-  r: wilcox.test({{ outcome }} ~ {{ group }}, data = {{ inp }})
-  python: scipy.stats.mannwhitneyu(a, b)
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _levels = {% if first and second %}[{{ first | py }}, {{ second | py }}]{% else %}sorted(_d[{{ group | py }}].unique())[:2]{% endif %}
+
+    _a = _d.loc[_d[{{ group | py }}] == _levels[0], {{ outcome | py }}].astype(float)
+    _b = _d.loc[_d[{{ group | py }}] == _levels[1], {{ outcome | py }}].astype(float)
+    {{ out }} = stats.mannwhitneyu(_a, _b, use_continuity={{ continuity | py }}, alternative={{ alternative | py }}, method={{ method | py }})
+    print("%s vs %s: U = %.1f, p = %.4g" % (_levels[0], _levels[1], {{ out }}.statistic, {{ out }}.pvalue))
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    .d <- {{ inp }}[complete.cases({{ inp }}[c({{ outcome | r }}, {{ group | r }})]), ]
+    .levels <- {% if first and second %}c({{ first | r }}, {{ second | r }}){% else %}sort(unique(as.character(.d[[{{ group | r }}]])))[1:2]{% endif %}
+
+    .d <- .d[as.character(.d[[{{ group | r }}]]) %in% .levels, ]
+    .d[[{{ group | r }}]] <- factor(as.character(.d[[{{ group | r }}]]), levels = .levels)
+    {{ out }} <- wilcox.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d, alternative = {{ alternative | replace('-', '.') | r }},
+      exact = {{ {'auto': none, 'exact': true, 'asymptotic': false}[method] | r }}, correct = {{ continuity | r }})
+    print({{ out }})
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. Annals of Mathematical Statistics, 18(1), 50–60."
   - "Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 1–9."

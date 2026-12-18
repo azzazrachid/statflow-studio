@@ -28,6 +28,13 @@ help:
   glossary: [long_format, wide_format]
 interpretation_template: "{{ rows }} rows after stacking {{ n }} columns."
 code_template:
-  python: df.melt(value_vars={{ columns | tojson }}, var_name="{{ names_to }}", value_name="{{ values_to }}")
-  r: tidyr::pivot_longer({{ inp }}, cols = c(...), names_to = "{{ names_to }}", values_to = "{{ values_to }}")
+  python: |-
+    {{ out }} = {{ inp }}.melt(id_vars=[c for c in {{ inp }}.columns if c not in {{ columns | py }}], value_vars={{ columns | py }},
+        var_name={{ names_to | py }}, value_name={{ values_to | py }})
+    {% if drop_missing %}
+    {{ out }} = {{ out }}.dropna(subset=[{{ values_to | py }}]).reset_index(drop=True)
+    {% endif %}
+  r: |-
+    {{ out }} <- as.data.frame(tidyr::pivot_longer({{ inp }}, cols = tidyr::all_of({{ columns | r }}), names_to = {{ names_to | r }},
+      values_to = {{ values_to | r }}, values_drop_na = {{ drop_missing | r }}))
 citations: []

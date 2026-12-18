@@ -29,6 +29,10 @@ help:
   glossary: [duplicate]
 interpretation_template: "{{ removed }} duplicate row(s) removed; {{ rows }} rows left."
 code_template:
-  python: df.drop_duplicates(subset={{ columns | tojson }} or None, keep="{{ keep }}")
-  r: "{{ inp }}[!duplicated({{ inp }}), ]"
+  python: |-
+    {{ out }} = {{ inp }}.drop_duplicates(subset={{ (columns or none) | py }}, keep={{ keep | py }}).reset_index(drop=True)
+    print("%d duplicate row(s) removed" % (len({{ inp }}) - len({{ out }})))
+  r: |-
+    {{ out }} <- {{ inp }}[!duplicated({{ inp }}{% if columns %}[{{ columns | r }}]{% endif %}, fromLast = {{ (keep == 'last') | r }}), , drop = FALSE]
+    cat(nrow({{ inp }}) - nrow({{ out }}), "duplicate row(s) removed\n")
 citations: []

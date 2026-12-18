@@ -1,0 +1,27 @@
+body{font-family:"Segoe UI","Noto Sans","Noto Sans Arabic",Arial,sans-serif;max-width:52rem;margin:2.5rem auto;padding:0 1.25rem;
+color:#1f2328;line-height:1.55}
+h1.title{font-size:1.9rem;margin-bottom:.2rem}
+p.subtitle{color:#57606a;margin-top:0}
+h1{font-size:1.4rem;border-bottom:1px solid #d0d7de;padding-bottom:.25rem;margin-top:2.2rem}
+h2{font-size:1.12rem;margin-top:1.6rem}
+p.answer{font-weight:600}
+p.technical{font-family:"Cambria","Times New Roman",serif;font-style:italic;color:#24292f}
+.muted{color:#57606a}
+table{border-collapse:collapse;margin:.8rem 0;font-size:.92rem}
+caption{text-align:start;font-style:italic;
+padding-bottom:.3rem}
+th,td{padding:.25rem .7rem;text-align:start}
+thead th{border-top:2px solid #1f2328;border-bottom:1px solid #1f2328}
+tbody tr:last-child td{border-bottom:2px solid #1f2328}
+td.num{text-align:end;font-variant-numeric:tabular-nums}
+.note{font-size:.85rem;color:#57606a;margin-top:-.4rem}
+img{max-width:100%;margin:.6rem 0}
+.check{margin:.15rem 0;font-size:.95rem}
+.check b{display:inline-block;min-width:1.2rem}
+ul.references{list-style:none;padding-inline-start:0}
+ul.references li{padding-inline-start:2rem;text-indent:-2rem}
+ul.steps{list-style:none;padding-inline-start:0}
+@media print{body{margin:0;max-width:none}
+h1,h2{break-after:avoid}
+table,img{break-inside:avoid}
+}

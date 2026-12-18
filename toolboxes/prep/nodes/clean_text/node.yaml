@@ -32,6 +32,49 @@ help:
   glossary: [category]
 interpretation_template: "{{ changed }} value(s) changed in {{ n }} variable(s)."
 code_template:
-  python: df[c] = df[c].str.strip().str.title()
-  r: "{{ inp }}$x <- tools::toTitleCase(trimws({{ inp }}$x))"
+  python: |-
+    {{ out }} = {{ inp }}.copy()
+    {% if columns %}_cols = {{ columns | py }}
+    {% else %}_cols = [c for c in {{ inp }}.columns if not pd.api.types.is_numeric_dtype({{ inp }}[c]) and not pd.api.types.is_datetime64_any_dtype({{ inp }}[c])]
+    {% endif %}
+    for _c in _cols:
+        _s = {{ out }}[_c].astype("string")
+    {% if trim %}
+        _s = _s.str.strip()
+    {% endif %}
+    {% if collapse %}
+        _s = _s.str.replace(r"\s+", " ", regex=True)
+    {% endif %}
+    {% if case != 'keep' %}
+        _s = _s.str.{{ case }}()
+    {% endif %}
+    {% if empty_to_missing %}
+        _s = _s.mask(_s == "")
+    {% endif %}
+        {{ out }}[_c] = _s
+  r: |-
+    {{ out }} <- {{ inp }}
+    {% if columns %}.cols <- {{ columns | r }}
+    {% else %}.cols <- names({{ inp }})[!vapply({{ inp }}, function(v) is.numeric(v) || inherits(v, c("Date", "POSIXt")), logical(1))]
+    {% endif %}
+    for (.c in .cols) {
+      .s <- as.character({{ out }}[[.c]])
+    {% if trim %}
+      .s <- trimws(.s)
+    {% endif %}
+    {% if collapse %}
+      .s <- gsub("\\s+", " ", .s)
+    {% endif %}
+    {% if case == 'lower' %}
+      .s <- tolower(.s)
+    {% elif case == 'upper' %}
+      .s <- toupper(.s)
+    {% elif case == 'title' %}
+      .s <- gsub("(^|\\s)(\\w)", "\\1\\U\\2", tolower(.s), perl = TRUE)
+    {% endif %}
+    {% if empty_to_missing %}
+      .s[.s == ""] <- NA
+    {% endif %}
+      {{ out }}[[.c]] <- .s
+    }
 citations: []

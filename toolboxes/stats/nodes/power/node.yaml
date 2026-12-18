@@ -52,8 +52,40 @@ interpretation_template:
     {{ test_name }}: effect size {{ symbol }} = {{ effect | num(3) }}, α = {{ alpha | num }}, power = {{ power | num(3) }},
     n = {{ n_exact | num(2) }} ({{ unit }}).
 code_template:
-  r: power.t.test(delta = {{ effect }}, sd = 1, power = {{ power }}, sig.level = {{ alpha }}, strict = TRUE)
-  python: statsmodels.stats.power.TTestIndPower().solve_power(effect_size={{ effect }}, power={{ power }}, alpha={{ alpha }})
+  python: |-
+    from statsmodels.stats import power as smp
+    {% set unknown = {'n': 'None', 'power': 'None', 'effect': 'None'} %}
+    {% if test in ['t_two', 't_paired', 't_one', 'anova', 'chi_square'] %}
+    {% if test == 't_two' %}_a = smp.TTestIndPower(); _kw = {}
+    {% elif test in ['t_paired', 't_one'] %}_a = smp.TTestPower(); _kw = {}
+    {% elif test == 'anova' %}_a = smp.FTestAnovaPower(); _kw = {"k_groups": {{ groups }}}
+    {% else %}_a = smp.GofChisquarePower(); _kw = {"n_bins": {{ df + 1 }}}
+    {% endif %}
+    {% set nobs = 'nobs1' if test == 't_two' else 'nobs' %}
+    {{ out }} = _a.solve_power(effect_size={{ 'None' if solve_for == 'effect' else effect }}, {{ nobs }}={{ 'None' if solve_for == 'n' else n }}, alpha={{ alpha }}, power={{ 'None' if solve_for == 'power' else power }}, **_kw)
+    print("{{ solve_for }} = %.4f" % {{ out }})
+    {% else %}
+    # correlation: Fisher z approximation
+    _z = stats.norm.ppf
+    {% if solve_for == 'n' %}{{ out }} = ((_z(1 - {{ alpha }} / 2) + _z({{ power }})) / np.arctanh({{ effect }})) ** 2 + 3
+    {% elif solve_for == 'power' %}{{ out }} = stats.norm.cdf(np.arctanh({{ effect }}) * np.sqrt({{ n }} - 3) - _z(1 - {{ alpha }} / 2))
+    {% else %}{{ out }} = np.tanh((_z(1 - {{ alpha }} / 2) + _z({{ power }})) / np.sqrt({{ n }} - 3))
+    {% endif %}
+    print("{{ solve_for }} = %.4f" % {{ out }})
+    {% endif %}
+  r: |-
+    {% set arg = {'n': 'n = NULL', 'power': 'power = NULL', 'effect': 'NULL'} %}
+    {% if test in ['t_two', 't_paired', 't_one'] %}
+    {{ out }} <- power.t.test({% if solve_for != 'n' %}n = {{ n }}, {% endif %}{% if solve_for != 'effect' %}delta = {{ effect }}, {% endif %}sd = 1, sig.level = {{ alpha }},
+      {% if solve_for != 'power' %}power = {{ power }}, {% endif %}type = {{ {'t_two': 'two.sample', 't_paired': 'paired', 't_one': 'one.sample'}[test] | r }})
+    {% elif test == 'anova' %}
+    {{ out }} <- pwr::pwr.anova.test(k = {{ groups }}{% if solve_for != 'n' %}, n = {{ n }} / {{ groups }}{% endif %}{% if solve_for != 'effect' %}, f = {{ effect }}{% endif %}, sig.level = {{ alpha }}{% if solve_for != 'power' %}, power = {{ power }}{% endif %})
+    {% elif test == 'correlation' %}
+    {{ out }} <- pwr::pwr.r.test({% if solve_for != 'n' %}n = {{ n }}, {% endif %}{% if solve_for != 'effect' %}r = {{ effect }}, {% endif %}sig.level = {{ alpha }}{% if solve_for != 'power' %}, power = {{ power }}{% endif %})
+    {% else %}
+    {{ out }} <- pwr::pwr.chisq.test(df = {{ df }}{% if solve_for != 'n' %}, N = {{ n }}{% endif %}{% if solve_for != 'effect' %}, w = {{ effect }}{% endif %}, sig.level = {{ alpha }}{% if solve_for != 'power' %}, power = {{ power }}{% endif %})
+    {% endif %}
+    print({{ out }})
 citations:
   - "Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Erlbaum."
   - "Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3. Behavior Research Methods, 39(2), 175–191."

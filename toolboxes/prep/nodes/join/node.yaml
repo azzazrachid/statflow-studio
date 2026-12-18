@@ -33,6 +33,9 @@ help:
   glossary: [join, key]
 interpretation_template: "{{ rows }} rows after joining; {{ matched }} of {{ left_rows }} main rows found a match."
 code_template:
-  python: left.merge(right, on={{ on | tojson }}, how="{{ how }}")
-  r: merge(left, right, by = ..., all.x = TRUE)
+  python: |-
+    {{ out }} = {{ inputs.left }}.merge({{ inputs.right }}, left_on={{ on | py }}, right_on={{ (right_on or on) | py }}, how={{ how | py }})
+  r: |-
+    {{ out }} <- merge({{ inputs.left }}, {{ inputs.right }}, by.x = {{ on | r }}, by.y = {{ (right_on or on) | r }},
+      all.x = {{ (how in ['left', 'outer']) | r }}, all.y = {{ (how in ['right', 'outer']) | r }}, sort = FALSE)
 citations: []

@@ -26,7 +26,11 @@ help:
   glossary: [value_label, variable_label, measurement_level]
 interpretation_template: "Read {{ rows }} rows and {{ cols }} variables ({{ n_labels }} with value labels)."
 code_template:
-  r: haven::read_sav("{{ path }}")
-  python: pyreadstat.read_sav("{{ path }}", apply_value_formats={{ apply_labels }})
+  python: |-
+    import pyreadstat
+    {{ out }}, _meta = pyreadstat.read_sav({{ path | py }}, apply_value_formats={{ apply_labels | py }})
+  r: |-
+    {{ out }} <- haven::read_sav({{ path | r }})
+    {{ out }} <- as.data.frame({% if apply_labels %}haven::as_factor({{ out }}){% else %}haven::zap_labels({{ out }}){% endif %})
 citations:
   - "Fajardo, O. (2018–). pyreadstat: Python package to read and write SAS, SPSS and Stata files. https://github.com/Roche/pyreadstat"

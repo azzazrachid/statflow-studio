@@ -49,8 +49,21 @@ interpretation_template:
     {% if pair %}{{ symbol }}({{ df | df }}) = {{ r | apa }}, p {{ p | p }}{% if ci_low is not none %}, {{ ci(ci_low, ci_high, 2, confidence) }}{% endif %}.{% else %}{{ method_name }}
     correlations, pairwise deletion; p-values are not adjusted for multiple comparisons.{% endif %}
 code_template:
-  r: cor.test({{ inp }}${{ columns[0] }}, {{ inp }}${{ columns[1] }}, method = "{{ method }}")
-  python: scipy.stats.pearsonr(x, y)
+  python: |-
+    _cols = {{ columns | py }}
+    for _i, _x in enumerate(_cols):
+        for _y in _cols[_i + 1:]:
+            _d = {{ inp }}[[_x, _y]].apply(pd.to_numeric, errors="coerce").dropna()
+            {{ out }} = stats.{{ {'pearson': 'pearsonr', 'spearman': 'spearmanr', 'kendall': 'kendalltau'}[method] }}(_d[_x], _d[_y])
+            print("%s ~ %s: {{ {'pearson': 'r', 'spearman': 'rho', 'kendall': 'tau'}[method] }} = %.4f, p = %.4g, n = %d" % (_x, _y, {{ out }}.statistic, {{ out }}.pvalue, len(_d)))
+    {{ out }}_p = {{ out }}.pvalue
+  r: |-
+    .cols <- {{ columns | r }}
+    for (.i in seq_along(.cols)) for (.j in seq_along(.cols)) if (.i < .j) {
+      {{ out }} <- cor.test({{ inp }}[[.cols[.i]]], {{ inp }}[[.cols[.j]]], method = {{ method | r }}{% if method == 'pearson' %}, conf.level = {{ confidence }}{% endif %})
+      cat(.cols[.i], "~", .cols[.j], ":\n"); print({{ out }})
+    }
+    {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Pearson, K. (1896). Mathematical contributions to the theory of evolution III. Philosophical Transactions A, 187, 253–318."
   - "Spearman, C. (1904). The proof and measurement of association between two things. American Journal of Psychology, 15(1), 72–101."

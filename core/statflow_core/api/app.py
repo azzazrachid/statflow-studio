@@ -148,9 +148,11 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
             raise HTTPException(status_code=400, detail=f"Cannot save: {exc.strerror or exc}") from exc
         return {"path": str(path)}
 
+    from statflow_core.api.export import router as export_router
     from statflow_core.api.guidance import router as guidance_router
 
     app.include_router(guidance_router)
+    app.include_router(export_router)
 
     @app.post("/api/project/load")
     def project_load(req: LoadRequest) -> dict[str, Any]:

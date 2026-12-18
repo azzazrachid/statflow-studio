@@ -58,8 +58,37 @@ interpretation_template:
     KMO = {{ kmo | num }}; Bartlett's test χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}.
     Parallel analysis ({{ iterations }} random data sets, 95th percentile) suggested {{ suggested }} factor{{ 's' if suggested != 1 }}.
 code_template:
-  r: "psych::fa({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})], nfactors = {{ n_factors or 'NF' }}, fm = '{{ method }}', rotate = '{{ rotation }}')"
-  python: "# minimum-residual EFA; see StatFlow's statflow_core.stats.psychometrics"
+  python: |-
+    # Needs the factor_analyzer package (pip install factor_analyzer).
+    from factor_analyzer import FactorAnalyzer, calculate_bartlett_sphericity, calculate_kmo
+    _x = {{ inp }}[{{ items | py }}].apply(pd.to_numeric, errors="coerce").dropna()
+    print("KMO = %.3f" % calculate_kmo(_x)[1])
+    print("Bartlett: chi2 = %.2f, p = %.4g" % calculate_bartlett_sphericity(_x))
+    {% if n_factors %}
+    _m = {{ n_factors }}
+    {% else %}
+    # parallel analysis: keep factors whose eigenvalue beats the 95th percentile of random data
+    _obs = np.sort(np.linalg.eigvalsh(np.corrcoef(_x.T)))[::-1]
+    _rng = np.random.default_rng({{ seed }})
+    _sim = np.array([np.sort(np.linalg.eigvalsh(np.corrcoef(_rng.standard_normal(_x.shape).T)))[::-1] for _ in range(100)])
+    _below = _obs <= np.percentile(_sim, 95, axis=0)
+    _m = max(1, int(np.argmax(_below)) if _below.any() else len(_obs))
+    {% endif %}
+    {{ out }} = FactorAnalyzer(n_factors=_m, rotation={{ (none if rotation == 'none' else rotation) | py }}, method="minres")
+    {{ out }}.fit(_x)
+    print(pd.DataFrame({{ out }}.loadings_, index=_x.columns, columns=["F%d" % (i + 1) for i in range(_m)]).round(2))
+  r: |-
+    .x <- na.omit({{ inp }}[{{ items | r }}])
+    print(psych::KMO(.x))
+    print(psych::cortest.bartlett(cor(.x), n = nrow(.x)))
+    {% if n_factors %}
+    .m <- {{ n_factors }}
+    {% else %}
+    set.seed({{ seed }})
+    .m <- max(1, psych::fa.parallel(.x, fa = "fa", plot = FALSE)$nfact)
+    {% endif %}
+    {{ out }} <- psych::fa(.x, nfactors = .m, fm = {{ method | r }}, rotate = {{ rotation | r }})
+    print({{ out }}$loadings, cutoff = {{ cutoff }})
 citations:
   - "Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. Psychometrika, 30(2), 179–185."
   - "Kaiser, H. F. (1974). An index of factorial simplicity. Psychometrika, 39(1), 31–36."

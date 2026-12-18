@@ -24,6 +24,8 @@ help:
   glossary: []
 interpretation_template: "Sorted by {{ by }}."
 code_template:
-  python: df.sort_values({{ by | tojson }}, ascending={{ not descending }})
-  r: "{{ inp }}[order({{ inp }}$x), ]"
+  python: |-
+    {{ out }} = {{ inp }}.sort_values({{ by | py }}, ascending={{ (not descending) | py }}, kind="stable").reset_index(drop=True)
+  r: |-
+    {{ out }} <- {{ inp }}[order({% for b in by %}{{ inp }}[[{{ b | r }}]], {% endfor %}decreasing = {{ descending | r }}), , drop = FALSE]
 citations: []

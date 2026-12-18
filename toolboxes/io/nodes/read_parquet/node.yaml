@@ -23,6 +23,8 @@ help:
   glossary: [variable]
 interpretation_template: "Read {{ rows }} rows and {{ cols }} columns."
 code_template:
-  r: arrow::read_parquet("{{ path }}")
-  python: pd.read_parquet("{{ path }}")
+  python: |-
+    {{ out }} = pd.read_parquet({{ path | py }}{% if column_list %}, columns={{ column_list | py }}{% endif %})
+  r: |-
+    {{ out }} <- as.data.frame(arrow::read_parquet({{ path | r }}{% if column_list %}, col_select = {{ column_list | r }}{% endif %}))
 citations: []

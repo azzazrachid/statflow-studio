@@ -87,6 +87,11 @@ class NodeManifest:
         fn: RunFn = self._module.run
         return fn
 
+    def module(self) -> Any:
+        """The loaded implementation module (for helpers such as the code exporter's hooks)."""
+        self.run_function()
+        return self._module
+
     def resolve_params(self, params: dict[str, Any] | None) -> dict[str, Any]:
         """Fill defaults, coerce simple types and validate. Unknown parameters are rejected."""
         params = dict(params or {})

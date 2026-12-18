@@ -36,6 +36,16 @@ help:
 interpretation_template: >-
   Created {{ name }} = {{ method_name }} of {{ k }} items (mean {{ mean | num }}, SD {{ sd | num }}){% if missing %}; {{ missing }} respondent(s) answered too few items and have no score{% endif %}.
 code_template:
-  r: "{{ inp }}${{ name }} <- rowMeans({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})], na.rm = TRUE)"
-  python: "df['{{ name }}'] = df[{{ items }}].mean(axis=1)"
+  python: |-
+    _items = {{ inp }}[{{ items | py }}].apply(pd.to_numeric, errors="coerce")
+    _score = _items.mean(axis=1){% if method == 'sum' %} * {{ items | length }}{% endif %}
+
+    {{ out }} = {{ inp }}.copy()
+    {{ out }}[{{ name | py }}] = _score.where(_items.notna().sum(axis=1) >= {{ need }})  # at least {{ need }} of {{ items | length }} items answered
+    print({{ out }}[{{ name | py }}].describe())
+  r: |-
+    .items <- {{ inp }}[{{ items | r }}]
+    {{ out }} <- {{ inp }}
+    {{ out }}[[{{ name | r }}]] <- ifelse(rowSums(!is.na(.items)) >= {{ need }}, rowMeans(.items, na.rm = TRUE){% if method == 'sum' %} * {{ items | length }}{% endif %}, NA)
+    print(summary({{ out }}[[{{ name | r }}]]))
 citations: []

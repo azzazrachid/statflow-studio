@@ -51,8 +51,27 @@ interpretation_template:
     (Yates correction){% endif %}.{% if fisher_p is not none %} Fisher's exact test: p {{ fisher_p | p }}, odds ratio
     = {{ odds_ratio | num }}.{% endif %}
 code_template:
-  r: chisq.test(table({{ inp }}${{ row }}, {{ inp }}${{ column }}), correct = {{ 'TRUE' if correction else 'FALSE' }})
-  python: scipy.stats.chi2_contingency(pd.crosstab(df[row], df[column]), correction={{ correction }})
+  python: |-
+    _tab = pd.crosstab({{ inp }}[{{ row | py }}], {{ inp }}[{{ column | py }}]{% if weight %}, values={{ inp }}[{{ weight | py }}], aggfunc="sum"{% endif %}).fillna(0)
+    print(_tab)
+    {{ out }} = stats.chi2_contingency(_tab, correction={{ correction | py }})
+    _v = np.sqrt({{ out }}.statistic / (_tab.values.sum() * (min(_tab.shape) - 1)))
+    print("Chi-square(%d) = %.4f, p = %.4g, Cramer's V = %.3f" % ({{ out }}.dof, {{ out }}.statistic, {{ out }}.pvalue, _v))
+    {{ out }}_p = {{ out }}.pvalue
+    {% if exact != 'never' %}
+    if _tab.shape == (2, 2){% if exact == 'auto' %} and ({{ out }}.expected_freq < 5).any(){% endif %}:
+        print("Fisher's exact test: p = %.4g" % stats.fisher_exact(_tab.values).pvalue)
+    {% endif %}
+  r: |-
+    .tab <- xtabs({% if weight %}{{ weight | bt }} {% endif %}~ {{ row | bt }} + {{ column | bt }}, data = {{ inp }})
+    print(.tab)
+    {{ out }} <- chisq.test(.tab, correct = {{ correction | r }})
+    print({{ out }})
+    cat("Cramer's V =", sqrt(unname({{ out }}$statistic) / (sum(.tab) * (min(dim(.tab)) - 1))), "\n")
+    {{ out }}_p <- {{ out }}$p.value
+    {% if exact != 'never' %}
+    if (all(dim(.tab) == 2){% if exact == 'auto' %} && any({{ out }}$expected < 5){% endif %}) print(fisher.test(.tab))
+    {% endif %}
 citations:
   - "Pearson, K. (1900). On the criterion that a given system of deviations from the probable… Philosophical Magazine, 50(302), 157–175."
   - "Cramér, H. (1946). Mathematical methods of statistics. Princeton University Press."

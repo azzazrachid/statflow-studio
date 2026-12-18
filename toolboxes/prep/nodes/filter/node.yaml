@@ -26,6 +26,14 @@ help:
   glossary: [filter, condition]
 interpretation_template: "Kept {{ kept }} of {{ total }} rows ({{ removed }} removed)."
 code_template:
-  r: subset({{ inp }}, {{ condition }})
-  python: df.query("{{ condition }}")
+  python: |-
+    _mask = pd.Series({{ condition | pyexpr(inp) }}, index={{ inp }}.index).fillna(False).astype(bool)
+    {{ out }} = {{ inp }}[{% if invert %}~_mask{% else %}_mask{% endif %}].reset_index(drop=True)
+    print("%d of %d rows kept" % (len({{ out }}), len({{ inp }})))
+  r: |-
+    .mask <- {{ condition | rexpr(inp) }}
+    .mask[is.na(.mask)] <- FALSE
+    {{ out }} <- {{ inp }}[{% if invert %}!.mask{% else %}.mask{% endif %}, , drop = FALSE]
+    rownames({{ out }}) <- NULL
+    cat(nrow({{ out }}), "of", nrow({{ inp }}), "rows kept\n")
 citations: []
