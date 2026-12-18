@@ -1,0 +1,51 @@
+id: explore.describe
+name: Describe
+category: explore
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: sigma
+i18n: nodes.explore.describe
+inputs:
+  - id: table
+    type: table
+    label: Data
+outputs:
+  - id: table
+    type: table
+    label: Summary
+  - id: text
+    type: text
+    label: Summary in words
+parameters:
+  - id: columns
+    type: columns
+    label: Variables
+    description: Numeric variables to describe. Leave empty to describe every numeric variable.
+    default: []
+    column_kind: numeric
+    from_input: table
+    level: beginner
+help:
+  summary: Summarise numeric variables — count, mean, standard deviation, quartiles, shape.
+  plain: >-
+    Before testing anything, look at your numbers. The mean is the average, the standard deviation says
+    how spread out the values are, and the median is the middle value. Skewness tells whether the values
+    lean to one side; kurtosis whether there are many extreme values.
+  when_to_use: Always, as the first look at numeric variables.
+  when_not_to_use: For categories (e.g. gender, track) use Frequencies (Phase 1).
+  example: Describe study_hours and final_grade in students.csv.
+  glossary: [mean, standard_deviation, median, quartile, skewness, kurtosis, missing_value]
+  teach_me: describe_distribution
+interpretation_template: >-
+  {% for r in rows %}{{ r.variable }}: mean {{ r.mean | fmt }} (SD {{ r.sd | fmt }}), median
+  {{ r.median | fmt }}, n = {{ r.n }}{% if r.missing %}, {{ r.missing }} missing{% endif %}.
+  {% endfor %}
+code_template:
+  python: |
+    {{ out }} = {{ inp }}[{{ columns | tojson }}].describe()
+  r: |
+    summary({{ inp }}[, {{ columns | tojson }}])
+citations:
+  - "Joanes, D. N., & Gill, C. A. (1998). Comparing measures of sample skewness and kurtosis. The Statistician, 47(1), 183–189."
+  - "Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361–365."

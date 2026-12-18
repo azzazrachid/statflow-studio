@@ -1,0 +1,60 @@
+id: io.read_csv
+name: Read CSV
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: file-text
+i18n: nodes.io.read_csv
+inputs: []
+outputs:
+  - id: table
+    type: table
+    label: Data
+parameters:
+  - id: path
+    type: file
+    label: File
+    description: CSV or text file to read. Use "sample://students.csv" for the bundled sample.
+    required: true
+    level: beginner
+    file_types: [csv, txt, tsv]
+  - id: delimiter
+    type: enum
+    label: Separator
+    description: Character between columns. "auto" detects comma, semicolon, tab or pipe.
+    default: auto
+    options: [auto, ",", ";", "\t", "|"]
+    level: expert
+  - id: decimal
+    type: enum
+    label: Decimal mark
+    description: Use "," for files from French/Arabic Excel settings (e.g. 12,5).
+    default: "."
+    options: [".", ","]
+    level: expert
+  - id: encoding
+    type: enum
+    label: Text encoding
+    description: "auto tries UTF-8 first, then Windows-1252 (French) and Windows-1256 (Arabic)."
+    default: auto
+    options: [auto, utf-8, cp1252, cp1256, latin-1]
+    level: expert
+help:
+  summary: Read a CSV (comma-separated values) file into a data table.
+  plain: >-
+    A CSV file is a spreadsheet saved as plain text: one row per line, columns separated by a comma or
+    semicolon. This node opens the file, detects the separator and guesses the type of each column.
+  when_to_use: Your data was exported from Excel, Google Sheets, a survey tool or a database as .csv.
+  when_not_to_use: The file is an Excel workbook (.xlsx) or SPSS file (.sav) — use the matching reader (Phase 1).
+  example: Read sample://students.csv to explore 300 synthetic students.
+  glossary: [csv, variable, observation]
+interpretation_template: >-
+  The file contains {{ n_rows }} rows (observations) and {{ n_cols }} columns (variables).
+code_template:
+  python: |
+    import pandas as pd
+    {{ out }} = pd.read_csv({{ path | tojson }}, sep={{ sep | tojson }}, decimal={{ decimal | tojson }})
+  r: |
+    {{ out }} <- read.csv({{ path | tojson }}, sep = {{ sep | tojson }}, dec = {{ decimal | tojson }})
+citations: []

@@ -1,0 +1,59 @@
+id: viz.histogram
+name: Histogram
+category: viz
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: bar-chart
+i18n: nodes.viz.histogram
+inputs:
+  - id: table
+    type: table
+    label: Data
+outputs:
+  - id: chart
+    type: chart
+    label: Chart
+  - id: bins
+    type: table
+    label: Bin counts
+parameters:
+  - id: column
+    type: column
+    label: Variable
+    description: Numeric variable to plot. Leave empty to use the first numeric variable.
+    default: ""
+    column_kind: numeric
+    from_input: table
+    level: beginner
+  - id: bins
+    type: integer
+    label: Number of bars
+    description: 0 chooses automatically (the larger of the Sturges and Freedman–Diaconis rules).
+    default: 0
+    minimum: 0
+    maximum: 200
+    level: expert
+help:
+  summary: Show how the values of one numeric variable are distributed.
+  plain: >-
+    Values are grouped into intervals (bins) and each bar shows how many observations fall in an interval.
+    Look for the centre, the spread, whether the shape is symmetric, and isolated bars (possible outliers).
+  when_to_use: To look at the shape of a numeric variable before choosing a test.
+  when_not_to_use: For categories use a bar chart (Phase 1).
+  example: Histogram of study_hours in students.csv reveals three extreme values above 50 hours.
+  glossary: [histogram, distribution, bin, outlier]
+  teach_me: read_histogram
+interpretation_template: >-
+  {{ column }}: {{ n }} values in {{ n_bins }} intervals from {{ lo | fmt }} to {{ hi | fmt }}; the tallest
+  bar ({{ peak_count }} values) covers {{ peak_lo | fmt }} to {{ peak_hi | fmt }}.{% if missing %}
+  {{ missing }} missing values are not shown.{% endif %}
+code_template:
+  python: |
+    import matplotlib.pyplot as plt
+    {{ inp }}[{{ column | tojson }}].dropna().plot.hist(bins={{ bins_arg }})
+  r: |
+    hist({{ inp }}[[{{ column | tojson }}]], breaks = {{ bins_arg }})
+citations:
+  - "Freedman, D., & Diaconis, P. (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie, 57(4), 453–476."
+  - "Sturges, H. A. (1926). The choice of a class interval. Journal of the American Statistical Association, 21(153), 65–66."
