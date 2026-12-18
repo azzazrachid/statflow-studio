@@ -1,0 +1,18 @@
+# Reference values from R 4.x: summary(mtcars$mpg); sd(mtcars$mpg)
+# Dataset: Henderson & Velleman (1981), bundled with R (datasets::mtcars), column mpg only.
+id: describe_mtcars_mpg
+node: explore.describe
+dataset: datasets/mtcars_mpg.csv
+parameters: {columns: [mpg]}
+source: "R: summary(mtcars$mpg); sd(mtcars$mpg)  (quantile type 7)"
+tolerance: {relative: 1.0e-6}
+expected:
+  n: 32
+  missing: 0
+  mean: 20.090625
+  sd: 6.026948
+  min: 10.4
+  q1: 15.425
+  median: 19.2
+  q3: 22.8
+  max: 33.9
