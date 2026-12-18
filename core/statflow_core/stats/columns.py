@@ -59,13 +59,23 @@ def level_order(s: pd.Series) -> list[Any]:
         return sorted(values, key=str)
 
 
-def complete(df: pd.DataFrame, columns: list[str], ctx: NodeContext | None = None) -> pd.DataFrame:
-    """Rows with no missing value in ``columns`` (listwise deletion), with a warning if rows were dropped."""
+def complete(
+    df: pd.DataFrame,
+    columns: list[str],
+    ctx: NodeContext | None = None,
+    names: list[str] | None = None,
+) -> pd.DataFrame:
+    """Rows with no missing value in ``columns`` (listwise deletion), with a warning if rows were dropped.
+
+    ``names`` are the user's column names when ``df`` uses internal ones (``y``, ``g``…), so the warning
+    always speaks about the user's variables.
+    """
     sub = df[columns]
     keep = sub.notna().all(axis=1)
     dropped = int((~keep).sum())
     if dropped and ctx is not None:
-        ctx.warn(f"{dropped} row(s) with missing values in {', '.join(columns)} were left out.")
+        shown = list(dict.fromkeys(names or columns))
+        ctx.warn(f"{dropped} row(s) with missing values in {', '.join(shown)} were left out.")
     return df.loc[keep]
 
 
@@ -74,7 +84,7 @@ def split_groups(
 ) -> dict[str, np.ndarray]:
     y = numeric(df, outcome, "outcome")
     data = pd.DataFrame({"y": y, "g": df[group]})
-    data = complete(data, ["y", "g"], ctx)
+    data = complete(data, ["y", "g"], ctx, [outcome, group])
     out: dict[str, np.ndarray] = {}
     for level in level_order(data["g"]):
         out[str(level)] = data.loc[data["g"] == level, "y"].to_numpy(dtype=float)
@@ -136,13 +146,13 @@ def paired_samples(
         a = require(df, params.get("first"), "first measurement")
         b = require(df, params.get("second"), "second measurement")
         data = pd.DataFrame({"a": numeric(df, a, "measurement"), "b": numeric(df, b, "measurement")})
-        data = complete(data, ["a", "b"], ctx)
+        data = complete(data, ["a", "b"], ctx, [a, b])
         return a, data["a"].to_numpy(float), b, data["b"].to_numpy(float)
     outcome = require(df, params.get("outcome"), "outcome")
     group = require(df, params.get("group"), "condition (time) variable")
     subject = require(df, params.get("subject"), "subject (ID) variable")
     data = pd.DataFrame({"y": numeric(df, outcome, "outcome"), "g": df[group], "s": df[subject]})
-    data = complete(data, ["y", "g", "s"], ctx)
+    data = complete(data, ["y", "g", "s"], ctx, [outcome, group, subject])
     levels = [str(v) for v in level_order(data["g"])]
     data["g"] = data["g"].astype(str)
     first, second = params.get("level_first") or "", params.get("level_second") or ""

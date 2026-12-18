@@ -11,12 +11,12 @@
   "home": {
     "title": "Que voulez-vous faire ?",
     "open": "Ouvrir mes données",
-    "openHint": "Fichier CSV d'Excel, Sheets ou d'un outil d'enquête",
+    "openHint": "CSV, Excel, SPSS, Stata, Parquet ou SQLite",
     "sample": "Essayer avec des données d'exemple",
     "sampleHint": "300 étudiants fictifs — prêt en un clic",
     "template": "Partir d'un modèle",
     "templateHint": "Disponible dans une prochaine version",
-    "drop": "…ou déposez un fichier CSV n'importe où sur cette fenêtre"
+    "drop": "…ou déposez un fichier de données n'importe où dans cette fenêtre"
   },
   "toolbar": {
     "new": "Nouveau",
@@ -72,7 +72,13 @@
     "whatHappened": "Ce qui s'est passé",
     "why": "Pourquoi",
     "fix": "Comment corriger",
-    "warnings": "Remarques"
+    "warnings": "Remarques",
+    "choose": "Choisir…",
+    "none": "Aucune",
+    "noColumns": "Aucune variable adaptée — exécutez d'abord l'étape des données.",
+    "widen": "Élargir le panneau",
+    "narrow": "Réduire le panneau",
+    "outputData": "Données en sortie : {{name}}"
   },
   "status": {
     "idle": "Non exécuté",
@@ -88,8 +94,9 @@
     "saved": "Projet enregistré.",
     "loaded": "Projet ouvert.",
     "dataLoaded": "Données chargées : {{name}}",
-    "notCsv": "Seuls les fichiers CSV peuvent être ouverts dans cette version.",
-    "invalidProject": "Ce fichier n'est pas un projet StatFlow."
+    "notCsv": "Ce type de fichier ne peut pas être ouvert. Formats pris en charge : CSV, Excel, SPSS, Stata, Parquet, SQLite.",
+    "invalidProject": "Ce fichier n'est pas un projet StatFlow.",
+    "fixAdded": "Correction ajoutée après la source de données — toutes les étapes reliées l'utilisent."
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -105,21 +112,207 @@
   "nodes": {
     "io": {
       "read_csv": {
-        "name": "Lire CSV",
-        "summary": "Lire un fichier CSV (valeurs séparées) dans un tableau de données."
+        "name": "Lire un CSV",
+        "summary": "Lire un fichier CSV (valeurs séparées par des virgules) dans un tableau de données."
+      },
+      "read_excel": {
+        "name": "Lire Excel",
+        "summary": "Lire une feuille d'un classeur Excel (.xlsx) dans un tableau de données."
+      },
+      "read_spss": {
+        "name": "Lire SPSS",
+        "summary": "Lire un fichier SPSS (.sav) avec ses étiquettes de variables, de valeurs et ses niveaux de mesure."
+      },
+      "read_stata": {
+        "name": "Lire Stata",
+        "summary": "Lire un fichier Stata (.dta) avec ses étiquettes de variables et de valeurs."
+      },
+      "read_parquet": {
+        "name": "Lire Parquet",
+        "summary": "Lire un fichier Parquet — un format rapide et compact pour les grands jeux de données."
+      },
+      "read_sqlite": {
+        "name": "Lire SQLite",
+        "summary": "Lire une table (ou le résultat d'une requête SQL) d'une base de données SQLite."
       }
     },
     "explore": {
       "describe": {
         "name": "Décrire",
         "summary": "Résumer les variables numériques — effectif, moyenne, écart-type, quartiles, forme."
+      },
+      "frequencies": {
+        "name": "Fréquences",
+        "summary": "Combien de cas dans chaque catégorie ? Effectifs et pourcentages des variables catégorielles."
+      },
+      "crosstab": {
+        "name": "Tableau croisé",
+        "summary": "Compter les combinaisons de deux variables catégorielles, avec pourcentages en ligne ou en colonne."
+      },
+      "data_dictionary": {
+        "name": "Dictionnaire des données",
+        "summary": "Une ligne par variable — étiquette, type, niveau de mesure, valeurs manquantes et exemples."
+      },
+      "data_quality": {
+        "name": "Contrôle qualité des données",
+        "summary": "Un score de qualité de 0 à 100, la liste des problèmes et des corrections en un clic (chaque correction est un nœud visible)."
+      }
+    },
+    "prep": {
+      "filter": {
+        "name": "Filtrer les lignes",
+        "summary": "Garder seulement les lignes qui remplissent une condition, p. ex. les adultes ou une filière."
+      },
+      "select_columns": {
+        "name": "Sélectionner et renommer",
+        "summary": "Garder, retirer, réordonner ou renommer des colonnes."
+      },
+      "recode": {
+        "name": "Recoder des valeurs",
+        "summary": "Remplacer des valeurs — regrouper des catégories, créer des classes, inverser des items."
+      },
+      "compute": {
+        "name": "Calculer une variable",
+        "summary": "Créer une variable à partir d'une formule, p. ex. un score total, un rapport ou un logarithme."
+      },
+      "join": {
+        "name": "Joindre deux tableaux",
+        "summary": "Ajouter les colonnes d'un autre tableau en faisant correspondre une clé."
+      },
+      "pivot_wider": {
+        "name": "Pivoter (long vers large)",
+        "summary": "Transformer les valeurs d'une colonne en nouvelles colonnes — p. ex. une colonne par temps de mesure."
+      },
+      "pivot_longer": {
+        "name": "Restructurer (large vers long)",
+        "summary": "Empiler plusieurs colonnes en deux — l'une indique la colonne, l'autre la valeur."
+      },
+      "missing_values": {
+        "name": "Valeurs manquantes",
+        "summary": "Déclarer des codes comme -99 manquants, puis supprimer, remplacer ou signaler les valeurs manquantes."
+      },
+      "outliers": {
+        "name": "Valeurs extrêmes",
+        "summary": "Repérer les valeurs éloignées des autres, puis les signaler, les retirer ou les borner."
+      },
+      "dates": {
+        "name": "Dates",
+        "summary": "Lire du texte comme des dates et ajouter l'année, le mois, le jour de la semaine ou un nombre de jours."
+      },
+      "remove_duplicates": {
+        "name": "Supprimer les doublons",
+        "summary": "Retirer les lignes présentes plusieurs fois (p. ex. un questionnaire envoyé deux fois)."
+      },
+      "convert_types": {
+        "name": "Convertir les types",
+        "summary": "Changer la façon dont une variable est traitée — nombre, texte, catégorie, date ou oui/non."
+      },
+      "clean_text": {
+        "name": "Nettoyer le texte",
+        "summary": "Harmoniser le texte pour que « Homme », « homme  » et « HOMME » forment une seule catégorie."
+      },
+      "sort": {
+        "name": "Trier les lignes",
+        "summary": "Ordonner les lignes selon une ou plusieurs variables."
+      }
+    },
+    "stats": {
+      "t_test_independent": {
+        "name": "Comparer deux groupes (test t)",
+        "summary": "Deux groupes ont-ils des moyennes différentes ? P. ex. le tutorat améliore-t-il les notes ?"
+      },
+      "t_test_paired": {
+        "name": "Avant / après (test t apparié)",
+        "summary": "Les mêmes personnes ont-elles changé entre deux mesures ?"
+      },
+      "t_test_one_sample": {
+        "name": "Comparer à une valeur (test t)",
+        "summary": "La moyenne diffère-t-elle d'une valeur donnée ? P. ex. du point milieu 3 d'une échelle."
+      },
+      "anova_oneway": {
+        "name": "Comparer plusieurs groupes (ANOVA)",
+        "summary": "Trois groupes ou plus ont-ils des moyennes différentes, et lesquels diffèrent ?"
+      },
+      "kruskal_wallis": {
+        "name": "Comparer plusieurs groupes (Kruskal–Wallis)",
+        "summary": "Plusieurs groupes diffèrent-ils, sans supposer la normalité ? La version sur les rangs de l'ANOVA."
+      },
+      "mann_whitney": {
+        "name": "Comparer deux groupes (Mann–Whitney)",
+        "summary": "Deux groupes diffèrent-ils, sans supposer la normalité ? Adapté aux données asymétriques et ordinales."
+      },
+      "wilcoxon": {
+        "name": "Avant / après (Wilcoxon)",
+        "summary": "Les mêmes personnes ont-elles changé, sans supposer des différences normales ?"
+      },
+      "chi_square": {
+        "name": "Deux catégories liées ? (khi-deux)",
+        "summary": "Existe-t-il une relation entre deux variables catégorielles ?"
+      },
+      "correlation": {
+        "name": "Corrélation",
+        "summary": "Deux variables numériques évoluent-elles ensemble, et avec quelle force ?"
+      },
+      "linear_regression": {
+        "name": "Régression linéaire",
+        "summary": "Comment un résultat varie-t-il selon un ou plusieurs prédicteurs ?"
+      },
+      "logistic_regression": {
+        "name": "Régression logistique (oui/non)",
+        "summary": "Qu'est-ce qui rend un résultat oui/non plus probable ?"
+      },
+      "power": {
+        "name": "Taille d'échantillon et puissance",
+        "summary": "Combien de participants me faut-il ? Planifier une étude avant la collecte."
       }
     },
     "viz": {
       "histogram": {
         "name": "Histogramme",
-        "summary": "Montrer comment se répartissent les valeurs d'une variable numérique."
+        "summary": "Montrer la distribution des valeurs d'une variable numérique."
+      },
+      "bar_chart": {
+        "name": "Diagramme en barres",
+        "summary": "Comparer des effectifs, des pourcentages ou des moyennes entre catégories."
+      },
+      "box_plot": {
+        "name": "Boîte à moustaches",
+        "summary": "Comparer la dispersion d'une variable entre groupes — médiane, quartiles et valeurs inhabituelles."
+      },
+      "scatter_plot": {
+        "name": "Nuage de points",
+        "summary": "Montrer la relation entre deux variables numériques — chaque point est un cas."
       }
+    }
+  },
+  "report": {
+    "level": "Niveau d'explication",
+    "level1": "Réponse",
+    "level2": "Expliqué",
+    "level3": "Détails complets",
+    "answer": "En clair",
+    "checks": "Vérification des conditions",
+    "alternatives": "Utiliser plutôt",
+    "fixes": "Corrections proposées",
+    "technical": "Rapport au format APA",
+    "references": "Références",
+    "copyAll": "Copier pour Word",
+    "copyWord": "Copier pour Word",
+    "copied": "Copié",
+    "downloadCsv": "Télécharger en CSV",
+    "allGreen": "Toutes les vérifications sont réussies.",
+    "showDetails": "Afficher les tableaux et détails ({{n}})",
+    "status": {
+      "green": "Vérification réussie",
+      "amber": "À examiner",
+      "red": "Problème",
+      "grey": "Non vérifié"
+    },
+    "statusShort": {
+      "green": "OK",
+      "amber": "À voir",
+      "red": "Problème",
+      "grey": "—"
     }
   }
 }

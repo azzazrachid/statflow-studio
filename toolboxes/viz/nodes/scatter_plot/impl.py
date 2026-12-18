@@ -21,7 +21,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     data = pd.DataFrame({"x": numeric(df, x), "y": numeric(df, y)})
     if color:
         data["c"] = df[require(df, color, "colour variable")].astype("string")
-    data = complete(data, list(data.columns), ctx)
+    data = complete(data, list(data.columns), ctx, [x, y, *([color] if color else [])])
     shown = data
     if len(data) > MAX_POINTS:
         shown = data.sample(MAX_POINTS, random_state=2027)

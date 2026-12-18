@@ -127,3 +127,13 @@ def test_alternative_suggested_when_normality_fails():
     r = out["report"]
     if any(c.status == "red" for c in r.checks if c.id == "normality"):
         assert r.alternatives[0]["node"] == "stats.mann_whitney"
+
+
+def test_missing_value_warnings_name_the_users_columns():
+    df = pd.read_csv(STUDENTS)
+    _, ctx = run_node(
+        "stats.t_test_independent", {"table": df}, {"outcome": "final_grade", "group": "tutoring"}
+    )
+    assert any("final_grade, tutoring" in w for w in ctx.warnings), ctx.warnings
+    _, ctx = run_node("viz.box_plot", {"table": df}, {"column": "final_grade", "group": "track"})
+    assert any("final_grade, track" in w for w in ctx.warnings), ctx.warnings

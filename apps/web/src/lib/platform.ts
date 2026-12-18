@@ -19,12 +19,29 @@ export async function backendInfo(): Promise<BackendInfo> {
 }
 
 /** Native file dialog in the desktop app; returns an absolute path or null. */
-export async function pickFilePath(kind: "data" | "project"): Promise<string | null> {
+export const DATA_EXTENSIONS = [
+  "csv",
+  "txt",
+  "tsv",
+  "xlsx",
+  "xlsm",
+  "sav",
+  "zsav",
+  "por",
+  "dta",
+  "parquet",
+  "pq",
+  "sqlite",
+  "sqlite3",
+  "db",
+];
+
+export async function pickFilePath(kind: "data" | "project", extensions?: string[]): Promise<string | null> {
   if (!isTauri()) return null;
   const { open } = await import("@tauri-apps/plugin-dialog");
   const filters =
     kind === "data"
-      ? [{ name: "Data (CSV)", extensions: ["csv", "txt", "tsv"] }]
+      ? [{ name: "Data", extensions: extensions ?? DATA_EXTENSIONS }]
       : [{ name: "StatFlow project", extensions: ["sflow"] }];
   const res = await open({ multiple: false, directory: false, filters });
   return typeof res === "string" ? res : null;
@@ -51,8 +68,8 @@ export function chooseBrowserFile(accept: string): Promise<File | null> {
   });
 }
 
-export function downloadText(filename: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+export function downloadText(filename: string, text: string, mime = "application/json"): void {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;

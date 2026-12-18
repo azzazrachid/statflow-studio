@@ -98,3 +98,31 @@ describe("workflow store", () => {
     expect(st().toWorkflow()).toEqual(project.workflow);
   });
 });
+
+describe("analysis helpers in the store", () => {
+  beforeEach(() => {
+    st().newProject();
+    st().setManifests(MANIFESTS);
+  });
+
+  it("a node added after a test connects to the test's data source", () => {
+    const read = st().addNode("io.read_csv")!;
+    const test = st().addNode("stats.t_test_independent", { connectFrom: read })!;
+    const hist = st().addNode("viz.histogram", { connectFrom: test })!;
+    expect(st().edges.find((e) => e.target === hist)!.source).toBe(read);
+  });
+
+  it("a suggested fix is inserted after the data source and rewires downstream steps", () => {
+    const read = st().addNode("io.read_csv")!;
+    const desc = st().addNode("explore.describe", { connectFrom: read })!;
+    const test = st().addNode("stats.t_test_independent", { connectFrom: read })!;
+    const fix = st().insertAfterSource(test, "prep.outliers", { columns: ["math_score"] })!;
+    expect(st().nodes.find((n) => n.id === fix)!.data.params.columns).toEqual(["math_score"]);
+    expect(st().edges.find((e) => e.target === fix)!.source).toBe(read);
+    expect(st().edges.find((e) => e.target === desc)!.source).toBe(fix);
+    expect(st().edges.find((e) => e.target === test)!.source).toBe(fix);
+    st().undo();
+    expect(st().nodes.find((n) => n.id === fix)).toBeUndefined();
+    expect(st().edges.find((e) => e.target === test)!.source).toBe(read);
+  });
+});

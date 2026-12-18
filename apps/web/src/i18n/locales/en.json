@@ -11,12 +11,12 @@
   "home": {
     "title": "What would you like to do?",
     "open": "Open my data",
-    "openHint": "CSV file from Excel, Sheets or a survey tool",
+    "openHint": "CSV, Excel, SPSS, Stata, Parquet or SQLite",
     "sample": "Try with sample data",
     "sampleHint": "300 synthetic students — ready in one click",
     "template": "Start from a template",
     "templateHint": "Coming in a later version",
-    "drop": "…or drop a CSV file anywhere on this window"
+    "drop": "…or drop a data file anywhere on this window"
   },
   "toolbar": {
     "new": "New",
@@ -72,7 +72,13 @@
     "whatHappened": "What happened",
     "why": "Why",
     "fix": "How to fix it",
-    "warnings": "Notes"
+    "warnings": "Notes",
+    "choose": "Choose…",
+    "none": "None",
+    "noColumns": "No suitable variables yet — run the data step first.",
+    "widen": "Widen panel",
+    "narrow": "Narrow panel",
+    "outputData": "Output data: {{name}}"
   },
   "status": {
     "idle": "Not run",
@@ -88,8 +94,9 @@
     "saved": "Project saved.",
     "loaded": "Project opened.",
     "dataLoaded": "Data loaded: {{name}}",
-    "notCsv": "Only CSV files can be opened in this version.",
-    "invalidProject": "This file is not a StatFlow project."
+    "notCsv": "This file type cannot be opened. Supported: CSV, Excel, SPSS, Stata, Parquet, SQLite.",
+    "invalidProject": "This file is not a StatFlow project.",
+    "fixAdded": "Fix added after the data source — every connected step now uses it."
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -103,23 +110,209 @@
     "close": "Close"
   },
   "nodes": {
+    "explore": {
+      "crosstab": {
+        "name": "Cross-tabulation",
+        "summary": "Count combinations of two categorical variables, with row or column percentages."
+      },
+      "data_dictionary": {
+        "name": "Data dictionary",
+        "summary": "One line per variable — its label, type, measurement level, missing values and example values."
+      },
+      "data_quality": {
+        "name": "Data quality check",
+        "summary": "A 0–100 Data Quality Score with a list of problems and one-click fixes (each fix is a visible node)."
+      },
+      "describe": {
+        "name": "Describe",
+        "summary": "Summarise numeric variables — count, mean, standard deviation, quartiles, shape."
+      },
+      "frequencies": {
+        "name": "Frequencies",
+        "summary": "How many cases are in each category? Counts and percentages for categorical variables."
+      }
+    },
     "io": {
       "read_csv": {
         "name": "Read CSV",
         "summary": "Read a CSV (comma-separated values) file into a data table."
+      },
+      "read_excel": {
+        "name": "Read Excel",
+        "summary": "Read one sheet of an Excel workbook (.xlsx) into a data table."
+      },
+      "read_parquet": {
+        "name": "Read Parquet",
+        "summary": "Read a Parquet file — a fast, compact format used for large datasets."
+      },
+      "read_spss": {
+        "name": "Read SPSS",
+        "summary": "Read an SPSS data file (.sav) with its variable labels, value labels and measurement levels."
+      },
+      "read_sqlite": {
+        "name": "Read SQLite",
+        "summary": "Read a table (or the result of a SQL query) from a SQLite database file."
+      },
+      "read_stata": {
+        "name": "Read Stata",
+        "summary": "Read a Stata data file (.dta) with its variable and value labels."
       }
     },
-    "explore": {
-      "describe": {
-        "name": "Describe",
-        "summary": "Summarise numeric variables — count, mean, standard deviation, quartiles, shape."
+    "prep": {
+      "clean_text": {
+        "name": "Clean text",
+        "summary": "Tidy text values so that 'Male', 'male ' and 'MALE' count as one category."
+      },
+      "compute": {
+        "name": "Compute new variable",
+        "summary": "Create a new variable from a formula, e.g. a total score, a ratio or a log."
+      },
+      "convert_types": {
+        "name": "Convert types",
+        "summary": "Change how a variable is treated — as a number, text, category (nominal or ordinal), date or yes/no."
+      },
+      "dates": {
+        "name": "Dates",
+        "summary": "Read text as dates and add year, month, weekday or the number of days between two dates."
+      },
+      "filter": {
+        "name": "Filter rows",
+        "summary": "Keep only the rows that meet a condition, e.g. adults only, or one study track."
+      },
+      "join": {
+        "name": "Join two tables",
+        "summary": "Add columns from another table by matching a key, e.g. add class information to each student."
+      },
+      "missing_values": {
+        "name": "Handle missing values",
+        "summary": "Mark codes like -99 as missing, then remove, fill or flag missing values."
+      },
+      "outliers": {
+        "name": "Handle outliers",
+        "summary": "Find values far from the rest, then mark, remove or limit them."
+      },
+      "pivot_longer": {
+        "name": "Reshape (wide to long)",
+        "summary": "Stack several columns into two — one saying which column, one with the value."
+      },
+      "pivot_wider": {
+        "name": "Pivot (long to wide)",
+        "summary": "Turn the values of one column into new columns — e.g. one column per test time, or a pivot table."
+      },
+      "recode": {
+        "name": "Recode values",
+        "summary": "Change values into new ones — merge categories, make groups from numbers, reverse-score items."
+      },
+      "remove_duplicates": {
+        "name": "Remove duplicate rows",
+        "summary": "Remove rows that appear more than once (e.g. a questionnaire submitted twice)."
+      },
+      "select_columns": {
+        "name": "Select and rename columns",
+        "summary": "Keep, remove, reorder or rename columns."
+      },
+      "sort": {
+        "name": "Sort rows",
+        "summary": "Order rows by one or more variables."
+      }
+    },
+    "stats": {
+      "anova_oneway": {
+        "name": "Compare several groups (one-way ANOVA)",
+        "summary": "Do three or more groups have different averages, and which ones differ?"
+      },
+      "chi_square": {
+        "name": "Are two categories related? (chi-square)",
+        "summary": "Is there a relationship between two categorical variables? E.g. is party preference related to gender?"
+      },
+      "correlation": {
+        "name": "Correlation",
+        "summary": "Do two numeric variables go up and down together? r runs from −1 (opposite) to +1 (together)."
+      },
+      "kruskal_wallis": {
+        "name": "Compare several groups (Kruskal–Wallis)",
+        "summary": "Do three or more groups differ, without assuming normal data? The rank-based version of ANOVA."
+      },
+      "linear_regression": {
+        "name": "Linear regression",
+        "summary": "How does an outcome change with one or more predictors? E.g. how much does fuel use change per 1000 lb of weight?"
+      },
+      "logistic_regression": {
+        "name": "Logistic regression (yes/no outcome)",
+        "summary": "What makes a yes/no outcome more likely? E.g. which factors predict passing the exam?"
+      },
+      "mann_whitney": {
+        "name": "Compare two groups (Mann–Whitney)",
+        "summary": "Do two groups differ, without assuming normal data? Works with ranks, so it suits skewed data and ordinal scales."
+      },
+      "power": {
+        "name": "Sample size and power",
+        "summary": "How many participants do I need? Plan a study before collecting data."
+      },
+      "t_test_independent": {
+        "name": "Compare two groups (t-test)",
+        "summary": "Do two groups have a different average? E.g. do students who attend tutoring score higher?"
+      },
+      "t_test_one_sample": {
+        "name": "Compare with a value (one-sample t-test)",
+        "summary": "Is the average different from a given value? E.g. is the mean satisfaction above the midpoint 3?"
+      },
+      "t_test_paired": {
+        "name": "Before and after (paired t-test)",
+        "summary": "Did the same people change between two measurements? E.g. scores before and after a course."
+      },
+      "wilcoxon": {
+        "name": "Before and after (Wilcoxon signed-rank)",
+        "summary": "Did the same people change, without assuming normal differences? Uses the ranks of the differences."
       }
     },
     "viz": {
+      "bar_chart": {
+        "name": "Bar chart",
+        "summary": "Compare counts, percentages or averages across categories."
+      },
+      "box_plot": {
+        "name": "Box plot",
+        "summary": "Compare the spread of a numeric variable between groups — median, quartiles and unusual values."
+      },
       "histogram": {
         "name": "Histogram",
         "summary": "Show how the values of one numeric variable are distributed."
+      },
+      "scatter_plot": {
+        "name": "Scatter plot",
+        "summary": "Show how two numeric variables relate — each dot is one case."
       }
+    }
+  },
+  "report": {
+    "level": "Explanation level",
+    "level1": "Answer",
+    "level2": "Explained",
+    "level3": "Full details",
+    "answer": "In plain words",
+    "checks": "Assumption checks",
+    "alternatives": "Use instead",
+    "fixes": "Suggested fixes",
+    "technical": "APA-style report",
+    "references": "References",
+    "copyAll": "Copy for Word",
+    "copyWord": "Copy for Word",
+    "copied": "Copied",
+    "downloadCsv": "Download as CSV",
+    "allGreen": "All checks passed.",
+    "showDetails": "Show tables and details ({{n}})",
+    "status": {
+      "green": "Check passed",
+      "amber": "Worth a look",
+      "red": "Problem",
+      "grey": "Not checked"
+    },
+    "statusShort": {
+      "green": "OK",
+      "amber": "Check",
+      "red": "Problem",
+      "grey": "—"
     }
   }
 }

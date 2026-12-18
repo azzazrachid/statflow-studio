@@ -30,15 +30,17 @@ import {
   isTauri,
   launchFile,
   onDesktopFileDrop,
+  DATA_EXTENSIONS,
   pickFilePath,
   pickSavePath,
 } from "./lib/platform";
+import { readerFor } from "./components/nodeMeta";
 import { useWorkflow } from "./store/workflow";
 
 type EngineState =
   { kind: "starting" } | { kind: "ready"; version: string } | { kind: "down"; error: string };
 
-const isCsv = (name: string) => /\.(csv|tsv|txt)$/i.test(name);
+const isData = (name: string) => readerFor(name) !== null;
 const isProject = (name: string) => /\.sflow$/i.test(name);
 
 function useTheme(): [boolean, () => void] {
@@ -80,7 +82,7 @@ export default function App() {
   const addData = useCallback(
     (path: string, name: string) => {
       const st = useWorkflow.getState();
-      const id = st.addNode("io.read_csv", { params: { path } });
+      const id = st.addNode(readerFor(name) ?? readerFor(path) ?? "io.read_csv", { params: { path } });
       if (id) st.toast({ kind: "success", message: t("toast.dataLoaded", { name }) });
       return id;
     },
@@ -105,7 +107,7 @@ export default function App() {
       if (path) addData(path, path.split(/[\\/]/).pop() ?? path);
       return;
     }
-    const f = await chooseBrowserFile(".csv,.tsv,.txt");
+    const f = await chooseBrowserFile(DATA_EXTENSIONS.map((e) => `.${e}`).join(","));
     if (f) addData((await api.upload(f)).path, f.name);
   }, [addData]);
 
@@ -152,13 +154,13 @@ export default function App() {
     if (engine.kind !== "ready") return;
     void launchFile().then((p) => {
       if (p && isProject(p)) void openProjectFile(p);
-      else if (p && isCsv(p)) addData(p, p.split(/[\\/]/).pop() ?? p);
+      else if (p && isData(p)) addData(p, p.split(/[\\/]/).pop() ?? p);
     });
     let unlisten: (() => void) | undefined;
     void onDesktopFileDrop((paths) => {
       for (const p of paths) {
         if (isProject(p)) void openProjectFile(p);
-        else if (isCsv(p)) addData(p, p.split(/[\\/]/).pop() ?? p);
+        else if (isData(p)) addData(p, p.split(/[\\/]/).pop() ?? p);
         else useWorkflow.getState().toast({ kind: "error", message: t("toast.notCsv") });
       }
     }).then((u) => (unlisten = u));
@@ -172,7 +174,7 @@ export default function App() {
     if (!files.length || isTauri()) return;
     e.preventDefault();
     for (const f of files) {
-      if (isCsv(f.name)) addData((await api.upload(f)).path, f.name);
+      if (isData(f.name)) addData((await api.upload(f)).path, f.name);
       else useWorkflow.getState().toast({ kind: "error", message: t("toast.notCsv") });
     }
   };

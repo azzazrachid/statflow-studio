@@ -18,7 +18,10 @@ export function Palette() {
     const needle = q.trim().toLowerCase();
     const list = Object.values(manifests).filter((m) => {
       if (!needle) return true;
-      return [m.id, m.name, nodeName(t, m), m.help.summary].join(" ").toLowerCase().includes(needle);
+      return [m.id, m.name, nodeName(t, m), nodeSummary(t, m), m.help.summary, ...(m.keywords ?? [])]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle);
     });
     return CATEGORY_ORDER.map((c) => ({ c, items: list.filter((m) => m.category === c) })).filter(
       (g) => g.items.length,
@@ -66,11 +69,11 @@ export function Palette() {
                       }}
                       onClick={() => addNode(m.id, { connectFrom: selectedId ?? undefined })}
                       title={nodeSummary(t, m)}
-                      className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start hover:bg-[var(--surface-3)]"
+                      className="flex min-h-9 w-full items-start gap-2 rounded-lg px-2 py-1.5 text-start leading-snug hover:bg-[var(--surface-3)]"
                       data-testid={`palette-${m.id}`}
                     >
-                      <Icon size={16} className="shrink-0 text-[var(--color-accent)]" aria-hidden />
-                      <span className="truncate">{nodeName(t, m)}</span>
+                      <Icon size={16} className="mt-0.5 shrink-0 text-[var(--color-accent)]" aria-hidden />
+                      <span className="line-clamp-2">{nodeName(t, m)}</span>
                     </button>
                   </li>
                 );

@@ -45,6 +45,18 @@ ORDINAL_SCALES = [
 ]
 
 
+CHECK_TITLES = {
+    "missing": "Missing values",
+    "duplicates": "Duplicate rows",
+    "numbers_as_text": "Numbers stored as text",
+    "dates_as_text": "Dates stored as text",
+    "inconsistent_labels": "Inconsistent labels",
+    "ordered_scale": "Possible ordered scale",
+    "extreme_values": "Extreme values",
+    "useless_column": "Column without information",
+}
+
+
 def _ordinal_order(s: pd.Series) -> list[str]:
     if ptypes.is_numeric_dtype(s) or (isinstance(s.dtype, pd.CategoricalDtype) and s.dtype.ordered):
         return []
@@ -281,7 +293,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     shown = [i for i in issues if i["severity"] != "green"]
     values = {"score": score, **comps, "n_issues": len(shown)}
     checks = [
-        Check(i["check"], i["column"] or "All rows", i["severity"], i["problem"], i["fix"]["label"])
+        Check(
+            i["check"],
+            f"{CHECK_TITLES[i['check']]}: {i['column']}" if i["column"] else CHECK_TITLES[i["check"]],
+            i["severity"],
+            i["problem"],
+            i["fix"]["label"],
+        )
         for i in shown[:30]
     ]
     alternatives = [{**i["fix"], "reason": i["problem"]} for i in shown[:12]]

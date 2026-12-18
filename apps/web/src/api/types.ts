@@ -11,7 +11,7 @@ export interface Port {
 
 export interface ParameterSpec {
   id: string;
-  type: "string" | "integer" | "number" | "boolean" | "enum" | "file" | "column" | "columns";
+  type: "string" | "integer" | "number" | "boolean" | "enum" | "file" | "column" | "columns" | "level";
   label: string;
   description?: string;
   default?: unknown;
@@ -23,6 +23,13 @@ export interface ParameterSpec {
   column_kind?: "any" | "numeric" | "categorical";
   from_input?: string;
   file_types?: string[];
+  multiline?: boolean;
+  placeholder?: string;
+  option_labels?: Record<string, string>;
+  /** Show only when other parameters have these values (a list means "any of"). */
+  visible_if?: Record<string, unknown>;
+  /** For a "level" parameter: the column parameter whose values are offered. */
+  levels_from?: string;
 }
 
 export interface NodeManifest {
@@ -45,6 +52,8 @@ export interface NodeManifest {
   };
   citations?: string[];
   i18n?: string;
+  keywords?: string[];
+  menu?: string;
 }
 
 export interface WorkflowNode {
@@ -73,6 +82,50 @@ export interface ColumnInfo {
   dtype: string;
   kind: "numeric" | "categorical" | "datetime";
   missing: number;
+  measure?: "nominal" | "ordinal" | "scale";
+  label?: string;
+  /** Distinct values, when there are few (categories, or numeric codes such as 0/1). */
+  levels?: string[];
+}
+
+export type CellFormat = "text" | "int" | "num2" | "num3" | "num4" | "p" | "bounded" | "pct" | "df";
+
+export interface ReportTable {
+  title: string;
+  columns: { key: string; label: string; format: CellFormat }[];
+  rows: Record<string, unknown>[];
+  note: string;
+}
+
+export interface AssumptionCheck {
+  id: string;
+  label: string;
+  status: "green" | "amber" | "red" | "grey";
+  detail: string;
+  fix: string;
+}
+
+export interface Alternative {
+  node: string;
+  label: string;
+  params: Record<string, unknown>;
+  reason?: string;
+}
+
+export interface Report {
+  kind: "report";
+  title: string;
+  method: string;
+  answer: string;
+  explanation: string;
+  technical: string;
+  values: Record<string, number | string | null>;
+  tables: ReportTable[];
+  assumptions: AssumptionCheck[];
+  alternatives: Alternative[];
+  warnings: string[];
+  citations: string[];
+  charts: Record<string, unknown>[];
 }
 
 export type Preview =
@@ -87,6 +140,7 @@ export type Preview =
   | { kind: "chart"; format: "vega-lite"; spec: Record<string, unknown> }
   | { kind: "text"; text: string }
   | { kind: "scalar"; value: number | string | boolean | null }
+  | Report
   | { kind: "unknown"; repr: string };
 
 export interface NodeErrorInfo {

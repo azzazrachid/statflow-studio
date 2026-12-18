@@ -18,7 +18,7 @@ from typing import Any, Literal
 import numpy as np
 
 Status = Literal["green", "amber", "red", "grey"]
-ColumnFormat = Literal["text", "int", "num2", "num3", "num4", "p", "bounded", "pct"]
+ColumnFormat = Literal["text", "int", "num2", "num3", "num4", "p", "bounded", "pct", "df"]
 
 
 def json_safe(value: Any) -> Any:

@@ -40,7 +40,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     group = params["group"]
     if group:
         require(df, group, "grouping variable")
-        data = complete(pd.DataFrame({"y": numeric(df, col), "g": df[group]}), ["y", "g"], ctx)
+        data = pd.DataFrame({"y": numeric(df, col), "g": df[group]})
+        data = complete(data, ["y", "g"], ctx, [col, group])
         levels = level_order(data["g"])
         if len(levels) > 30:
             ctx.warn(f"'{group}' has {len(levels)} groups; only the first 30 are shown.")

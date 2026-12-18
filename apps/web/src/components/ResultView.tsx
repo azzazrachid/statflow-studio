@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { Preview } from "../api/types";
+import { ReportView } from "./ReportView";
 
 export function formatCell(v: unknown): string {
   if (v === null || v === undefined) return "—";
@@ -91,8 +92,10 @@ export function ChartView({ spec, dark }: { spec: Record<string, unknown>; dark:
   );
 }
 
-export function PreviewView({ preview, dark }: { preview: Preview; dark: boolean }) {
+export function PreviewView({ preview, dark, nodeId }: { preview: Preview; dark: boolean; nodeId?: string }) {
   switch (preview.kind) {
+    case "report":
+      return <ReportView report={preview} dark={dark} nodeId={nodeId} />;
     case "table":
       return <TableView preview={preview} />;
     case "chart":

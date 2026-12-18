@@ -12,6 +12,7 @@ function miniPreview(p: Preview | undefined, t: TFunction): string | null {
   if (p.kind === "table") return t("inspector.rows", { rows: p.n_rows, cols: p.n_cols });
   if (p.kind === "chart") return String((p.spec.description as string) ?? "");
   if (p.kind === "text") return p.text.split("\n")[0] ?? null;
+  if (p.kind === "report") return p.answer;
   return null;
 }
 
@@ -25,6 +26,7 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
   const Icon = nodeIcon(manifest);
   const firstOutput = manifest?.outputs[0]?.id;
   const preview = miniPreview(firstOutput ? result?.outputs?.[firstOutput] : undefined, t);
+  const light = result?.info?.status as "green" | "amber" | "red" | undefined;
   const inputs = manifest?.inputs ?? [];
   const outputs = manifest?.outputs ?? [];
 
@@ -54,6 +56,16 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{nodeName(t, manifest, data.type)}</div>
         </div>
+        {light && light !== "green" && (
+          <span
+            className={`rounded px-1 text-[10px] font-semibold uppercase ${
+              light === "red" ? "bg-[var(--color-err)] text-white" : "bg-[var(--color-warn)] text-black"
+            }`}
+            title={t(`report.status.${light}`)}
+          >
+            {t(`report.statusShort.${light}`)}
+          </span>
+        )}
         <span className="flex items-center gap-1 text-[11px] text-muted" title={t(`status.${status}`)}>
           <span className={`inline-block h-2.5 w-2.5 rounded-full ${style.dot}`} aria-hidden />
           <span className="sr-only">{t(`status.${status}`)}</span>

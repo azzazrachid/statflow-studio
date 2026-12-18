@@ -23,6 +23,7 @@ parameters:
     label: Variable
     description: Numeric variable to plot. Leave empty to use the first numeric variable.
     default: ""
+    placeholder: First numeric variable
     column_kind: numeric
     from_input: table
     level: beginner

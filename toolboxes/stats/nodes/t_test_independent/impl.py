@@ -118,7 +118,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                 method,
                 [
                     ("statistic", "t", "num2"),
-                    ("df", "df", "num2"),
+                    ("df", "df", "df"),
                     ("p", "p", "p"),
                     ("mean_diff", "Mean difference", "num2"),
                     ("ci_low", "CI low", "num2"),

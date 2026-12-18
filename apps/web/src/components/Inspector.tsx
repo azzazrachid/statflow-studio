@@ -1,4 +1,15 @@
-import { AlertTriangle, ChevronDown, FolderOpen, Info, Plus, Trash2, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  FolderOpen,
+  Info,
+  Maximize2,
+  Minimize2,
+  Plus,
+  Trash2,
+  Zap,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { ColumnInfo, NodeManifest, ParameterSpec } from "../api/types";
@@ -24,14 +35,48 @@ function fileLabel(v: string): string {
   return v.split(/[\\/]/).pop() ?? v;
 }
 
-function ParamField({ nodeId, spec, value }: { nodeId: string; spec: ParameterSpec; value: unknown }) {
+/** Is the parameter visible given the node's other parameter values (manifest ``visible_if``)? */
+export function isVisible(spec: ParameterSpec, params: Record<string, unknown>): boolean {
+  if (!spec.visible_if) return true;
+  return Object.entries(spec.visible_if).every(([k, want]) => {
+    const v = params[k];
+    return Array.isArray(want) ? want.map(String).includes(String(v)) : String(want) === String(v);
+  });
+}
+
+/** Columns offered for a parameter. Categorical parameters also accept numeric codes with few values. */
+export function columnChoices(columns: ColumnInfo[], kind: ParameterSpec["column_kind"]): ColumnInfo[] {
+  if (!kind || kind === "any") return columns;
+  if (kind === "numeric") return columns.filter((c) => c.kind === "numeric");
+  const cats = columns.filter((c) => c.kind === "categorical");
+  const codes = columns.filter((c) => c.kind === "numeric" && c.levels && c.levels.length <= 12);
+  return [...cats, ...codes];
+}
+
+function columnText(c: ColumnInfo): string {
+  return c.label ? `${c.name} — ${c.label}` : c.name;
+}
+
+function ParamField({
+  nodeId,
+  spec,
+  value,
+  params,
+}: {
+  nodeId: string;
+  spec: ParameterSpec;
+  value: unknown;
+  params: Record<string, unknown>;
+}) {
   const { t } = useTranslation();
   const update = useWorkflow((s) => s.updateParams);
-  const columns = useUpstreamColumns(nodeId, spec.from_input);
+  const allColumns = useUpstreamColumns(nodeId, spec.from_input);
+  const levelSource = useUpstreamColumns(nodeId, spec.levels_from ? "table" : undefined);
   const set = (v: unknown) => update(nodeId, { [spec.id]: v });
   const id = `p-${nodeId}-${spec.id}`;
-  const kindOk = (c: ColumnInfo) =>
-    !spec.column_kind || spec.column_kind === "any" || c.kind === spec.column_kind;
+  const columns = columnChoices(allColumns, spec.column_kind);
+  const optionLabel = (o: string | number) =>
+    spec.option_labels?.[String(o)] ?? (o === "auto" ? t("inspector.auto") : o === "\t" ? "Tab" : String(o));
 
   let control: React.ReactNode;
   switch (spec.type) {
@@ -45,9 +90,10 @@ function ParamField({ nodeId, spec, value }: { nodeId: string; spec: ParameterSp
             type="button"
             className="btn shrink-0"
             onClick={async () => {
-              const path = await pickFilePath("data");
+              const path = await pickFilePath("data", spec.file_types);
               if (path) return set(path);
-              const f = await chooseBrowserFile(".csv,.txt,.tsv");
+              const accept = (spec.file_types ?? ["csv"]).map((e) => `.${e}`).join(",");
+              const f = await chooseBrowserFile(accept);
               if (f) set((await api.upload(f)).path);
             }}
           >
@@ -61,61 +107,94 @@ function ParamField({ nodeId, spec, value }: { nodeId: string; spec: ParameterSp
         <select id={id} className="input" value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
           {spec.options?.map((o) => (
             <option key={String(o)} value={String(o)}>
-              {o === "auto" ? t("inspector.auto") : o === "\t" ? "Tab" : String(o)}
+              {optionLabel(o)}
             </option>
           ))}
         </select>
       );
       break;
-    case "column":
+    case "column": {
+      const current = String(value ?? "");
+      const known = columns.some((c) => c.name === current);
       control = (
-        <select id={id} className="input" value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
-          <option value="">{t("inspector.auto")}</option>
-          {columns.filter(kindOk).map((c) => (
+        <select id={id} className="input" value={current} onChange={(e) => set(e.target.value)}>
+          <option value="">
+            {spec.placeholder ?? (spec.required ? t("inspector.choose") : t("inspector.none"))}
+          </option>
+          {current && !known && <option value={current}>{current}</option>}
+          {columns.map((c) => (
             <option key={c.name} value={c.name}>
-              {c.name}
+              {columnText(c)}
             </option>
           ))}
         </select>
       );
       break;
+    }
+    case "level": {
+      const source = spec.levels_from ? String(params[spec.levels_from] ?? "") : "";
+      const levels = levelSource.find((c) => c.name === source)?.levels ?? [];
+      control = (
+        <select
+          id={id}
+          className="input"
+          value={String(value ?? "")}
+          onChange={(e) => set(e.target.value)}
+          disabled={!source}
+        >
+          <option value="">{t("inspector.auto")}</option>
+          {levels.map((lv) => (
+            <option key={lv} value={lv}>
+              {lv}
+            </option>
+          ))}
+        </select>
+      );
+      break;
+    }
     case "columns": {
       const selected = new Set(Array.isArray(value) ? (value as string[]) : []);
-      const options = columns.filter(kindOk);
       control = (
-        <div className="space-y-1">
-          <p className="text-xs text-muted">{selected.size === 0 ? t("inspector.allNumeric") : null}</p>
-          <div className="flex flex-wrap gap-1">
-            {options.map((c) => {
-              const on = selected.has(c.name);
-              return (
-                <button
-                  key={c.name}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    const next = new Set(selected);
-                    if (on) next.delete(c.name);
-                    else next.add(c.name);
-                    set(options.map((o) => o.name).filter((n) => next.has(n)));
-                  }}
-                  className={`rounded-full border px-2 py-0.5 text-xs ${
-                    on
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                      : "border-base"
-                  }`}
-                >
-                  {c.name}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap gap-1" role="group" aria-labelledby={`${id}-label`}>
+          {columns.length === 0 && <span className="text-xs text-muted">{t("inspector.noColumns")}</span>}
+          {columns.map((c) => {
+            const on = selected.has(c.name);
+            return (
+              <button
+                key={c.name}
+                type="button"
+                aria-pressed={on}
+                title={c.label}
+                onClick={() => {
+                  const next = new Set(selected);
+                  if (on) next.delete(c.name);
+                  else next.add(c.name);
+                  set(columns.map((o) => o.name).filter((n) => next.has(n)));
+                }}
+                className={`min-h-6 rounded-full border px-2 py-0.5 text-xs ${
+                  on
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                    : "border-base"
+                }`}
+              >
+                {c.name}
+              </button>
+            );
+          })}
         </div>
       );
       break;
     }
     case "boolean":
-      control = <input id={id} type="checkbox" checked={!!value} onChange={(e) => set(e.target.checked)} />;
+      control = (
+        <input
+          id={id}
+          type="checkbox"
+          className="h-4 w-4"
+          checked={!!value}
+          onChange={(e) => set(e.target.checked)}
+        />
+      );
       break;
     case "integer":
     case "number":
@@ -133,14 +212,43 @@ function ParamField({ nodeId, spec, value }: { nodeId: string; spec: ParameterSp
       );
       break;
     default:
-      control = (
-        <input id={id} className="input" value={String(value ?? "")} onChange={(e) => set(e.target.value)} />
+      control = spec.multiline ? (
+        <textarea
+          id={id}
+          className="input min-h-[4.5rem] font-mono text-xs"
+          dir="auto"
+          spellCheck={false}
+          placeholder={spec.placeholder}
+          value={String(value ?? "")}
+          onChange={(e) => set(e.target.value)}
+        />
+      ) : (
+        <input
+          id={id}
+          className="input"
+          dir="auto"
+          placeholder={spec.placeholder}
+          value={String(value ?? "")}
+          onChange={(e) => set(e.target.value)}
+        />
       );
+  }
+  if (spec.type === "boolean") {
+    return (
+      <div className="space-y-1">
+        <label htmlFor={id} className="flex items-center gap-2 text-xs font-medium">
+          {control}
+          {spec.label}
+        </label>
+        {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
+      </div>
+    );
   }
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium">
+      <label htmlFor={id} id={`${id}-label`} className="block text-xs font-medium">
         {spec.label}
+        {spec.required && <span className="text-[var(--color-err)]"> *</span>}
       </label>
       {control}
       {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
@@ -193,21 +301,31 @@ export function Inspector({ dark }: { dark: boolean }) {
   const manifest = useWorkflow((s) => (node ? s.manifests[node.data.type] : undefined));
   const result = useWorkflow((s) => (selectedId ? s.results[selectedId] : undefined));
   const removeNode = useWorkflow((s) => s.removeNode);
+  const [wide, setWide] = useState(() => localStorage.getItem("statflow.inspectorWide") === "1");
+  const toggleWide = () => {
+    localStorage.setItem("statflow.inspectorWide", wide ? "0" : "1");
+    setWide(!wide);
+  };
+  const width = wide ? "w-[44rem]" : "w-[26rem]";
 
   if (!node || !manifest) {
     return (
-      <aside className="surface flex w-[26rem] shrink-0 items-center justify-center border-s border-base p-6">
+      <aside
+        className={`surface flex ${width} shrink-0 items-center justify-center border-s border-base p-6`}
+      >
         <p className="text-center text-sm text-muted">{t("inspector.nothing")}</p>
       </aside>
     );
   }
   const Icon = nodeIcon(manifest);
-  const beginner = manifest.parameters.filter((p) => p.level !== "expert");
-  const expert = manifest.parameters.filter((p) => p.level === "expert");
+  const visible = manifest.parameters.filter((p) => isVisible(p, node.data.params));
+  const beginner = visible.filter((p) => p.level !== "expert");
+  const expert = visible.filter((p) => p.level === "expert");
+  const hasReport = Object.values(result?.outputs ?? {}).some((p) => p.kind === "report");
 
   return (
     <aside
-      className="surface flex w-[26rem] shrink-0 flex-col overflow-y-auto border-s border-base"
+      className={`surface flex ${width} shrink-0 flex-col overflow-y-auto border-s border-base transition-[width]`}
       aria-label={t("inspector.title")}
     >
       <header className="flex items-start gap-2 border-b border-base p-4">
@@ -218,6 +336,16 @@ export function Inspector({ dark }: { dark: boolean }) {
           <h2 className="font-semibold">{nodeName(t, manifest)}</h2>
           <p className="text-xs text-muted">{nodeSummary(t, manifest)}</p>
         </div>
+        <button
+          type="button"
+          className="btn !px-2"
+          onClick={toggleWide}
+          title={wide ? t("inspector.narrow") : t("inspector.widen")}
+          aria-label={wide ? t("inspector.narrow") : t("inspector.widen")}
+          aria-pressed={wide}
+        >
+          {wide ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
+        </button>
         <button
           type="button"
           className="btn !px-2"
@@ -251,7 +379,13 @@ export function Inspector({ dark }: { dark: boolean }) {
               {t("inspector.settings")}
             </h3>
             {beginner.map((p) => (
-              <ParamField key={p.id} nodeId={node.id} spec={p} value={node.data.params[p.id]} />
+              <ParamField
+                key={p.id}
+                nodeId={node.id}
+                spec={p}
+                value={node.data.params[p.id]}
+                params={node.data.params}
+              />
             ))}
             {expert.length > 0 && (
               <details className="group">
@@ -261,7 +395,13 @@ export function Inspector({ dark }: { dark: boolean }) {
                 </summary>
                 <div className="mt-3 space-y-3">
                   {expert.map((p) => (
-                    <ParamField key={p.id} nodeId={node.id} spec={p} value={node.data.params[p.id]} />
+                    <ParamField
+                      key={p.id}
+                      nodeId={node.id}
+                      spec={p}
+                      value={node.data.params[p.id]}
+                      params={node.data.params}
+                    />
                   ))}
                 </div>
               </details>
@@ -301,7 +441,7 @@ export function Inspector({ dark }: { dark: boolean }) {
               )}
             </div>
           )}
-          {result?.info?.interpretation && (
+          {result?.info?.interpretation && !hasReport && (
             <div className="rounded-lg border-s-4 border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
                 {t("inspector.inWords")}
@@ -323,14 +463,29 @@ export function Inspector({ dark }: { dark: boolean }) {
           {result?.outputs &&
             manifest.outputs
               .filter((o) => result.outputs?.[o.id] && result.outputs[o.id].kind !== "text")
-              .map((o) => (
-                <div key={o.id}>
-                  {manifest.outputs.length > 1 && (
-                    <p className="mb-1 text-xs font-medium">{o.label ?? o.id}</p>
-                  )}
-                  <PreviewView preview={result.outputs![o.id]} dark={dark} />
-                </div>
-              ))}
+              .map((o) => {
+                const preview = result.outputs![o.id];
+                const view = <PreviewView preview={preview} dark={dark} nodeId={node.id} />;
+                if (hasReport && preview.kind !== "report") {
+                  // Data passed on to the next node: available, but folded so the report stays the focus.
+                  return (
+                    <details key={o.id} className="text-xs">
+                      <summary className="cursor-pointer font-medium text-muted">
+                        {t("inspector.outputData", { name: o.label ?? o.id })}
+                      </summary>
+                      <div className="mt-2">{view}</div>
+                    </details>
+                  );
+                }
+                return (
+                  <div key={o.id}>
+                    {manifest.outputs.length > 1 && !hasReport && (
+                      <p className="mb-1 text-xs font-medium">{o.label ?? o.id}</p>
+                    )}
+                    {view}
+                  </div>
+                );
+              })}
         </section>
 
         <Suggestions nodeId={node.id} manifest={manifest} />

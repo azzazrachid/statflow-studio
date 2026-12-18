@@ -9,6 +9,7 @@ import {
 import { create } from "zustand";
 import { api, ApiError } from "../api/client";
 import type { NodeManifest, NodeResult, ProjectFile, Workflow } from "../api/types";
+import { producesData } from "../components/nodeMeta";
 
 export interface NodeData extends Record<string, unknown> {
   type: string;
@@ -55,6 +56,8 @@ interface State {
   onConnect: (c: Connection) => void;
   isValidConnection: (c: Connection | Edge) => boolean;
   removeNode: (id: string) => void;
+  /** Insert a preparation step right after the data source of ``nodeId``; everything downstream uses it. */
+  insertAfterSource: (nodeId: string, type: string, params?: Record<string, unknown>) => string | null;
   select: (id: string | null) => void;
   undo: () => void;
   redo: () => void;
@@ -77,17 +80,67 @@ let toastCounter = 0;
 let lastCoalesceKey = "";
 let lastCoalesceAt = 0;
 
+const READERS = [
+  "io.read_csv",
+  "io.read_excel",
+  "io.read_spss",
+  "io.read_stata",
+  "io.read_parquet",
+  "io.read_sqlite",
+];
+const AFTER_DATA = ["explore.data_quality", "explore.describe", "explore.data_dictionary"];
+
 /** Rule-based "Suggested next" (max 3, Hick–Hyman law). Phase 2 replaces this with knowledge/methods.yaml. */
 export const SUGGESTED_NEXT: Record<string, string[]> = {
-  "io.read_csv": ["explore.describe", "viz.histogram"],
-  "explore.describe": ["viz.histogram"],
+  ...Object.fromEntries(READERS.map((r) => [r, AFTER_DATA])),
+  "explore.data_quality": ["explore.describe", "explore.frequencies", "explore.data_dictionary"],
+  "explore.data_dictionary": ["explore.describe", "explore.frequencies"],
+  "explore.describe": ["viz.histogram", "viz.box_plot", "stats.correlation"],
+  "explore.frequencies": ["viz.bar_chart", "explore.crosstab"],
+  "explore.crosstab": ["stats.chi_square", "viz.bar_chart"],
+  "viz.histogram": ["explore.describe", "viz.box_plot"],
+  "viz.box_plot": ["stats.t_test_independent", "stats.anova_oneway"],
+  "viz.scatter_plot": ["stats.correlation", "stats.linear_regression"],
+  "viz.bar_chart": ["stats.chi_square", "stats.anova_oneway"],
+  "stats.correlation": ["viz.scatter_plot", "stats.linear_regression"],
+  "stats.t_test_independent": ["viz.box_plot", "stats.mann_whitney"],
+  "stats.t_test_paired": ["stats.wilcoxon"],
+  "stats.anova_oneway": ["viz.box_plot", "stats.kruskal_wallis"],
+  "stats.kruskal_wallis": ["viz.box_plot"],
+  "stats.mann_whitney": ["viz.box_plot"],
+  "stats.chi_square": ["viz.bar_chart"],
+  "stats.linear_regression": ["viz.scatter_plot"],
+  "stats.logistic_regression": ["explore.crosstab"],
 };
 
 /**
- * Nodes whose table output is a *summary* (not the data). A node added "after" them is connected to their
- * data source instead — a histogram suggested from Describe should plot the data, not the summary table.
+ * A node added "after" a summary (a test, a chart, Describe…) is connected to the data that summary was
+ * computed from: a histogram suggested from Describe should plot the data, not the summary table.
  */
-export const SUMMARY_NODES = new Set(["explore.describe"]);
+export function dataSource(
+  nodes: FlowNode[],
+  edges: Edge[],
+  manifests: Record<string, NodeManifest>,
+  start: FlowNode | undefined,
+): FlowNode | undefined {
+  let cur = start;
+  for (let depth = 0; cur && depth < 20; depth++) {
+    if (producesData(manifests[cur.data.type])) return cur;
+    const m = manifests[cur.data.type];
+    const firstTableInput = m?.inputs.find((i) => i.type === "table")?.id;
+    const up = edges.find((e) => e.target === cur!.id && e.targetHandle === firstTableInput);
+    if (!up) return cur;
+    cur = nodes.find((n) => n.id === up.source);
+  }
+  return cur;
+}
+
+/** Directly under ``src``, below every node already in that column, so an inserted step never overlaps. */
+export function freeSpotBelow(nodes: FlowNode[], src: FlowNode): { x: number; y: number } {
+  const column = nodes.filter((n) => Math.abs(n.position.x - src.position.x) < 240);
+  const lowest = Math.max(...column.map((n) => n.position.y));
+  return { x: src.position.x, y: lowest + 150 };
+}
 
 function newId(type: string, existing: FlowNode[]): string {
   const base = type.split(".")[1] ?? "node";
@@ -155,11 +208,12 @@ export const useWorkflow = create<State>((set, get) => {
       snapshot();
       const id = newId(type, state.nodes);
       let position = opts.position;
-      let from = opts.connectFrom ? state.nodes.find((n) => n.id === opts.connectFrom) : undefined;
-      if (from && SUMMARY_NODES.has(from.data.type)) {
-        const upstream = state.edges.find((e) => e.target === from!.id && e.targetHandle === "table");
-        from = upstream ? state.nodes.find((n) => n.id === upstream.source) : from;
-      }
+      const from = dataSource(
+        state.nodes,
+        state.edges,
+        state.manifests,
+        opts.connectFrom ? state.nodes.find((n) => n.id === opts.connectFrom) : undefined,
+      );
       if (!position && from) {
         const siblings = state.edges.filter((e) => e.source === from.id).length;
         position = { x: from.position.x + 280, y: from.position.y + siblings * 150 };
@@ -178,7 +232,9 @@ export const useWorkflow = create<State>((set, get) => {
       if (from) {
         const fm = state.manifests[from.data.type];
         const input = m.inputs[0];
-        const output = fm?.outputs.find((o) => input && o.type === input.type);
+        const output =
+          fm?.outputs.find((o) => input && o.type === input.type && o.id === input.id) ??
+          fm?.outputs.find((o) => input && o.type === input.type);
         if (input && output) {
           edges = addEdge(
             {
@@ -267,6 +323,41 @@ export const useWorkflow = create<State>((set, get) => {
       });
       get().toast({ kind: "info", message: "toast.nodeRemoved", undo: true });
       get().scheduleRun();
+    },
+
+    insertAfterSource: (nodeId, type, params = {}) => {
+      const state = get();
+      const m = state.manifests[type];
+      const start = state.nodes.find((n) => n.id === nodeId);
+      const src = dataSource(state.nodes, state.edges, state.manifests, start);
+      if (!m || !src || !m.inputs[0] || !m.outputs[0]) return null;
+      const srcOut = state.manifests[src.data.type]?.outputs.find((o) => o.type === "table")?.id;
+      if (!srcOut) return null;
+      snapshot();
+      const id = newId(type, state.nodes);
+      const node: FlowNode = {
+        id,
+        type: "statflow",
+        position: freeSpotBelow(state.nodes, src),
+        data: { type, params: { ...defaults(m), ...params } },
+      };
+      const out = m.outputs.find((o) => o.type === "table")!.id;
+      const edges = state.edges.map((e) =>
+        e.source === src.id && e.sourceHandle === srcOut
+          ? { ...e, id: `e_${id}_${e.target}_${e.targetHandle}`, source: id, sourceHandle: out }
+          : e,
+      );
+      edges.push({
+        id: `e_${src.id}_${id}`,
+        source: src.id,
+        sourceHandle: srcOut,
+        target: id,
+        targetHandle: m.inputs[0].id,
+      });
+      set({ nodes: [...state.nodes, node], edges });
+      get().toast({ kind: "success", message: "toast.fixAdded" });
+      get().scheduleRun();
+      return id;
     },
 
     select: (id) => set({ selectedId: id, nodes: get().nodes.map((n) => ({ ...n, selected: n.id === id })) }),

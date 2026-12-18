@@ -136,7 +136,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
             [
                 ("statistic", "F", "num2"),
                 ("df1", "df₁", "int"),
-                ("df2", "df₂", "num2"),
+                ("df2", "df₂", "df"),
                 ("p", "p", "p"),
                 ("eta_sq", "η²", "bounded"),
                 ("omega_sq", "ω²", "bounded"),
