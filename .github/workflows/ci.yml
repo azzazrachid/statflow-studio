@@ -35,7 +35,8 @@ jobs:
         run: |
           mkdir -p /tmp/sd && cd /tmp/sd
           uv run --project "$GITHUB_WORKSPACE" python "$GITHUB_WORKSPACE/scripts/sample_data/generate_students.py"
-          cmp students.csv "$GITHUB_WORKSPACE/sample_data/students.csv"
+          # pandas writes the OS line ending; the repository stores LF (.gitattributes)
+          uv run --project "$GITHUB_WORKSPACE" python -c "import sys; a, b = (open(p, 'rb').read().replace(b'\r\n', b'\n') for p in sys.argv[1:]); sys.exit(a != b)" students.csv "$GITHUB_WORKSPACE/sample_data/students.csv"
 
   web:
     name: Web UI (${{ matrix.os }})
