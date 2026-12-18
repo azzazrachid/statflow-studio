@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -36,8 +37,10 @@ def canonical(value: Any) -> str:
     return json.dumps(norm(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-@lru_cache(maxsize=256)
-def _file_digest(path: str, size: int, mtime_ns: int) -> str:
+RACY_WINDOW_NS = 2_000_000_000  # timestamps can be this coarse (FAT: 2 s); see git's "racily clean" files
+
+
+def _sha256_file(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -45,12 +48,23 @@ def _file_digest(path: str, size: int, mtime_ns: int) -> str:
     return h.hexdigest()
 
 
+@lru_cache(maxsize=256)
+def _file_digest(path: str, size: int, mtime_ns: int) -> str:
+    return _sha256_file(path)
+
+
 def file_fingerprint(path: str | Path) -> str:
-    """SHA-256 of the file content (memoised on path, size and modification time)."""
+    """SHA-256 of the file content.
+
+    Memoised on (path, size, modification time) — except for files modified very recently, whose
+    timestamp cannot distinguish two writes of the same size; those are always re-hashed.
+    """
     p = Path(path)
     if not p.is_file():
         return "missing:" + str(p)
     st = p.stat()
+    if time.time_ns() - st.st_mtime_ns < RACY_WINDOW_NS:
+        return _sha256_file(str(p))
     return _file_digest(str(p.resolve()), st.st_size, st.st_mtime_ns)
 
 
