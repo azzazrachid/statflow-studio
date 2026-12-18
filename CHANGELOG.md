@@ -27,6 +27,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Documentation website, sample dataset `students.csv` (Appendix B generator, seed 2027), CI on Windows,
   Linux and macOS, licence policy check, secret scan, CodeQL.
 
+### Fixed before release
+- Stale cache when a file was rewritten with the same size within the timestamp resolution.
+- User data no longer stored in the installation folder (uninstall cannot delete uploads).
+- *Suggested next* from Describe now connects to the data, not to the summary table.
+
 ### Known limitations
 - Node help texts and "in words" summaries are in English only (translations in Phase 3).
 - The installer is not code-signed yet (SmartScreen warning; see the download page).

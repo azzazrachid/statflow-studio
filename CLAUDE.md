@@ -62,4 +62,5 @@ TypeScript is pinned to 6.0 (typescript-eslint supports < 6.1).
 ## Decisions (ADRs in docs/decisions/)
 0001 package layout · 0002 toolbox/manifest layout · 0003 .sflow v1 JSON · 0004 sidecar protocol ·
 0005 Vega-Lite charts with CSP-safe interpreter · 0006 no Arrow/Polars/DuckDB in Phase 0 · 0007 licence policy ·
-0008 own release script instead of tauri-action uploads (exact asset names)
+0008 own release script instead of tauri-action uploads (exact asset names) · 0009 0.x releases are
+"Preview"-labelled normal releases so releases/latest/download works

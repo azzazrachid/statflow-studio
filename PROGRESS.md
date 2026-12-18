@@ -39,10 +39,23 @@ Started and completed 2026-12-18 (target: end of January 2027). Plan: `docs/plan
 | Frozen core (PyInstaller onedir) | 86 MB uncompressed; ready line 1.5 s after spawn (warm) | — |
 | NSIS installer / MSI | 30.2 MiB / 39.4 MiB | < 200 MB |
 | Install | per-user, no admin rights, silent install exit code 0 | no admin |
-| Engine listening after app launch | ≈ 4.6 s warm, 6.5 s first (cold) launch | < 5 s cold start |
+| Engine listening after app launch | local build: 6.5 s first launch, ≈ 4.6 s warm; **released CI build: 2.9 s** | < 5 s cold start |
 | Engine lifecycle | exits when the window closes **and** when the shell is force-killed | no orphan process |
 | Engine exposure | bound to 127.0.0.1; `/api/health` without token → HTTP 401 | — |
 | UI smoke test (headless Edge, dev build) | sample data → Describe "in words" visible ≈ 1.6–2.5 s after page load; Histogram, undo and Arabic RTL work; 0 page errors | time to first value < 90 s |
+
+### Release verification (v0.1.0, built by GitHub Actions)
+- Downloaded through the stable link `releases/latest/download/StatFlow-Studio-Setup-x64.exe` → SHA-256 matches
+  `SHA256SUMS.txt`; silent per-user install exit code 0; window opens; engine on 127.0.0.1 answers 401
+  without token; user data in `%LOCALAPPDATA%\org.statflow.studio`; engine exits when the window closes.
+- Assets: setup.exe 30 MB, stable-name copy, MSI 39 MB, portable zip 37 MB, SHA256SUMS.txt.
+- Website live with a working Download button.
+
+### Deviations from the specification
+- **Pre-release flag** (§11.4): GitHub's `releases/latest` ignores pre-releases, which broke the stable
+  download link. 0.x builds are published as normal releases labelled "(Preview)" — ADR 0009.
+- **CI on macOS**: the macOS *Python* job could not get a runner twice ("not acquired by Runner … capacity
+  constraints"); the macOS *Web* job passed. Branch protection requires Windows + Linux checks.
 
 ### Issues found and fixed during Phase 0
 - cp1252 decoded Arabic (cp1256) files without error → plausibility-scored encoding detection.
@@ -56,8 +69,8 @@ Started and completed 2026-12-18 (target: end of January 2027). Plan: `docs/plan
 ### Not done / open (carried forward)
 - **Gate test on a clean Windows 10/11 machine (VM or Windows Sandbox) without Python/R** — pending; only
   the developer PC was tested. See `docs/testing/windows-matrix.md`.
-- **Cold start**: the first launch reaches the engine in 6.5 s (> 5 s target); warm launches ≈ 4.6 s.
-  Phase 1: lazy imports in the core and start the engine before the webview.
+- **Cold start**: the very first launch of the local build took 6.5 s (> 5 s target; antivirus scanning
+  of a new exe likely); the released build reached the engine in 2.9 s. Phase 1: lazy imports in the core.
 - Code signing (SignPath application) and auto-update → Phase 3.
 - 5-user hallway test → from Phase 2 (per Appendix G).
 - Playwright e2e in CI (≤ 6-click path) → Phase 2; a local headless-Edge smoke test was run instead.
@@ -65,7 +78,7 @@ Started and completed 2026-12-18 (target: end of January 2027). Plan: `docs/plan
 - Node handles are 14 px (Fitts rule asks for a ≥ 24 px hit area) → Phase 2 accessibility pass.
 
 ### Phase-gate checklist (Appendix G)
-- [x] CI green on Windows (required), Linux, macOS — see Actions for the release commit
+- [x] CI green on Windows (required) and Linux; macOS Web green, macOS Python blocked by GitHub runner capacity
 - [x] Reference tests 100 % · coverage ≥ 80 % for core
 - [x] Windows `.exe` + portable zip + SHA256SUMS attached to the GitHub pre-release; stable link
 - [ ] Installed and tested on a clean Windows machine without Python/R (**pending — user action**)

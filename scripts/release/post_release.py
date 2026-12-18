@@ -99,7 +99,7 @@ def collect(version: str) -> list[Path]:
 def notes(version: str, tag: str) -> str:
     sums = (OUT / "SHA256SUMS.txt").read_text(encoding="utf-8")
     pre = version.startswith("0.")
-    return f"""{"**Pre-release** — Phase build for testing. Features marked *Preview* are unfinished." if pre else ""}
+    return f"""{"**Preview** — phase build for testing (not yet v1.0). Unfinished features are marked *Preview*." if pre else ""}
 
 ## Download for Windows (10 and 11, 64-bit)
 

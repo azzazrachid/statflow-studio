@@ -5,7 +5,7 @@ run the workflow. Results are recorded only after the test was actually performe
 
 | Release | Machine | Install type | Admin rights | Steps | Result | Date |
 |---|---|---|---|---|---|---|
-| v0.1.0 | Developer PC, Windows 11 Pro (build 26300), has Python | NSIS installer, per-user | not required | Install → Try with sample data → Describe → Histogram | see PROGRESS.md | 2026-12-18 |
+| v0.1.0 | Developer PC, Windows 11 Pro (build 26300), has Python | NSIS installer from the GitHub release (stable link, checksum verified), per-user silent install | not required | Install → launch → engine starts (2.9 s) and is token-protected → close → engine exits. UI flow (sample → Describe → Histogram, Arabic RTL) verified in headless Edge on the dev build | ✅ pass | 2026-12-18 |
 | v0.1.0 | Clean Windows 10 / 11 VM or Windows Sandbox | NSIS installer | — | same | **pending** | — |
 
 Windows Sandbox (Windows Pro/Enterprise) is the quickest clean machine: enable it in

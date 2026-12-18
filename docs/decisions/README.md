@@ -12,3 +12,4 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0006](0006-phase0-dependencies.md) | No PyArrow/Polars/DuckDB in Phase 0 | Accepted (revisit Phase 1) |
 | [0007](0007-licence-policy.md) | Runtime dependency licence policy | Accepted |
 | [0008](0008-release-assets.md) | Own release script for exact asset names | Accepted |
+| [0009](0009-preview-releases.md) | Phase builds are normal releases labelled "Preview" (stable link) | Accepted |
