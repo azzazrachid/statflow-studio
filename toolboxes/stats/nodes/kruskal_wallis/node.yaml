@@ -1,0 +1,58 @@
+id: stats.kruskal_wallis
+name: Compare several groups (Kruskal–Wallis)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: bar-chart-3
+i18n: nodes.stats.kruskal_wallis
+menu: Analyse/Non-parametric
+keywords: [non-parametric ANOVA, ranks, Dunn, post hoc, H test]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - {id: outcome, type: column, label: Outcome, column_kind: numeric, from_input: table, required: true}
+  - {id: group, type: column, label: Groups, column_kind: categorical, from_input: table, required: true}
+  - id: post_hoc
+    type: enum
+    label: Which groups differ? (post hoc)
+    options: [dunn, none]
+    option_labels: {dunn: "Dunn's test", none: "None"}
+    default: dunn
+    level: expert
+  - id: adjust
+    type: enum
+    label: Correction for multiple comparisons
+    options: [holm, bonferroni, none]
+    option_labels: {holm: "Holm (recommended)", bonferroni: "Bonferroni", none: "None"}
+    default: holm
+    level: expert
+help:
+  summary: Do three or more groups differ, without assuming normal data? The rank-based version of ANOVA.
+  plain: >-
+    All values are ranked together; if some groups have clearly higher ranks than others, the groups differ.
+    Dunn's comparisons then show which pairs differ.
+  when_to_use: Three or more independent groups; skewed outcome, small groups or ordinal scales.
+  when_not_to_use: Repeated measurements of the same people.
+  example: Ozone by month in R's airquality data.
+  glossary: [rank, non_parametric, post_hoc, p_value, epsilon_squared]
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — {{ outcome }} differs between the {{ k }} groups of {{ group }}{% if pairs %}: {{ pairs }}{% endif %}.
+    {% else %}No clear difference in {{ outcome }} between the {{ k }} groups of {{ group }}.{% endif %}
+  explanation: >-
+    Group medians: {{ medians }}. {% if significant %}Differences in ranks this large would be unlikely if the groups
+    were really the same (p {{ p | p }}).{% else %}Differences like these can easily appear by chance (p {{ p | p }}).{% endif %}
+    The effect size ε² = {{ epsilon_sq | apa }} is {{ magnitude }}.{% if n_pairs %} Dunn's comparisons: {{ n_sig }} of
+    {{ n_pairs }} pairs differ ({{ adjust }} correction).{% endif %}
+  technical: >-
+    Kruskal–Wallis test: H({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, ε² = {{ epsilon_sq | apa }}, N = {{ n }}.
+code_template:
+  r: kruskal.test({{ outcome }} ~ {{ group }}, data = {{ inp }})
+  python: scipy.stats.kruskal(*groups)
+citations:
+  - "Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. Journal of the American Statistical Association, 47(260), 583–621."
+  - "Dunn, O. J. (1964). Multiple comparisons using rank sums. Technometrics, 6(3), 241–252."
+  - "Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates revisited. Trends in Sport Sciences, 1(21), 19–25."

@@ -1,0 +1,45 @@
+id: explore.frequencies
+name: Frequencies
+category: explore
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: list-ordered
+i18n: nodes.explore.frequencies
+menu: Analyse/Descriptives
+keywords: [counts, percentages, frequency table, categories, value counts]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Frequency table}
+parameters:
+  - {id: columns, type: columns, label: Variables, column_kind: categorical, from_input: table, default: [], description: Leave empty for every categorical variable.}
+  - id: order
+    type: enum
+    label: Order
+    options: [values, count]
+    option_labels: {values: "By value", count: "Most frequent first"}
+    default: values
+    level: expert
+help:
+  summary: How many cases are in each category? Counts and percentages for categorical variables.
+  plain: >-
+    For each category: the count, the percentage of all cases, the percentage among cases with a value
+    (valid %) and the running total (cumulative %).
+  when_to_use: The first look at categorical variables (gender, track, answers on a 1–5 scale).
+  when_not_to_use: Continuous measurements with many different values (use Describe and Histogram).
+  example: Number of cylinders (cyl) in mtcars.
+  glossary: [frequency, percentage, valid_percent, cumulative_percent, missing_value]
+interpretation_template:
+  answer: >-
+    {% for v in variables %}{{ v.name }}: most common is {{ v.top }} ({{ v.top_pct | num(1) }}%){% if v.missing %}, {{ v.missing }} missing{% endif %}.
+    {% endfor %}
+  explanation: >-
+    {% for v in variables %}{{ v.name }} has {{ v.k }} categories among {{ v.n }} cases.
+    {% endfor %}
+  technical: Percentages of all cases; valid % excludes missing values.
+code_template:
+  r: table({{ inp }}${{ columns[0] }}, useNA = "ifany")
+  python: df["{{ columns[0] }}"].value_counts(dropna=False)
+citations: []

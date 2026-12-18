@@ -1,0 +1,42 @@
+id: explore.crosstab
+name: Cross-tabulation
+category: explore
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: grid-3x3
+i18n: nodes.explore.crosstab
+menu: Analyse/Descriptives
+keywords: [contingency table, two-way table, pivot counts, row percentages]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Table}
+parameters:
+  - {id: row, type: column, label: Rows, column_kind: categorical, from_input: table, required: true}
+  - {id: column, type: column, label: Columns, column_kind: categorical, from_input: table, required: true}
+  - {id: weight, type: column, label: Counts column (optional), column_kind: numeric, from_input: table, default: ""}
+  - id: percent
+    type: enum
+    label: Percentages
+    options: [row, column, total, none]
+    option_labels: {row: "Within each row", column: "Within each column", total: "Of the total", none: "Counts only"}
+    default: row
+help:
+  summary: Count combinations of two categorical variables, with row or column percentages.
+  plain: >-
+    Each cell counts the cases with that combination. Row percentages answer "within each row group, how are
+    cases spread over the columns?".
+  when_to_use: Looking at two categorical variables together, before a chi-square test.
+  when_not_to_use: Numeric variables with many values (group them first with Recode).
+  example: Transmission (am) by number of gears in mtcars.
+  glossary: [contingency_table, row_percent, column_percent]
+interpretation_template:
+  answer: "{{ row }} × {{ column }}: {{ n }} cases in {{ r }} × {{ c }} cells. The most common combination is {{ top }} ({{ top_n }} cases)."
+  explanation: "{% if percent != 'none' %}Percentages are computed {{ percent_text }}.{% endif %} Use the chi-square test to check whether the two variables are related."
+  technical: "Counts{% if weight %} weighted by {{ weight }}{% endif %}; missing values excluded."
+code_template:
+  r: table({{ inp }}${{ row }}, {{ inp }}${{ column }})
+  python: pd.crosstab(df["{{ row }}"], df["{{ column }}"])
+citations: []

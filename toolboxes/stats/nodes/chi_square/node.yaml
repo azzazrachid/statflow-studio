@@ -1,0 +1,59 @@
+id: stats.chi_square
+name: Are two categories related? (chi-square)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: grid-3x3
+i18n: nodes.stats.chi_square
+menu: Analyse/Categories
+keywords: [chi-squared, contingency table, independence, Fisher exact, Cramér's V, crosstab, association]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Counts}
+parameters:
+  - {id: row, type: column, label: First categorical variable (rows), column_kind: categorical, from_input: table, required: true}
+  - {id: column, type: column, label: Second categorical variable (columns), column_kind: categorical, from_input: table, required: true}
+  - {id: weight, type: column, label: Counts column (optional), column_kind: numeric, from_input: table, default: "", description: "Use when each row is a cell of a table with its count (like 'weight cases' in SPSS)."}
+  - {id: correction, type: boolean, label: Yates continuity correction (2 × 2 only), default: false, level: expert}
+  - id: exact
+    type: enum
+    label: Fisher's exact test (2 × 2 tables)
+    options: [auto, always, never]
+    option_labels: {auto: "When cells are small", always: "Always", never: "Never"}
+    default: auto
+    level: expert
+assumptions: [independence, expected_counts]
+help:
+  summary: Is there a relationship between two categorical variables? E.g. is party preference related to gender?
+  plain: >-
+    The test compares the counts in each cell of the table with the counts you would expect if the two
+    variables were unrelated. Cramér's V (0 to 1) tells how strong the relationship is.
+  when_to_use: Two categorical variables measured on different people (each person counted once).
+  when_not_to_use: Very small counts (use Fisher's exact test for 2 × 2); paired categories (McNemar, later).
+  example: Party identification by gender (Agresti, 2007).
+  glossary: [chi_square, contingency_table, expected_count, cramers_v, p_value]
+  teach_me: chi_square
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — {{ row }} and {{ column }} are related.{% else %}No clear relationship between {{ row }}
+    and {{ column }}.{% endif %}
+  explanation: >-
+    {% if significant %}The counts differ from what we would expect if the two were unrelated more than chance
+    usually produces (p {{ p | p }}).{% if biggest %} The largest difference: {{ biggest }}.{% endif %}{% else %}The
+    counts are close to what we would expect if the two were unrelated (p {{ p | p }}).{% endif %} The strength of
+    the relationship is {{ magnitude }} (Cramér's V = {{ cramers_v | apa }}), based on {{ n }} observations.
+    {% if fisher_p is not none %}Fisher's exact test gives p {{ fisher_p | p }}.{% endif %}
+  technical: >-
+    χ²({{ df | df }}, N = {{ n }}) = {{ statistic | num }}, p {{ p | p }}, Cramér's V = {{ cramers_v | apa }}{% if correction_used %}
+    (Yates correction){% endif %}.{% if fisher_p is not none %} Fisher's exact test: p {{ fisher_p | p }}, odds ratio
+    = {{ odds_ratio | num }}.{% endif %}
+code_template:
+  r: chisq.test(table({{ inp }}${{ row }}, {{ inp }}${{ column }}), correct = {{ 'TRUE' if correction else 'FALSE' }})
+  python: scipy.stats.chi2_contingency(pd.crosstab(df[row], df[column]), correction={{ correction }})
+citations:
+  - "Pearson, K. (1900). On the criterion that a given system of deviations from the probable… Philosophical Magazine, 50(302), 157–175."
+  - "Cramér, H. (1946). Mathematical methods of statistics. Princeton University Press."
+  - "Fisher, R. A. (1922). On the interpretation of χ² from contingency tables. Journal of the Royal Statistical Society, 85(1), 87–94."

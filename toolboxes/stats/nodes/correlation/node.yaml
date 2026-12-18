@@ -1,0 +1,57 @@
+id: stats.correlation
+name: Correlation
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: trending-up
+i18n: nodes.stats.correlation
+menu: Analyse/Correlate
+keywords: [Pearson, Spearman, Kendall, relationship, association, r, correlation matrix]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Correlation matrix}
+parameters:
+  - {id: columns, type: columns, label: Variables (two or more), column_kind: numeric, from_input: table, default: []}
+  - id: method
+    type: enum
+    label: Type of correlation
+    options: [pearson, spearman, kendall]
+    option_labels: {pearson: "Pearson (straight-line relationship)", spearman: "Spearman (ranks; any steady increase or decrease)", kendall: "Kendall's tau-b (ranks; many ties)"}
+    default: pearson
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [linearity, normality]
+alternative_if_violated: [stats.correlation]
+help:
+  summary: Do two numeric variables go up and down together? r runs from −1 (opposite) to +1 (together).
+  plain: >-
+    A correlation measures how closely two variables move together. It does not show that one causes the
+    other: a third factor may drive both.
+  when_to_use: Two or more numeric (or ordinal, with Spearman) variables measured on the same cases.
+  when_not_to_use: Curved relationships (look at a Scatter plot first); categories (use chi-square).
+  example: Car weight and fuel use (mpg) in mtcars.
+  glossary: [correlation, pearson_r, spearman_rho, p_value, causation]
+  teach_me: correlation
+interpretation_template:
+  answer: >-
+    {% if pair %}{% if significant %}Yes — {{ x }} and {{ y }} are related: when one is higher, the other tends to
+    be {{ 'higher' if r > 0 else 'lower' }}.{% else %}No clear relationship between {{ x }} and {{ y }}.{% endif %}{% else %}{{ n_sig }}
+    of {{ n_pairs }} pairs of variables are clearly related{% if strongest %}; the strongest is {{ strongest }}{% endif %}.{% endif %}
+  explanation: >-
+    {% if pair %}The correlation is {{ r | apa }}, a {{ magnitude }} {{ direction }} relationship{% if ci_low is not none %}
+    ({{ ci(ci_low, ci_high, 2, confidence) }}){% endif %}. {% if significant %}A relationship this strong would be
+    unlikely by chance (p {{ p | p }}, n = {{ n }}).{% else %}A relationship like this can easily appear by chance
+    (p {{ p | p }}, n = {{ n }}).{% endif %} Correlation does not show cause and effect.{% else %}See the matrix for every
+    pair. Correlation does not show cause and effect.{% endif %}
+  technical: >-
+    {% if pair %}{{ symbol }}({{ df | df }}) = {{ r | apa }}, p {{ p | p }}{% if ci_low is not none %}, {{ ci(ci_low, ci_high, 2, confidence) }}{% endif %}.{% else %}{{ method_name }}
+    correlations, pairwise deletion; p-values are not adjusted for multiple comparisons.{% endif %}
+code_template:
+  r: cor.test({{ inp }}${{ columns[0] }}, {{ inp }}${{ columns[1] }}, method = "{{ method }}")
+  python: scipy.stats.pearsonr(x, y)
+citations:
+  - "Pearson, K. (1896). Mathematical contributions to the theory of evolution III. Philosophical Transactions A, 187, 253–318."
+  - "Spearman, C. (1904). The proof and measurement of association between two things. American Journal of Psychology, 15(1), 72–101."
+  - "Kendall, M. G. (1938). A new measure of rank correlation. Biometrika, 30(1–2), 81–93."

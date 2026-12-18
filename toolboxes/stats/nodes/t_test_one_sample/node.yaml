@@ -1,0 +1,52 @@
+id: stats.t_test_one_sample
+name: Compare with a value (one-sample t-test)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: target
+i18n: nodes.stats.t_test_one_sample
+menu: Analyse/Compare means
+keywords: [one sample, test value, norm, benchmark]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - {id: column, type: column, label: Variable, column_kind: numeric, from_input: table, required: true}
+  - {id: mu, type: number, label: Value to compare with, default: 0, description: "E.g. a norm, a target or the scale midpoint."}
+  - id: alternative
+    type: enum
+    label: What do you expect?
+    options: [two-sided, greater, less]
+    option_labels: {two-sided: "Different from the value", greater: "Higher than the value", less: "Lower than the value"}
+    default: two-sided
+    level: expert
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [normality]
+alternative_if_violated: [stats.wilcoxon]
+help:
+  summary: Is the average different from a given value? E.g. is the mean satisfaction above the midpoint 3?
+  plain: Compares the mean of one variable with a fixed number (a norm, a target, a scale midpoint).
+  when_to_use: One numeric variable and a meaningful reference value.
+  when_not_to_use: Comparing two groups or two measurements (use the two-group or paired tests).
+  example: Is the mean mpg in mtcars different from 20?
+  glossary: [mean, p_value, confidence_interval, effect_size]
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — the average {{ column }} ({{ mean | num }}) is {{ 'higher' if mean > mu else 'lower' }}
+    than {{ mu | num }}.{% else %}No clear difference — the average {{ column }} ({{ mean | num }}) is close to
+    {{ mu | num }}.{% endif %}
+  explanation: >-
+    The average is {{ mean | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}), which is {{ (mean - mu) | num }} from
+    {{ mu | num }}. {% if significant %}A gap this large would be unlikely if the true average were {{ mu | num }}
+    (p {{ p | p }}).{% else %}A gap like this can easily appear by chance (p {{ p | p }}).{% endif %}
+    The size of the gap is {{ magnitude }} (Cohen's d = {{ cohen_d | num }}).
+  technical: >-
+    One-sample t-test against {{ mu | num }}: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }},
+    d = {{ cohen_d | num }}, M = {{ mean | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
+code_template:
+  r: t.test({{ inp }}${{ column }}, mu = {{ mu }})
+  python: scipy.stats.ttest_1samp(x, {{ mu }})
+citations:
+  - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."

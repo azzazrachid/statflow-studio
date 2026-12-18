@@ -128,7 +128,7 @@ def _coerce(spec: dict[str, Any], value: Any) -> Any:
             if isinstance(value, str):
                 value = [v.strip() for v in value.split(",") if v.strip()]
             value = [str(v) for v in value]
-        elif ptype in {"string", "file", "column", "enum"}:
+        elif ptype in {"string", "file", "column", "enum", "level"}:
             value = str(value)
     except (TypeError, ValueError) as exc:
         raise NodeError(
@@ -181,6 +181,12 @@ def load_manifest(path: Path) -> NodeManifest:
             raise ManifestError(f"{path}: parameter '{p['id']}' refers to unknown input '{src}'")
         if p["type"] == "enum" and not p.get("options"):
             raise ManifestError(f"{path}: enum parameter '{p['id']}' needs options")
+        lf = p.get("levels_from")
+        if lf and lf not in param_ids:
+            raise ManifestError(f"{path}: parameter '{p['id']}' takes levels from unknown parameter '{lf}'")
+        for dep in p.get("visible_if", {}):
+            if dep not in param_ids:
+                raise ManifestError(f"{path}: parameter '{p['id']}' is visible_if unknown parameter '{dep}'")
     if not (manifest.directory / data["entrypoint"]).is_file():
         raise ManifestError(f"{path}: entrypoint {data['entrypoint']} not found")
     return manifest

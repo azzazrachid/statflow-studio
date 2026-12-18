@@ -1,0 +1,62 @@
+id: stats.mann_whitney
+name: Compare two groups (Mann–Whitney)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: columns-2
+i18n: nodes.stats.mann_whitney
+menu: Analyse/Non-parametric
+keywords: [Wilcoxon rank-sum, U test, non-parametric, ranks, ordinal, skewed]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - {id: outcome, type: column, label: Outcome, column_kind: numeric, from_input: table, required: true}
+  - {id: group, type: column, label: Groups, column_kind: categorical, from_input: table, required: true}
+  - {id: first, type: level, label: First group, levels_from: group, default: ""}
+  - {id: second, type: level, label: Second group, levels_from: group, default: ""}
+  - id: alternative
+    type: enum
+    label: What do you expect?
+    options: [two-sided, greater, less]
+    option_labels: {two-sided: "A difference in either direction", greater: "First group higher", less: "First group lower"}
+    default: two-sided
+    level: expert
+  - id: method
+    type: enum
+    label: p-value
+    options: [auto, exact, asymptotic]
+    option_labels: {auto: "Automatic (exact for small samples without ties)", exact: "Exact", asymptotic: "Normal approximation"}
+    default: auto
+    level: expert
+  - {id: continuity, type: boolean, label: Continuity correction, default: true, level: expert}
+help:
+  summary: Do two groups differ, without assuming normal data? Works with ranks, so it suits skewed data and ordinal scales.
+  plain: >-
+    All values are ranked from smallest to largest; if one group tends to have higher ranks, its values tend
+    to be higher. Extreme values have little influence.
+  when_to_use: Two independent groups; skewed outcome, small groups, or an ordinal scale (e.g. 1–5 ratings).
+  when_not_to_use: The same people measured twice (use the Wilcoxon signed-rank test).
+  example: mpg by transmission type (am) in mtcars.
+  glossary: [rank, non_parametric, p_value, rank_biserial]
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — {{ outcome }} tends to be {{ 'higher' if rank_biserial > 0 else 'lower' }} in {{ a }}
+    than in {{ b }} (medians {{ median_a | num }} and {{ median_b | num }}).{% else %}No clear difference in
+    {{ outcome }} between {{ a }} and {{ b }} (medians {{ median_a | num }} and {{ median_b | num }}).{% endif %}
+  explanation: >-
+    {% if significant %}A difference in ranks this large would be unlikely if the groups were really the same
+    (p {{ p | p }}).{% else %}A difference like this can easily appear by chance (p {{ p | p }}).{% endif %}
+    The rank-biserial correlation is {{ rank_biserial | apa }}, a {{ magnitude }} effect: if you pick one value from
+    each group at random, the one from {{ a }} is higher {{ (prob_superiority * 100) | num(0) }}% of the time.
+  technical: >-
+    Mann–Whitney test ({{ method_used }}{{ ', continuity correction' if correction_used else '' }}): W = {{ statistic | num }},
+    p {{ p | p }}, r_rb = {{ rank_biserial | apa }}, n₁ = {{ n_a }}, n₂ = {{ n_b }}.
+code_template:
+  r: wilcox.test({{ outcome }} ~ {{ group }}, data = {{ inp }})
+  python: scipy.stats.mannwhitneyu(a, b)
+citations:
+  - "Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. Annals of Mathematical Statistics, 18(1), 50–60."
+  - "Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 1–9."

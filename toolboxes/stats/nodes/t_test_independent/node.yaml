@@ -1,0 +1,80 @@
+id: stats.t_test_independent
+name: Compare two groups (t-test)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: columns-2
+i18n: nodes.stats.t_test_independent
+menu: Analyse/Compare means
+keywords: [independent samples, two-sample, Welch, Student, mean difference, SPSS]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Group statistics}
+parameters:
+  - id: outcome
+    type: column
+    label: Outcome (what you measured)
+    column_kind: numeric
+    from_input: table
+    required: true
+  - id: group
+    type: column
+    label: Groups (which group each row belongs to)
+    column_kind: categorical
+    from_input: table
+    required: true
+  - {id: first, type: level, label: First group, levels_from: group, default: "", description: Only needed when the grouping variable has more than two groups.}
+  - {id: second, type: level, label: Second group, levels_from: group, default: ""}
+  - id: variant
+    type: enum
+    label: Version of the test
+    options: [welch, student]
+    option_labels: {welch: "Welch — does not assume equal spread (recommended)", student: "Student — assumes equal spread"}
+    default: welch
+    level: expert
+  - id: alternative
+    type: enum
+    label: What do you expect?
+    options: [two-sided, greater, less]
+    option_labels: {two-sided: "A difference in either direction", greater: "First group higher", less: "First group lower"}
+    default: two-sided
+    level: expert
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [independence, normality, equal_variances]
+alternative_if_violated: [stats.mann_whitney]
+help:
+  summary: Do two groups have a different average? E.g. do students who attend tutoring score higher?
+  plain: >-
+    The t-test compares the means of two independent groups and tells you whether the difference is larger
+    than what chance alone would usually produce. Welch's version (the default) stays correct when the
+    groups have a different spread or size.
+  when_to_use: One numeric outcome and a grouping variable with two groups; different people in each group.
+  when_not_to_use: >-
+    The same people measured twice (use the paired t-test); more than two groups (use one-way ANOVA);
+    very skewed data in small groups (use the Mann–Whitney test).
+  example: Compare final_grade between students with and without tutoring (students.csv).
+  glossary: [mean, p_value, confidence_interval, effect_size, cohens_d, welch_test]
+  teach_me: t_test
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — {{ outcome }} is {{ 'higher' if mean_a > mean_b else 'lower' }} in {{ a }}
+    ({{ mean_a | num }}) than in {{ b }} ({{ mean_b | num }}).{% else %}No clear difference — {{ outcome }} is
+    similar in {{ a }} ({{ mean_a | num }}) and {{ b }} ({{ mean_b | num }}).{% endif %}
+  explanation: >-
+    The difference between the averages is {{ mean_diff | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}).
+    {% if significant %}A difference this large would be unlikely if the two groups were really the same
+    (p {{ p | p }}).{% else %}A difference like this can easily appear by chance (p {{ p | p }}), so the data do
+    not show a real difference — which does not prove that there is none.{% endif %}
+    The size of the difference is {{ magnitude }} (Cohen's d = {{ cohen_d | num }}).
+  technical: >-
+    {{ method }}: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d = {{ cohen_d | num }},
+    Hedges' g = {{ hedges_g | num }}, mean difference = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
+code_template:
+  r: t.test({{ outcome }} ~ {{ group }}, data = {{ inp }}, var.equal = {{ 'TRUE' if variant == 'student' else 'FALSE' }})
+  python: scipy.stats.ttest_ind(a, b, equal_var={{ variant == 'student' }})
+citations:
+  - "Welch, B. L. (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika, 34(1–2), 28–35."
+  - "Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Erlbaum."

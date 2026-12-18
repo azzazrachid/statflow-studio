@@ -1,0 +1,4 @@
+id: stats
+name: Statistics
+description: Classical tests and models with assumption checks and plain-language results.
+version: 0.2.0

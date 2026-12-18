@@ -1,0 +1,67 @@
+id: stats.anova_oneway
+name: Compare several groups (one-way ANOVA)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: bar-chart-3
+i18n: nodes.stats.anova_oneway
+menu: Analyse/Compare means
+keywords: [analysis of variance, F test, Tukey, Games-Howell, Welch ANOVA, post hoc, more than two groups]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Group statistics}
+parameters:
+  - {id: outcome, type: column, label: Outcome (what you measured), column_kind: numeric, from_input: table, required: true}
+  - {id: group, type: column, label: Groups, column_kind: categorical, from_input: table, required: true}
+  - id: variant
+    type: enum
+    label: Version of the test
+    options: [auto, classic, welch]
+    option_labels: {auto: "Automatic — Welch when the spread differs (recommended)", classic: "Classic F-test (equal spread)", welch: "Welch's ANOVA (unequal spread)"}
+    default: auto
+    level: expert
+  - id: post_hoc
+    type: enum
+    label: Which groups differ? (post hoc)
+    options: [auto, tukey, games_howell, none]
+    option_labels: {auto: "Automatic (Tukey, or Games–Howell with unequal spread)", tukey: "Tukey HSD", games_howell: "Games–Howell", none: "None"}
+    default: auto
+    level: expert
+assumptions: [independence, normality, equal_variances]
+alternative_if_violated: [stats.kruskal_wallis]
+help:
+  summary: Do three or more groups have different averages, and which ones differ?
+  plain: >-
+    ANOVA checks whether the group averages differ more than chance would usually produce. If they do, the
+    post hoc comparisons show which pairs of groups differ, while keeping the risk of false alarms under
+    control.
+  when_to_use: One numeric outcome and a grouping variable with three or more groups (also works with two).
+  when_not_to_use: Repeated measurements of the same people; very skewed data in small groups (use Kruskal–Wallis).
+  example: Compare final_grade between the three study tracks in students.csv.
+  glossary: [anova, f_statistic, eta_squared, post_hoc, tukey_hsd, p_value]
+  teach_me: anova
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — the average {{ outcome }} differs between the {{ k }} groups of {{ group }}{% if pairs %}:
+    {{ pairs }}{% endif %}.{% else %}No clear difference in average {{ outcome }} between the {{ k }} groups of
+    {{ group }}.{% endif %}
+  explanation: >-
+    Group averages: {{ means }}. {% if significant %}Differences this large would be unlikely if all groups were
+    really the same (p {{ p | p }}).{% else %}Differences like these can easily appear by chance (p {{ p | p }}).{% endif %}
+    {{ group }} explains {{ (eta_sq * 100) | num(1) }}% of the variation in {{ outcome }}, a {{ magnitude }} effect
+    (η² = {{ eta_sq | apa }}).{% if posthoc_name %} {{ posthoc_name }} comparisons: {{ n_sig }} of {{ n_pairs }} pairs differ.{% endif %}
+  technical: >-
+    {{ method }}: F({{ df1 | df }}, {{ df2 | df }}) = {{ statistic | num }}, p {{ p | p }}, η² = {{ eta_sq | apa }},
+    ω² = {{ omega_sq | apa }}.{% if posthoc_name %} Post hoc: {{ posthoc_name }}.{% endif %}
+code_template:
+  r: |
+    summary(aov({{ outcome }} ~ {{ group }}, data = {{ inp }}))
+    TukeyHSD(aov({{ outcome }} ~ {{ group }}, data = {{ inp }}))
+  python: scipy.stats.f_oneway(*groups); scipy.stats.tukey_hsd(*groups)
+citations:
+  - "Welch, B. L. (1951). On the comparison of several mean values: An alternative approach. Biometrika, 38(3/4), 330–336."
+  - "Tukey, J. W. (1949). Comparing individual means in the analysis of variance. Biometrics, 5(2), 99–114."
+  - "Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n's and/or variances. Journal of Educational Statistics, 1(2), 113–125."

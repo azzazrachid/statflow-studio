@@ -1,0 +1,59 @@
+id: stats.power
+name: Sample size and power
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: gauge
+i18n: nodes.stats.power
+menu: Analyse/Power
+keywords: [sample size, power analysis, effect size, how many participants, G*Power]
+inputs: []
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - id: test
+    type: enum
+    label: Planned analysis
+    options: [t_two, t_paired, t_one, anova, correlation, chi_square]
+    option_labels: {t_two: "Compare two groups (t-test)", t_paired: "Before and after (paired t-test)", t_one: "Compare with a value", anova: "Compare several groups (ANOVA)", correlation: "Correlation", chi_square: "Chi-square"}
+    default: t_two
+  - id: solve_for
+    type: enum
+    label: What do you want to find?
+    options: [n, power, effect]
+    option_labels: {n: "How many participants I need", power: "The power of my study", effect: "The smallest effect I can detect"}
+    default: n
+  - {id: effect, type: number, label: Expected effect size, default: 0.5, minimum: 0.001, maximum: 5, description: "Cohen's d for t-tests (0.2 small, 0.5 medium, 0.8 large); f for ANOVA (0.1/0.25/0.4); r for correlation (0.1/0.3/0.5); w for chi-square (0.1/0.3/0.5).", visible_if: {solve_for: [n, power]}}
+  - {id: power, type: number, label: Desired power, default: 0.8, minimum: 0.05, maximum: 0.999, visible_if: {solve_for: [n, effect]}}
+  - {id: n, type: integer, label: Sample size (per group for t-tests and ANOVA), default: 30, minimum: 2, maximum: 1000000, visible_if: {solve_for: [power, effect]}}
+  - {id: alpha, type: number, label: Significance level (α), default: 0.05, minimum: 0.0001, maximum: 0.5, level: expert}
+  - {id: groups, type: integer, label: Number of groups (ANOVA), default: 3, minimum: 2, maximum: 50, visible_if: {test: anova}}
+  - {id: df, type: integer, label: Degrees of freedom (chi-square), default: 1, minimum: 1, maximum: 100, visible_if: {test: chi_square}, description: "(rows − 1) × (columns − 1)."}
+help:
+  summary: How many participants do I need? Plan a study before collecting data.
+  plain: >-
+    Power is the chance that your study detects an effect that really exists. With the expected effect size,
+    α and the power you want (usually 80%), you get the sample size you need.
+  when_to_use: Before collecting data, or to judge whether a finished study could have found an effect.
+  when_not_to_use: To explain a non-significant result after the fact with the observed effect ("post hoc power").
+  example: A medium effect (d = 0.5) with 80% power needs 64 people per group.
+  glossary: [power, effect_size, sample_size, alpha, type_ii_error]
+interpretation_template:
+  answer: >-
+    {% if solve_for == 'n' %}You need {{ n_needed }} {{ unit }} to detect {{ effect_word }} with {{ (power * 100) | num(0) }}%
+    power.{% elif solve_for == 'power' %}With {{ n }} {{ unit }}, the study has {{ (power * 100) | num(0) }}% power to detect
+    {{ effect_word }}.{% else %}With {{ n }} {{ unit }} and {{ (power * 100) | num(0) }}% power, the smallest effect you can
+    reliably detect is {{ effect | num }}.{% endif %}
+  explanation: >-
+    Power is the chance of finding the effect if it really exists. 80% is a common minimum: with less, a real
+    effect is easily missed. The calculation assumes a significance level of {{ alpha | num }} and a two-sided test.
+  technical: >-
+    {{ test_name }}: effect size {{ symbol }} = {{ effect | num(3) }}, α = {{ alpha | num }}, power = {{ power | num(3) }},
+    n = {{ n_exact | num(2) }} ({{ unit }}).
+code_template:
+  r: power.t.test(delta = {{ effect }}, sd = 1, power = {{ power }}, sig.level = {{ alpha }}, strict = TRUE)
+  python: statsmodels.stats.power.TTestIndPower().solve_power(effect_size={{ effect }}, power={{ power }}, alpha={{ alpha }})
+citations:
+  - "Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Erlbaum."
+  - "Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3. Behavior Research Methods, 39(2), 175–191."

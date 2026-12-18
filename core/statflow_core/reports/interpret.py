@@ -9,6 +9,8 @@ from typing import Any
 from jinja2 import StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
+from statflow_core.stats import apa
+
 
 def fmt_number(value: Any, digits: int = 2) -> str:
     """Display rounding used everywhere in the UI (and by the number-grounding validator later)."""
@@ -31,6 +33,12 @@ def fmt_number(value: Any, digits: int = 2) -> str:
 
 _env = SandboxedEnvironment(undefined=StrictUndefined, autoescape=False, trim_blocks=True, lstrip_blocks=True)
 _env.filters["fmt"] = fmt_number
+_env.filters["num"] = apa.num
+_env.filters["apa"] = apa.bounded
+_env.filters["p"] = apa.p_value
+_env.filters["df"] = apa.df_text
+_env.filters["pct"] = lambda v, d=1: "—" if v is None else f"{float(v) * 100:.{d}f}%"
+_env.globals["ci"] = apa.ci_text
 
 
 def render_interpretation(template: str, values: dict[str, Any]) -> str:

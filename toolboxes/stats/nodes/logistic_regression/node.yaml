@@ -1,0 +1,50 @@
+id: stats.logistic_regression
+name: Logistic regression (yes/no outcome)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: git-branch
+i18n: nodes.stats.logistic_regression
+menu: Analyse/Regression
+keywords: [binary, binomial, odds ratio, logit, classification, pass fail, churn]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Coefficients}
+  - {id: data, type: table, label: Data with probabilities}
+parameters:
+  - {id: outcome, type: column, label: Outcome (two possible values), column_kind: categorical, from_input: table, required: true}
+  - {id: event, type: level, label: "Which value is the event?", levels_from: outcome, default: "", description: "E.g. 'yes', 'pass' or 1. Default: the second value."}
+  - {id: predictors, type: columns, label: Predictors, column_kind: any, from_input: table, default: []}
+  - {id: categorical, type: columns, label: Treat as categories, column_kind: any, from_input: table, default: [], level: expert}
+  - {id: threshold, type: number, label: Classification threshold, default: 0.5, minimum: 0.01, maximum: 0.99, level: expert}
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [independence, linearity_logit, multicollinearity, no_separation]
+help:
+  summary: What makes a yes/no outcome more likely? E.g. which factors predict passing the exam?
+  plain: >-
+    Logistic regression models the chance of the event. An odds ratio above 1 means the event becomes more
+    likely when the predictor goes up; below 1, less likely.
+  when_to_use: An outcome with exactly two values (pass/fail, yes/no, 0/1) and one or more predictors.
+  when_not_to_use: A numeric outcome (use linear regression); more than two outcome categories.
+  example: am ~ wt in mtcars (manual transmission by car weight).
+  glossary: [logistic_regression, odds_ratio, probability, aic, pseudo_r_squared]
+  teach_me: logistic_regression
+interpretation_template:
+  answer: >-
+    {% if significant %}{{ top }}.{% else %}The predictors do not clearly change the chance of {{ outcome }} = {{ event }}.{% endif %}
+  explanation: >-
+    {% for c in coefs %}{{ c }} {% endfor %}The model classifies {{ (accuracy * 100) | num(0) }}% of the cases correctly
+    (threshold {{ threshold | num }}); predicting the most common value for everyone would give {{ (baseline * 100) | num(0) }}%.
+    McFadden's pseudo-R² = {{ mcfadden_r2 | apa }}.
+  technical: >-
+    Logistic regression, N = {{ n }} ({{ n_event }} events): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}, p {{ p | p }},
+    AIC = {{ aic | num }}, McFadden R² = {{ mcfadden_r2 | apa }}, Nagelkerke R² = {{ nagelkerke_r2 | apa }}.
+code_template:
+  r: summary(glm({{ outcome }} ~ {{ predictors | join(' + ') }}, family = binomial, data = {{ inp }}))
+  python: statsmodels.formula.api.logit("{{ outcome }} ~ {{ predictors | join(' + ') }}", data=df).fit().summary()
+citations:
+  - "Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). Applied logistic regression (3rd ed.). Wiley."
+  - "Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. Biometrika, 78(3), 691–692."

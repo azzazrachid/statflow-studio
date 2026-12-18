@@ -1,0 +1,70 @@
+id: stats.wilcoxon
+name: Before and after (Wilcoxon signed-rank)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: repeat
+i18n: nodes.stats.wilcoxon
+menu: Analyse/Non-parametric
+keywords: [signed rank, paired, non-parametric, repeated, pre post]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - id: layout
+    type: enum
+    label: How is the data arranged?
+    options: [two_columns, long]
+    option_labels: {two_columns: "One column per measurement (e.g. before, after)", long: "One row per measurement, with a subject ID"}
+    default: two_columns
+  - {id: first, type: column, label: First measurement, column_kind: numeric, from_input: table, visible_if: {layout: two_columns}}
+  - {id: second, type: column, label: Second measurement, column_kind: numeric, from_input: table, visible_if: {layout: two_columns}}
+  - {id: outcome, type: column, label: Outcome, column_kind: numeric, from_input: table, visible_if: {layout: long}}
+  - {id: group, type: column, label: Condition or time, column_kind: categorical, from_input: table, visible_if: {layout: long}}
+  - {id: subject, type: column, label: Subject ID, column_kind: any, from_input: table, visible_if: {layout: long}}
+  - {id: level_first, type: level, label: First condition, levels_from: group, default: "", visible_if: {layout: long}}
+  - {id: level_second, type: level, label: Second condition, levels_from: group, default: "", visible_if: {layout: long}}
+  - id: alternative
+    type: enum
+    label: What do you expect?
+    options: [two-sided, greater, less]
+    option_labels: {two-sided: "A change in either direction", greater: "First measurement higher", less: "First measurement lower"}
+    default: two-sided
+    level: expert
+  - id: method
+    type: enum
+    label: p-value
+    options: [auto, exact, asymptotic]
+    option_labels: {auto: "Automatic (exact for small samples without ties)", exact: "Exact", asymptotic: "Normal approximation"}
+    default: auto
+    level: expert
+  - {id: continuity, type: boolean, label: Continuity correction, default: true, level: expert}
+help:
+  summary: Did the same people change, without assuming normal differences? Uses the ranks of the differences.
+  plain: >-
+    For each person the difference first − second is computed; the test checks whether positive and negative
+    differences are balanced. Pairs with no difference are left out.
+  when_to_use: Paired measurements with skewed differences, small samples, or ordinal scales.
+  when_not_to_use: Two independent groups (use Mann–Whitney).
+  example: Depression scores before and after treatment (Hollander & Wolfe, 1973).
+  glossary: [paired_samples, rank, non_parametric, p_value]
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — values changed: {{ a }} tends to be {{ 'higher' if rank_biserial > 0 else 'lower' }}
+    than {{ b }} (median difference {{ median_diff | num }}).{% else %}No clear change between {{ a }} and {{ b }}
+    (median difference {{ median_diff | num }}).{% endif %}
+  explanation: >-
+    Of {{ n }} pairs, {{ n_pos }} went down from {{ a }} to {{ b }}, {{ n_neg }} went up and {{ n_zero }} did not change
+    (pairs with no change are not used). {% if significant %}An imbalance this large would be unlikely by chance
+    (p {{ p | p }}).{% else %}An imbalance like this can easily appear by chance (p {{ p | p }}).{% endif %}
+    The matched-pairs rank-biserial correlation is {{ rank_biserial | apa }} ({{ magnitude }}).
+  technical: >-
+    Wilcoxon signed-rank test ({{ method_used }}): V = {{ statistic | num }}, p {{ p | p }}, r_rb = {{ rank_biserial | apa }},
+    n = {{ n_used }} non-zero differences.
+code_template:
+  r: wilcox.test({{ first }}, {{ second }}, paired = TRUE)
+  python: scipy.stats.wilcoxon(first, second)
+citations:
+  - "Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80–83."

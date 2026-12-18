@@ -44,4 +44,46 @@ class NodeContext:
         from statflow_core.reports.interpret import render_interpretation
 
         template = self.manifest.get("interpretation_template", "")
+        if isinstance(template, dict):
+            return self.interpret_layers(**values)["answer"]
         return render_interpretation(template, values) if template else ""
+
+    def interpret_layers(self, **values: Any) -> dict[str, str]:
+        """Three layers (answer, explanation, technical) from a structured interpretation_template."""
+        from statflow_core.reports.interpret import render_interpretation
+
+        template = self.manifest.get("interpretation_template") or {}
+        if isinstance(template, str):
+            template = {"answer": template}
+        return {
+            layer: render_interpretation(template[layer], values) if template.get(layer) else ""
+            for layer in ("answer", "explanation", "technical")
+        }
+
+    def report(
+        self,
+        *,
+        title: str,
+        method: str,
+        values: dict[str, Any],
+        template_values: dict[str, Any] | None = None,
+        **parts: Any,
+    ) -> Any:
+        """Build a three-layer :class:`~statflow_core.stats.report.Report` for a ``report_block`` port."""
+        from statflow_core.stats.report import Report
+
+        layers = self.interpret_layers(**{**values, **(template_values or {})})
+        report = Report(
+            title=title,
+            method=method,
+            values=values,
+            answer=layers["answer"],
+            explanation=layers["explanation"],
+            technical=layers["technical"],
+            **parts,
+        )
+        report.warnings = self.warnings  # same list: warnings added later still appear
+        report.citations = list(self.manifest.get("citations", []))
+        self.extra["interpretation"] = layers["answer"]
+        self.extra["status"] = report.overall_status()
+        return report

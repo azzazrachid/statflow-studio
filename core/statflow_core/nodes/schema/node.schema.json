@@ -4,7 +4,18 @@
   "title": "StatFlow node manifest",
   "description": "Contract every StatFlow node (built-in or plugin) must satisfy. See docs/developer/node-contract.md.",
   "type": "object",
-  "required": ["id", "name", "category", "version", "engine", "inputs", "outputs", "parameters", "help", "entrypoint"],
+  "required": [
+    "id",
+    "name",
+    "category",
+    "version",
+    "engine",
+    "inputs",
+    "outputs",
+    "parameters",
+    "help",
+    "entrypoint"
+  ],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -12,76 +23,296 @@
       "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
       "description": "Globally unique id: <toolbox>.<node>"
     },
-    "name": { "type": "string", "minLength": 1 },
-    "category": { "type": "string", "enum": ["io", "prep", "explore", "stats", "survey", "viz", "bi", "report"] },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "engine": { "type": "string", "enum": ["python", "r", "sql"] },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "io",
+        "prep",
+        "explore",
+        "stats",
+        "survey",
+        "viz",
+        "bi",
+        "report"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "engine": {
+      "type": "string",
+      "enum": [
+        "python",
+        "r",
+        "sql"
+      ]
+    },
     "entrypoint": {
       "type": "string",
       "description": "Implementation file relative to the manifest, exposing run(inputs, params, ctx)."
     },
-    "icon": { "type": "string" },
-    "inputs": { "type": "array", "items": { "$ref": "#/$defs/port" } },
-    "outputs": { "type": "array", "items": { "$ref": "#/$defs/port" }, "minItems": 1 },
-    "parameters": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
-    "assumptions": { "type": "array", "items": { "type": "string" } },
-    "alternative_if_violated": { "type": "array", "items": { "type": "string" } },
-    "help": {
-      "type": "object",
-      "required": ["summary"],
-      "additionalProperties": false,
-      "properties": {
-        "summary": { "type": "string" },
-        "plain": { "type": "string" },
-        "when_to_use": { "type": "string" },
-        "when_not_to_use": { "type": "string" },
-        "example": { "type": "string" },
-        "glossary": { "type": "array", "items": { "type": "string" } },
-        "teach_me": { "type": "string" }
+    "icon": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/port"
       }
     },
-    "interpretation_template": { "type": "string" },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/port"
+      },
+      "minItems": 1
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alternative_if_violated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "help": {
+      "type": "object",
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "plain": {
+          "type": "string"
+        },
+        "when_to_use": {
+          "type": "string"
+        },
+        "when_not_to_use": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string"
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "teach_me": {
+          "type": "string"
+        }
+      }
+    },
+    "interpretation_template": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "technical": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "description": "Jinja template(s) filled only with computed outputs. An object gives the three result layers."
+    },
     "code_template": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "python": { "type": "string" }, "r": { "type": "string" } }
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "r": {
+          "type": "string"
+        }
+      }
     },
-    "citations": { "type": "array", "items": { "type": "string" } },
-    "i18n": { "type": "string", "description": "i18n key prefix, e.g. nodes.io.read_csv" }
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "i18n": {
+      "type": "string",
+      "description": "i18n key prefix, e.g. nodes.io.read_csv"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extra search words (e.g. 'SPSS', 'Excel', 'average')."
+    },
+    "menu": {
+      "type": "string",
+      "description": "Classic-menu path, e.g. 'Analyse/Compare means'."
+    }
   },
   "$defs": {
     "port": {
       "type": "object",
-      "required": ["id", "type"],
+      "required": [
+        "id",
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-        "type": { "type": "string", "enum": ["table", "model", "chart", "report_block", "scalar", "text"] },
-        "label": { "type": "string" },
-        "optional": { "type": "boolean" }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "table",
+            "model",
+            "chart",
+            "report_block",
+            "scalar",
+            "text"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        }
       }
     },
     "parameter": {
       "type": "object",
-      "required": ["id", "type", "label"],
+      "required": [
+        "id",
+        "type",
+        "label"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
         "type": {
           "type": "string",
-          "enum": ["string", "integer", "number", "boolean", "enum", "file", "column", "columns"]
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "enum",
+            "file",
+            "column",
+            "columns",
+            "level"
+          ]
         },
-        "label": { "type": "string" },
-        "description": { "type": "string" },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
         "default": {},
-        "required": { "type": "boolean" },
-        "level": { "type": "string", "enum": ["beginner", "expert"] },
-        "options": { "type": "array", "items": { "type": ["string", "number"] } },
-        "minimum": { "type": "number" },
-        "maximum": { "type": "number" },
-        "column_kind": { "type": "string", "enum": ["any", "numeric", "categorical"] },
-        "from_input": { "type": "string", "description": "Input port whose table provides column choices." },
-        "file_types": { "type": "array", "items": { "type": "string" } }
+        "required": {
+          "type": "boolean"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "beginner",
+            "expert"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "column_kind": {
+          "type": "string",
+          "enum": [
+            "any",
+            "numeric",
+            "categorical"
+          ]
+        },
+        "from_input": {
+          "type": "string",
+          "description": "Input port whose table provides column choices."
+        },
+        "file_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "multiline": {
+          "type": "boolean"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "option_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Display labels for enum options."
+        },
+        "visible_if": {
+          "type": "object",
+          "description": "Show only when other parameters have these values, e.g. {layout: long}."
+        },
+        "levels_from": {
+          "type": "string",
+          "description": "For a 'level' parameter: the column parameter whose values are offered."
+        }
       }
     }
   }

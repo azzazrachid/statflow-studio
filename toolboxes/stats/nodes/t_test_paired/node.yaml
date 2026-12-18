@@ -1,0 +1,67 @@
+id: stats.t_test_paired
+name: Before and after (paired t-test)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: repeat
+i18n: nodes.stats.t_test_paired
+menu: Analyse/Compare means
+keywords: [paired samples, repeated measures, dependent, pre post, matched]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+parameters:
+  - id: layout
+    type: enum
+    label: How is the data arranged?
+    options: [two_columns, long]
+    option_labels: {two_columns: "One column per measurement (e.g. before, after)", long: "One row per measurement, with a subject ID"}
+    default: two_columns
+  - {id: first, type: column, label: First measurement, column_kind: numeric, from_input: table, visible_if: {layout: two_columns}}
+  - {id: second, type: column, label: Second measurement, column_kind: numeric, from_input: table, visible_if: {layout: two_columns}}
+  - {id: outcome, type: column, label: Outcome, column_kind: numeric, from_input: table, visible_if: {layout: long}}
+  - {id: group, type: column, label: Condition or time, column_kind: categorical, from_input: table, visible_if: {layout: long}}
+  - {id: subject, type: column, label: Subject ID, column_kind: any, from_input: table, visible_if: {layout: long}}
+  - {id: level_first, type: level, label: First condition, levels_from: group, default: "", visible_if: {layout: long}}
+  - {id: level_second, type: level, label: Second condition, levels_from: group, default: "", visible_if: {layout: long}}
+  - id: alternative
+    type: enum
+    label: What do you expect?
+    options: [two-sided, greater, less]
+    option_labels: {two-sided: "A change in either direction", greater: "First measurement higher", less: "First measurement lower"}
+    default: two-sided
+    level: expert
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [normality_of_differences]
+alternative_if_violated: [stats.wilcoxon]
+help:
+  summary: Did the same people change between two measurements? E.g. scores before and after a course.
+  plain: >-
+    When each person is measured twice, compare each person with themselves: the test looks at the
+    differences (first − second) and asks whether their average is different from zero.
+  when_to_use: The same subjects (or matched pairs) measured twice on a numeric scale.
+  when_not_to_use: Different people in each group (use Compare two groups); very skewed differences in small samples (use the Wilcoxon test).
+  example: "R's sleep data: extra sleep of 10 patients with two drugs."
+  glossary: [paired_samples, mean_difference, p_value, confidence_interval, effect_size]
+  teach_me: paired_t_test
+interpretation_template:
+  answer: >-
+    {% if significant %}Yes — {{ outcome }} changed: on average {{ a }} is {{ mean_diff | num }}
+    {{ 'higher' if mean_diff > 0 else 'lower' }} than {{ b }}.{% else %}No clear change between {{ a }} and
+    {{ b }} (average difference {{ mean_diff | num }}).{% endif %}
+  explanation: >-
+    For each of the {{ n }} pairs we took the difference {{ a }} − {{ b }}. The average difference is
+    {{ mean_diff | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}). {% if significant %}A change this large
+    would be unlikely if nothing had changed (p {{ p | p }}).{% else %}A change like this can easily appear by
+    chance (p {{ p | p }}).{% endif %} The size of the change is {{ magnitude }} (Cohen's d_z = {{ cohen_dz | num }}).
+  technical: >-
+    Paired t-test: t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d_z = {{ cohen_dz | num }}, mean
+    difference = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.
+code_template:
+  r: t.test({{ first }}, {{ second }}, paired = TRUE)
+  python: scipy.stats.ttest_rel(first, second)
+citations:
+  - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."
+  - "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science. Frontiers in Psychology, 4, 863."
