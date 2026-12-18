@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: "Steps to reproduce, what you expected, what you saw." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: StatFlow version, placeholder: "v0.1.0 (shown at the bottom of the window)" }
+    validations: { required: true }
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, macOS, Linux, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes: { label: Installation type, options: [Installer (.exe), Portable zip, MSI, From source] }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: 'Attach %LOCALAPPDATA%\org.statflow.studio\logs\core.log if the engine failed. Remove private data first.'

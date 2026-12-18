@@ -1,0 +1,21 @@
+name: New node (analysis / chart / data step)
+description: Propose a new node for a toolbox
+labels: [new-node, triage]
+body:
+  - type: input
+    id: name
+    attributes: { label: Node name and toolbox, placeholder: "stats.ttest_welch — Welch t-test" }
+    validations: { required: true }
+  - type: textarea
+    id: method
+    attributes: { label: Method and when to use it }
+    validations: { required: true }
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference result
+      description: "A published example or an R/SPSS output with dataset, parameters and expected values (needed for the reference test)."
+    validations: { required: true }
+  - type: textarea
+    id: citations
+    attributes: { label: Citations (textbook / paper) }

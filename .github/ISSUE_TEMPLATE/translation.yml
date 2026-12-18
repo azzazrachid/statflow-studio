@@ -1,0 +1,12 @@
+name: Translation
+description: Report a translation problem or offer a new language
+labels: [i18n, good first issue]
+body:
+  - type: dropdown
+    id: lang
+    attributes: { label: Language, options: [Français, العربية, Other] }
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: "Text, where it appears, and the suggested translation" }
+    validations: { required: true }

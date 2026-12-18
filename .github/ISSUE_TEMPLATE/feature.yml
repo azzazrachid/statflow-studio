@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement, triage]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What problem would this solve?, description: "Describe the task you are trying to do." }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Proposed solution }
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who are you?
+      options: [Student, Teacher, Researcher, Business analyst, Data scientist, Other]
