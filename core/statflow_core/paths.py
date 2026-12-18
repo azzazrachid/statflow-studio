@@ -40,6 +40,16 @@ def sample_data_dir() -> Path:
     return resource_root() / "sample_data"
 
 
+def knowledge_dir() -> Path:
+    """methods.yaml, assumptions.yaml, pitfalls.yaml and glossary.<lang>.yaml (ADR 0014)."""
+    return resource_root() / "knowledge"
+
+
+def templates_dir() -> Path:
+    """Ready-made workflows (*.sflow) shown on the home screen."""
+    return resource_root() / "templates"
+
+
 def user_data_dir() -> Path:
     """Per-user writable directory (uploads, cache).
 

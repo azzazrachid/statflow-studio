@@ -1,0 +1,41 @@
+id: survey.scale_score
+name: Scale score
+category: survey
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: sigma
+i18n: nodes.survey.scale_score
+menu: Survey/Prepare
+keywords: [scale, score, total, average of items, composite, likert, sum score, score moyen]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: items, type: columns, label: Items, column_kind: numeric, from_input: table, default: [], required: true}
+  - {id: name, type: string, label: Name of the score, default: scale_score, required: true}
+  - id: method
+    type: enum
+    label: Score
+    options: [mean, sum]
+    option_labels: {mean: "Average of the items (same range as the answers)", sum: "Total of the items"}
+    default: mean
+  - {id: min_answered, type: number, label: Minimum share of items answered, default: 0.8, minimum: 0.1, maximum: 1, level: expert, description: "Respondents who answered fewer items get a missing score."}
+  - {id: label, type: string, label: Description (optional), default: "", level: expert}
+help:
+  summary: Combine the items of a questionnaire scale into one score per respondent (average or total).
+  plain: >-
+    A scale measures one idea with several questions. The score is the average (or total) of a respondent's
+    answers. Respondents who skipped a few items still get a score from the items they answered, as long as
+    they answered enough of them (80 % by default); a total is then scaled up to all items.
+  when_to_use: After reverse-coding negatively worded items, and after checking that the items are reliable.
+  when_not_to_use: Items that measure different things (check with factor analysis and reliability first).
+  example: "survey.csv: satisfaction = average of sat1, sat2, sat3_r, sat4."
+  glossary: [scale_score, likert, missing_value]
+interpretation_template: >-
+  Created {{ name }} = {{ method_name }} of {{ k }} items (mean {{ mean | num }}, SD {{ sd | num }}){% if missing %}; {{ missing }} respondent(s) answered too few items and have no score{% endif %}.
+code_template:
+  r: "{{ inp }}${{ name }} <- rowMeans({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})], na.rm = TRUE)"
+  python: "df['{{ name }}'] = df[{{ items }}].mean(axis=1)"
+citations: []

@@ -78,3 +78,4 @@ known-first-party = ["statflow_core", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/release/post_release.py" = ["E501"]  # Markdown release-notes template
+"scripts/knowledge/glossary_source.py" = ["E501"]  # trilingual glossary data

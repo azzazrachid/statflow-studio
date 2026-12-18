@@ -176,3 +176,30 @@ def paired_samples(
     if unpaired and ctx is not None:
         ctx.warn(f"{unpaired} subject(s) without a value in both conditions were left out.")
     return chosen[0], wide[chosen[0]].to_numpy(float), chosen[1], wide[chosen[1]].to_numpy(float)
+
+
+def item_frame(df: pd.DataFrame, items: list[str], ctx: NodeContext, minimum: int = 2) -> pd.DataFrame:
+    """Questionnaire items as numbers with complete rows only; reports how many respondents were dropped."""
+    if len(items) < minimum:
+        raise NodeError(
+            f"Choose at least {minimum} items.",
+            why="A scale is built from several questions.",
+            fix="Pick the items (questions) that belong to the scale in the inspector.",
+            code="too_few_items",
+        )
+    for c in items:
+        require(df, c, "items")
+    data = pd.DataFrame({c: numeric(df, c, "item") for c in items})
+    constant = [c for c in items if data[c].nunique(dropna=True) < 2]
+    if constant:
+        raise NodeError(
+            f"Item(s) with the same answer everywhere: {', '.join(constant)}.",
+            why="An item that does not vary carries no information about the scale.",
+            fix="Remove these items from the list.",
+            code="constant_variable",
+        )
+    complete_rows = data.dropna()
+    dropped = len(data) - len(complete_rows)
+    if dropped:
+        ctx.warn(f"{dropped} respondent(s) with a missing answer were left out (complete answers only).")
+    return complete_rows

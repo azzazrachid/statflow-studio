@@ -1,0 +1,52 @@
+id: stats.adjust_p
+name: Correct for multiple tests
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: list-ordered
+i18n: nodes.stats.adjust_p
+menu: Analyse/Multiple testing
+keywords: [holm, bonferroni, benjamini hochberg, fdr, false discovery rate, multiple comparisons, p-hacking]
+inputs:
+  - {id: test_1, type: report_block, label: Test 1}
+  - {id: test_2, type: report_block, label: Test 2}
+  - {id: test_3, type: report_block, label: Test 3, optional: true}
+  - {id: test_4, type: report_block, label: Test 4, optional: true}
+  - {id: test_5, type: report_block, label: Test 5, optional: true}
+  - {id: test_6, type: report_block, label: Test 6, optional: true}
+  - {id: test_7, type: report_block, label: Test 7, optional: true}
+  - {id: test_8, type: report_block, label: Test 8, optional: true}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Adjusted p-values}
+parameters:
+  - id: method
+    type: enum
+    label: Correction
+    options: [holm, bonferroni, BH]
+    option_labels: {holm: "Holm (recommended)", bonferroni: "Bonferroni (strictest)", BH: "Benjamini–Hochberg (false discovery rate)"}
+    default: holm
+  - {id: alpha, type: number, label: Significance level, default: 0.05, minimum: 0.001, maximum: 0.2, level: expert}
+help:
+  summary: Running several tests? Adjust their p-values so that luck alone is unlikely to produce a "significant" result.
+  plain: >-
+    Each test at the 5 % level has a 1 in 20 chance of a false alarm. With several tests, the chance that at
+    least one is a false alarm grows quickly. Holm's method adjusts the p-values so that the overall risk stays
+    at 5 %; Benjamini–Hochberg controls the share of false findings instead (for exploratory work).
+  when_to_use: Whenever you report several tests that answer related questions on the same data.
+  when_not_to_use: Post hoc comparisons inside ANOVA or Kruskal–Wallis are already corrected.
+  example: Three t-tests comparing tutoring groups on math, attendance and final grade.
+  glossary: [multiple_testing, holm_correction, false_discovery_rate, p_value]
+interpretation_template:
+  answer: >-
+    {% if n_sig %}{{ n_sig }} of {{ n }} test(s) remain significant after {{ method_name }} correction{% else %}None of the {{ n }} tests remains significant after {{ method_name }} correction{% endif %}{% if n_lost %} ({{ n_lost }} lost significance){% endif %}.
+  explanation: >-
+    {% for r in rows %}{{ r.test }}: p {{ r.p | p }} → adjusted p {{ r.p_adj | p }}. {% endfor %}
+  technical: "p-values were adjusted for {{ n }} tests with the {{ method_name }} method (α = {{ alpha }})."
+code_template:
+  r: p.adjust(c({{ "p1, p2, ..." }}), method = "{{ method }}")
+  python: "from statsmodels.stats.multitest import multipletests  # method: {{ method }}"
+citations:
+  - "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65–70."
+  - "Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate. Journal of the Royal Statistical Society B, 57(1), 289–300."

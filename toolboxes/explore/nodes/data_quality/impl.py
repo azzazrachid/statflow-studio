@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 from pandas.api import types as ptypes
 
+from statflow_core.data.scales import ordinal_order
 from statflow_core.nodes.types import NodeContext
 from statflow_core.stats.report import Check, Table
 
@@ -30,21 +31,6 @@ WEIGHTS = {
     "structure": 10,
 }
 SEVERITY_ORDER = {"red": 0, "amber": 1, "green": 2}
-# Ordered answer scales (lower case), en / fr / ar. A text column using only these words is probably ordinal.
-ORDINAL_SCALES = [
-    ["very low", "low", "medium", "high", "very high"],
-    ["never", "rarely", "sometimes", "often", "always"],
-    ["strongly disagree", "disagree", "neutral", "agree", "strongly agree"],
-    ["very dissatisfied", "dissatisfied", "neutral", "satisfied", "very satisfied"],
-    ["poor", "fair", "good", "very good", "excellent"],
-    ["très faible", "faible", "moyen", "élevé", "très élevé"],
-    ["jamais", "rarement", "parfois", "souvent", "toujours"],
-    ["pas du tout d'accord", "pas d'accord", "neutre", "d'accord", "tout à fait d'accord"],
-    ["منخفض جدا", "منخفض", "متوسط", "مرتفع", "مرتفع جدا"],
-    ["أبدا", "نادرا", "أحيانا", "غالبا", "دائما"],
-]
-
-
 CHECK_TITLES = {
     "missing": "Missing values",
     "duplicates": "Duplicate rows",
@@ -57,17 +43,7 @@ CHECK_TITLES = {
 }
 
 
-def _ordinal_order(s: pd.Series) -> list[str]:
-    if ptypes.is_numeric_dtype(s) or (isinstance(s.dtype, pd.CategoricalDtype) and s.dtype.ordered):
-        return []
-    values = [str(v) for v in s.dropna().unique()]
-    if not 2 < len(values) <= 7:
-        return []
-    low = {v.strip().casefold(): v for v in values}
-    for scale in ORDINAL_SCALES:
-        if set(low) <= set(scale):
-            return [low[w] for w in scale if w in low]
-    return []
+_ordinal_order = ordinal_order
 
 
 def _numeric_text(s: pd.Series) -> bool:

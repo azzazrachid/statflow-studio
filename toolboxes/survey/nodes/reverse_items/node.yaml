@@ -1,0 +1,41 @@
+id: survey.reverse_items
+name: Reverse-code items
+category: survey
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: arrow-down-up
+i18n: nodes.survey.reverse_items
+menu: Survey/Prepare
+keywords: [reverse, recode, negatively worded, likert, flip scale, inverser]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: items, type: columns, label: Items to reverse, column_kind: numeric, from_input: table, default: [], required: true}
+  - {id: scale_min, type: number, label: Lowest possible answer, default: null, placeholder: "auto", description: "E.g. 1 for a 1–5 scale. Leave empty to use the value labels, or the data."}
+  - {id: scale_max, type: number, label: Highest possible answer, default: null, placeholder: "auto", description: "E.g. 5 for a 1–5 scale."}
+  - id: mode
+    type: enum
+    label: Result
+    options: [new, replace]
+    option_labels: {new: "Add reversed copies (name_r)", replace: "Replace the original items"}
+    default: new
+  - {id: suffix, type: string, label: Suffix for new items, default: "_r", level: expert, visible_if: {mode: new}}
+help:
+  summary: Flip negatively worded items so that a high answer always means more of what the scale measures.
+  plain: >-
+    In a questionnaire some questions are worded the other way round ("The course was boring"). On a 1–5
+    scale, reversing turns 1 into 5, 2 into 4 and so on (new = lowest + highest − answer), so all items point
+    in the same direction before you compute a score or check reliability.
+  when_to_use: Before scale scores, reliability or factor analysis, for items worded in the opposite direction.
+  when_not_to_use: Items that already point the same way as the others — reversing them would spoil the scale.
+  example: "survey.csv: sat3 (“I often feel the course is a waste of time”) is reversed into sat3_r."
+  glossary: [likert, reverse_coding, scale_score]
+interpretation_template: >-
+  Reversed {{ n }} item(s) on a {{ low }}–{{ high }} scale{% if mode == 'new' %} into new variables ({{ names }}){% endif %}.
+code_template:
+  r: "{{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})] <- {{ low }} + {{ high }} - {{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})]"
+  python: "df[{{ items }}] = {{ low }} + {{ high }} - df[{{ items }}]"
+citations: []

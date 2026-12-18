@@ -1,0 +1,65 @@
+# Assumptions checked by the Method Advisor on the user's data (ADR 0014). `check` names a function in
+# core/statflow_core/advisor/checks.py; the result is green / amber / red / grey.
+version: 1
+assumptions:
+  independence:
+    label: Independent observations
+    plain: Each row is a different person or unit, measured once.
+    check: independence
+    note: Cannot be tested from the data; shown grey with a reminder.
+  normality_groups:
+    label: Normality in each group
+    plain: In small groups the values should be roughly bell-shaped.
+    check: normality_groups
+  normality_outcome:
+    label: Normality
+    plain: With a small sample the values should be roughly bell-shaped.
+    check: normality_outcome
+  normality_differences:
+    label: Normal differences
+    plain: The before–after differences should be roughly bell-shaped in small samples.
+    check: normality_differences
+  normality_pair:
+    label: Roughly normal variables
+    plain: Pearson's correlation works best with roughly normal variables and a straight-line pattern.
+    check: normality_pair
+  no_extreme_values:
+    label: No extreme values
+    plain: Values far from the rest can distort averages.
+    check: extreme_values_groups
+  no_extreme_values_pair:
+    label: No extreme values
+    plain: A few extreme points can create or hide a correlation.
+    check: extreme_values_pair
+  no_extreme_differences:
+    label: No extreme differences
+    plain: Extreme before–after changes can distort the average change.
+    check: extreme_values_differences
+  min_group_size:
+    label: Enough cases per group
+    plain: Very small groups give unstable results.
+    check: min_group_size
+  expected_counts:
+    label: Enough data per cell
+    plain: Most expected counts should be at least 5 (Cochran's rule).
+    check: expected_counts
+  sample_size_regression:
+    label: Enough cases per predictor
+    plain: About 10 or more cases per predictor is a common guideline.
+    check: sample_size_regression
+  events_per_variable:
+    label: Enough events per predictor
+    plain: About 10 or more cases of the rarer outcome per predictor.
+    check: events_per_variable
+  multicollinearity:
+    label: Predictors not overlapping
+    plain: Predictors that measure the same thing make their effects unreliable (VIF).
+    check: multicollinearity
+  items_numeric:
+    label: Numeric items
+    plain: Items must be stored as numbers (e.g. 1–5).
+    check: items_numeric
+  sample_size_efa:
+    label: Enough respondents
+    plain: Factor analysis needs a reasonable sample (≥ 100, or ≥ 5 per item).
+    check: sample_size_efa

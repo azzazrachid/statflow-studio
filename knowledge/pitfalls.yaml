@@ -1,0 +1,32 @@
+# Pitfall guardian (ADR 0014): workflow-level warnings with an explanation and, where possible, a fix.
+version: 1
+pitfalls:
+  multiple_testing:
+    label: Many tests without correction
+    explain: >-
+      With {n_tests} tests at the 5 % level, the chance of at least one false alarm is about {risk_pct} %.
+      Correct the p-values for multiple testing (Holm keeps the overall risk at 5 %).
+    fix: {node: stats.adjust_p, label: Add Holm correction}
+    threshold: 3
+  small_sample:
+    label: Very small sample
+    explain: >-
+      {node} uses only {n} cases. Results from very small samples are unstable: a real effect can easily be
+      missed and a large estimate can be luck. Report the confidence interval and treat the result as tentative.
+    threshold: 20
+  multicollinearity:
+    label: Overlapping predictors
+    explain: >-
+      In {node}, {predictor} overlaps strongly with other predictors (VIF = {vif}). Its separate effect is
+      unreliable; remove or combine predictors that measure the same thing.
+    threshold: 5
+  causal_language:
+    label: Cause-and-effect wording on observational data
+    explain: >-
+      Your question asks about an effect ("{word}"), but the data are observational: groups were not assigned
+      at random. The analysis can show an association, not that one thing causes the other. Write
+      "is associated with" rather than "causes" or "improves".
+    words:
+      en: [effect, effects, cause, causes, caused, impact, impacts, improve, improves, improved, increase, increases, reduce, reduces, lead to, leads to, because of, influence, influences, affect, affects]
+      fr: [effet, effets, cause, causent, impact, améliore, améliorent, augmente, augmentent, réduit, réduisent, influence, influencent, entraîne, provoque, à cause de]
+      ar: [تأثير, أثر, يؤثر, تؤثر, يسبب, تسبب, سبب, يحسن, تحسن, يزيد, تزيد, يقلل, يؤدي]

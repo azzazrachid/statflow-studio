@@ -66,12 +66,21 @@ def games_howell(groups: dict[str, np.ndarray], confidence: float = 0.95) -> lis
 
 
 def adjust_p(p: list[float], method: str) -> list[float]:
-    """Holm, Bonferroni or none — same definitions as R's p.adjust."""
+    """Holm, Bonferroni, Benjamini–Hochberg ("BH") or none — same definitions as R's p.adjust."""
     m = len(p)
     if method == "none" or m == 0:
         return list(p)
     if method == "bonferroni":
         return [min(1.0, v * m) for v in p]
+    if method == "BH":
+        order_desc = sorted(range(m), key=lambda i: p[i], reverse=True)
+        out = [0.0] * m
+        running = 1.0
+        for k, i in enumerate(order_desc):
+            rank = m - k
+            running = min(running, p[i] * m / rank)
+            out[i] = min(1.0, running)
+        return out
     order = sorted(range(m), key=lambda i: p[i])
     adjusted = [0.0] * m
     running = 0.0

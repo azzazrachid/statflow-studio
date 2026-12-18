@@ -1,0 +1,41 @@
+id: survey.read_survey
+name: Read survey export (LimeSurvey, Kobo)
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: clipboard-list
+i18n: nodes.survey.read_survey
+menu: Survey/Import
+keywords: [limesurvey, kobo, kobotoolbox, odk, questionnaire, survey export, google forms, import, enquête]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: File, required: true, file_types: [csv, tsv, txt, xlsx], description: "CSV or Excel export of the responses."}
+  - id: platform
+    type: enum
+    label: Exported from
+    options: [auto, limesurvey, kobo, other]
+    option_labels: {auto: "Detect automatically", limesurvey: "LimeSurvey", kobo: "KoboToolbox / ODK", other: "Other (Google Forms, Excel…)"}
+    default: auto
+  - {id: drop_metadata, type: boolean, label: Remove technical columns, default: true, description: "Submission dates, device ids, timings…"}
+  - {id: convert_answers, type: boolean, label: Turn rating answers into numbers, default: true, description: "“Strongly disagree” … “Strongly agree” become 1 … 5, with the words kept as labels."}
+  - {id: complete_only, type: boolean, label: Keep completed responses only, default: false, level: expert}
+help:
+  summary: Import responses exported from LimeSurvey, KoboToolbox or another survey tool, ready for analysis.
+  plain: >-
+    Survey tools add technical columns (dates, ids, timings) and often export answers as words. This reader
+    removes the technical columns, gives the questions short names (keeping the question text as a label),
+    and turns rating answers such as "Strongly disagree … Strongly agree" into numbers 1 … 5 with the words
+    kept as value labels, so you can compute scores and reliability straight away.
+  when_to_use: Raw exports of questionnaire responses (CSV or Excel).
+  when_not_to_use: Data that are already clean — Read CSV or Read Excel is enough.
+  example: A LimeSurvey export with question codes SAT[SQ001] … and answers "Agree", "Neutral".
+  glossary: [likert, value_label, variable_label]
+interpretation_template: >-
+  Read {{ rows }} responses and {{ columns }} questions from a {{ platform_name }} export{% if dropped %}; removed {{ dropped }} technical column(s){% endif %}{% if converted %}; {{ converted }} rating question(s) converted to numbers{% endif %}.
+code_template:
+  r: "read.csv('{{ path }}')"
+  python: "pd.read_csv(r'{{ path }}')"
+citations: []

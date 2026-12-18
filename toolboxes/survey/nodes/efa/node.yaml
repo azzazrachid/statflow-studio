@@ -1,0 +1,68 @@
+id: survey.efa
+name: Exploratory factor analysis
+category: survey
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: network
+i18n: nodes.survey.efa
+menu: Survey/Analyse
+keywords: [efa, factor analysis, dimensions, loadings, kmo, bartlett, parallel analysis, scree, oblimin, varimax, analyse factorielle, التحليل العاملي]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Loadings}
+parameters:
+  - {id: items, type: columns, label: Items, column_kind: numeric, from_input: table, default: [], required: true}
+  - {id: n_factors, type: integer, label: Number of factors, default: 0, minimum: 0, maximum: 20, description: "0 = let parallel analysis decide."}
+  - id: rotation
+    type: enum
+    label: Rotation
+    options: [oblimin, promax, varimax, none]
+    option_labels: {oblimin: "Oblimin — factors may correlate (recommended)", promax: "Promax — factors may correlate", varimax: "Varimax — uncorrelated factors", none: "None"}
+    default: oblimin
+  - id: method
+    type: enum
+    label: Extraction
+    options: [minres, pa]
+    option_labels: {minres: "Minimum residual (recommended)", pa: "Principal axis"}
+    default: minres
+    level: expert
+  - {id: cutoff, type: number, label: Hide loadings below, default: 0.3, minimum: 0, maximum: 0.9, level: expert}
+  - {id: seed, type: integer, label: Random seed (parallel analysis), default: 2027, level: expert}
+assumptions: [sample_size_efa, kmo, bartlett_sphericity]
+help:
+  summary: Which questions go together? Finds the underlying dimensions (factors) behind a set of items.
+  plain: >-
+    Factor analysis looks at how the answers correlate and groups the items that move together. Each group
+    is a factor — an underlying dimension such as "satisfaction" or "workload". A loading tells how strongly
+    an item belongs to a factor (above .40 is clear). StatFlow suggests the number of factors by parallel
+    analysis: it keeps factors that explain more than random data would.
+  when_to_use: Developing or checking a questionnaire; before computing scale scores from many items.
+  when_not_to_use: Fewer than about 100 respondents or fewer than 3 items per expected factor; testing a fixed structure (that is confirmatory factor analysis).
+  example: "survey.csv: the eight items sat1–sat4 and wl1–wl4 form two factors."
+  glossary: [factor_analysis, factor_loading, eigenvalue, rotation, communality, kmo, bartlett_sphericity]
+  teach_me: factor_analysis
+interpretation_template:
+  answer: >-
+    The {{ k }} items group into {{ m }} factor{{ 's' if m != 1 }}{% if groups %}: {{ groups }}{% endif %}.
+  explanation: >-
+    {{ m }} factor{{ 's' if m != 1 }} {{ 'were' if m != 1 else 'was' }} kept ({{ how }}); together they explain {{ variance_pct | num }} % of the
+    variance of the items. Sampling adequacy is {{ kmo_word }} (KMO = {{ kmo | apa }}).
+    {% if unclear %}Items without a clear factor (no loading of {{ cutoff | num }} or more): {{ unclear }}.{% endif %}
+    {% if cross %}Items loading on more than one factor: {{ cross }}.{% endif %}
+    {% if phi_text %}{{ phi_text }}{% endif %}
+  technical: >-
+    Exploratory factor analysis ({{ method_name }}, {{ rotation_name }} rotation) of {{ k }} items, n = {{ n }}.
+    KMO = {{ kmo | num }}; Bartlett's test χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}.
+    Parallel analysis ({{ iterations }} random data sets, 95th percentile) suggested {{ suggested }} factor{{ 's' if suggested != 1 }}.
+code_template:
+  r: "psych::fa({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})], nfactors = {{ n_factors or 'NF' }}, fm = '{{ method }}', rotate = '{{ rotation }}')"
+  python: "# minimum-residual EFA; see StatFlow's statflow_core.stats.psychometrics"
+citations:
+  - "Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. Psychometrika, 30(2), 179–185."
+  - "Kaiser, H. F. (1974). An index of factorial simplicity. Psychometrika, 39(1), 31–36."
+  - "Bartlett, M. S. (1950). Tests of significance in factor analysis. British Journal of Psychology, 3(2), 77–85."
+  - "Jennrich, R. I. (2002). A simple general method for oblique rotation. Psychometrika, 67(1), 7–19."
+  - "Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., & Strahan, E. J. (1999). Evaluating the use of exploratory factor analysis in psychological research. Psychological Methods, 4(3), 272–299."

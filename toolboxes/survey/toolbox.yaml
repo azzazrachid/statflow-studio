@@ -1,0 +1,4 @@
+id: survey
+name: Survey
+description: Questionnaires — import, reverse coding, scale scores, reliability (α, ω) and factor analysis.
+version: 0.3.0

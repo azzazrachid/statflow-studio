@@ -1,0 +1,204 @@
+# Method knowledge base for the deterministic Method Advisor (ADR 0014).
+#
+# A plan (from the Ask box, the Guide or the user) has: goal, outcome, group, predictors, items, first,
+# second, mu, design (independent | paired | one_sample), observational.
+# `applies` lists what the method needs; `params` maps plan fields to node parameters ("$field" is replaced
+# by the plan value); `assumptions` are ids from assumptions.yaml, checked on the data; when a check is red
+# and `alternative_if_violated` names another method, the advisor recommends that method instead.
+version: 1
+goals:
+  describe: {label: Describe variables}
+  compare_groups: {label: Compare groups}
+  compare_paired: {label: Compare two measurements of the same people}
+  compare_to_value: {label: Compare an average with a value}
+  association: {label: Relationship between two categorical variables}
+  correlation: {label: Relationship between two numeric variables}
+  prediction: {label: Explain or predict an outcome}
+  reliability: {label: Reliability of a questionnaire scale}
+  structure: {label: Underlying dimensions of questionnaire items}
+  planning: {label: Plan the sample size}
+
+methods:
+  - id: describe_numeric
+    node: explore.describe
+    name: Descriptive statistics
+    goal: describe
+    applies: {outcome: [scale]}
+    params: {columns: $outcome_list}
+    assumptions: []
+    chart: {node: viz.histogram, params: {column: $outcome}}
+    pros: [Shows centre, spread and shape before any test.]
+    cons: [Does not test a hypothesis.]
+    citations: []
+
+  - id: describe_categorical
+    node: explore.frequencies
+    name: Frequencies
+    goal: describe
+    applies: {outcome: [nominal, ordinal, binary]}
+    params: {columns: $outcome_list}
+    assumptions: []
+    chart: {node: viz.bar_chart, params: {x: $outcome, statistic: percent}}
+    pros: [Counts and percentages for each category.]
+    cons: [Does not test a hypothesis.]
+
+  - id: welch_t
+    node: stats.t_test_independent
+    name: Welch's t-test
+    goal: compare_groups
+    applies: {outcome: [scale], groups: [2, 2], design: independent}
+    params: {outcome: $outcome, group: $group}
+    assumptions: [independence, normality_groups, no_extreme_values, min_group_size]
+    alternative_if_violated: {normality_groups: mann_whitney}
+    chart: {node: viz.box_plot, params: {column: $outcome, group: $group}}
+    pros: [Compares averages and gives an effect size (Cohen's d) with a confidence interval., Does not assume equal spread in the groups.]
+    cons: [Small groups need roughly normal data.]
+
+  - id: mann_whitney
+    node: stats.mann_whitney
+    name: Mann–Whitney U test
+    goal: compare_groups
+    applies: {outcome: [scale, ordinal], groups: [2, 2], design: independent}
+    params: {outcome: $outcome, group: $group}
+    assumptions: [independence, min_group_size]
+    chart: {node: viz.box_plot, params: {column: $outcome, group: $group}}
+    pros: [No normality assumption; suits skewed data and ordinal scales.]
+    cons: [Compares distributions (ranks), not averages.]
+
+  - id: anova
+    node: stats.anova_oneway
+    name: One-way ANOVA (Welch when spreads differ)
+    goal: compare_groups
+    applies: {outcome: [scale], groups: [3, 30], design: independent}
+    params: {outcome: $outcome, group: $group}
+    assumptions: [independence, normality_groups, no_extreme_values, min_group_size]
+    alternative_if_violated: {normality_groups: kruskal_wallis}
+    chart: {node: viz.box_plot, params: {column: $outcome, group: $group}}
+    pros: [One test for three or more groups, with post hoc comparisons and η²., Switches to Welch's ANOVA and Games–Howell when spreads differ.]
+    cons: [Small groups need roughly normal data.]
+
+  - id: kruskal_wallis
+    node: stats.kruskal_wallis
+    name: Kruskal–Wallis test
+    goal: compare_groups
+    applies: {outcome: [scale, ordinal], groups: [3, 30], design: independent}
+    params: {outcome: $outcome, group: $group}
+    assumptions: [independence, min_group_size]
+    chart: {node: viz.box_plot, params: {column: $outcome, group: $group}}
+    pros: [No normality assumption; Dunn's post hoc test with Holm correction.]
+    cons: [Compares ranks, not averages.]
+
+  - id: paired_t
+    node: stats.t_test_paired
+    name: Paired t-test
+    goal: compare_paired
+    applies: {first: [scale], second: [scale], design: paired}
+    params: {first: $first, second: $second}
+    assumptions: [normality_differences, no_extreme_differences]
+    alternative_if_violated: {normality_differences: wilcoxon}
+    pros: [Uses each person as their own control; gives Cohen's d_z.]
+    cons: [Small samples need roughly normal differences.]
+
+  - id: wilcoxon
+    node: stats.wilcoxon
+    name: Wilcoxon signed-rank test
+    goal: compare_paired
+    applies: {first: [scale, ordinal], second: [scale, ordinal], design: paired}
+    params: {first: $first, second: $second}
+    assumptions: []
+    pros: [No normality assumption for the differences.]
+    cons: [Uses ranks of the differences, not the average change.]
+
+  - id: one_sample_t
+    node: stats.t_test_one_sample
+    name: One-sample t-test
+    goal: compare_to_value
+    applies: {outcome: [scale], design: one_sample}
+    params: {column: $outcome, mu: $mu}
+    assumptions: [normality_outcome]
+    pros: [Tests the average against a reference value, with a confidence interval.]
+    cons: [Small samples need roughly normal data.]
+
+  - id: chi_square
+    node: stats.chi_square
+    name: Chi-square test of independence
+    goal: association
+    applies: {outcome: [nominal, ordinal, binary], group: [nominal, ordinal, binary]}
+    params: {row: $group, column: $outcome}
+    assumptions: [independence, expected_counts]
+    chart: {node: viz.bar_chart, params: {x: $group, statistic: percent, group: $outcome}}
+    pros: [Tests whether two categorical variables are related; Cramér's V gives the strength., Switches to Fisher's exact test for small 2 × 2 tables.]
+    cons: [Says nothing about direction or cause.]
+
+  - id: pearson
+    node: stats.correlation
+    name: Pearson correlation
+    goal: correlation
+    applies: {outcome: [scale], predictors: [scale]}
+    params: {columns: $outcome_and_predictors, method: pearson}
+    assumptions: [normality_pair, no_extreme_values_pair]
+    alternative_if_violated: {normality_pair: spearman, no_extreme_values_pair: spearman}
+    chart: {node: viz.scatter_plot, params: {x: $predictor, y: $outcome}}
+    pros: [Measures the strength of a straight-line relationship, with a confidence interval.]
+    cons: [Sensitive to extreme values; does not show cause.]
+
+  - id: spearman
+    node: stats.correlation
+    name: Spearman rank correlation
+    goal: correlation
+    applies: {outcome: [scale, ordinal], predictors: [scale, ordinal]}
+    params: {columns: $outcome_and_predictors, method: spearman}
+    assumptions: []
+    chart: {node: viz.scatter_plot, params: {x: $predictor, y: $outcome}}
+    pros: [Works with ranks: robust to extreme values; suits ordinal scales and curved but steady relationships.]
+    cons: [Less precise than Pearson when the relationship is straight and data are normal.]
+
+  - id: linear_regression
+    node: stats.linear_regression
+    name: Linear regression
+    goal: prediction
+    applies: {outcome: [scale], predictors_min: 1}
+    params: {outcome: $outcome, predictors: $predictors}
+    assumptions: [sample_size_regression, multicollinearity]
+    pros: [Estimates how the outcome changes with each predictor while holding the others constant; R² and diagnostics.]
+    cons: [Assumes straight-line effects; observational data show associations, not causes.]
+
+  - id: logistic_regression
+    node: stats.logistic_regression
+    name: Logistic regression
+    goal: prediction
+    applies: {outcome: [binary], predictors_min: 1}
+    params: {outcome: $outcome, predictors: $predictors}
+    assumptions: [events_per_variable, multicollinearity]
+    pros: [Odds ratios for each predictor of a yes/no outcome; classification table.]
+    cons: [Needs enough cases of the rarer outcome per predictor.]
+
+  - id: reliability
+    node: survey.reliability
+    name: Reliability (Cronbach's α and McDonald's ω)
+    goal: reliability
+    applies: {items_min: 2}
+    params: {items: $items}
+    assumptions: [items_numeric]
+    pros: [Shows whether items measure one idea consistently, and which items weaken the scale.]
+    cons: [Reverse-worded items must be recoded first.]
+
+  - id: efa
+    node: survey.efa
+    name: Exploratory factor analysis
+    goal: structure
+    applies: {items_min: 3}
+    params: {items: $items}
+    assumptions: [items_numeric, sample_size_efa]
+    pros: [Finds the dimensions behind many items; KMO and Bartlett check suitability.]
+    cons: [Needs a reasonable sample (≥ 100 is a common guideline) and judgement about the number of factors.]
+
+  - id: power
+    node: stats.power
+    name: Sample size and power
+    goal: planning
+    applies: {}
+    params: {}
+    assumptions: []
+    pros: [Plans how many participants are needed before collecting data.]
+    cons: [Needs an expected effect size.]

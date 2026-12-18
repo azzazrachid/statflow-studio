@@ -9,6 +9,7 @@ from statflow_core.nodes.registry import get_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDENTS = ROOT / "sample_data" / "students.csv"
+SURVEY = ROOT / "sample_data" / "survey.csv"
 
 
 @pytest.fixture(autouse=True)

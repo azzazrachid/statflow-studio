@@ -1,0 +1,54 @@
+id: survey.reliability
+name: Scale reliability (Cronbach's α, McDonald's ω)
+category: survey
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: gauge
+i18n: nodes.survey.reliability
+menu: Survey/Analyse
+keywords: [cronbach, alpha, omega, internal consistency, reliability, item analysis, fiabilité, ثبات]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Item statistics}
+parameters:
+  - {id: items, type: columns, label: Items of the scale, column_kind: numeric, from_input: table, default: [], required: true}
+  - {id: reverse, type: columns, label: Items to reverse first, column_kind: numeric, from_input: table, default: [], description: "Negatively worded items (only if not already reversed)."}
+  - {id: scale_min, type: number, label: Lowest possible answer, default: null, placeholder: "auto", level: expert}
+  - {id: scale_max, type: number, label: Highest possible answer, default: null, placeholder: "auto", level: expert}
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+assumptions: [items_numeric, same_direction]
+alternative_if_violated: [survey.reverse_items]
+help:
+  summary: Do the items of a scale measure the same thing consistently? Cronbach's α and McDonald's ω.
+  plain: >-
+    If several questions measure the same idea, people who score high on one should tend to score high on
+    the others. Cronbach's α (and McDonald's ω, which makes fewer assumptions) summarise this consistency
+    from 0 to 1. Around .70 or more is usually considered acceptable for research, .80 or more good.
+    The item table shows which questions fit the scale less well.
+  when_to_use: Before combining items into a scale score; when reporting a questionnaire in a paper.
+  when_not_to_use: Items that measure different ideas (check the structure with factor analysis first); single items.
+  example: "survey.csv: sat1, sat2, sat3 (reversed), sat4."
+  glossary: [cronbach_alpha, mcdonald_omega, item_total_correlation, reliability, likert]
+  teach_me: reliability
+interpretation_template:
+  answer: >-
+    The scale's reliability is {{ verdict }} (Cronbach's α = {{ alpha | apa }}, McDonald's ω = {{ omega | apa }}).
+  explanation: >-
+    With {{ k }} items answered by {{ n }} respondents, α = {{ alpha | apa }} ({{ ci(ci_low, ci_high, 2, confidence) }}).
+    {% if weakest %}The item that fits least is {{ weakest }} (corrected item–total r = {{ weakest_r | apa }}){% if improves %};
+    without it α would be {{ weakest_alpha | apa }}{% endif %}.{% endif %}
+    {% if negative %}Some items correlate negatively with the rest ({{ negative }}): they are probably worded the other way round and should be reversed.{% endif %}
+    As a rule of thumb, .70 is acceptable and .80 good; very high values (above .95) can mean the items repeat each other.
+  technical: >-
+    Cronbach's α = {{ alpha | num(3) }} ({{ ci(ci_low, ci_high, 3, confidence) }}, Feldt), standardised α = {{ alpha_std | num(3) }},
+    McDonald's ω total = {{ omega | num(3) }} (one-factor minimum-residual solution), mean inter-item r = {{ mean_r | num(3) }}, k = {{ k }}, n = {{ n }}.
+code_template:
+  r: "psych::alpha({{ inp }}[c({% for i in items %}'{{ i }}'{{ ', ' if not loop.last }}{% endfor %})])"
+  python: "# Cronbach's alpha: k/(k-1) * (1 - sum(item variances) / variance(total))"
+citations:
+  - "Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. Psychometrika, 16(3), 297–334."
+  - "McDonald, R. P. (1999). Test theory: A unified treatment. Erlbaum."
+  - "Feldt, L. S. (1965). The approximate sampling distribution of Kuder–Richardson reliability coefficient twenty. Psychometrika, 30(3), 357–370."
