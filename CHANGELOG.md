@@ -5,6 +5,44 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-18 — Phase 1 "data and classical statistics" (preview)
+
+### Added
+- **Open your data from** Excel (.xlsx), SPSS (.sav/.zsav/.por, with variable labels, value labels and
+  measurement levels), Stata (.dta), Parquet and SQLite (read-only; a table or a SELECT query). *Open data*
+  and drag & drop pick the right reader from the file extension.
+- **Data dictionary** and **Data quality check**: a 0–100 Data Quality Score (ADR 0013) with a list of
+  problems and one-click fixes that are inserted as visible, undoable preparation nodes.
+- **Preparation nodes**: Filter rows, Select & rename, Recode, Compute (safe formula language, ADR 0011),
+  Join, Pivot (long → wide), Reshape (wide → long), Missing values, Outliers, Dates, Remove duplicates,
+  Convert types, Clean text, Sort. Variable labels and measurement levels travel with the data.
+- **Explore**: Frequencies, Cross-tabulation.
+- **Statistics** (Python engine): independent, paired and one-sample t-tests (Welch by default), one-way
+  ANOVA with Welch's ANOVA, Tukey HSD and Games–Howell, chi-square with Cramér's V and Fisher's exact test,
+  Pearson / Spearman / Kendall correlations, Mann–Whitney, Wilcoxon signed-rank, Kruskal–Wallis with Dunn,
+  linear regression (diagnostics, VIF, Cook's distance, residual plot) and logistic regression (odds
+  ratios, pseudo-R², classification table), sample size and power. Effect sizes with confidence intervals.
+- **Charts**: Bar chart (counts, percentages, means with 95 % CIs), Box plot, Scatter plot with trend line.
+- **Three-layer results** (ADR 0010): plain answer, explanation, full APA details — with assumption traffic
+  lights, *Use instead* suggestions, APA tables, **Copy for Word** and CSV download. Node cards show the
+  answer and an amber/red badge.
+- **Reference validation**: the ten Appendix C analyses are **10 / 10 exact**, plus one R reference case
+  per statistics node — 178 / 178 values pass ([report](https://azzazrachid.github.io/statflow-studio/benchmarks/reference_validation/)).
+- English / French / Arabic names and summaries for all 41 nodes.
+- Docs: results and assumption checks, formulas how-to, node reference for every node.
+
+### Fixed before release
+- Frozen Windows build: SciPy's BLAS DLL deadlocked when first loaded from a worker thread; it is now
+  loaded at startup (ADR 0012). The release smoke test runs the statistics nodes and every file reader in
+  the frozen engine.
+- Node modules are registered before execution, so plugin nodes can use dataclasses.
+- Missing-value warnings name your columns; date functions accept single values such as `today()`.
+
+### Known limitations
+- Result texts, parameter labels and help are in English; node names and the interface are translated.
+- Larger download: SciPy, statsmodels and PyArrow make the installer bigger than v0.1.0 (see the release).
+- Not yet in this version: R engine, survey weights, Method Advisor, reports (Phase 2).
+
 ## [0.1.0] — 2026-12-18 — Phase 0 "walking skeleton" (preview)
 
 ### Added

@@ -43,11 +43,15 @@ Locked-down PC? Use the **portable zip** from the [releases page](https://github
 | Describe (n, missing, mean, SD, SE, quartiles, skewness, kurtosis) and Histogram | ✅ v0.1 |
 | Results "in words" generated only from computed values | ✅ v0.1 |
 | Open `.sflow` project format with reproducible content hashes | ✅ v0.1 |
-| English / French / Arabic (RTL) interface | ✅ v0.1 *(node help texts in English for now)* |
+| Open Excel, SPSS (with labels), Stata, Parquet and SQLite files | ✅ v0.2 |
+| Data dictionary · Data Quality Score with one-click, visible fixes | ✅ v0.2 |
+| 14 preparation nodes (filter, recode, compute with safe formulas, join, reshape, missing values…) | ✅ v0.2 |
+| Classical statistics: t-tests, ANOVA + post hoc, χ² / Fisher, correlations, non-parametric tests, linear & logistic regression, power | ✅ v0.2 — validated against R ([10/10 Appendix C](docs/benchmarks/reference_validation.md)) |
+| Three-layer results · traffic-light assumption checks · APA tables · Copy for Word | ✅ v0.2 |
+| Bar chart, Box plot, Scatter plot, Histogram (colour-blind-safe) | ✅ v0.2 |
+| English / French / Arabic (RTL) interface | ✅ v0.1 *(result texts and help in English for now)* |
 | Ask your data — question → editable analysis plan | Planned (Phase 2) |
-| Data Quality Score with one-click, visible fixes | Planned (Phase 1) |
-| Method Advisor with traffic-light assumption checks | Planned (Phase 2) |
-| Three-layer results · APA tables · Copy for Word | Planned (Phase 1–2) |
+| Method Advisor (which test fits my question?) | Planned (Phase 2) |
 | Reports & stories (Word / PDF / HTML, methods section, citations) | Planned (Phase 2–3) |
 | Code round-trip (R, Python, Quarto) | Planned (Phase 2) |
 | Academy — 5-minute missions | Planned (Phase 3) |

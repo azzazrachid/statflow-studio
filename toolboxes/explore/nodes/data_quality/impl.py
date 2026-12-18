@@ -5,7 +5,7 @@ Components (each 0–1) and weights:
 - uniqueness (15): 1 − share of duplicate rows
 - validity (20): 1 − share of columns whose type looks wrong (numbers or dates stored as text)
 - consistency (15): 1 − share of text columns with labels that differ only by case or spaces
-- plausibility (10): 1 − share of numeric values beyond 3 × IQR (capped by column)
+- plausibility (10): 1 − min(1, 10 × share of numeric values beyond 3 × IQR)
 - structure (10): 1 − share of empty or constant columns
 """
 

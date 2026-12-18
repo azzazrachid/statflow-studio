@@ -9,7 +9,11 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0003](0003-sflow-format.md) | `.sflow` v1 is a UTF-8 JSON document | Accepted |
 | [0004](0004-sidecar-protocol.md) | Sidecar protocol: random port, per-launch token, stdin-EOF shutdown | Accepted |
 | [0005](0005-charts.md) | Charts are Vega-Lite specs computed in Python, rendered CSP-safe | Accepted |
-| [0006](0006-phase0-dependencies.md) | No PyArrow/Polars/DuckDB in Phase 0 | Accepted (revisit Phase 1) |
+| [0006](0006-phase0-dependencies.md) | No PyArrow/Polars/DuckDB in Phase 0 | Superseded by 0012 |
 | [0007](0007-licence-policy.md) | Runtime dependency licence policy | Accepted |
 | [0008](0008-release-assets.md) | Own release script for exact asset names | Accepted |
 | [0009](0009-preview-releases.md) | Phase builds are normal releases labelled "Preview" (stable link) | Accepted |
+| [0010](0010-results-contract.md) | Analysis results are three-layer `report_block`s | Accepted |
+| [0011](0011-expression-language.md) | Safe AST-whitelist expression language for Filter/Compute | Accepted |
+| [0012](0012-phase1-dependencies.md) | Phase 1 dependencies, frozen-build fixes and size | Accepted |
+| [0013](0013-data-quality-score.md) | Data Quality Score definition | Accepted |

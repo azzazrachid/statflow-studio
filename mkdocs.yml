@@ -53,10 +53,13 @@ nav:
   - Getting started:
       - 5-minute quick start: getting-started/quick-start.md
       - Interface tour: getting-started/interface.md
+  - How-to:
+      - Formulas in Filter and Compute: how-to/formulas.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
   - Explanation:
+      - Results and assumption checks: explanation/assumptions.md
       - Reproducibility: explanation/reproducibility.md
       - Architecture: explanation/architecture.md
   - Benchmarks:
