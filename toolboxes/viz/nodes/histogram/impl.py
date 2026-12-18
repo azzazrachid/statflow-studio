@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from pandas.api import types as ptypes
+
 from statflow_core.nodes.types import NodeContext, NodeError
 
 ACCENT = "#0072B2"  # Okabe–Ito blue (colour-blind safe)

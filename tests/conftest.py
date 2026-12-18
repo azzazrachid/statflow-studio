@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from statflow_core.graph import Executor, OutputCache
 from statflow_core.nodes.registry import get_registry
 

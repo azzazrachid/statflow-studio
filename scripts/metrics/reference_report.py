@@ -15,7 +15,6 @@ sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT))
 
 from statflow_core import __version__  # noqa: E402
-
 from tests.reference.test_reference import CASES, load_case, run_case  # noqa: E402
 
 
