@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+
+# Node / web
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+
+# Rust / Tauri
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/resources/core/*
+!apps/desktop/src-tauri/resources/core/.gitkeep
+
+# Build outputs
+build/
+dist/
+site/
+release-assets/
+
+# Reference repositories (study only, never copied) — §2.1
+reference/
+
+# Secrets — never commit
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+tauri-signing*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
