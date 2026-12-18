@@ -1,0 +1,160 @@
+"""Collect the Windows build into release assets and (optionally) publish the GitHub release.
+
+Assets (§11.3–11.4):
+  StatFlow-Studio_<v>_x64-setup.exe      per-user NSIS installer (no admin rights)
+  StatFlow-Studio-Setup-x64.exe          same file, stable name for .../releases/latest/download/...
+  StatFlow-Studio_<v>_x64_en-US.msi      MSI for managed deployments
+  StatFlow-Studio_<v>_x64-portable.zip   no installation (locked-down university PCs)
+  SHA256SUMS.txt
+
+Usage: uv run python scripts/release/post_release.py --tag v0.1.0 [--publish]
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TAURI = ROOT / "apps" / "desktop" / "src-tauri"
+BUNDLE = TAURI / "target" / "release" / "bundle"
+OUT = ROOT / "release-assets"
+REPO_URL = "https://github.com/azzazrachid/statflow-studio"
+
+PORTABLE_README = """StatFlow Studio {version} — portable edition
+================================================
+
+1. Extract this whole folder anywhere you can write (Desktop, USB stick, Documents).
+2. Double-click "StatFlow Studio.exe".
+
+No installation and no administrator rights are needed. Keep the "core" folder next to the .exe.
+Requires Microsoft Edge WebView2 (already present on up-to-date Windows 10 and 11).
+User data (uploads, logs) is stored in %LOCALAPPDATA%\\StatFlow Studio.
+
+Licence: AGPL-3.0-or-later with plugin exception — {repo}
+"""
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def one(pattern: str, where: Path) -> Path:
+    found = sorted(where.glob(pattern))
+    if len(found) != 1:
+        raise SystemExit(f"expected exactly one {pattern} in {where}, found {found}")
+    return found[0]
+
+
+def changelog_section(version: str) -> str:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    return m.group(1).strip() if m else "See CHANGELOG.md."
+
+
+def collect(version: str) -> list[Path]:
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    setup = one("*-setup.exe", BUNDLE / "nsis")
+    msi = one("*.msi", BUNDLE / "msi")
+    assets = [
+        OUT / f"StatFlow-Studio_{version}_x64-setup.exe",
+        OUT / "StatFlow-Studio-Setup-x64.exe",
+        OUT / f"StatFlow-Studio_{version}_x64_en-US.msi",
+        OUT / f"StatFlow-Studio_{version}_x64-portable.zip",
+    ]
+    shutil.copy2(setup, assets[0])
+    shutil.copy2(setup, assets[1])
+    shutil.copy2(msi, assets[2])
+
+    exe = TAURI / "target" / "release" / "statflow-studio.exe"
+    core = TAURI / "resources" / "core"
+    top = f"StatFlow Studio {version}"
+    with zipfile.ZipFile(assets[3], "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.write(exe, f"{top}/StatFlow Studio.exe")
+        for f in sorted(core.rglob("*")):
+            if f.is_file() and f.name != ".gitkeep":
+                z.write(f, f"{top}/core/{f.relative_to(core).as_posix()}")
+        z.writestr(f"{top}/README-portable.txt", PORTABLE_README.format(version=version, repo=REPO_URL))
+        z.write(ROOT / "LICENSE", f"{top}/LICENSE.txt")
+
+    sums = OUT / "SHA256SUMS.txt"
+    sums.write_text("".join(f"{sha256(a)}  {a.name}\n" for a in assets), encoding="utf-8")
+    assets.append(sums)
+    for a in assets:
+        print(f"{a.name:45s} {a.stat().st_size / 1e6:8.1f} MB")
+    return assets
+
+
+def notes(version: str, tag: str) -> str:
+    sums = (OUT / "SHA256SUMS.txt").read_text(encoding="utf-8")
+    pre = version.startswith("0.")
+    return f"""{"**Pre-release** — Phase build for testing. Features marked *Preview* are unfinished." if pre else ""}
+
+## Download for Windows (10 and 11, 64-bit)
+
+| | |
+|---|---|
+| **Installer (recommended)** — per-user, no admin rights | [StatFlow-Studio-Setup-x64.exe]({REPO_URL}/releases/download/{tag}/StatFlow-Studio-Setup-x64.exe) |
+| Portable — no installation | [StatFlow-Studio_{version}_x64-portable.zip]({REPO_URL}/releases/download/{tag}/StatFlow-Studio_{version}_x64-portable.zip) |
+| MSI — managed deployment | [StatFlow-Studio_{version}_x64_en-US.msi]({REPO_URL}/releases/download/{tag}/StatFlow-Studio_{version}_x64_en-US.msi) |
+
+> The installer is **not yet code-signed**. Windows SmartScreen may show "Windows protected your PC":
+> click **More info → Run anyway**. Verify the download with the SHA-256 checksums below.
+
+## What's new
+
+{changelog_section(version)}
+
+## Feedback
+
+Questions and ideas: [GitHub Discussions]({REPO_URL}/discussions) · Bugs: [Issues]({REPO_URL}/issues/new/choose)
+
+## SHA-256 checksums
+
+```
+{sums}```
+"""
+
+
+def publish(tag: str, version: str, assets: list[Path]) -> None:
+    notes_file = OUT / "RELEASE_NOTES.md"
+    notes_file.write_text(notes(version, tag), encoding="utf-8")
+    exists = subprocess.run(["gh", "release", "view", tag], capture_output=True).returncode == 0
+    if not exists:
+        cmd = ["gh", "release", "create", tag, "--title", f"StatFlow Studio {tag}", "--notes-file", str(notes_file),
+               "--verify-tag"]
+        if version.startswith("0."):
+            cmd.append("--prerelease")
+        else:
+            cmd.append("--latest")
+        subprocess.run(cmd, check=True)
+    else:
+        subprocess.run(["gh", "release", "edit", tag, "--notes-file", str(notes_file)], check=True)
+    subprocess.run(["gh", "release", "upload", tag, "--clobber", *map(str, assets)], check=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--publish", action="store_true")
+    args = ap.parse_args()
+    version = args.tag.removeprefix("v")
+    assets = collect(version)
+    (OUT / "RELEASE_NOTES.md").write_text(notes(version, args.tag), encoding="utf-8")
+    if args.publish:
+        publish(args.tag, version, assets)
+
+
+if __name__ == "__main__":
+    main()

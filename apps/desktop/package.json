@@ -1,0 +1,14 @@
+{
+  "name": "desktop",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "tauri": "tauri",
+    "lint": "echo \"(rust lint runs via cargo clippy in CI)\"",
+    "test": "echo \"(rust tests run via cargo test in CI)\""
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

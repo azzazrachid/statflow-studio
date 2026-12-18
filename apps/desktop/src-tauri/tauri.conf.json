@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "StatFlow Studio",
+  "version": "0.1.0",
+  "identifier": "org.statflow.studio",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm --filter web dev",
+    "beforeBuildCommand": "pnpm --filter web build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "StatFlow Studio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "center": true,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "publisher": "StatFlow Studio contributors",
+    "copyright": "© 2026 StatFlow Studio contributors — AGPL-3.0-or-later",
+    "category": "Education",
+    "shortDescription": "AI-guided visual data analysis",
+    "longDescription": "Free, open-source, AI-guided visual data analysis — from raw data to a report in minutes.",
+    "homepage": "https://azzazrachid.github.io/statflow-studio/",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": { "resources/core/": "core/" },
+    "fileAssociations": [
+      {
+        "ext": ["sflow"],
+        "name": "StatFlow project",
+        "description": "StatFlow Studio project",
+        "role": "Editor",
+        "mimeType": "application/x-statflow"
+      }
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "French", "Arabic"],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico"
+      },
+      "wix": { "language": ["en-US"] }
+    }
+  }
+}
