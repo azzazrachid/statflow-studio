@@ -1,0 +1,125 @@
+{
+  "app": {
+    "name": "StatFlow Studio",
+    "tagline": "Posez une question. Voyez le workflow. Faites confiance à la réponse.",
+    "preview": "Aperçu",
+    "starting": "Démarrage du moteur d'analyse…",
+    "engineDown": "Le moteur d'analyse ne répond pas.",
+    "engineDownWhy": "Le moteur de calcul de StatFlow n'a pas démarré ou s'est arrêté.",
+    "retry": "Réessayer"
+  },
+  "home": {
+    "title": "Que voulez-vous faire ?",
+    "open": "Ouvrir mes données",
+    "openHint": "Fichier CSV d'Excel, Sheets ou d'un outil d'enquête",
+    "sample": "Essayer avec des données d'exemple",
+    "sampleHint": "300 étudiants fictifs — prêt en un clic",
+    "template": "Partir d'un modèle",
+    "templateHint": "Disponible dans une prochaine version",
+    "drop": "…ou déposez un fichier CSV n'importe où sur cette fenêtre"
+  },
+  "toolbar": {
+    "new": "Nouveau",
+    "openData": "Ouvrir des données",
+    "openProject": "Ouvrir un projet",
+    "save": "Enregistrer",
+    "run": "Exécuter",
+    "running": "Exécution…",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "language": "Langue",
+    "theme": "Basculer thème clair/sombre",
+    "shortcuts": "Raccourcis clavier"
+  },
+  "palette": {
+    "title": "Nœuds",
+    "search": "Rechercher un nœud…",
+    "hint": "Cliquez pour ajouter (relié au nœud sélectionné) ou glissez sur le canevas.",
+    "noMatch": "Aucun nœud ne correspond à « {{q}} »."
+  },
+  "categories": {
+    "io": "Données",
+    "prep": "Préparer",
+    "explore": "Explorer",
+    "stats": "Analyser",
+    "survey": "Enquête",
+    "viz": "Visualiser",
+    "bi": "Informatique décisionnelle",
+    "report": "Rapport"
+  },
+  "canvas": {
+    "empty": "Votre workflow est vide",
+    "emptyHint": "Ajoutez un nœud Lire CSV depuis la liste des nœuds, ou ouvrez vos données depuis la barre d'outils."
+  },
+  "inspector": {
+    "title": "Inspecteur",
+    "nothing": "Sélectionnez un nœud pour voir ses réglages et ses résultats.",
+    "settings": "Réglages",
+    "advanced": "Réglages avancés",
+    "results": "Résultats",
+    "help": "Que fait ce nœud ?",
+    "suggested": "Étapes suggérées",
+    "remove": "Supprimer le nœud",
+    "chooseFile": "Choisir un fichier…",
+    "allNumeric": "Toutes les variables numériques",
+    "auto": "Automatique",
+    "noResult": "Pas encore de résultat — le nœud s'exécute dès que ses entrées sont prêtes.",
+    "inWords": "En mots",
+    "cached": "Réutilisé depuis le cache (entrées inchangées)",
+    "duration": "{{ms}} ms",
+    "rows": "{{rows}} lignes × {{cols}} colonnes",
+    "truncated": "Affichage des {{n}} premières lignes.",
+    "whatHappened": "Ce qui s'est passé",
+    "why": "Pourquoi",
+    "fix": "Comment corriger",
+    "warnings": "Remarques"
+  },
+  "status": {
+    "idle": "Non exécuté",
+    "running": "En cours",
+    "done": "Terminé",
+    "cached": "À jour",
+    "error": "À vérifier",
+    "skipped": "En attente"
+  },
+  "toast": {
+    "nodeRemoved": "Nœud supprimé.",
+    "undo": "Annuler",
+    "saved": "Projet enregistré.",
+    "loaded": "Projet ouvert.",
+    "dataLoaded": "Données chargées : {{name}}",
+    "notCsv": "Seuls les fichiers CSV peuvent être ouverts dans cette version.",
+    "invalidProject": "Ce fichier n'est pas un projet StatFlow."
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "run": "Exécuter le workflow",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "save": "Enregistrer le projet",
+    "open": "Ouvrir des données",
+    "delete": "Supprimer le nœud sélectionné",
+    "help": "Afficher cette aide",
+    "close": "Fermer"
+  },
+  "nodes": {
+    "io": {
+      "read_csv": {
+        "name": "Lire CSV",
+        "summary": "Lire un fichier CSV (valeurs séparées) dans un tableau de données."
+      }
+    },
+    "explore": {
+      "describe": {
+        "name": "Décrire",
+        "summary": "Résumer les variables numériques — effectif, moyenne, écart-type, quartiles, forme."
+      }
+    },
+    "viz": {
+      "histogram": {
+        "name": "Histogramme",
+        "summary": "Montrer comment se répartissent les valeurs d'une variable numérique."
+      }
+    }
+  }
+}

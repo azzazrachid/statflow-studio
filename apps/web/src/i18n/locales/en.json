@@ -1,0 +1,125 @@
+{
+  "app": {
+    "name": "StatFlow Studio",
+    "tagline": "Ask a question. See the workflow. Trust the answer.",
+    "preview": "Preview",
+    "starting": "Starting the analysis engine…",
+    "engineDown": "The analysis engine is not responding.",
+    "engineDownWhy": "StatFlow's calculation engine did not start or stopped.",
+    "retry": "Try again"
+  },
+  "home": {
+    "title": "What would you like to do?",
+    "open": "Open my data",
+    "openHint": "CSV file from Excel, Sheets or a survey tool",
+    "sample": "Try with sample data",
+    "sampleHint": "300 synthetic students — ready in one click",
+    "template": "Start from a template",
+    "templateHint": "Coming in a later version",
+    "drop": "…or drop a CSV file anywhere on this window"
+  },
+  "toolbar": {
+    "new": "New",
+    "openData": "Open data",
+    "openProject": "Open project",
+    "save": "Save",
+    "run": "Run",
+    "running": "Running…",
+    "undo": "Undo",
+    "redo": "Redo",
+    "language": "Language",
+    "theme": "Switch light/dark theme",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "palette": {
+    "title": "Nodes",
+    "search": "Search nodes…",
+    "hint": "Click to add (connected to the selected node) or drag onto the canvas.",
+    "noMatch": "No node matches “{{q}}”."
+  },
+  "categories": {
+    "io": "Data",
+    "prep": "Prepare",
+    "explore": "Explore",
+    "stats": "Analyse",
+    "survey": "Survey",
+    "viz": "Visualize",
+    "bi": "Business intelligence",
+    "report": "Report"
+  },
+  "canvas": {
+    "empty": "Your workflow is empty",
+    "emptyHint": "Add a Read CSV node from the Nodes list, or open your data from the toolbar."
+  },
+  "inspector": {
+    "title": "Inspector",
+    "nothing": "Select a node to see its settings and results.",
+    "settings": "Settings",
+    "advanced": "Advanced settings",
+    "results": "Results",
+    "help": "What does this node do?",
+    "suggested": "Suggested next",
+    "remove": "Remove node",
+    "chooseFile": "Choose file…",
+    "allNumeric": "All numeric variables",
+    "auto": "Automatic",
+    "noResult": "No result yet — the node runs automatically when its inputs are ready.",
+    "inWords": "In words",
+    "cached": "Reused from cache (inputs unchanged)",
+    "duration": "{{ms}} ms",
+    "rows": "{{rows}} rows × {{cols}} columns",
+    "truncated": "Showing the first {{n}} rows.",
+    "whatHappened": "What happened",
+    "why": "Why",
+    "fix": "How to fix it",
+    "warnings": "Notes"
+  },
+  "status": {
+    "idle": "Not run",
+    "running": "Running",
+    "done": "Done",
+    "cached": "Up to date",
+    "error": "Needs attention",
+    "skipped": "Waiting"
+  },
+  "toast": {
+    "nodeRemoved": "Node removed.",
+    "undo": "Undo",
+    "saved": "Project saved.",
+    "loaded": "Project opened.",
+    "dataLoaded": "Data loaded: {{name}}",
+    "notCsv": "Only CSV files can be opened in this version.",
+    "invalidProject": "This file is not a StatFlow project."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "run": "Run workflow",
+    "undo": "Undo",
+    "redo": "Redo",
+    "save": "Save project",
+    "open": "Open data",
+    "delete": "Remove selected node",
+    "help": "Show this help",
+    "close": "Close"
+  },
+  "nodes": {
+    "io": {
+      "read_csv": {
+        "name": "Read CSV",
+        "summary": "Read a CSV (comma-separated values) file into a data table."
+      }
+    },
+    "explore": {
+      "describe": {
+        "name": "Describe",
+        "summary": "Summarise numeric variables — count, mean, standard deviation, quartiles, shape."
+      }
+    },
+    "viz": {
+      "histogram": {
+        "name": "Histogram",
+        "summary": "Show how the values of one numeric variable are distributed."
+      }
+    }
+  }
+}
