@@ -40,7 +40,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Known limitations
 - Result texts, parameter labels and help are in English; node names and the interface are translated.
-- Larger download: SciPy, statsmodels and PyArrow make the installer bigger than v0.1.0 (see the release).
+- Larger download: SciPy, statsmodels and PyArrow make the installer about 78 MiB (v0.1.0: 30 MiB).
 - Not yet in this version: R engine, survey weights, Method Advisor, reports (Phase 2).
 
 ## [0.1.0] — 2026-12-18 — Phase 0 "walking skeleton" (preview)

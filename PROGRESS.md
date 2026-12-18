@@ -1,5 +1,71 @@
 # Progress
 
+## Phase 1 — Data and classical statistics core (v0.2.0)
+Started and completed 2026-12-18 (target: February 2027). Plan: `docs/plans/phase-1.md`.
+
+### Deliverables
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Connectors: CSV, Excel, SPSS (labels, measurement levels), Stata, Parquet, SQLite (read-only) | ✅ |
+| 2 | Data dictionary, measurement levels carried through the graph, Data Quality Score with fix nodes | ✅ |
+| 3 | Prep: filter, select/rename, recode, compute (safe formulas), join, pivot, reshape, missing values, outliers, dates, duplicates, convert types, clean text, sort | ✅ |
+| 4 | Stats: descriptives, frequencies, cross-tabs, t-tests (Welch, paired, one-sample), ANOVA + Tukey / Games–Howell, Welch ANOVA, χ² + Cramér's V, Fisher, Pearson/Spearman/Kendall, Mann–Whitney, Wilcoxon, Kruskal–Wallis + Dunn, linear and logistic regression with diagnostics, effect sizes, power | ✅ |
+| 5 | Results panel: three layers from `interpretation_template`, APA tables, traffic lights, Use instead, Copy for Word, CSV | ✅ |
+| 6 | Reference suite: Appendix C + one R case per stats node; exported benchmark page | ✅ |
+| 7 | Charts: bar (CI), box, scatter (trend line) | ✅ |
+| 8 | ADRs 0010–0013, docs (assumptions, formulas, node reference), en/fr/ar node names | ✅ |
+
+### Measured results (all from real runs on the developer PC)
+| Metric | Result | Target |
+|---|---|---|
+| **Appendix C thesis analyses** | **10 / 10 exact** (R 4.6.2 to 1e-6 relative and the printed digits) | 10 / 10 |
+| Reference values (all cases) | 178 / 178 pass (31 cases) | 100 % |
+| Python tests | 138 passed; coverage 90 % | ≥ 80 % |
+| Web tests (Vitest) | 22 passed | — |
+| Runtime dependency licences | 39 Python + 120 npm packages, 0 problems | 0 |
+| Frozen core | 274 MB uncompressed (pyarrow 84 MB, SciPy 68 MB); smoke test: 16 nodes incl. 5 readers and 7 statistics nodes all `done`; cold start to first answer 3.97 s | — |
+| UI check (headless Chromium, dev build) | sample → t-test report, ANOVA tables, quality fix insertion, bar/box/scatter charts, Arabic RTL; 0 page errors | — |
+| NSIS installer / MSI (local build) | 78.2 MiB / 110.3 MiB (v0.1.0: 30.2 / 39.4 MiB) | < 200 MB |
+
+### Issues found and fixed during Phase 1
+- R ≥ 4.4 `wilcox.test` uses exact conditional p-values with ties; Appendix C uses the normal
+  approximation → R called with `exact = FALSE, correct = TRUE`, documented on the benchmark page.
+- R's default `glm` tolerance and `fisher.test`'s `uniroot` tolerance give values off in the 4th–6th digit
+  → tight settings in the R script; StatFlow matched the tight values (and Appendix C) from the start.
+- Frozen build: SciPy's BLAS DLL deadlocked when loaded from a worker thread → main-thread preload
+  (found with a new `STATFLOW_HANG_DUMP` stack-dump switch). `pydoc`/`unittest` exclusions broke pyarrow/SciPy.
+- YAML 1.1 read `id: on` as `true` → quoted ids. Node modules not in `sys.modules` broke dataclasses.
+- Missing-value warnings showed internal names (`y, g`); `days_between(d, today())` only filled row 1;
+  integer df displayed as `291.00`; inserted fix nodes overlapped others — all fixed with tests.
+
+### Not done / open (carried forward)
+- Clean-machine installation test (Windows Sandbox not available on the developer PC; needs admin +
+  reboot to enable) — **user action**, as in Phase 0.
+- Result texts, parameter labels and help are English-only (node names and UI translated) → Phase 3.
+- Survey weights (chi-square accepts a frequency weight only), R engine, Method Advisor → Phase 2.
+- Polars/DuckDB and 1M-row performance tests → when needed (ADR 0012).
+- Node handle hit area (24 px) and Playwright e2e in CI → Phase 2.
+
+### Phase-gate checklist (Appendix G)
+- [x] CI green on Windows, Linux and macOS (all jobs)
+- [x] Reference tests 100 % (Appendix C 10/10) · coverage ≥ 80 % for core
+- [ ] Windows `.exe` + portable zip + SHA256SUMS attached to the GitHub release; stable link — RELEASE_STATUS
+- [ ] Installed and tested on a clean Windows machine without Python/R (**pending — user action**)
+- [x] Docs site updated (en)
+- [x] README features/roadmap updated with real status only
+- [x] Simplicity contract (§5) and ethics checklist (§6.3) reviewed (see below)
+- [ ] 5-user hallway test notes (from Phase 2)
+- [x] `PROGRESS.md`, `CHANGELOG.md`, `CLAUDE.md`, ADRs updated
+
+**§5 simplicity contract, Phase 1 status:** 1 one-screen start ✅ · 2 drag & drop any common data file ✅,
+Data Quality Score ✅ · 3 ask in own words 🔜 P2 · 4 plain language ✅ for results (answer first, details on
+demand) · 5 smart defaults ✅ (Welch, automatic exact/asymptotic, automatic post hoc) · 6 undo ✅ (fixes
+included) · 7 never a dead end ✅ (Use instead, fixes, errors with fix) · 8 keyboard 🟡 (unchanged) ·
+9 no installation pain 🟡 (larger download, unsigned) · 10 five-second rule — hallway tests.
+
+**§6.3 ethics:** unchanged — no telemetry, no sign-up, no notifications, open formats; fixes are never
+applied silently.
+
 ## Phase 0 — Foundations, walking skeleton, GitHub, Windows installer (v0.1.0)
 Started and completed 2026-12-18 (target: end of January 2027). Plan: `docs/plans/phase-0.md`.
 

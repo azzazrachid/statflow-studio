@@ -7,7 +7,7 @@ Assets (§11.3–11.4):
   StatFlow-Studio_<v>_x64-portable.zip   no installation (locked-down university PCs)
   SHA256SUMS.txt
 
-Usage: uv run python scripts/release/post_release.py --tag v0.1.0 [--publish]
+Usage: uv run python scripts/release/post_release.py --tag v0.2.0 [--publish]
 """
 
 from __future__ import annotations
