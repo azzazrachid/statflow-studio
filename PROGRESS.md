@@ -27,6 +27,20 @@ Started and completed 2026-12-18 (target: February 2027). Plan: `docs/plans/phas
 | UI check (headless Chromium, dev build) | sample → t-test report, ANOVA tables, quality fix insertion, bar/box/scatter charts, Arabic RTL; 0 page errors | — |
 | NSIS installer / MSI (local build) | 78.2 MiB / 110.3 MiB (v0.1.0: 30.2 / 39.4 MiB) | < 200 MB |
 
+### Release verification (v0.2.0, built by GitHub Actions)
+- CI on the release commit: all jobs green on Windows, Linux and macOS.
+- Release workflow smoke test (frozen engine on the CI runner): 16 nodes `done`, cold start to first
+  answer 2.65 s.
+- Assets: setup.exe 81.9 MB (78.1 MiB), stable-name copy, MSI 115.5 MB, portable zip 113.3 MB, SHA256SUMS.txt.
+- Downloaded through `releases/latest/download/StatFlow-Studio-Setup-x64.exe` → SHA-256 matches; silent
+  per-user install (upgrade over v0.1.0) exit code 0; engine on 127.0.0.1 after 6.8 s on first launch,
+  3.8 s warm; `/api/health` without token → 401; engine exits when the window closes.
+- The installed engine read an SPSS file and ran the t-test with the same result as the dev build
+  (t(237.54) = −4.38, p < .001, d = −0.53).
+- The release was first created as a GitHub pre-release (the script had not been updated for ADR 0009),
+  so `releases/latest` still served v0.1.0 → corrected to a normal "(Preview — Phase 1)" release and
+  `post_release.py` fixed.
+
 ### Issues found and fixed during Phase 1
 - R ≥ 4.4 `wilcox.test` uses exact conditional p-values with ties; Appendix C uses the normal
   approximation → R called with `exact = FALSE, correct = TRUE`, documented on the benchmark page.
@@ -49,7 +63,7 @@ Started and completed 2026-12-18 (target: February 2027). Plan: `docs/plans/phas
 ### Phase-gate checklist (Appendix G)
 - [x] CI green on Windows, Linux and macOS (all jobs)
 - [x] Reference tests 100 % (Appendix C 10/10) · coverage ≥ 80 % for core
-- [ ] Windows `.exe` + portable zip + SHA256SUMS attached to the GitHub release; stable link — RELEASE_STATUS
+- [x] Windows `.exe` + portable zip + MSI + SHA256SUMS attached to the GitHub release; stable link verified
 - [ ] Installed and tested on a clean Windows machine without Python/R (**pending — user action**)
 - [x] Docs site updated (en)
 - [x] README features/roadmap updated with real status only

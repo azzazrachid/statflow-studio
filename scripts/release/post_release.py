@@ -127,6 +127,13 @@ Questions and ideas: [GitHub Discussions]({REPO_URL}/discussions) · Bugs: [Issu
 """
 
 
+def title(tag: str, version: str) -> str:
+    if not version.startswith("0."):
+        return f"StatFlow Studio {tag}"
+    phase = int(version.split(".")[1]) - 1  # v0.1 = Phase 0, v0.2 = Phase 1, ...
+    return f"StatFlow Studio {tag} (Preview — Phase {phase})"
+
+
 def publish(tag: str, version: str, assets: list[Path]) -> None:
     notes_file = OUT / "RELEASE_NOTES.md"
     notes_file.write_text(notes(version, tag), encoding="utf-8")
@@ -138,18 +145,18 @@ def publish(tag: str, version: str, assets: list[Path]) -> None:
             "create",
             tag,
             "--title",
-            f"StatFlow Studio {tag}",
+            title(tag, version),
             "--notes-file",
             str(notes_file),
             "--verify-tag",
         ]
-        if version.startswith("0."):
-            cmd.append("--prerelease")
-        else:
-            cmd.append("--latest")
+        # 0.x builds are normal releases labelled "(Preview)", never GitHub pre-releases: releases/latest
+        # ignores pre-releases, which would break the stable download link (ADR 0009).
+        cmd.append("--latest")
         subprocess.run(cmd, check=True)
     else:
-        subprocess.run(["gh", "release", "edit", tag, "--notes-file", str(notes_file)], check=True)
+        edit = ["gh", "release", "edit", tag, "--notes-file", str(notes_file), "--title", title(tag, version)]
+        subprocess.run([*edit, "--prerelease=false", "--latest"], check=True)
     subprocess.run(["gh", "release", "upload", tag, "--clobber", *map(str, assets)], check=True)
 
 
