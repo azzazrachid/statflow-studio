@@ -1,0 +1,35 @@
+id: explore.data_quality
+name: Data quality check
+category: explore
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: shield-check
+i18n: nodes.explore.data_quality
+menu: Data/Quality check
+keywords: [data quality score, cleaning, problems, validation, audit, missing, duplicates]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Quality report}
+  - {id: table, type: table, label: Issues}
+parameters: []
+help:
+  summary: A 0–100 Data Quality Score with a list of problems and one-click fixes (each fix is a visible node).
+  plain: >-
+    Checks completeness (missing values), duplicate rows, numbers stored as text, inconsistent category labels
+    (e.g. 'Male' and 'male '), extreme values and useless columns. Fixing is always your choice: every fix adds
+    a node you can inspect, change or remove.
+  when_to_use: Every time you open new data, before analysing it.
+  when_not_to_use: —
+  example: Open students.csv, then Data quality check.
+  glossary: [data_quality, missing_value, duplicate, outlier]
+interpretation_template:
+  answer: "Data Quality Score: {{ score }}/100 ({{ grade }}). {% if n_issues %}{{ n_issues }} thing(s) to check{% if top %}, starting with {{ top }}{% endif %}.{% else %}No problems found.{% endif %}"
+  explanation: "Completeness {{ completeness | pct(0) }}, unique rows {{ uniqueness | pct(0) }}, valid types {{ validity | pct(0) }}, consistent labels {{ consistency | pct(0) }}, values without extremes {{ plausibility | pct(0) }}, useful columns {{ structure | pct(0) }}. Fixes are suggestions: look at each one before applying it."
+  technical: "Score = 30 × completeness + 15 × uniqueness + 20 × validity + 15 × consistency + 10 × plausibility + 10 × structure (ADR 0013)."
+code_template:
+  python: df.isna().mean(); df.duplicated().sum()
+  r: summary({{ inp }})
+citations:
+  - "Wang, R. Y., & Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. Journal of Management Information Systems, 12(4), 5–33."

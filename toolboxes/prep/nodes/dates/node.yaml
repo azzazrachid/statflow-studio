@@ -1,0 +1,42 @@
+id: prep.dates
+name: Dates
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: calendar
+i18n: nodes.prep.dates
+menu: Data/Dates
+keywords: [date, time, year, month, weekday, duration, age, parse]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: column, type: column, label: Date variable, column_kind: any, from_input: table, required: true}
+  - id: format
+    type: enum
+    label: Date format
+    options: [auto, day_first, month_first, iso, excel_serial]
+    option_labels: {auto: "Automatic", day_first: "Day first (31/12/2026)", month_first: "Month first (12/31/2026)", iso: "Year first (2026-12-31)", excel_serial: "Excel day numbers (46022)"}
+    default: auto
+  - {id: year, type: boolean, label: Add year, default: true}
+  - {id: month, type: boolean, label: Add month, default: true}
+  - {id: day, type: boolean, label: Add day of month, default: false}
+  - {id: weekday, type: boolean, label: Add weekday, default: false}
+  - {id: quarter, type: boolean, label: Add quarter, default: false}
+  - {id: days_until, type: column, label: Days until another date (optional), column_kind: any, from_input: table, default: "", level: expert}
+help:
+  summary: Read text as dates and add year, month, weekday or the number of days between two dates.
+  plain: >-
+    Dates arrive in many formats (31/12/2026, 2026-12-31, Excel numbers). Choose the format if the automatic
+    guess is wrong — 03/04 can be 3 April or 4 March.
+  when_to_use: Grouping by month or year, computing durations, seasonal patterns.
+  when_not_to_use: Times of day only (not yet supported).
+  example: "Add year and month from order_date."
+  glossary: [date, duration]
+interpretation_template: "{{ parsed }} of {{ total }} values read as dates{% if failed %} ({{ failed }} could not be read){% endif %}."
+code_template:
+  python: df["{{ column }}"] = pd.to_datetime(df["{{ column }}"], dayfirst=True)
+  r: as.Date({{ inp }}${{ column }}, tryFormats = c("%d/%m/%Y", "%Y-%m-%d"))
+citations: []

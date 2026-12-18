@@ -1,0 +1,32 @@
+id: prep.compute
+name: Compute new variable
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: calculator
+i18n: nodes.prep.compute
+menu: Data/Compute
+keywords: [formula, calculate, new column, scale score, mutate, transform, log]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: name, type: string, label: New variable name, required: true, placeholder: "e.g. total_score"}
+  - {id: formula, type: string, label: Formula, required: true, multiline: true, placeholder: "row_mean(q1, q2, q3)"}
+  - {id: label, type: string, label: Description (optional), default: "", level: expert}
+help:
+  summary: Create a new variable from a formula, e.g. a total score, a ratio or a log.
+  plain: >-
+    Use column names, numbers and + − * / like in a spreadsheet: (q1 + q2 + q3) / 3, log(income),
+    if_else(final_grade >= 10, "pass", "fail"). row_mean(q1, q2, q3) averages items and skips missing ones.
+  when_to_use: Scale scores, ratios, unit changes, transformations, yes/no flags.
+  when_not_to_use: Grouping values into categories (Recode is simpler).
+  example: "attendance_rate = attended / sessions * 100"
+  glossary: [variable, transformation, scale_score]
+interpretation_template: "Created {{ name }}{% if missing %} ({{ missing }} missing values){% endif %}."
+code_template:
+  python: df["{{ name }}"] = ...  # {{ formula }}
+  r: "{{ inp }}${{ name }} <- with({{ inp }}, {{ formula }})"
+citations: []

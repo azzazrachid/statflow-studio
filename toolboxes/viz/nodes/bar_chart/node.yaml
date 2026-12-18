@@ -1,0 +1,41 @@
+id: viz.bar_chart
+name: Bar chart
+category: viz
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: bar-chart-3
+i18n: nodes.viz.bar_chart
+menu: Graphs/Bar chart
+keywords: [bar graph, column chart, counts, means by group, error bars]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: chart, type: chart, label: Chart}
+  - {id: table, type: table, label: Values}
+parameters:
+  - {id: x, type: column, label: Categories, column_kind: categorical, from_input: table, required: true}
+  - id: statistic
+    type: enum
+    label: Bar height
+    options: [count, percent, mean, median, sum]
+    option_labels: {count: "Number of cases", percent: "Percentage of cases", mean: "Mean of a variable", median: "Median of a variable", sum: "Sum of a variable"}
+    default: count
+  - {id: y, type: column, label: Variable, column_kind: numeric, from_input: table, default: "", visible_if: {statistic: [mean, median, sum]}}
+  - {id: group, type: column, label: Split bars by (optional), column_kind: categorical, from_input: table, default: ""}
+  - {id: error_bars, type: boolean, label: Show 95% confidence intervals, default: true, visible_if: {statistic: mean}}
+  - {id: horizontal, type: boolean, label: Horizontal bars, default: false, level: expert}
+help:
+  summary: Compare counts, percentages or averages across categories.
+  plain: >-
+    Bars always start at zero, so their lengths can be compared honestly. With averages, the error bars show
+    the 95% confidence interval: how precisely each average is known.
+  when_to_use: Categorical variables (counts) or a numeric variable summarised by group (means).
+  when_not_to_use: Showing the distribution of a numeric variable (use Histogram or Box plot).
+  example: Mean final_grade by track, with confidence intervals.
+  glossary: [bar_chart, confidence_interval, mean]
+interpretation_template: "Highest: {{ top }} ({{ top_value | num }}); lowest: {{ bottom }} ({{ bottom_value | num }})."
+code_template:
+  python: df.groupby("{{ x }}")["{{ y }}"].mean().plot.bar()
+  r: barplot(table({{ inp }}${{ x }}))
+citations: []

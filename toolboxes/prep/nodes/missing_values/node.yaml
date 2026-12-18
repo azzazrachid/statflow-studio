@@ -1,0 +1,40 @@
+id: prep.missing_values
+name: Handle missing values
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: circle-dashed
+i18n: nodes.prep.missing_values
+menu: Data/Missing values
+keywords: [NA, empty, impute, fill, listwise, user missing, "-99", "999"]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: columns, type: columns, label: Variables, column_kind: any, from_input: table, default: [], description: Leave empty for all variables.}
+  - {id: codes, type: string, label: Codes that mean 'missing', default: "", placeholder: "-99, 999, n/a", description: "Turn these codes into real missing values first (like 'user missing' in SPSS)."}
+  - id: strategy
+    type: enum
+    label: Then
+    options: [keep, drop_rows, mean, median, mode, value, flag]
+    option_labels: {keep: "Keep missing values (only convert the codes)", drop_rows: "Remove rows with a missing value", mean: "Fill with the mean", median: "Fill with the median", mode: "Fill with the most common value", value: "Fill with a fixed value", flag: "Add a 'was missing' indicator column"}
+    default: keep
+  - {id: value, type: string, label: Fixed value, default: "", visible_if: {strategy: value}}
+help:
+  summary: Mark codes like -99 as missing, then remove, fill or flag missing values.
+  plain: >-
+    Most analyses leave out rows with missing values automatically. Filling with the mean or median keeps the
+    rows but makes the data look less variable than it is — StatFlow warns about this. Flagging lets you check
+    whether people with missing answers differ.
+  when_to_use: The data uses codes for 'no answer', or you need complete rows.
+  when_not_to_use: Many missing values (> 20%) that are not random — talk to a statistician (multiple imputation is planned).
+  example: "Codes -99 and 999 to missing, then remove incomplete rows."
+  glossary: [missing_value, imputation, listwise_deletion]
+interpretation_template: "{% if converted %}{{ converted }} coded values made missing. {% endif %}{{ action }}"
+code_template:
+  python: df.replace({{ codes }}, np.nan)
+  r: "{{ inp }}[{{ inp }} == -99] <- NA"
+citations:
+  - "Little, R. J. A., & Rubin, D. B. (2019). Statistical analysis with missing data (3rd ed.). Wiley."

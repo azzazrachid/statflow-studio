@@ -1,0 +1,45 @@
+id: prep.recode
+name: Recode values
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: replace
+i18n: nodes.prep.recode
+menu: Data/Recode
+keywords: [group values, bins, categories, reverse score, merge categories, cut, age groups]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: column, type: column, label: Variable, column_kind: any, from_input: table, required: true}
+  - id: rules
+    type: string
+    label: Rules
+    required: true
+    multiline: true
+    placeholder: "1, 2 = low\n3 = middle\n4 : 5 = high"
+    description: "One rule per line: values = new value. 'a : b' is a range (inclusive); 'else = …' for the rest; use 'missing' for empty."
+  - {id: new_name, type: string, label: Save as new column, default: "", placeholder: "Leave empty to replace the variable"}
+  - id: other
+    type: enum
+    label: Values without a rule
+    options: [keep, missing]
+    option_labels: {keep: "Keep them unchanged", missing: "Make them missing"}
+    default: keep
+  - {id: ordered, type: boolean, label: New values have an order (ordinal), default: false, level: expert, description: The order of the rules becomes the category order.}
+help:
+  summary: Change values into new ones — merge categories, make groups from numbers, reverse-score items.
+  plain: >-
+    Write one rule per line. '1, 2 = low' turns 1 and 2 into 'low'; '18 : 25 = young' covers every value from
+    18 to 25; 'else = other' handles the rest. Reverse a 1–5 item with 1 = 5, 2 = 4, 4 = 2, 5 = 1.
+  when_to_use: Grouping ages, merging rare categories, reverse-scoring questionnaire items, fixing codes.
+  when_not_to_use: Calculations (use Compute).
+  example: "age: 18 : 24 = 18–24, 25 : 34 = 25–34, else = 35+"
+  glossary: [recode, reverse_scoring, ordinal]
+interpretation_template: "{{ changed }} values of {{ column }} changed{% if new_name %}, saved as {{ new_name }}{% endif %}."
+code_template:
+  python: df["{{ new_name or column }}"] = df["{{ column }}"].map({...})
+  r: dplyr::recode({{ inp }}${{ column }}, ...)
+citations: []

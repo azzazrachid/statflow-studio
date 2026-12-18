@@ -1,0 +1,33 @@
+id: explore.data_dictionary
+name: Data dictionary
+category: explore
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: book-open
+i18n: nodes.explore.data_dictionary
+menu: Data/Variable view
+keywords: [variable view, codebook, metadata, labels, types, measurement level, overview]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Overview}
+  - {id: table, type: table, label: Dictionary}
+parameters: []
+help:
+  summary: One line per variable — its label, type, measurement level, missing values and example values.
+  plain: >-
+    Like SPSS's Variable View. Check that every variable has the type you expect: numbers as numbers,
+    groups as categories, and an order for rating scales.
+  when_to_use: Right after opening a file, and before choosing analyses.
+  when_not_to_use: —
+  example: Open students.csv, then Data dictionary.
+  glossary: [variable, measurement_level, value_label, missing_value]
+interpretation_template:
+  answer: "{{ n_cols }} variables and {{ n_rows }} rows: {{ n_scale }} numeric (scale), {{ n_ordinal }} ordinal, {{ n_nominal }} nominal{% if n_date %}, {{ n_date }} dates{% endif %}."
+  explanation: "{% if with_missing %}{{ with_missing }} variable(s) have missing values; the most is {{ most_missing }}.{% else %}No variable has missing values.{% endif %} Change a type or level with Convert types."
+  technical: "Measurement levels come from the file when it stores them (SPSS), otherwise they are guessed from the values."
+code_template:
+  python: df.info()
+  r: str({{ inp }})
+citations: []

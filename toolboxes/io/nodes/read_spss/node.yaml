@@ -1,0 +1,32 @@
+id: io.read_spss
+name: Read SPSS
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: database
+i18n: nodes.io.read_spss
+menu: File/Open data
+keywords: [sav, zsav, por, IBM SPSS, value labels, variable labels, questionnaire]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: File, required: true, file_types: [sav, zsav, por]}
+  - {id: apply_labels, type: boolean, label: Show value labels instead of codes, default: true, description: "E.g. 'Female' instead of 1."}
+  - {id: encoding, type: enum, label: Text encoding, options: [auto, utf-8, cp1252, cp1256], default: auto, level: expert}
+help:
+  summary: Read an SPSS data file (.sav) with its variable labels, value labels and measurement levels.
+  plain: >-
+    SPSS files store more than numbers: each variable can have a description (label), names for its codes
+    (1 = Female, 2 = Male) and a measurement level. StatFlow keeps all of it; see Data dictionary.
+  when_to_use: Your data comes from SPSS (or was exported to .sav by a survey tool).
+  when_not_to_use: SPSS output files (.spv) — those are results, not data.
+  example: A questionnaire exported from LimeSurvey as .sav.
+  glossary: [value_label, variable_label, measurement_level]
+interpretation_template: "Read {{ rows }} rows and {{ cols }} variables ({{ n_labels }} with value labels)."
+code_template:
+  r: haven::read_sav("{{ path }}")
+  python: pyreadstat.read_sav("{{ path }}", apply_value_formats={{ apply_labels }})
+citations:
+  - "Fajardo, O. (2018–). pyreadstat: Python package to read and write SAS, SPSS and Stata files. https://github.com/Roche/pyreadstat"

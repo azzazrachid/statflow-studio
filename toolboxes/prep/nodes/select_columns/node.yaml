@@ -1,0 +1,30 @@
+id: prep.select_columns
+name: Select and rename columns
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: columns-3
+i18n: nodes.prep.select_columns
+menu: Data/Select variables
+keywords: [keep columns, drop columns, rename, variables, reorder]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: keep, type: columns, label: Keep only these columns, column_kind: any, from_input: table, default: [], description: Leave empty to keep all (in this order).}
+  - {id: drop, type: columns, label: Remove these columns, column_kind: any, from_input: table, default: []}
+  - {id: rename, type: string, label: Rename, default: "", multiline: true, placeholder: "old name = new name", description: "One per line: old name = new name."}
+help:
+  summary: Keep, remove, reorder or rename columns.
+  plain: Choose the variables you need; fewer columns make the data easier to read. Renaming keeps labels.
+  when_to_use: Before analysis, to keep only relevant variables or give them clear names.
+  when_not_to_use: To remove rows (use Filter rows).
+  example: "Rename 'Q3_a' to 'satisfaction'."
+  glossary: [variable]
+interpretation_template: "{{ cols }} columns kept{% if renamed %}, {{ renamed }} renamed{% endif %}."
+code_template:
+  python: df[{{ keep | tojson }}].rename(columns={...})
+  r: dplyr::select({{ inp }}, ...)
+citations: []

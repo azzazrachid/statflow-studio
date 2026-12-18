@@ -1,0 +1,33 @@
+id: prep.pivot_longer
+name: Reshape (wide to long)
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: table-2
+i18n: nodes.prep.pivot_longer
+menu: Data/Restructure
+keywords: [melt, gather, long format, stack, unpivot, repeated measures]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Long data}
+parameters:
+  - {id: columns, type: columns, label: Columns to stack, column_kind: any, from_input: table, default: []}
+  - {id: names_to, type: string, label: Name for the new 'which column' variable, default: variable}
+  - {id: values_to, type: string, label: Name for the new value variable, default: value}
+  - {id: drop_missing, type: boolean, label: Drop empty values, default: false, level: expert}
+help:
+  summary: Stack several columns into two — one saying which column, one with the value.
+  plain: >-
+    Turns 'one row per person, one column per measurement' into 'one row per measurement'. Many charts and
+    tests (ANOVA, Kruskal–Wallis) need this long layout.
+  when_to_use: Comparing several questionnaire items or time points with group tests or box plots.
+  when_not_to_use: Going from long to wide (use Pivot).
+  example: "Stack score_t1, score_t2, score_t3 into time + score."
+  glossary: [long_format, wide_format]
+interpretation_template: "{{ rows }} rows after stacking {{ n }} columns."
+code_template:
+  python: df.melt(value_vars={{ columns | tojson }}, var_name="{{ names_to }}", value_name="{{ values_to }}")
+  r: tidyr::pivot_longer({{ inp }}, cols = c(...), names_to = "{{ names_to }}", values_to = "{{ values_to }}")
+citations: []

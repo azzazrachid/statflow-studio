@@ -31,3 +31,21 @@ def wf(nodes: list[dict], edges: list[tuple[str, str, str, str]] = ()) -> dict:
         "nodes": nodes,
         "edges": [{"source": s, "source_port": sp, "target": t, "target_port": tp} for s, sp, t, tp in edges],
     }
+
+
+def run_node(node_id: str, inputs: dict, params: dict | None = None):
+    """Run one node directly (no executor) and return (outputs, context)."""
+    from statflow_core.nodes.types import NodeContext
+
+    m = get_registry().get(node_id)
+    ctx = NodeContext(node_id="t", manifest_dir=m.directory, data_dir=Path("."), manifest=m.data)
+    out = m.run_function()(inputs, m.resolve_params(params or {}), ctx)
+    return out, ctx
+
+
+@pytest.fixture
+def odd_dir(tmp_path: Path) -> Path:
+    """A folder whose name has spaces, Arabic and French characters (CLAUDE.md convention)."""
+    d = tmp_path / "Données étudiants بيانات"
+    d.mkdir()
+    return d

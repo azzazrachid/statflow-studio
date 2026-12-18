@@ -1,0 +1,33 @@
+id: viz.scatter_plot
+name: Scatter plot
+category: viz
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: scatter-chart
+i18n: nodes.viz.scatter_plot
+menu: Graphs/Scatter plot
+keywords: [scatterplot, xy plot, relationship, trend line, regression line, correlation]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: chart, type: chart, label: Chart}
+parameters:
+  - {id: x, type: column, label: Horizontal axis (x), column_kind: numeric, from_input: table, required: true}
+  - {id: y, type: column, label: Vertical axis (y), column_kind: numeric, from_input: table, required: true}
+  - {id: color, type: column, label: Colour by (optional), column_kind: categorical, from_input: table, default: ""}
+  - {id: trend, type: boolean, label: Show straight trend line, default: true}
+help:
+  summary: Show how two numeric variables relate — each dot is one case.
+  plain: >-
+    Look for a pattern: dots rising together (positive), falling (negative), a curve, groups, or a few
+    points far from the rest. The trend line is the least-squares straight line.
+  when_to_use: Before a correlation or regression, to check the relationship is roughly straight.
+  when_not_to_use: Categories on an axis (use Box plot or Bar chart).
+  example: math_score against study_hours in students.csv.
+  glossary: [scatter_plot, correlation, regression, outlier]
+interpretation_template: "{{ n }} points{% if slope is not none %}; the trend line rises by {{ slope | num }} in {{ y }} per unit of {{ x }} (r = {{ r | apa }}){% endif %}."
+code_template:
+  python: df.plot.scatter(x="{{ x }}", y="{{ y }}")
+  r: plot({{ y }} ~ {{ x }}, data = {{ inp }})
+citations: []

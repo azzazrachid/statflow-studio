@@ -1,0 +1,29 @@
+id: io.read_stata
+name: Read Stata
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: database
+i18n: nodes.io.read_stata
+menu: File/Open data
+keywords: [dta, StataCorp, value labels]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: File, required: true, file_types: [dta]}
+  - {id: apply_labels, type: boolean, label: Show value labels instead of codes, default: true}
+help:
+  summary: Read a Stata data file (.dta) with its variable and value labels.
+  plain: Stata files keep variable descriptions and names for codes; StatFlow keeps both (see Data dictionary).
+  when_to_use: Your data comes from Stata or a repository that publishes .dta files.
+  when_not_to_use: Stata do-files or logs.
+  example: A public survey dataset downloaded as .dta.
+  glossary: [value_label, variable_label]
+interpretation_template: "Read {{ rows }} rows and {{ cols }} variables ({{ n_labels }} with value labels)."
+code_template:
+  r: haven::read_dta("{{ path }}")
+  python: pyreadstat.read_dta("{{ path }}")
+citations:
+  - "Fajardo, O. (2018–). pyreadstat. https://github.com/Roche/pyreadstat"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
@@ -74,7 +75,12 @@ class NodeManifest:
             if spec is None or spec.loader is None:
                 raise ManifestError(f"Cannot import implementation {impl}")
             module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
+            sys.modules[mod_name] = module  # needed by dataclasses, pickling and typing in node code
+            try:
+                spec.loader.exec_module(module)
+            except BaseException:
+                sys.modules.pop(mod_name, None)
+                raise
             if not callable(getattr(module, "run", None)):
                 raise ManifestError(f"{impl} does not define run(inputs, params, ctx)")
             self._module = module

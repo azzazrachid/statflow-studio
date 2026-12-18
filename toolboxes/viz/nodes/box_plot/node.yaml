@@ -1,0 +1,34 @@
+id: viz.box_plot
+name: Box plot
+category: viz
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: square-dashed
+i18n: nodes.viz.box_plot
+menu: Graphs/Box plot
+keywords: [boxplot, box and whisker, compare groups, median, quartiles, outliers]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: chart, type: chart, label: Chart}
+  - {id: table, type: table, label: Box statistics}
+parameters:
+  - {id: column, type: column, label: Variable, column_kind: numeric, from_input: table, required: true}
+  - {id: group, type: column, label: Compare groups (optional), column_kind: categorical, from_input: table, default: ""}
+  - {id: points, type: boolean, label: Show all points, default: false}
+help:
+  summary: Compare the spread of a numeric variable between groups — median, quartiles and unusual values.
+  plain: >-
+    The box holds the middle half of the values; the line inside is the median. Whiskers reach the furthest
+    values within 1.5 × the box height; dots beyond them are unusual values worth checking.
+  when_to_use: Before comparing groups with a t-test, ANOVA or their rank-based versions.
+  when_not_to_use: Very small groups (show all points instead).
+  example: final_grade by track in students.csv.
+  glossary: [median, quartile, iqr, outlier]
+interpretation_template: "{% for g in groups %}{{ g.group }}: median {{ g.median | num }}, middle half from {{ g.q1 | num }} to {{ g.q3 | num }}{% if g.n_out %}, {{ g.n_out }} unusual value(s){% endif %}. {% endfor %}"
+code_template:
+  python: df.boxplot(column="{{ column }}", by="{{ group }}")
+  r: boxplot({{ column }} ~ {{ group }}, data = {{ inp }})
+citations:
+  - "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley."

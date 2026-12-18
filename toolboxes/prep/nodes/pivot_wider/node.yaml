@@ -1,0 +1,37 @@
+id: prep.pivot_wider
+name: Pivot (long to wide)
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: table-2
+i18n: nodes.prep.pivot_wider
+menu: Data/Restructure
+keywords: [pivot table, spread, wide format, cast, columns from values, aggregate]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Wide data}
+parameters:
+  - {id: id_columns, type: columns, label: One row per, column_kind: any, from_input: table, default: [], description: "E.g. student_id. Leave empty for one row in total."}
+  - {id: names_from, type: column, label: New columns from the values of, column_kind: categorical, from_input: table, required: true}
+  - {id: values_from, type: column, label: Values, column_kind: numeric, from_input: table, required: true}
+  - id: aggregate
+    type: enum
+    label: If several values fall in one cell
+    options: [first, mean, sum, count, min, max, median]
+    default: mean
+help:
+  summary: Turn the values of one column into new columns — e.g. one column per test time, or a pivot table.
+  plain: >-
+    'Long' data has one row per measurement; 'wide' data has one row per person with a column per
+    measurement. This node goes from long to wide, and can summarise (mean, sum, count) like a pivot table.
+  when_to_use: Preparing a paired test from long data; making a summary table by two categories.
+  when_not_to_use: Going from wide to long (use Reshape).
+  example: "id_columns: student; names_from: time; values_from: score."
+  glossary: [long_format, wide_format, pivot_table]
+interpretation_template: "{{ rows }} rows × {{ new_cols }} new columns from {{ names_from }}."
+code_template:
+  python: df.pivot_table(index={{ id_columns | tojson }}, columns="{{ names_from }}", values="{{ values_from }}", aggfunc="{{ aggregate }}")
+  r: tidyr::pivot_wider({{ inp }}, names_from = {{ names_from }}, values_from = {{ values_from }})
+citations: []

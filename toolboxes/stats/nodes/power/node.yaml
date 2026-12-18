@@ -26,7 +26,7 @@ parameters:
     default: n
   - {id: effect, type: number, label: Expected effect size, default: 0.5, minimum: 0.001, maximum: 5, description: "Cohen's d for t-tests (0.2 small, 0.5 medium, 0.8 large); f for ANOVA (0.1/0.25/0.4); r for correlation (0.1/0.3/0.5); w for chi-square (0.1/0.3/0.5).", visible_if: {solve_for: [n, power]}}
   - {id: power, type: number, label: Desired power, default: 0.8, minimum: 0.05, maximum: 0.999, visible_if: {solve_for: [n, effect]}}
-  - {id: n, type: integer, label: Sample size (per group for t-tests and ANOVA), default: 30, minimum: 2, maximum: 1000000, visible_if: {solve_for: [power, effect]}}
+  - {id: "n", type: integer, label: Sample size (per group for t-tests and ANOVA), default: 30, minimum: 2, maximum: 1000000, visible_if: {solve_for: [power, effect]}}
   - {id: alpha, type: number, label: Significance level (α), default: 0.05, minimum: 0.0001, maximum: 0.5, level: expert}
   - {id: groups, type: integer, label: Number of groups (ANOVA), default: 3, minimum: 2, maximum: 50, visible_if: {test: anova}}
   - {id: df, type: integer, label: Degrees of freedom (chi-square), default: 1, minimum: 1, maximum: 100, visible_if: {test: chi_square}, description: "(rows − 1) × (columns − 1)."}

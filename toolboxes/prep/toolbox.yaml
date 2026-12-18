@@ -1,0 +1,4 @@
+id: prep
+name: Prepare
+description: Clean, reshape and transform data. Every step is a visible node you can undo or change.
+version: 0.2.0

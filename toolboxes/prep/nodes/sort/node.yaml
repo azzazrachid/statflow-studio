@@ -1,0 +1,29 @@
+id: prep.sort
+name: Sort rows
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: arrow-up-down
+i18n: nodes.prep.sort
+menu: Data/Sort cases
+keywords: [order, ascending, descending, rank]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Sorted data}
+parameters:
+  - {id: by, type: columns, label: Sort by, column_kind: any, from_input: table, default: []}
+  - {id: descending, type: boolean, label: Largest first, default: false}
+help:
+  summary: Order rows by one or more variables.
+  plain: Sorting does not change any result, but makes tables easier to read.
+  when_to_use: Before looking at the top or bottom cases.
+  when_not_to_use: —
+  example: Sort by final_grade, largest first.
+  glossary: []
+interpretation_template: "Sorted by {{ by }}."
+code_template:
+  python: df.sort_values({{ by | tojson }}, ascending={{ not descending }})
+  r: "{{ inp }}[order({{ inp }}$x), ]"
+citations: []

@@ -1,0 +1,31 @@
+id: io.read_sqlite
+name: Read SQLite
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: database
+i18n: nodes.io.read_sqlite
+menu: File/Open data
+keywords: [database, sql, query, db, sqlite3]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: Database file, required: true, file_types: [sqlite, db, sqlite3]}
+  - {id: table, type: string, label: Table, default: "", placeholder: "Only table, if there is one", description: Name of the table to read.}
+  - {id: query, type: string, label: SQL query (optional), default: "", multiline: true, level: expert, placeholder: "SELECT * FROM students WHERE year = 2026", description: A SELECT query; the database is opened read-only.}
+help:
+  summary: Read a table (or the result of a SQL query) from a SQLite database file.
+  plain: >-
+    SQLite is a database stored in one file, used by many apps. Pick a table, or write a SELECT query. The file
+    is opened read-only, so it cannot be changed.
+  when_to_use: Your data is in a .sqlite or .db file.
+  when_not_to_use: Database servers such as PostgreSQL (planned for a later version).
+  example: Read the 'responses' table of a survey app's database.
+  glossary: [database, sql]
+interpretation_template: "Read {{ rows }} rows and {{ cols }} columns from {{ source }}."
+code_template:
+  r: DBI::dbGetQuery(DBI::dbConnect(RSQLite::SQLite(), "{{ path }}"), "{{ query }}")
+  python: pd.read_sql_query("{{ query }}", sqlite3.connect("{{ path }}"))
+citations: []

@@ -1,0 +1,38 @@
+id: prep.convert_types
+name: Convert types
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: arrow-left-right
+i18n: nodes.prep.convert_types
+menu: Data/Variable type
+keywords: [type, numeric, text, category, ordinal, measurement level, scale, nominal, factor]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: columns, type: columns, label: Variables, column_kind: any, from_input: table, default: []}
+  - id: to
+    type: enum
+    label: Convert to
+    options: [number, text, category, ordered, date, boolean]
+    option_labels: {number: "Number (scale)", text: "Text", category: "Category without order (nominal)", ordered: "Category with an order (ordinal)", date: "Date", boolean: "Yes/no"}
+    default: number
+  - {id: order, type: string, label: Order of the categories, default: "", visible_if: {to: ordered}, placeholder: "low, medium, high", description: "Comma-separated, from lowest to highest. Leave empty to sort the values."}
+  - {id: decimal_comma, type: boolean, label: "Numbers use a decimal comma (12,5)", default: false, visible_if: {to: number}}
+help:
+  summary: Change how a variable is treated — as a number, text, category (nominal or ordinal), date or yes/no.
+  plain: >-
+    The type decides which analyses make sense. Codes like 1/2/3 for groups should be categories; numbers read
+    as text (e.g. '12,5') should be numbers. Ordinal categories keep an order (low < medium < high).
+  when_to_use: A variable was read with the wrong type, or you want to set its measurement level.
+  when_not_to_use: Changing the values themselves (use Recode).
+  example: "Treat 'satisfaction' (1–5) as ordered categories."
+  glossary: [measurement_level, nominal, ordinal, scale]
+interpretation_template: "{{ n }} variable(s) converted to {{ to }}{% if failed %}; {{ failed }} value(s) could not be converted{% endif %}."
+code_template:
+  python: df[cols] = df[cols].apply(pd.to_numeric, errors="coerce")
+  r: "{{ inp }}$x <- as.numeric({{ inp }}$x)"
+citations: []

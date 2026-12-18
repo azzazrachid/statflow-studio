@@ -1,0 +1,38 @@
+id: prep.join
+name: Join two tables
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: merge
+i18n: nodes.prep.join
+menu: Data/Merge files
+keywords: [merge, lookup, vlookup, combine, match, key]
+inputs:
+  - {id: left, type: table, label: Main table}
+  - {id: right, type: table, label: Table to add}
+outputs:
+  - {id: table, type: table, label: Joined data}
+parameters:
+  - {id: "on", type: columns, label: Matching column(s) in the main table, column_kind: any, from_input: left, default: [], description: Leave empty to use the columns both tables share.}
+  - {id: right_on, type: columns, label: Matching column(s) in the table to add, column_kind: any, from_input: right, default: [], level: expert, description: Only if the names differ.}
+  - id: how
+    type: enum
+    label: Which rows to keep
+    options: [left, inner, outer, right]
+    option_labels: {left: "All rows of the main table (like VLOOKUP)", inner: "Only rows found in both", outer: "All rows of both tables", right: "All rows of the table to add"}
+    default: left
+help:
+  summary: Add columns from another table by matching a key, e.g. add class information to each student.
+  plain: >-
+    Rows are matched on one or more key columns (such as student_id). Choose whether rows without a match are
+    kept. If a key appears several times in the table to add, rows are repeated — StatFlow warns you.
+  when_to_use: Your information is split over two files that share an ID column.
+  when_not_to_use: "Stacking two files with the same columns (planned: Append)."
+  example: Join grades.csv and attendance.xlsx on student_id.
+  glossary: [join, key]
+interpretation_template: "{{ rows }} rows after joining; {{ matched }} of {{ left_rows }} main rows found a match."
+code_template:
+  python: left.merge(right, on={{ on | tojson }}, how="{{ how }}")
+  r: merge(left, right, by = ..., all.x = TRUE)
+citations: []

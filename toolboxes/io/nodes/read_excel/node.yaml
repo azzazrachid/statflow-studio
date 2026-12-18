@@ -1,0 +1,31 @@
+id: io.read_excel
+name: Read Excel
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: sheet
+i18n: nodes.io.read_excel
+menu: File/Open data
+keywords: [xlsx, spreadsheet, workbook, sheet, Microsoft Excel]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: File, required: true, file_types: [xlsx, xlsm], description: An Excel workbook (.xlsx).}
+  - {id: sheet, type: string, label: Sheet, default: "", placeholder: "First sheet", description: Name of the sheet to read. Leave empty for the first sheet.}
+  - {id: header_row, type: integer, label: Row with the column names, default: 1, minimum: 1, maximum: 1000, level: expert}
+help:
+  summary: Read one sheet of an Excel workbook (.xlsx) into a data table.
+  plain: >-
+    The first row of the sheet is used as column names (change it if your table starts lower down). Each
+    column becomes a variable; dates and numbers keep their type.
+  when_to_use: Your data is in an Excel workbook.
+  when_not_to_use: Old .xls files — open them in Excel and save as .xlsx first.
+  example: A questionnaire export saved from Google Forms as .xlsx.
+  glossary: [variable, observation]
+interpretation_template: "Read {{ rows }} rows and {{ cols }} columns from sheet '{{ sheet }}'."
+code_template:
+  r: readxl::read_excel("{{ path }}", sheet = "{{ sheet }}")
+  python: pd.read_excel("{{ path }}", sheet_name="{{ sheet }}")
+citations: []

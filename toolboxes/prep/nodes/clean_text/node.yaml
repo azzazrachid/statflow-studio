@@ -1,0 +1,37 @@
+id: prep.clean_text
+name: Clean text
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: spell-check
+i18n: nodes.prep.clean_text
+menu: Data/Clean text
+keywords: [trim, spaces, case, capitalise, inconsistent labels, typos]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: columns, type: columns, label: Variables, column_kind: categorical, from_input: table, default: [], description: Leave empty for all text variables.}
+  - {id: trim, type: boolean, label: Remove spaces at the start and end, default: true}
+  - {id: collapse, type: boolean, label: Replace repeated spaces by one, default: true}
+  - id: case
+    type: enum
+    label: Letter case
+    options: [keep, lower, upper, title]
+    option_labels: {keep: "Keep as is", lower: "lower case", upper: "UPPER CASE", title: "Title Case"}
+    default: keep
+  - {id: empty_to_missing, type: boolean, label: Empty text becomes missing, default: true}
+help:
+  summary: Tidy text values so that 'Male', 'male ' and 'MALE' count as one category.
+  plain: Removes stray spaces and unifies letter case. Arabic text is not changed by case options.
+  when_to_use: Categories typed by hand, survey free-text options, merged files.
+  when_not_to_use: Names or codes where case matters.
+  example: Trim and title-case the 'city' column.
+  glossary: [category]
+interpretation_template: "{{ changed }} value(s) changed in {{ n }} variable(s)."
+code_template:
+  python: df[c] = df[c].str.strip().str.title()
+  r: "{{ inp }}$x <- tools::toTitleCase(trimws({{ inp }}$x))"
+citations: []

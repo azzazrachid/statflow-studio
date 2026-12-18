@@ -1,0 +1,44 @@
+id: prep.outliers
+name: Handle outliers
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: scatter-chart
+i18n: nodes.prep.outliers
+menu: Data/Outliers
+keywords: [extreme values, IQR, z-score, winsorize, Tukey fences]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: columns, type: columns, label: Variables, column_kind: numeric, from_input: table, default: []}
+  - id: method
+    type: enum
+    label: How to find outliers
+    options: [iqr, zscore]
+    option_labels: {iqr: "Box-plot rule (beyond k × IQR from the quartiles)", zscore: "More than k standard deviations from the mean"}
+    default: iqr
+  - {id: k, type: number, label: k, default: 1.5, minimum: 0.5, maximum: 10, description: "1.5 = usual box-plot rule, 3 = only extreme values (IQR); 3 for z-scores."}
+  - id: action
+    type: enum
+    label: What to do with them
+    options: [flag, missing, remove, winsorize]
+    option_labels: {flag: "Only mark them (add a column)", missing: "Make them missing", remove: "Remove those rows", winsorize: "Pull them back to the limit (winsorize)"}
+    default: flag
+help:
+  summary: Find values far from the rest, then mark, remove or limit them.
+  plain: >-
+    An outlier may be a typing error (age 250) or a real but unusual case. Look before deleting: marking them
+    first lets you compare results with and without them.
+  when_to_use: Checking data-entry errors; robustness checks.
+  when_not_to_use: To make results 'significant' — removing real data to get a result is a questionable practice.
+  example: Flag study_hours values beyond 3 × IQR.
+  glossary: [outlier, iqr, z_score, winsorizing]
+interpretation_template: "{{ n_out }} outlier value(s) found in {{ n_cols }} variable(s); action: {{ action }}."
+code_template:
+  python: q1, q3 = df[c].quantile([.25, .75]); outlier = (df[c] < q1 - {{ k }} * (q3 - q1)) | (df[c] > q3 + {{ k }} * (q3 - q1))
+  r: boxplot.stats({{ inp }}$x, coef = {{ k }})$out
+citations:
+  - "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley."

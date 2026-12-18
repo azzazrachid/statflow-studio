@@ -1,0 +1,34 @@
+id: prep.remove_duplicates
+name: Remove duplicate rows
+category: prep
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: copy-minus
+i18n: nodes.prep.remove_duplicates
+menu: Data/Duplicates
+keywords: [duplicates, distinct, unique, double entries]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: columns, type: columns, label: Compare only these columns, column_kind: any, from_input: table, default: [], description: "Leave empty to compare whole rows; choose an ID column to keep one row per ID."}
+  - id: keep
+    type: enum
+    label: Which copy to keep
+    options: [first, last]
+    option_labels: {first: "The first one", last: "The last one"}
+    default: first
+help:
+  summary: Remove rows that appear more than once (e.g. a questionnaire submitted twice).
+  plain: Rows are duplicates when all compared columns are equal. The first (or last) copy is kept.
+  when_to_use: Survey exports with double submissions; merged files with repeated rows.
+  when_not_to_use: Repeated measurements of the same person that are real data.
+  example: Keep one row per student_id.
+  glossary: [duplicate]
+interpretation_template: "{{ removed }} duplicate row(s) removed; {{ rows }} rows left."
+code_template:
+  python: df.drop_duplicates(subset={{ columns | tojson }} or None, keep="{{ keep }}")
+  r: "{{ inp }}[!duplicated({{ inp }}), ]"
+citations: []

@@ -1,0 +1,28 @@
+id: io.read_parquet
+name: Read Parquet
+category: io
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: database
+i18n: nodes.io.read_parquet
+menu: File/Open data
+keywords: [parquet, arrow, columnar, big data]
+inputs: []
+outputs:
+  - {id: table, type: table, label: Data}
+parameters:
+  - {id: path, type: file, label: File, required: true, file_types: [parquet, pq]}
+  - {id: columns, type: string, label: Only these columns (optional), default: "", placeholder: "e.g. age, income", level: expert, description: Comma-separated column names; reading fewer columns is faster.}
+help:
+  summary: Read a Parquet file — a fast, compact format used for large datasets.
+  plain: Parquet stores each column together and keeps types exactly, so large files open quickly.
+  when_to_use: Data exported from Python, R, Spark or a data warehouse as .parquet.
+  when_not_to_use: Small hand-made tables (CSV or Excel are simpler to share).
+  example: A year of sales transactions exported from a data warehouse.
+  glossary: [variable]
+interpretation_template: "Read {{ rows }} rows and {{ cols }} columns."
+code_template:
+  r: arrow::read_parquet("{{ path }}")
+  python: pd.read_parquet("{{ path }}")
+citations: []
