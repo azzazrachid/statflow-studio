@@ -34,7 +34,7 @@ PORTABLE_README = """StatFlow Studio {version} — portable edition
 
 No installation and no administrator rights are needed. Keep the "core" folder next to the .exe.
 Requires Microsoft Edge WebView2 (already present on up-to-date Windows 10 and 11).
-User data (uploads, logs) is stored in %LOCALAPPDATA%\\StatFlow Studio.
+User data (uploads, logs) is stored in %LOCALAPPDATA%\\org.statflow.studio.
 
 Licence: AGPL-3.0-or-later with plugin exception — {repo}
 """

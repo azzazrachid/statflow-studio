@@ -83,6 +83,12 @@ export const SUGGESTED_NEXT: Record<string, string[]> = {
   "explore.describe": ["viz.histogram"],
 };
 
+/**
+ * Nodes whose table output is a *summary* (not the data). A node added "after" them is connected to their
+ * data source instead — a histogram suggested from Describe should plot the data, not the summary table.
+ */
+export const SUMMARY_NODES = new Set(["explore.describe"]);
+
 function newId(type: string, existing: FlowNode[]): string {
   const base = type.split(".")[1] ?? "node";
   let id: string;
@@ -149,7 +155,11 @@ export const useWorkflow = create<State>((set, get) => {
       snapshot();
       const id = newId(type, state.nodes);
       let position = opts.position;
-      const from = opts.connectFrom ? state.nodes.find((n) => n.id === opts.connectFrom) : undefined;
+      let from = opts.connectFrom ? state.nodes.find((n) => n.id === opts.connectFrom) : undefined;
+      if (from && SUMMARY_NODES.has(from.data.type)) {
+        const upstream = state.edges.find((e) => e.target === from!.id && e.targetHandle === "table");
+        from = upstream ? state.nodes.find((n) => n.id === upstream.source) : from;
+      }
       if (!position && from) {
         const siblings = state.edges.filter((e) => e.source === from.id).length;
         position = { x: from.position.x + 280, y: from.position.y + siblings * 150 };

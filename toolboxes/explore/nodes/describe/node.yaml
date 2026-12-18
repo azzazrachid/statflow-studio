@@ -37,9 +37,9 @@ help:
   example: Describe study_hours and final_grade in students.csv.
   glossary: [mean, standard_deviation, median, quartile, skewness, kurtosis, missing_value]
   teach_me: describe_distribution
-interpretation_template: >-
-  {% for r in rows %}{{ r.variable }}: mean {{ r.mean | fmt }} (SD {{ r.sd | fmt }}), median
-  {{ r.median | fmt }}, n = {{ r.n }}{% if r.missing %}, {{ r.missing }} missing{% endif %}.
+interpretation_template: |-
+  {% for r in rows %}
+  {{ r.variable }}: mean {{ r.mean | fmt }} (SD {{ r.sd | fmt }}), median {{ r.median | fmt }}, n = {{ r.n }}{% if r.missing %}, {{ r.missing }} missing{% endif %}.
   {% endfor %}
 code_template:
   python: |

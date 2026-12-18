@@ -34,6 +34,14 @@ describe("workflow store", () => {
     });
   });
 
+  it("connects a node added after a summary node to the summary's data source", () => {
+    const read = st().addNode("io.read_csv")!;
+    const desc = st().addNode("explore.describe", { connectFrom: read })!;
+    const hist = st().addNode("viz.histogram", { connectFrom: desc })!;
+    const into = st().edges.find((e) => e.target === hist)!;
+    expect(into.source).toBe(read);
+  });
+
   it("rejects connections between incompatible ports", () => {
     const read = st().addNode("io.read_csv")!;
     const hist = st().addNode("viz.histogram")!;

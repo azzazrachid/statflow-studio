@@ -41,12 +41,17 @@ def sample_data_dir() -> Path:
 
 
 def user_data_dir() -> Path:
-    """Per-user writable directory (uploads, cache, logs)."""
+    """Per-user writable directory (uploads, cache).
+
+    On Windows this is %LOCALAPPDATA%\\org.statflow.studio — deliberately *not* the installation folder
+    (%LOCALAPPDATA%\\StatFlow Studio), so uninstalling or updating never deletes user data. The desktop
+    shell writes its logs to the same folder (Tauri identifier org.statflow.studio).
+    """
     env = os.environ.get("STATFLOW_DATA_DIR")
     if env:
         base = Path(env)
     elif sys.platform == "win32":
-        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "StatFlow Studio"
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "org.statflow.studio"
     elif sys.platform == "darwin":
         base = Path.home() / "Library" / "Application Support" / "StatFlow Studio"
     else:
