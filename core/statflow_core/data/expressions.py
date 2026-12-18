@@ -57,14 +57,27 @@ def _num(x: Any) -> Any:
     return x
 
 
-def _date(x: Any) -> pd.Series:
-    s = x if isinstance(x, pd.Series) else pd.Series([x])
+def _date(x: Any) -> Any:
+    """Dates from a column (Series) or a single value; a single value stays a scalar so it broadcasts."""
+    if not isinstance(x, pd.Series):
+        return x if isinstance(x, pd.Timestamp) else _date(pd.Series([x])).iloc[0]
+    s = x
     if ptypes.is_datetime64_any_dtype(s):
         return s
     iso = pd.to_datetime(s, errors="coerce", format="ISO8601")
     if iso.notna().sum() >= 0.9 * s.notna().sum():
         return iso
     return pd.to_datetime(s, errors="coerce", dayfirst=True, format="mixed")
+
+
+def _date_part(x: Any, part: str) -> Any:
+    d = _date(x)
+    return getattr(d.dt, part) if isinstance(d, pd.Series) else getattr(d, part, float("nan"))
+
+
+def _days_between(a: Any, b: Any) -> Any:
+    diff = _date(b) - _date(a)
+    return diff.dt.days if isinstance(diff, pd.Series) else getattr(diff, "days", float("nan"))
 
 
 def _text(x: Any) -> Any:
@@ -163,11 +176,11 @@ FUNCTIONS: dict[str, Callable[..., Any]] = {
     "number": lambda x: _num(x) if isinstance(x, pd.Series) else float(x),
     "text": _text,
     # dates
-    "year": lambda d: _date(d).dt.year,
-    "month": lambda d: _date(d).dt.month,
-    "day": lambda d: _date(d).dt.day,
-    "weekday": lambda d: _date(d).dt.day_of_week + 1,
-    "days_between": lambda a, b: (_date(b) - _date(a)).dt.days,
+    "year": lambda d: _date_part(d, "year"),
+    "month": lambda d: _date_part(d, "month"),
+    "day": lambda d: _date_part(d, "day"),
+    "weekday": lambda d: _date_part(d, "day_of_week") + 1,
+    "days_between": _days_between,
     "today": lambda: pd.Timestamp.today().normalize(),
 }
 

@@ -4,7 +4,8 @@ Usage:  uv run python scripts/release/build_sidecar.py [--skip-smoke-test]
 
 Output: apps/desktop/src-tauri/resources/core/statflow-core(.exe) + its _internal/ folder.
 A smoke test then starts the frozen engine, calls /api/health with a token and runs
-Read CSV -> Describe -> Histogram on the bundled sample data.
+Read CSV -> Describe -> Histogram plus the Phase 1 statistics nodes on the bundled sample data, and
+reads the sample data back from Excel, SPSS, Stata, Parquet and SQLite files written by the dev environment.
 """
 
 from __future__ import annotations
@@ -24,6 +25,21 @@ BUILD = ROOT / "build" / "sidecar"
 TARGET = ROOT / "apps" / "desktop" / "src-tauri" / "resources" / "core"
 EXE = "statflow-core.exe" if sys.platform == "win32" else "statflow-core"
 
+# Node implementations are loaded at run time from toolboxes/ (data files to PyInstaller), and pandas
+# imports its file-format engines lazily, so PyInstaller cannot see these imports by itself.
+HIDDEN_IMPORTS = [
+    "openpyxl",
+    "pyreadstat",
+    "pyarrow",
+    "pyarrow.parquet",
+    "sqlite3",
+    "scipy.stats",
+    "scipy.optimize",
+    "scipy.special",
+    "statsmodels.api",
+    "statsmodels.stats.diagnostic",
+]
+
 EXCLUDES = [
     "tkinter",
     "matplotlib",
@@ -38,9 +54,7 @@ EXCLUDES = [
     "ruff",
     "pandas.tests",
     "numpy.tests",
-    "pydoc",
     "lib2to3",
-    "unittest",
 ]
 
 
@@ -83,6 +97,9 @@ def build() -> Path:
     ]
     for mod in EXCLUDES:
         args += ["--exclude-module", mod]
+    for mod in HIDDEN_IMPORTS:
+        args += ["--hidden-import", mod]
+    args += ["--collect-submodules", "pyreadstat", "--collect-data", "openpyxl"]
     PyInstaller.__main__.run(args)
     out = BUILD / "dist" / "statflow-core"
     # drop Python bytecode caches of toolboxes copied as data
@@ -97,6 +114,34 @@ def install(out: Path) -> None:
         shutil.rmtree(TARGET)
     shutil.copytree(out, TARGET)
     (TARGET / ".gitkeep").touch()
+
+
+def sample_files() -> dict[str, tuple[str, Path, dict[str, str]]]:
+    """students.csv written as Excel, SPSS, Stata, Parquet and SQLite by the dev environment."""
+    import sqlite3
+
+    import pandas as pd
+    import pyreadstat
+
+    folder = BUILD / "smoke-files"
+    folder.mkdir(parents=True, exist_ok=True)
+    df = pd.read_csv(ROOT / "sample_data" / "students.csv")
+    files = {
+        "excel": ("io.read_excel", folder / "students.xlsx", {}),
+        "spss": ("io.read_spss", folder / "students.sav", {}),
+        "stata": ("io.read_stata", folder / "students.dta", {}),
+        "parquet": ("io.read_parquet", folder / "students.parquet", {}),
+        "sqlite": ("io.read_sqlite", folder / "students.sqlite", {"table": "students"}),
+    }
+    df.to_excel(files["excel"][1], index=False)
+    plain = df.astype({c: "object" for c in df.columns if df[c].dtype.kind not in "biuf"})
+    pyreadstat.write_sav(plain, files["spss"][1])
+    plain.to_stata(files["stata"][1], write_index=False)
+    df.to_parquet(files["parquet"][1], index=False)
+    files["sqlite"][1].unlink(missing_ok=True)
+    with sqlite3.connect(files["sqlite"][1]) as con:
+        df.to_sql("students", con, index=False)
+    return files
 
 
 def smoke_test(exe: Path) -> None:
@@ -127,7 +172,7 @@ def smoke_test(exe: Path) -> None:
                 req.data = json.dumps(body).encode()
             for _ in range(100):
                 try:
-                    with urllib.request.urlopen(req, timeout=30) as r:
+                    with urllib.request.urlopen(req, timeout=180) as r:
                         return json.loads(r.read())
                 except (ConnectionError, urllib.error.URLError):
                     time.sleep(0.1)
@@ -135,21 +180,47 @@ def smoke_test(exe: Path) -> None:
 
         health = call("/api/health")
         cold = time.perf_counter() - t0
+        grade_by = {"outcome": "final_grade", "group": "tutoring"}
+        hours_by_track = {"outcome": "study_hours", "group": "track"}
+        downstream = [
+            {"id": "d", "type": "explore.describe"},
+            {"id": "h", "type": "viz.histogram", "params": {"column": "study_hours"}},
+            {"id": "q", "type": "explore.data_quality"},
+            {"id": "t", "type": "stats.t_test_independent", "params": grade_by},
+            {"id": "a", "type": "stats.anova_oneway", "params": {"outcome": "final_grade", "group": "track"}},
+            {"id": "c", "type": "stats.chi_square", "params": {"row": "track", "column": "tutoring"}},
+            {"id": "k", "type": "stats.kruskal_wallis", "params": hours_by_track},
+            {
+                "id": "l",
+                "type": "stats.linear_regression",
+                "params": {"outcome": "final_grade", "predictors": ["study_hours", "track"]},
+            },
+            {
+                "id": "g",
+                "type": "stats.logistic_regression",
+                "params": {"outcome": "tutoring", "event": "Yes", "predictors": ["math_score"]},
+            },
+            {"id": "b", "type": "viz.box_plot", "params": {"column": "final_grade", "group": "track"}},
+        ]
+        readers = [{"id": "r", "type": "io.read_csv", "params": {"path": "sample://students.csv"}}]
+        readers += [
+            {"id": f"r_{kind}", "type": node, "params": {"path": str(path), **extra}}
+            for kind, (node, path, extra) in sample_files().items()
+        ]
         wf = {
-            "nodes": [
-                {"id": "r", "type": "io.read_csv", "params": {"path": "sample://students.csv"}},
-                {"id": "d", "type": "explore.describe"},
-                {"id": "h", "type": "viz.histogram", "params": {"column": "study_hours"}},
-            ],
+            "nodes": readers + downstream,
             "edges": [
-                {"source": "r", "source_port": "table", "target": "d", "target_port": "table"},
-                {"source": "r", "source_port": "table", "target": "h", "target_port": "table"},
+                {"source": "r", "source_port": "table", "target": n["id"], "target_port": "table"}
+                for n in downstream
             ],
         }
         res = call("/api/workflow/run", {"workflow": wf})["results"]
         statuses = {k: v["status"] for k, v in res.items()}
         if set(statuses.values()) != {"done"}:
-            raise SystemExit(f"smoke test failed: {json.dumps(res, indent=1)[:2000]}")
+            failed = {k: v.get("error") for k, v in res.items() if v["status"] != "done"}
+            raise SystemExit(f"smoke test failed: {json.dumps(failed, indent=1)[:3000]}")
+        slow = sorted(((v["duration_ms"], k) for k, v in res.items()), reverse=True)[:5]
+        print("slowest nodes (ms):", ", ".join(f"{k} {ms:.0f}" for ms, k in slow))
         print(
             f"smoke test OK — core v{health['version']}, {health['nodes']} nodes, "
             f"cold start to first answer {cold:.2f} s, statuses {statuses}"

@@ -81,3 +81,13 @@ def test_helpful_errors():
     with pytest.raises(NodeError) as e:
         evaluate_series(DF, "sqroot(age)")
     assert "sqrt" in e.value.why
+
+
+def test_dates_mix_columns_and_single_values():
+    df = pd.DataFrame({"d": ["2024-01-05", "2024-03-01", None]})
+    out = evaluate_series(df, "days_between(d, '2024-03-05')")
+    assert out.tolist()[:2] == [60, 4]
+    assert pd.isna(out.iloc[2])
+    assert evaluate_series(df, "days_between(d, today())").notna().sum() == 2
+    assert int(evaluate_series(df, "year(today())").iloc[0]) >= 2026
+    assert evaluate_series(df, "weekday(d)").tolist()[:2] == [5, 5]  # Friday = 5 (Monday = 1)
