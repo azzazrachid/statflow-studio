@@ -47,3 +47,6 @@ desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# R graphics device output from exported-script tests
+Rplots.pdf
