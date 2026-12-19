@@ -6,13 +6,22 @@ import json
 from typing import Any
 
 from statflow_core import paths
-from statflow_core.guide.providers import DEFAULT_CLAUDE_MODEL, DEFAULT_OLLAMA_URL
+from statflow_core.guide.providers import DEFAULT_CLAUDE_MODEL, DEFAULT_OLLAMA_URL, DEFAULT_OPENAI_URL
 
+PROVIDERS = ("off", "ollama", "openai", "anthropic")
+TOOL_MODES = ("auto", "tools", "json", "parser")
 DEFAULTS: dict[str, Any] = {
-    "provider": "off",  # off | ollama | anthropic
+    "provider": "off",  # off | ollama | openai (any OpenAI-compatible server) | anthropic
     "ollama_url": DEFAULT_OLLAMA_URL,
     "ollama_model": "qwen2.5:7b",
+    "openai_url": DEFAULT_OPENAI_URL,
+    "openai_model": "",
     "anthropic_model": DEFAULT_CLAUDE_MODEL,
+    "temperature_actions": 0.0,  # brief §3.2: 0 for actions
+    "temperature_explain": 0.3,  # and 0.3 for explanations
+    "max_tokens": 2048,
+    "timeout_s": 180,
+    "tool_mode": "auto",  # auto: tool calling if the model has it, else JSON output, else StatFlow's rules
     "auto_approve": False,  # plans wait for the user's approval by default (§9)
     "allow_rows": False,  # the model gets metadata and summaries only
 }
@@ -32,12 +41,24 @@ def load() -> dict[str, Any]:
 
 
 def save(changes: dict[str, Any]) -> dict[str, Any]:
-    if FORBIDDEN & set(changes):
+    changes = {k: v for k, v in changes.items() if k not in ("has_key", "has_keys")}  # read-only fields
+    if any(word in k.lower() for k in changes for word in FORBIDDEN | {"password"}):
         raise ValueError("Keys are stored in the OS keychain, not in settings.")
     current = load()
     current.update({k: v for k, v in changes.items() if k in DEFAULTS})
-    if current["provider"] not in ("off", "ollama", "anthropic"):
-        raise ValueError("provider must be off, ollama or anthropic")
+    if current["provider"] not in PROVIDERS:
+        raise ValueError("provider must be one of " + ", ".join(PROVIDERS))
+    if current["tool_mode"] not in TOOL_MODES:
+        raise ValueError("tool_mode must be one of " + ", ".join(TOOL_MODES))
+    for key, low, high in (
+        ("temperature_actions", 0, 2),
+        ("temperature_explain", 0, 2),
+        ("max_tokens", 64, 200000),
+        ("timeout_s", 5, 3600),
+    ):
+        value = float(current[key])
+        if not low <= value <= high:
+            raise ValueError(f"{key} must be between {low} and {high}")
     path = _file()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(current, indent=2), encoding="utf-8")

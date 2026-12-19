@@ -143,24 +143,51 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
 
+    def _node_issues(wf: Workflow, node_id: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        from statflow_core.graph.propagation import input_columns
+        from statflow_core.nodes.validation import columns_from_preview, validate_params
+
+        node = wf.node(node_id)
+        manifest = registry.get(node.type)
+        ports = input_columns(executor, wf, node_id)
+        columns = {port: columns_from_preview(cols) for port, cols in ports.items() if cols is not None}
+        issues = validate_params(manifest, params if params is not None else node.params, columns)
+        return {"issues": [i.to_dict() for i in issues], "ports": ports}
+
     @app.post("/api/nodes/validate")
     def validate_node(req: NodeRequest) -> dict[str, Any]:
         """All problems with a node's parameters (the same engine as runs, AI and parser use)."""
-        from statflow_core.graph.propagation import input_columns
-        from statflow_core.nodes.validation import columns_from_preview, validate_params
         from statflow_core.project.migrations import migrate_workflow
 
         wf, _ = migrate_workflow(req.workflow, registry)
         try:
-            node = wf.node(req.node_id)
-            manifest = registry.get(node.type)
+            return _node_issues(wf, req.node_id, req.params)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
-        ports = input_columns(executor, wf, req.node_id)
-        columns = {port: columns_from_preview(cols) for port, cols in ports.items() if cols is not None}
-        params = req.params if req.params is not None else node.params
-        issues = validate_params(manifest, params, columns)
-        return {"issues": [i.to_dict() for i in issues], "ports": ports}
+
+    @app.post("/api/workflow/issues")
+    def workflow_issues(req: RunRequest) -> dict[str, Any]:
+        """Validation problems of every node (the Issues tab); unknown node types are reported too."""
+        from statflow_core.project.migrations import migrate_workflow
+
+        wf, _ = migrate_workflow(req.workflow, registry)
+        out: dict[str, list[dict[str, Any]]] = {}
+        for node in wf.nodes:
+            try:
+                issues = _node_issues(wf, node.id)["issues"]
+            except KeyError:
+                issues = [
+                    {
+                        "param": "",
+                        "code": "unknown",
+                        "severity": "error",
+                        "values": {"type": node.type},
+                        "message": f"Unknown node type {node.type}.",
+                    }
+                ]
+            if issues:
+                out[node.id] = issues
+        return {"issues": out}
 
     @app.post("/api/nodes/code")
     def node_code_view(req: NodeRequest) -> dict[str, Any]:

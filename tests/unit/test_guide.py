@@ -202,7 +202,7 @@ def test_provider_failure_falls_back_to_rules(executor):
 
 
 def test_anthropic_wire_groups_tool_results_and_keeps_native_blocks(monkeypatch):
-    monkeypatch.setattr(prov, "get_key", lambda: "sk-test-not-real")
+    monkeypatch.setattr(prov, "get_key", lambda *_a: "sk-test-not-real")
     p = AnthropicProvider()
     native = [
         {"type": "tool_use", "id": "a", "name": "profile_data", "input": {}},
@@ -222,7 +222,7 @@ def test_anthropic_wire_groups_tool_results_and_keeps_native_blocks(monkeypatch)
 
 
 def test_anthropic_without_key_is_a_provider_error(monkeypatch):
-    monkeypatch.setattr(prov, "get_key", lambda: None)
+    monkeypatch.setattr(prov, "get_key", lambda *_a: None)
     with pytest.raises(ProviderError):
         AnthropicProvider()
 
@@ -244,9 +244,9 @@ def test_api_ask_and_explain():
 
 def test_api_settings_never_store_keys(monkeypatch):
     store: dict[str, str] = {}
-    monkeypatch.setattr(prov, "get_key", lambda: store.get("k"))
-    monkeypatch.setattr(prov, "set_key", lambda v: store.__setitem__("k", v))
-    monkeypatch.setattr(prov, "delete_key", lambda: store.pop("k", None))
+    monkeypatch.setattr(prov, "get_key", lambda *_a: store.get("k"))
+    monkeypatch.setattr(prov, "set_key", lambda v, *_a: store.__setitem__("k", v))
+    monkeypatch.setattr(prov, "delete_key", lambda *_a: store.pop("k", None))
     c = TestClient(create_app())
     assert c.get("/api/guide/settings").json()["provider"] == "off"
     assert c.put("/api/guide/settings", json={"api_key": "sk-x"}).status_code == 422

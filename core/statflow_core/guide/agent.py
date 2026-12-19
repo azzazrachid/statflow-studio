@@ -8,15 +8,21 @@ word: methods it does not recommend are marked "unverified".
 
 from __future__ import annotations
 
-import json
+import inspect
+import re
+import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from statflow_core.advisor.engine import verify
 from statflow_core.advisor.plan import plan_from_question
+from statflow_core.guide.budget import fit
 from statflow_core.guide.grounding import Interception, allowed_numbers, log_interception, validate
-from statflow_core.guide.providers import Provider, ProviderError
+from statflow_core.guide.modes import JsonToolAdapter, remember
+from statflow_core.guide.privacy import DATA_RULE, PrivacyGuard
+from statflow_core.guide.providers import Cancelled, Provider, ProviderError, check_cancel
 from statflow_core.guide.tools import ANALYSIS_CATEGORIES, TOOLS, GuideSession, ToolError
 
 MAX_STEPS = 12
@@ -31,6 +37,7 @@ TEXT = {
         "no_data": "Open a data file or the sample data first; then ask your question again.",
         "observational": "The data look observational: results will show associations, not causes.",
         "ai_failed": "The AI model was not available ({error}); this plan comes from StatFlow's rules.",
+        "stopped": "Stopped. Nothing was changed.",
         "questionnaire": "I found these scales: {scales}. I check how reliable each scale is, "
         "compute one score per scale and describe the scores.",
         "dimensions": "I also look for the dimensions behind all the items (factor analysis).",
@@ -45,6 +52,7 @@ TEXT = {
         "no_data": "Ouvrez d'abord un fichier ou les données d'exemple, puis reposez votre question.",
         "observational": "Les données semblent observationnelles : les résultats montreront des associations, pas des causes.",
         "ai_failed": "Le modèle d'IA n'était pas disponible ({error}) ; ce plan vient des règles de StatFlow.",
+        "stopped": "Arrêté. Rien n'a été modifié.",
         "questionnaire": "J'ai trouvé ces échelles : {scales}. Je vérifie la fiabilité de chaque échelle, "
         "je calcule un score par échelle et je décris les scores.",
         "dimensions": "Je cherche aussi les dimensions derrière l'ensemble des items (analyse factorielle).",
@@ -59,6 +67,7 @@ TEXT = {
         "no_data": "افتح ملف بيانات أو البيانات التجريبية أولاً ثم أعد طرح سؤالك.",
         "observational": "تبدو البيانات رصدية: ستُظهر النتائج ارتباطات لا أسباباً.",
         "ai_failed": "لم يكن نموذج الذكاء الاصطناعي متاحاً ({error})؛ هذه الخطة من قواعد StatFlow.",
+        "stopped": "توقف. لم يُغيَّر أي شيء.",
         "questionnaire": "وجدت هذه المقاييس: {scales}. أتحقق من ثبات كل مقياس، وأحسب درجة لكل مقياس، "
         "وأصف الدرجات.",
         "dimensions": "أبحث أيضاً عن الأبعاد الكامنة وراء جميع البنود (التحليل العاملي).",
@@ -89,6 +98,10 @@ class GuideOutcome:
     grounding: dict[str, Any] = field(default_factory=dict)
     note: str = ""
     latency_ms: float = 0.0
+    mode: str = "tools"  # tools | json | parser | off
+    error: dict[str, str] | None = None
+    privacy: dict[str, Any] = field(default_factory=dict)
+    budget: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         s = self.session
@@ -107,6 +120,10 @@ class GuideOutcome:
             "grounding": self.grounding,
             "pitfalls": s.pitfalls(),
             "latency_ms": round(self.latency_ms),
+            "mode": self.mode,
+            "error": self.error,
+            "privacy": self.privacy,
+            "budget": self.budget,
         }
 
 
@@ -237,6 +254,83 @@ def _mark_unverified(session: GuideSession) -> None:
             live["unverified"] = True
 
 
+class GroundedStream:
+    """Streams the model's text sentence by sentence, each sentence only after its numbers are checked
+    against StatFlow's results: a sentence with an unknown number stops the stream (the final, checked
+    message replaces it), so no ungrounded number is ever shown (brief §3.4, §11)."""
+
+    BOUNDARY = re.compile(r"(?<=[.!?؟…:])\s+|\n+")
+
+    def __init__(self, emit: Callable[[dict[str, Any]], None], allowed: Callable[[], set[float]]) -> None:
+        self.emit = emit
+        self.allowed = allowed
+        self.buffer = ""
+        self.sent = ""
+        self.blocked = False
+
+    def feed(self, piece: str) -> None:
+        if self.blocked:
+            return
+        self.buffer += piece
+        while not self.blocked:
+            match = self.BOUNDARY.search(self.buffer)
+            if not match:
+                break
+            sentence, self.buffer = self.buffer[: match.end()], self.buffer[match.end() :]
+            self._release(sentence)
+
+    def _release(self, sentence: str) -> None:
+        if not sentence.strip():
+            self.sent += sentence
+            return
+        if not validate(sentence, self.allowed()).ok:
+            self.blocked = True
+            return
+        self.sent += sentence
+        self.emit({"type": "delta", "text": sentence})
+
+    def flush(self) -> None:
+        if not self.blocked and self.buffer:
+            self._release(self.buffer)
+        self.buffer = ""
+
+    def reset(self) -> None:
+        if self.sent:
+            self.emit({"type": "reset"})
+        self.sent, self.buffer, self.blocked = "", "", False
+
+
+SAMPLE_TOOL = {
+    "name": "sample_rows",
+    "description": "A few rows of the data (allowed by the user's sharing level). Personal columns may be "
+    "masked. Use only when metadata is not enough.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"n": {"type": "integer", "minimum": 1}},
+        "required": [],
+        "additionalProperties": False,
+    },
+}
+
+
+def _accepts(fn: Any, name: str) -> bool:
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return name in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+
+
+def _quiet(session: GuideSession) -> dict[str, Any]:
+    return {
+        "checked": 0,
+        "ungrounded_before": [],
+        "ungrounded_after": [],
+        "regenerated": False,
+        "fallback": False,
+    }
+
+
 def run_turn(
     session: GuideSession,
     question: str,
@@ -245,36 +339,83 @@ def run_turn(
     level: str = "standard",
     plan: dict[str, Any] | None = None,
     method: str | None = None,
+    *,
+    history: list[dict[str, Any]] | None = None,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
+    cancel: threading.Event | None = None,
+    guard: PrivacyGuard | None = None,
+    mode: str = "tools",
+    window: int | None = None,
+    temperatures: tuple[float, float] = (0.0, 0.3),
+    context_node: str | None = None,
 ) -> GuideOutcome:
     start = time.perf_counter()
-    if provider is None or plan is not None or method is not None:
+    emit = on_event or (lambda _e: None)
+    if provider is None or mode == "parser" or plan is not None or method is not None:
         # an edited plan card is rebuilt by the rules engine, never re-interpreted by a model
         message = deterministic(session, question, lang, plan, method)
         if session.ran:
             message = (message + "\n\n" + explain_deterministic(session, level)).strip()
-        return GuideOutcome(
-            "off",
-            "rules",
-            message,
-            session,
-            {
-                "checked": 0,
-                "ungrounded_before": [],
-                "ungrounded_after": [],
-                "regenerated": False,
-                "fallback": False,
-            },
-            latency_ms=(time.perf_counter() - start) * 1000,
+        out = GuideOutcome(
+            "off", "rules", message, session, _quiet(session), latency_ms=(time.perf_counter() - start) * 1000
         )
+        out.mode = "parser" if provider is not None and mode == "parser" else "off"
+        return out
 
+    guard = guard or PrivacyGuard(leaves_machine=getattr(provider, "leaves_machine", True))
     session.question = question
-    messages: list[dict[str, Any]] = [{"role": "user", "content": question}]
+    try:
+        profile_cols = [c.to_dict() for c in session.data_profile().columns] if session.source_id else []
+    except ToolError:
+        profile_cols = []  # the model's profile_data call reports the problem
+    guard.learn_columns(profile_cols)
+    tools = TOOLS + ([SAMPLE_TOOL] if guard.row_limit and session.source_id else [])
+    system = SYSTEM.format(language=LANGUAGE_NAMES.get(lang, "English")) + "\n" + DATA_RULE
+    if guard.row_limit:
+        system = system.replace(
+            "- You see metadata and summaries only, never raw rows. Do not ask for rows.\n",
+            f"- You may call sample_rows (at most {guard.row_limit} rows) if metadata is not enough.\n",
+        )
+    node = next((n for n in session.workflow["nodes"] if n["id"] == context_node), None)
+    if node is not None:
+        safe = re.sub(r"[^\w.-]", "", f"{node['id']}")[:60]  # ids reach the system prompt: no free text
+        kind = re.sub(r"[^\w.-]", "", f"{node['type']}")[:80]
+        system += (
+            f"\n- The user has selected the node '{safe}' ({kind}) on the canvas; questions like 'this' or "
+            "'here' refer to it. Refer to nodes by their id so the user can click them."
+        )
+    messages: list[dict[str, Any]] = []
+    for h in (history or [])[-20:]:
+        if h.get("role") in ("user", "assistant") and str(h.get("content") or "").strip():
+            messages.append({"role": h["role"], "content": guard.text(str(h["content"])), "history": True})
+    messages.append({"role": "user", "content": guard.text(question)})
     seen: list[Any] = [question]
-    system = SYSTEM.format(language=LANGUAGE_NAMES.get(lang, "English"))
+
+    def allowed() -> set[float]:
+        return allowed_numbers(*seen, profile_cols)
+
+    active: Any = JsonToolAdapter(provider) if mode == "json" else provider
+    temperature = temperatures[0]
+    budget: dict[str, Any] = {}
     text = ""
     try:
         for _ in range(MAX_STEPS):
-            reply = provider.chat(system, messages, TOOLS)
+            check_cancel(cancel)
+            stream = GroundedStream(emit, allowed)
+            fitted, budget = fit(system, messages, tools, window)
+            kwargs: dict[str, Any] = {}
+            if _accepts(active.chat, "on_text"):
+                kwargs = {"on_text": stream.feed, "cancel": cancel, "temperature": temperature}
+            try:
+                reply = active.chat(system, fitted, tools, **kwargs)
+            except ProviderError as exc:
+                if exc.code != "no_tools" or mode != "tools":
+                    raise
+                remember(provider, tools=False)  # the server rejected tools: ask for JSON instead
+                mode, active = "json", JsonToolAdapter(provider)
+                emit({"type": "mode", "mode": "json"})
+                reply = active.chat(system, fitted, tools, **kwargs)
+            stream.flush()
             messages.append(
                 {
                     "role": "assistant",
@@ -286,20 +427,53 @@ def run_turn(
             if not reply.tool_calls:
                 text = reply.text
                 break
+            stream.reset()
             for call in reply.tool_calls:
-                result = session.call(call["name"], call.get("args") or {})
+                check_cancel(cancel)
+                emit({"type": "step", "tool": call["name"]})
+                args = call.get("args") or {}
+                if call["name"] == "sample_rows" and guard.row_limit:
+                    n = max(1, min(int(args.get("n") or guard.row_limit), guard.row_limit))
+                    rows = [
+                        {str(k): v for k, v in r.items()} for r in session.table().head(n).to_dict("records")
+                    ]
+                    result: dict[str, Any] = {"rows": guard.rows(rows), "n": len(rows)}
+                else:
+                    result = session.call(call["name"], args)
+                if call["name"] == "explain_result":
+                    temperature = temperatures[1]  # explanations may be phrased more freely
                 seen.append(result)
                 messages.append(
                     {
                         "role": "tool",
                         "id": call["id"],
                         "name": call["name"],
-                        "content": json.dumps(result, ensure_ascii=False, default=str),
+                        "content": guard.tool_content(call["name"], result),
                         "is_error": "error" in result,
                     }
                 )
         else:
             text = messages[-1].get("content", "") if messages[-1]["role"] == "assistant" else ""
+    except Cancelled:
+        fresh = GuideSession(
+            session.registry,
+            session.executor,
+            session.workflow_original,
+            session.source_id,
+            auto_approve=session.auto_approve,
+            language=session.language,
+        )
+        out = GuideOutcome(
+            provider.name,
+            provider.model,
+            "",
+            fresh,
+            _quiet(fresh),
+            note=_t(lang, "stopped"),
+            latency_ms=(time.perf_counter() - start) * 1000,
+        )
+        out.mode, out.error = mode, {"code": "cancelled", "message": _t(lang, "stopped"), "fix": ""}
+        return out
     except ProviderError as exc:
         fresh = GuideSession(
             session.registry,
@@ -310,29 +484,25 @@ def run_turn(
             language=session.language,
         )
         message = deterministic(fresh, question, lang)
-        return GuideOutcome(
+        failed = _quiet(fresh)
+        failed["fallback"] = True
+        out = GuideOutcome(
             "off",
             "rules",
             message,
             fresh,
-            {
-                "checked": 0,
-                "ungrounded_before": [],
-                "ungrounded_after": [],
-                "regenerated": False,
-                "fallback": True,
-            },
+            failed,
             note=_t(lang, "ai_failed", error=str(exc)),
             latency_ms=(time.perf_counter() - start) * 1000,
         )
+        out.mode, out.error, out.privacy = mode, exc.to_dict(), guard.report.to_dict()
+        return out
 
     _mark_unverified(session)
     if session.ran:
         seen.extend(r.outputs for r in session.results.values())
-    allowed = allowed_numbers(
-        *seen, [c.to_dict() for c in session.data_profile().columns] if session.source_id else []
-    )
-    first = validate(text, allowed)
+    allowed_set = allowed()
+    first = validate(text, allowed_set)
     grounding: dict[str, Any] = {
         "checked": first.checked,
         "ungrounded_before": first.ungrounded,
@@ -356,11 +526,12 @@ def run_turn(
             }
         )
         try:
-            retry = provider.chat(system, messages, TOOLS)
+            fitted, budget = fit(system, messages, tools, window)
+            retry = active.chat(system, fitted, tools)
             text = retry.text
         except ProviderError:
             text = ""
-        second = validate(text, allowed)
+        second = validate(text, allowed_set)
         grounding["ungrounded_after"] = second.ungrounded
         if not second.ok or not text.strip():
             log_interception(
@@ -372,7 +543,7 @@ def run_turn(
             )
     if not text.strip():
         text = explain_deterministic(session, level) if session.ran else _fallback_plan_text(session, lang)
-    return GuideOutcome(
+    out = GuideOutcome(
         provider.name,
         provider.model,
         text,
@@ -380,6 +551,8 @@ def run_turn(
         grounding,
         latency_ms=(time.perf_counter() - start) * 1000,
     )
+    out.mode, out.privacy, out.budget = mode, guard.report.to_dict(), budget
+    return out
 
 
 def _fallback_plan_text(session: GuideSession, lang: str) -> str:
