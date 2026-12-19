@@ -53,23 +53,38 @@ def _numeric_text(s: pd.Series) -> bool:
         or isinstance(s.dtype, pd.CategoricalDtype)
     ):
         return False
-    valid = s.dropna().astype(str).str.strip()
-    valid = valid[valid != ""]
-    if len(valid) < 3:
+    counts = _text_counts(s)
+    counts = counts[counts.index != ""]
+    if counts.sum() < 3:
         return False
+    text = pd.Series(counts.index, dtype=str)
     conv = pd.to_numeric(
-        valid.str.replace(",", ".", regex=False).str.replace(" ", "", regex=False), errors="coerce"
+        text.str.replace(",", ".", regex=False).str.replace(" ", "", regex=False), errors="coerce"
     )
-    return bool(conv.notna().mean() >= 0.9)
+    return bool(counts.to_numpy()[conv.notna().to_numpy()].sum() / counts.sum() >= 0.9)
+
+
+def _text_counts(s: pd.Series) -> pd.Series:
+    """Counts of each distinct stripped text value: checks run once per value, weighted by its count."""
+    counts = s.dropna().astype(str).value_counts(sort=False)
+    stripped = counts.groupby(counts.index.str.strip(), sort=False).sum()
+    return stripped
 
 
 def _date_text(s: pd.Series) -> bool:
     if ptypes.is_numeric_dtype(s) or ptypes.is_datetime64_any_dtype(s):
         return False
-    valid = s.dropna().astype(str).str.strip()
-    if len(valid) < 3 or not valid.str.contains(r"\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}").mean() >= 0.9:
+    counts = _text_counts(s)
+    total = counts.sum()
+    if total < 3:
         return False
-    return bool(pd.to_datetime(valid, errors="coerce", dayfirst=True, format="mixed").notna().mean() >= 0.9)
+    text = pd.Series(counts.index, dtype=str)
+    w = counts.to_numpy()
+    looks = text.str.contains(r"\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}").to_numpy()
+    if not w[looks].sum() / total >= 0.9:
+        return False
+    parsed = pd.to_datetime(text, errors="coerce", dayfirst=True, format="mixed").notna().to_numpy()
+    return bool(w[parsed].sum() / total >= 0.9)
 
 
 def _variants(s: pd.Series) -> list[list[str]]:
@@ -81,6 +96,34 @@ def _variants(s: pd.Series) -> list[list[str]]:
     key = values.str.strip().str.replace(r"\s+", " ", regex=True).str.casefold()
     groups = values.groupby(key).agg(list)
     return [sorted(g) for g in groups if len(g) > 1]
+
+
+def _count_duplicates(df: pd.DataFrame) -> int:
+    """Exact number of rows that copy an earlier row (same as ``df.duplicated().sum()``, faster).
+
+    Rows are hashed first; only rows whose hash occurs more than once are compared exactly, so a hash
+    collision can add candidates but never changes the count.
+    """
+    if len(df) < 2 or df.shape[1] == 0:
+        return 0
+    try:
+        hashes = pd.util.hash_pandas_object(df, index=False)
+    except TypeError:  # unhashable cells (lists, dicts): fall back to the plain check
+        return int(df.duplicated().sum())
+    candidates = hashes.duplicated(keep=False).to_numpy()
+    if not candidates.any():
+        return 0
+    return int(df[candidates].duplicated().sum())
+
+
+def _constant(s: pd.Series) -> bool:
+    """True when the column has exactly one distinct non-missing value."""
+    x = s.dropna()
+    if x.empty:
+        return False
+    if ptypes.is_numeric_dtype(x) and not ptypes.is_bool_dtype(x):
+        return bool(x.min() == x.max())
+    return x.nunique() == 1 if len(x) < 1000 or x.iloc[:1000].nunique() == 1 else False
 
 
 def assess(df: pd.DataFrame) -> tuple[dict[str, float], list[dict[str, Any]]]:
@@ -107,7 +150,7 @@ def assess(df: pd.DataFrame) -> tuple[dict[str, float], list[dict[str, Any]]]:
                     },
                 }
             )
-    dups = int(df.duplicated().sum())
+    dups = _count_duplicates(df)
     uniqueness = 1 - dups / n_rows if n_rows else 1.0
     if dups:
         issues.append(
@@ -235,7 +278,7 @@ def assess(df: pd.DataFrame) -> tuple[dict[str, float], list[dict[str, Any]]]:
     for c in df.columns:
         if df[c].notna().sum() == 0:
             useless.append((str(c), "is empty"))
-        elif df[c].nunique(dropna=True) == 1 and n_rows > 1:
+        elif n_rows > 1 and _constant(df[c]):
             useless.append((str(c), f"has the same value everywhere ({df[c].dropna().iloc[0]})"))
     for c, why in useless:
         issues.append(

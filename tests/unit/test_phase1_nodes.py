@@ -137,3 +137,52 @@ def test_missing_value_warnings_name_the_users_columns():
     assert any("final_grade, tutoring" in w for w in ctx.warnings), ctx.warnings
     _, ctx = run_node("viz.box_plot", {"table": df}, {"column": "final_grade", "group": "track"})
     assert any("final_grade, track" in w for w in ctx.warnings), ctx.warnings
+
+
+def _quality_impl():
+    import importlib.util
+
+    from statflow_core.nodes.registry import get_registry
+
+    path = get_registry().get("explore.data_quality").directory / "impl.py"
+    spec = importlib.util.spec_from_file_location("dq_impl", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        {"a": [0.0, -0.0, 1.0]},
+        {"a": [float("nan"), float("nan"), 1.0], "b": ["x", "x", None]},
+        {"a": pd.Series([None, float("nan"), "q"], dtype=object)},
+        {"a": pd.Series([1, 1.0, "1"], dtype=object)},
+        {"a": pd.Series([True, 1, 0], dtype=object)},
+        {"a": [[1], [1], [2]]},
+        {"a": pd.Categorical(["x", "x", "y"])},
+        {"a": pd.to_datetime(["2020-01-01", "2020-01-01", None])},
+    ],
+)
+def test_fast_duplicate_count_matches_pandas(frame):
+    df = pd.DataFrame(frame)
+    assert _quality_impl()._count_duplicates(df) == int(df.duplicated().sum())
+
+
+def test_fast_duplicate_and_constant_checks_on_random_data():
+    import numpy as np
+
+    mod = _quality_impl()
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame(
+        {
+            "a": rng.integers(0, 3, 5000),
+            "b": rng.choice(["u", "v", None], 5000),
+            "c": rng.integers(0, 2, 5000).astype(float),
+            "k": ["same"] * 5000,
+        }
+    )
+    assert mod._count_duplicates(df) == int(df.duplicated().sum())
+    for col in df.columns:
+        assert mod._constant(df[col]) == (df[col].nunique(dropna=True) == 1)
+    assert not mod._constant(pd.Series([None, None])) and mod._constant(pd.Series([2.0, None, 2.0]))

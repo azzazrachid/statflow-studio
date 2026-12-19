@@ -32,20 +32,26 @@ def table_columns(df: pd.DataFrame) -> list[dict[str, Any]]:
     cols = []
     for c in df.columns:
         name = str(c)
+        s = df[c]
+        kind = column_kind(s)
         info: dict[str, Any] = {
             "name": name,
-            "dtype": str(df[c].dtype),
-            "kind": column_kind(df[c]),
-            "missing": int(df[c].isna().sum()),
+            "dtype": str(s.dtype),
+            "kind": kind,
+            "missing": int(s.isna().sum()),
             "measure": measure_of(df, c),
         }
         if meta["labels"].get(name):
             info["label"] = meta["labels"][name]
-        kind = column_kind(df[c])
-        n_unique = int(df[c].nunique(dropna=True))
-        if (kind == "categorical" and n_unique <= MAX_LEVELS) or (kind == "numeric" and n_unique <= 12):
+        limit = MAX_LEVELS if kind == "categorical" else 12 if kind == "numeric" else -1
+        # exact shortcut: if the first rows already have too many values, the whole column has too
+        if limit >= 0 and len(s) > 1000 and s.iloc[:1000].nunique(dropna=True) > limit:
+            has_levels = False
+        else:
+            has_levels = limit >= 0 and int(s.nunique(dropna=True)) <= limit
+        if has_levels:
             # numeric codes (e.g. 0/1, 1–5) can also be used as groups
-            info["levels"] = [str(v) for v in level_order(df[c])]
+            info["levels"] = [str(v) for v in level_order(s)]
         cols.append(info)
     return cols
 

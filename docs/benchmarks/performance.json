@@ -1,0 +1,50 @@
+[
+  {
+    "rows": 100000,
+    "cols": 50,
+    "csv_mb": 32.3,
+    "generate_s": 2.57,
+    "import_s": 0.17,
+    "preview_s": 0.031,
+    "preview_kb": 43.0,
+    "first_run_s": 2.8,
+    "nodes_s": {
+      "describe": 0.27,
+      "quality": 0.22,
+      "ttest": 0.826,
+      "hist": 0.017,
+      "corr": 0.238,
+      "reg": 1.184
+    },
+    "response_s": 0.106,
+    "response_kb": 460.8,
+    "cached_rerun_s": 0.062,
+    "edit_one_param_s": 0.033,
+    "edit_recomputed": 1,
+    "peak_mb": 278.0
+  },
+  {
+    "rows": 1000000,
+    "cols": 50,
+    "csv_mb": 324.3,
+    "generate_s": 46.14,
+    "import_s": 1.72,
+    "preview_s": 0.247,
+    "preview_kb": 43.1,
+    "first_run_s": 16.1,
+    "nodes_s": {
+      "describe": 4.514,
+      "quality": 4.303,
+      "ttest": 1.708,
+      "hist": 0.071,
+      "corr": 2.507,
+      "reg": 2.995
+    },
+    "response_s": 0.67,
+    "response_kb": 491.9,
+    "cached_rerun_s": 0.001,
+    "edit_one_param_s": 0.254,
+    "edit_recomputed": 1,
+    "peak_mb": 1142.0
+  }
+]

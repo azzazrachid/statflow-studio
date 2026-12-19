@@ -15,11 +15,19 @@ from statflow_core.stats.columns import complete, numeric, require
 from statflow_core.stats.models import design_matrix, fit_ols, vif
 from statflow_core.stats.report import Check, Table
 
+MAX_POINTS = 5000  # points drawn in the residual plot; the model itself uses every row
+
 
 def residual_chart(fitted: np.ndarray, resid: np.ndarray) -> dict[str, Any]:
+    fitted, resid = np.asarray(fitted, dtype=float), np.asarray(resid, dtype=float)
+    n = len(fitted)
+    if n > MAX_POINTS:
+        keep = np.sort(np.random.default_rng(2027).choice(n, MAX_POINTS, replace=False))
+        fitted, resid = fitted[keep], resid[keep]
     return {
         "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-        "description": "Residuals against fitted values",
+        "description": "Residuals against fitted values"
+        + (f" (a random sample of {MAX_POINTS} of {n} points)" if n > MAX_POINTS else ""),
         "title": "Residuals vs fitted (look for no pattern)",
         "width": "container",
         "height": 220,

@@ -39,6 +39,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Paired t-test: the answer says "9.66 lower" instead of "-9.66 lower"; with one column per measurement it
   no longer inserts the English words "the measurement" into translated text.
 - Results in right-to-left languages keep formulas such as `n = 300` left-to-right.
+- Faster on large files (measured on 1 000 000 × 50): Data Quality Score 17.2 s → 4.3 s; the regression
+  residual plot draws at most 5 000 points (a 100 000-row report went from 6.2 MB to 0.3 MB); table
+  previews 0.23 s → 0.03 s at 100 000 rows. Timings: `docs/benchmarks/performance.md`.
 - Status and link colours meet WCAG AA contrast in light and dark themes; the table preview can be
   scrolled with the keyboard.
 - The toolbar no longer makes the window scroll sideways at 1280 px; less-used buttons show icons only

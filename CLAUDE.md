@@ -61,6 +61,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Docs | `uv run python scripts/docs/generate_node_reference.py && uv run mkdocs serve` |
 | Web e2e | `pnpm --filter web e2e` (first time: `pnpm --filter web exec playwright install chromium`) |
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
+| Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |
 | Reference report | `uv run python scripts/metrics/reference_report.py` → docs/benchmarks/reference_validation.md |
 | R reference values | `"$LOCALAPPDATA/Programs/R/R-4.6.2/bin/Rscript.exe" scripts/reference/r_reference.R` (base R only) |
 

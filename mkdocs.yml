@@ -72,6 +72,7 @@ nav:
       - Architecture: explanation/architecture.md
   - Benchmarks:
       - Reference validation: benchmarks/reference_validation.md
+      - Performance: benchmarks/performance.md
       - Flow Guide evaluation: benchmarks/guide_eval_2026-12-19_off.md
   - Developers:
       - Development setup: developer/setup.md

@@ -12,7 +12,7 @@ Started 2026-12-19. Plan: `docs/plans/phase-3.md`.
 | 5 | Story Mode (lite) with audience switch and HTML export | ✅ (Preview) |
 | 6 | Dashboard Builder (lite) with misleading-chart warnings | ✅ (Preview) |
 | 7 | i18n: node names, parameter labels, help and result sentences in fr/ar (47 nodes, ADR 0021); docs site home/download/quick start/privacy in fr/ar | ✅ |
-| 8 | Polish: accessibility (axe WCAG 2.1 AA in e2e, 0 serious issues) ✅, copy chart/table ✅, report themes ✅, classic menus ✅, 100k-row timings ⏳ | ⏳ |
+| 8 | Polish: accessibility (axe WCAG 2.1 AA in e2e, 0 serious issues) ✅, copy chart/table ✅, report themes ✅, classic menus ✅, 100k/1M-row timings ✅ ([report](docs/benchmarks/performance.md)) | ✅ |
 | 9 | Auto-update (Tauri updater) | ⏳ |
 
 ## Phase 2 — Guidance, surveys and reports (v0.3.0)
