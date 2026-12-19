@@ -306,3 +306,27 @@ export interface ExportResult {
   mime?: string;
   content_base64?: string;
 }
+
+// ---- Phase 3: discoveries ------------------------------------------------------------------------
+export interface Discovery {
+  key: string;
+  kind: "correlation" | "difference" | "association";
+  test: string;
+  variables: string[];
+  p: number;
+  p_adjusted: number;
+  effect: { name: string; value: number };
+  n: number;
+  exploratory: true;
+  sentence: string;
+  node: { type: string; params: Record<string, unknown> };
+  chart: { type: string; params: Record<string, unknown> };
+}
+
+export interface DiscoveryResult {
+  node_id: string;
+  tested: number;
+  significant: number;
+  discoveries: Discovery[];
+  note: string;
+}

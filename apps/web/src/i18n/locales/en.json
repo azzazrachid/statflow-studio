@@ -539,5 +539,14 @@
     },
     "skip": "Skip",
     "start": "Start"
+  },
+  "discoveries": {
+    "title": "Discoveries",
+    "intro": "StatFlow tests every pair of variables, corrects for the number of tests and shows at most three patterns with a real effect. They are exploratory: a starting point, not a conclusion.",
+    "find": "Find discoveries",
+    "none": "Nothing stands out after testing {{count}} pairs and correcting for the number of tests — that is a useful result too.",
+    "exploratory": "Exploratory",
+    "analyse": "Analyse it properly",
+    "added": "Added to the canvas"
   }
 }

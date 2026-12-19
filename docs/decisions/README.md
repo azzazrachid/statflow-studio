@@ -21,3 +21,4 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0015](0015-flow-guide.md) | Flow Guide: tools only, grounded numbers, keys in the OS keychain | Accepted |
 | [0016](0016-reports-and-code-export.md) | Reports and code export from the same results | Accepted |
 | [0017](0017-phase2-dependencies-and-e2e.md) | Phase 2 dependencies and end-to-end tests | Accepted |
+| [0018](0018-discoveries.md) | Discoveries are exploratory and FDR-controlled | Accepted |

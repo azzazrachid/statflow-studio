@@ -539,5 +539,14 @@
     },
     "skip": "Passer",
     "start": "Commencer"
+  },
+  "discoveries": {
+    "title": "Découvertes",
+    "intro": "StatFlow teste chaque paire de variables, corrige pour le nombre de tests et montre au plus trois tendances avec un effet réel. Elles sont exploratoires : un point de départ, pas une conclusion.",
+    "find": "Chercher des découvertes",
+    "none": "Rien ne ressort après {{count}} paires testées et la correction pour le nombre de tests — c'est aussi un résultat utile.",
+    "exploratory": "Exploratoire",
+    "analyse": "L'analyser correctement",
+    "added": "Ajouté au canevas"
   }
 }

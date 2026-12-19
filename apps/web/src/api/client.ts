@@ -1,5 +1,6 @@
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  DiscoveryResult,
   CodeLanguage,
   ExportResult,
   GlossaryTerm,
@@ -118,6 +119,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  discover: (body: { workflow: Workflow; node_id: string; language?: string; limit?: number }) =>
+    request<DiscoveryResult>("/api/insights/discover", { method: "POST", body: JSON.stringify(body) }),
   guideSettings: () => request<GuideSettings>("/api/guide/settings"),
   saveGuideSettings: (changes: Partial<GuideSettings>) =>
     request<GuideSettings>("/api/guide/settings", { method: "PUT", body: JSON.stringify(changes) }),

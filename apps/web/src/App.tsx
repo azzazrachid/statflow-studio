@@ -3,6 +3,7 @@ import {
   FilePlus2,
   FolderOpen,
   History,
+  Lightbulb,
   Keyboard,
   Loader2,
   Moon,
@@ -23,6 +24,7 @@ import type { ProjectFile } from "./api/types";
 import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
 import { CommandPalette, type Command } from "./components/CommandPalette";
+import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
 import { ExportDialog } from "./components/ExportDialog";
 import { GuidePanel } from "./components/GuidePanel";
 import { HistoryPanel } from "./components/HistoryPanel";
@@ -73,6 +75,7 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [aiSettings, setAiSettings] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
@@ -221,6 +224,7 @@ export default function App() {
     { id: "report", label: t("export.createReport"), group: "share", run: () => setExportTab("report") },
     { id: "code", label: t("export.createCode"), group: "share", run: () => setExportTab("code") },
     { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
+    { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
     { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
     {
       id: "shortcuts",
@@ -460,6 +464,17 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={`btn !px-2 ${discoveriesOpen ? "btn-primary" : ""}`}
+          onClick={() => setDiscoveriesOpen((v) => !v)}
+          title={t("discoveries.title")}
+          aria-label={t("discoveries.title")}
+          aria-pressed={discoveriesOpen}
+          data-testid="discoveries-toggle"
+        >
+          <Lightbulb size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
           className={`btn !px-2 ${historyOpen ? "btn-primary" : ""}`}
           onClick={() => setHistoryOpen((v) => !v)}
           title={t("history.title")}
@@ -516,6 +531,7 @@ export default function App() {
           <GuidePanel onClose={() => setGuideOpen(false)} onSettings={() => setAiSettings(true)} />
         )}
         {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
+        {discoveriesOpen && <DiscoveriesPanel onClose={() => setDiscoveriesOpen(false)} />}
       </main>
 
       <footer className="surface flex h-7 shrink-0 items-center gap-3 border-t border-base px-3 text-[11px] text-muted">

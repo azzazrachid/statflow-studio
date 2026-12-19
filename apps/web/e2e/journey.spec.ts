@@ -100,3 +100,19 @@ test("usability gate path: raw questionnaire file → Flow Guide → Word report
   const seconds = (Date.now() - start) / 1000;
   console.log(`questionnaire gate path: clicks=${await clicks()} automated time=${seconds.toFixed(1)}s`);
 });
+
+test("discoveries are exploratory and can be analysed properly", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
+  await page.getByTestId("discoveries-toggle").click();
+  await page.getByTestId("discoveries-find").click();
+  const list = page.getByTestId("discoveries-list");
+  await expect(list.locator("li")).toHaveCount(3);
+  await expect(list).toContainText("Exploratory");
+  await list.getByTestId("discovery-analyse").first().click();
+  await expect(
+    page.locator('[data-testid^="node-anova_oneway"], [data-testid^="node-correlation"]'),
+  ).toBeVisible();
+});
