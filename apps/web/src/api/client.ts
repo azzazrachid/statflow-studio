@@ -1,6 +1,7 @@
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
   DiscoveryResult,
+  Mission,
   CodeLanguage,
   ExportResult,
   GlossaryTerm,
@@ -125,6 +126,13 @@ export const api = {
     }),
   discover: (body: { workflow: Workflow; node_id: string; language?: string; limit?: number }) =>
     request<DiscoveryResult>("/api/insights/discover", { method: "POST", body: JSON.stringify(body) }),
+  missions: (language: string) =>
+    request<Mission[]>(`/api/academy/missions?language=${encodeURIComponent(language)}`),
+  checkMission: (mission_id: string, workflow: Workflow) =>
+    request<{ mission_id: string; steps: (boolean | null)[] }>("/api/academy/check", {
+      method: "POST",
+      body: JSON.stringify({ mission_id, workflow }),
+    }),
   guideSettings: () => request<GuideSettings>("/api/guide/settings"),
   saveGuideSettings: (changes: Partial<GuideSettings>) =>
     request<GuideSettings>("/api/guide/settings", { method: "PUT", body: JSON.stringify(changes) }),

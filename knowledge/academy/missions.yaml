@@ -1,0 +1,202 @@
+# StatFlow Academy missions (ADR 0019). Each step is checked on the user's own workflow; nothing is
+# completed by clicking. Check kinds: node {type, params}, after {first, then}, value {type, key, op, value},
+# event {name} (recorded by the app: export_code, export_report, save_template).
+missions:
+  - id: first_look
+    concept: descriptives
+    dataset: sample://students.csv
+    title: {en: "First look at your data", fr: "Premier regard sur vos données", ar: "نظرة أولى على بياناتك"}
+    story: {en: "A teacher shares the grades of 300 students. Before any test, look at what is there.", fr: "Une enseignante partage les notes de 300 étudiants. Avant tout test, regardez ce qu'il y a.", ar: "تشارك معلمة درجات 300 طالب. قبل أي اختبار، انظر إلى ما هو موجود."}
+    takeaway: {en: "Always start with the mean, the spread (SD) and the number of missing values.", fr: "Commencez toujours par la moyenne, la dispersion (écart-type) et le nombre de valeurs manquantes.", ar: "ابدأ دائماً بالمتوسط والتشتت (الانحراف المعياري) وعدد القيم المفقودة."}
+    steps:
+      - text: {en: "Add Describe after the data.", fr: "Ajoutez Décrire après les données.", ar: "أضف «وصف» بعد البيانات."}
+        check: {kind: after, first: [io.read_csv], then: [explore.describe]}
+      - text: {en: "Make Describe show final_grade.", fr: "Faites décrire final_grade.", ar: "اجعل «وصف» يعرض final_grade."}
+        check: {kind: node, type: explore.describe, params: {columns: [final_grade]}}
+  - id: categories
+    concept: descriptives
+    dataset: sample://students.csv
+    title: {en: "Count the categories", fr: "Compter les catégories", ar: "عُدّ الفئات"}
+    story: {en: "How many students follow each track? Averages make no sense for categories — counts do.", fr: "Combien d'étudiants suivent chaque filière ? Les moyennes n'ont pas de sens pour des catégories — les effectifs, si.", ar: "كم طالباً في كل مسار؟ لا معنى للمتوسط في الفئات — بل للتكرارات."}
+    takeaway: {en: "Categorical variables are summarised with counts and percentages.", fr: "Les variables catégorielles se résument par des effectifs et des pourcentages.", ar: "تُلخَّص المتغيرات الفئوية بالتكرارات والنسب المئوية."}
+    steps:
+      - text: {en: "Add Frequencies for track.", fr: "Ajoutez Fréquences pour track.", ar: "أضف «التكرارات» للمتغير track."}
+        check: {kind: node, type: explore.frequencies, params: {columns: [track]}}
+      - text: {en: "Show it as a bar chart of track.", fr: "Montrez-le en diagramme en barres de track.", ar: "اعرضه في مخطط أعمدة لـ track."}
+        check: {kind: node, type: viz.bar_chart, params: {x: track}}
+  - id: quality
+    concept: descriptives
+    dataset: sample://students.csv
+    title: {en: "Is the data clean?", fr: "Les données sont-elles propres ?", ar: "هل البيانات نظيفة؟"}
+    story: {en: "Six final grades are missing. Find the problems before they bias your results.", fr: "Six notes finales manquent. Trouvez les problèmes avant qu'ils ne biaisent vos résultats.", ar: "ست درجات نهائية مفقودة. اعثر على المشكلات قبل أن تُحرّف نتائجك."}
+    takeaway: {en: "The Data Quality Score lists problems; each fix is a visible, undoable step.", fr: "Le score de qualité liste les problèmes ; chaque correction est une étape visible et annulable.", ar: "يعرض مؤشر جودة البيانات المشكلات؛ وكل إصلاح خطوة مرئية قابلة للتراجع."}
+    steps:
+      - text: {en: "Add Data quality check.", fr: "Ajoutez Contrôle qualité.", ar: "أضف «فحص الجودة»."}
+        check: {kind: node, type: explore.data_quality}
+      - text: {en: "Apply one fix (e.g. handle missing values) and check quality again after it.", fr: "Appliquez une correction (p. ex. valeurs manquantes) et recontrôlez la qualité après.", ar: "طبّق إصلاحاً (مثل معالجة القيم المفقودة) وأعد فحص الجودة بعده."}
+        check: {kind: after, first: [prep.missing_values, prep.remove_duplicates, prep.clean_text, prep.convert_types, prep.outliers], then: [explore.data_quality]}
+  - id: histogram
+    concept: visualization
+    dataset: sample://students.csv
+    title: {en: "The shape of a variable", fr: "La forme d'une variable", ar: "شكل المتغير"}
+    story: {en: "Is study time symmetric, or do a few students study far more than the rest?", fr: "Le temps d'étude est-il symétrique, ou quelques étudiants travaillent-ils bien plus que les autres ?", ar: "هل وقت الدراسة متماثل أم أن قلة من الطلاب تدرس أكثر بكثير من الباقين؟"}
+    takeaway: {en: "A histogram shows centre, spread, skew and outliers at a glance.", fr: "Un histogramme montre d'un coup d'œil centre, dispersion, asymétrie et valeurs extrêmes.", ar: "يُظهر المدرج التكراري المركز والتشتت والالتواء والقيم المتطرفة بنظرة واحدة."}
+    steps:
+      - text: {en: "Add a Histogram of study_hours.", fr: "Ajoutez un histogramme de study_hours.", ar: "أضف مدرجاً تكرارياً لـ study_hours."}
+        check: {kind: node, type: viz.histogram, params: {column: study_hours}}
+  - id: boxplot
+    concept: visualization
+    dataset: sample://students.csv
+    title: {en: "Compare groups with a picture", fr: "Comparer des groupes en image", ar: "قارن المجموعات بصورة"}
+    story: {en: "Before testing whether tracks differ, see the grades of each track side by side.", fr: "Avant de tester si les filières diffèrent, voyez les notes de chaque filière côte à côte.", ar: "قبل اختبار اختلاف المسارات، شاهد درجات كل مسار جنباً إلى جنب."}
+    takeaway: {en: "Box plots show medians, spread and outliers for each group.", fr: "Les boîtes à moustaches montrent médianes, dispersion et valeurs extrêmes par groupe.", ar: "تُظهر المخططات الصندوقية الوسيط والتشتت والقيم المتطرفة لكل مجموعة."}
+    steps:
+      - text: {en: "Add a Box plot of final_grade split by track.", fr: "Ajoutez une boîte à moustaches de final_grade par track.", ar: "أضف مخططاً صندوقياً لـ final_grade حسب track."}
+        check: {kind: node, type: viz.box_plot, params: {column: final_grade, group: track}}
+  - id: means_ci
+    concept: visualization
+    dataset: sample://students.csv
+    title: {en: "Averages with their uncertainty", fr: "Des moyennes avec leur incertitude", ar: "المتوسطات مع عدم اليقين"}
+    story: {en: "A bar of means hides how sure we are. Add the 95 % confidence interval.", fr: "Une barre de moyennes cache notre degré de certitude. Ajoutez l'intervalle de confiance à 95 %.", ar: "عمود المتوسطات يخفي مدى ثقتنا. أضف فترة الثقة 95 %."}
+    takeaway: {en: "Show error bars with means; overlapping intervals are a hint, not a test.", fr: "Montrez des barres d'erreur avec les moyennes ; des intervalles qui se chevauchent sont un indice, pas un test.", ar: "اعرض أشرطة الخطأ مع المتوسطات؛ تداخل الفترات مؤشر لا اختبار."}
+    steps:
+      - text: {en: "Add a Bar chart of the mean final_grade by track, with error bars.", fr: "Ajoutez un diagramme en barres de la moyenne de final_grade par track, avec barres d'erreur.", ar: "أضف مخطط أعمدة لمتوسط final_grade حسب track مع أشرطة الخطأ."}
+        check: {kind: node, type: viz.bar_chart, params: {x: track, statistic: mean, y: final_grade, error_bars: true}}
+  - id: first_ttest
+    concept: comparison
+    dataset: sample://students.csv
+    title: {en: "Is the difference real? Your first t-test", fr: "La différence est-elle réelle ? Votre premier test t", ar: "هل الفرق حقيقي؟ أول اختبار t لك"}
+    story: {en: "Students with tutoring have higher grades on average. Could that be chance?", fr: "Les étudiants avec tutorat ont en moyenne de meilleures notes. Est-ce le hasard ?", ar: "متوسط درجات من حضروا الدروس أعلى. هل هذا بالصدفة؟"}
+    takeaway: {en: "The p-value says if a difference is surprising; the effect size (d) says if it matters.", fr: "La valeur p dit si une différence est surprenante ; la taille d'effet (d) dit si elle compte.", ar: "قيمة p تقول إن كان الفرق مفاجئاً؛ وحجم الأثر (d) يقول إن كان مهماً."}
+    steps:
+      - text: {en: "Compare final_grade between tutoring groups.", fr: "Comparez final_grade selon tutoring.", ar: "قارن final_grade بين مجموعتي tutoring."}
+        check: {kind: node, type: stats.t_test_independent, params: {outcome: final_grade, group: tutoring}}
+      - text: {en: "Add a Box plot of final_grade by tutoring to see it.", fr: "Ajoutez une boîte à moustaches de final_grade par tutoring pour le voir.", ar: "أضف مخططاً صندوقياً لـ final_grade حسب tutoring لرؤيته."}
+        check: {kind: node, type: viz.box_plot, params: {column: final_grade, group: tutoring}}
+  - id: three_groups
+    concept: comparison
+    dataset: sample://students.csv
+    title: {en: "More than two groups", fr: "Plus de deux groupes", ar: "أكثر من مجموعتين"}
+    story: {en: "Do the three tracks differ? Running three t-tests inflates false alarms — use one ANOVA.", fr: "Les trois filières diffèrent-elles ? Trois tests t gonflent les fausses alertes — utilisez une ANOVA.", ar: "هل تختلف المسارات الثلاثة؟ ثلاثة اختبارات t تُضخّم الإنذارات الكاذبة — استخدم تحليل تباين واحداً."}
+    takeaway: {en: "ANOVA tests all groups at once; post hoc tests then say which pairs differ.", fr: "L'ANOVA teste tous les groupes à la fois ; les tests post hoc disent ensuite quelles paires diffèrent.", ar: "يختبر تحليل التباين كل المجموعات معاً؛ ثم تبيّن الاختبارات البعدية أي الأزواج تختلف."}
+    steps:
+      - text: {en: "Compare final_grade across track with a one-way ANOVA.", fr: "Comparez final_grade entre les track avec une ANOVA à un facteur.", ar: "قارن final_grade بين المسارات بتحليل تباين أحادي."}
+        check: {kind: node, type: stats.anova_oneway, params: {outcome: final_grade, group: track}}
+  - id: robust
+    concept: comparison
+    dataset: sample://students.csv
+    title: {en: "When assumptions fail", fr: "Quand les conditions ne sont pas remplies", ar: "عندما لا تتحقق الافتراضات"}
+    story: {en: "Study hours are skewed. A rank-based test does not need normal data.", fr: "Les heures d'étude sont asymétriques. Un test sur les rangs n'a pas besoin de données normales.", ar: "ساعات الدراسة ملتوية. الاختبار القائم على الرتب لا يحتاج بيانات طبيعية."}
+    takeaway: {en: "Kruskal–Wallis and Mann–Whitney compare groups without assuming normality.", fr: "Kruskal–Wallis et Mann–Whitney comparent des groupes sans supposer la normalité.", ar: "يقارن كروسكال-واليس ومان-ويتني المجموعات دون افتراض الطبيعية."}
+    steps:
+      - text: {en: "Compare study_hours across track with Kruskal–Wallis.", fr: "Comparez study_hours entre les track avec Kruskal–Wallis.", ar: "قارن study_hours بين المسارات باختبار كروسكال-واليس."}
+        check: {kind: node, type: stats.kruskal_wallis, params: {outcome: study_hours, group: track}}
+  - id: many_tests
+    concept: comparison
+    dataset: sample://students.csv
+    title: {en: "Many tests, one correction", fr: "Plusieurs tests, une correction", ar: "اختبارات كثيرة، تصحيح واحد"}
+    story: {en: "Test enough things and something will look significant by chance. Correct for it.", fr: "Testez assez de choses et quelque chose paraîtra significatif par hasard. Corrigez-le.", ar: "اختبر أشياء كافية وسيبدو شيء ما دالاً بالصدفة. صحّح لذلك."}
+    takeaway: {en: "Holm's correction keeps the overall risk of a false alarm at 5 %.", fr: "La correction de Holm maintient le risque global de fausse alerte à 5 %.", ar: "يحافظ تصحيح هولم على الخطر الكلي للإنذار الكاذب عند 5 %."}
+    steps:
+      - text: {en: "Run at least two tests (e.g. t-tests of final_grade and study_hours by tutoring).", fr: "Lancez au moins deux tests (p. ex. tests t de final_grade et study_hours par tutoring).", ar: "شغّل اختبارين على الأقل (مثل اختباري t لـ final_grade وstudy_hours حسب tutoring)."}
+        check: {kind: node, type: stats.t_test_independent, params: {group: tutoring}}
+      - text: {en: "Connect their results to Correct for multiple tests.", fr: "Reliez leurs résultats à Corriger pour tests multiples.", ar: "اربط نتائجهما بعقدة «تصحيح الاختبارات المتعددة»."}
+        check: {kind: after, first: [stats.t_test_independent, stats.anova_oneway, stats.chi_square, stats.correlation, stats.mann_whitney], then: [stats.adjust_p]}
+  - id: crosstab
+    concept: association
+    dataset: sample://students.csv
+    title: {en: "Two categories together", fr: "Deux catégories ensemble", ar: "فئتان معاً"}
+    story: {en: "Is tutoring more common in some tracks? Put both in one table.", fr: "Le tutorat est-il plus fréquent dans certaines filières ? Mettez les deux dans un tableau.", ar: "هل الدروس أكثر شيوعاً في بعض المسارات؟ ضع الاثنين في جدول واحد."}
+    takeaway: {en: "Row percentages compare groups of different sizes fairly.", fr: "Les pourcentages en ligne comparent équitablement des groupes de tailles différentes.", ar: "تقارن النسب المئوية للصفوف المجموعات مختلفة الحجم بإنصاف."}
+    steps:
+      - text: {en: "Add a Cross-tabulation of track by tutoring.", fr: "Ajoutez un tableau croisé de track par tutoring.", ar: "أضف جدولاً متقاطعاً لـ track حسب tutoring."}
+        check: {kind: node, type: explore.crosstab, params: {row: track, column: tutoring}}
+  - id: chi_square
+    concept: association
+    dataset: sample://students.csv
+    title: {en: "Are two categories related?", fr: "Deux catégories sont-elles liées ?", ar: "هل ترتبط فئتان؟"}
+    story: {en: "The table shows differences; the chi-square test says whether they exceed chance.", fr: "Le tableau montre des écarts ; le test du khi-deux dit s'ils dépassent le hasard.", ar: "يُظهر الجدول فروقاً؛ ويقول اختبار كاي مربع إن كانت تتجاوز الصدفة."}
+    takeaway: {en: "Cramér's V tells how strong an association between categories is.", fr: "Le V de Cramér dit la force d'une association entre catégories.", ar: "يبيّن معامل كرامر V قوة الارتباط بين الفئات."}
+    steps:
+      - text: {en: "Test track by tutoring with Chi-square.", fr: "Testez track par tutoring avec le khi-deux.", ar: "اختبر track حسب tutoring بكاي مربع."}
+        check: {kind: node, type: stats.chi_square, params: {row: track, column: tutoring}}
+  - id: correlation
+    concept: association
+    dataset: sample://students.csv
+    title: {en: "Do two numbers move together?", fr: "Deux nombres varient-ils ensemble ?", ar: "هل يتغير رقمان معاً؟"}
+    story: {en: "Do students who study more get higher final grades?", fr: "Les étudiants qui travaillent plus ont-ils de meilleures notes finales ?", ar: "هل يحصل من يدرسون أكثر على درجات نهائية أعلى؟"}
+    takeaway: {en: "r runs from −1 to 1; a correlation is an association, not a cause.", fr: "r va de −1 à 1 ; une corrélation est une association, pas une cause.", ar: "يتراوح r بين −1 و1؛ والارتباط علاقة لا سبب."}
+    steps:
+      - text: {en: "Correlate study_hours and final_grade.", fr: "Corrélez study_hours et final_grade.", ar: "احسب ارتباط study_hours وfinal_grade."}
+        check: {kind: node, type: stats.correlation, params: {columns: [study_hours, final_grade]}}
+      - text: {en: "Add a Scatter plot of the two.", fr: "Ajoutez un nuage de points des deux.", ar: "أضف مخطط انتشار للمتغيرين."}
+        check: {kind: node, type: viz.scatter_plot, params: {x: "*", y: "*"}}
+  - id: simple_regression
+    concept: regression
+    dataset: sample://students.csv
+    title: {en: "Predict with a line", fr: "Prédire avec une droite", ar: "التنبؤ بخط"}
+    story: {en: "How much does one more hour of study add to the final grade, on average?", fr: "Combien une heure d'étude en plus ajoute-t-elle à la note finale, en moyenne ?", ar: "كم تضيف ساعة دراسة إضافية إلى الدرجة النهائية في المتوسط؟"}
+    takeaway: {en: "The slope b is the expected change in the outcome per unit of the predictor.", fr: "La pente b est la variation attendue du résultat par unité du prédicteur.", ar: "الميل b هو التغير المتوقع في النتيجة لكل وحدة من المتنبئ."}
+    steps:
+      - text: {en: "Add Linear regression of final_grade on study_hours.", fr: "Ajoutez une régression linéaire de final_grade sur study_hours.", ar: "أضف انحداراً خطياً لـ final_grade على study_hours."}
+        check: {kind: node, type: stats.linear_regression, params: {outcome: final_grade, predictors: [study_hours]}}
+  - id: multiple_regression
+    concept: regression
+    dataset: sample://students.csv
+    title: {en: "Several predictors at once", fr: "Plusieurs prédicteurs à la fois", ar: "عدة متنبئات معاً"}
+    story: {en: "Does study time still matter once maths level and track are taken into account?", fr: "Le temps d'étude compte-t-il encore une fois le niveau en maths et la filière pris en compte ?", ar: "هل يبقى وقت الدراسة مهماً بعد أخذ مستوى الرياضيات والمسار بالحسبان؟"}
+    takeaway: {en: "Each coefficient is the effect of one predictor with the others held constant.", fr: "Chaque coefficient est l'effet d'un prédicteur, les autres étant fixés.", ar: "كل معامل هو أثر متنبئ واحد مع تثبيت الباقي."}
+    steps:
+      - text: {en: "Regress final_grade on study_hours, math_score and track.", fr: "Régressez final_grade sur study_hours, math_score et track.", ar: "انحدر final_grade على study_hours وmath_score وtrack."}
+        check: {kind: node, type: stats.linear_regression, params: {outcome: final_grade, predictors: [study_hours, math_score, track]}}
+  - id: logistic
+    concept: regression
+    dataset: sample://churn.csv
+    title: {en: "Predict a yes/no outcome", fr: "Prédire un résultat oui/non", ar: "التنبؤ بنتيجة نعم/لا"}
+    story: {en: "Which customers are likely to leave? The outcome is yes or no, so use logistic regression.", fr: "Quels clients risquent de partir ? Le résultat est oui ou non : utilisez la régression logistique.", ar: "أي العملاء يُحتمل أن يغادروا؟ النتيجة نعم أو لا، فاستخدم الانحدار اللوجستي."}
+    takeaway: {en: "Odds ratios above 1 raise the chance of the event; below 1 lower it.", fr: "Des rapports de cotes au-dessus de 1 augmentent la probabilité de l'événement ; en dessous, la diminuent.", ar: "نسب الأرجحية فوق 1 ترفع احتمال الحدث ودونها تخفضه."}
+    steps:
+      - text: {en: "Model churned (event Yes) from tenure_months and support_calls.", fr: "Modélisez churned (événement Yes) à partir de tenure_months et support_calls.", ar: "نمذج churned (الحدث Yes) من tenure_months وsupport_calls."}
+        check: {kind: node, type: stats.logistic_regression, params: {outcome: churned, predictors: [tenure_months, support_calls]}}
+  - id: reverse_item
+    concept: reliability
+    dataset: sample://survey.csv
+    title: {en: "An item that points the other way", fr: "Un item qui va dans l'autre sens", ar: "بند يسير في الاتجاه المعاكس"}
+    story: {en: "sat3 is worded negatively: agreeing means *less* satisfied. Reverse it first.", fr: "sat3 est formulé négativement : être d'accord signifie être *moins* satisfait. Inversez-le d'abord.", ar: "صيغ sat3 بشكل سلبي: الموافقة تعني رضاً *أقل*. اعكسه أولاً."}
+    takeaway: {en: "Reverse negatively worded items before scores and reliability.", fr: "Inversez les items formulés négativement avant les scores et la fiabilité.", ar: "اعكس البنود السلبية الصياغة قبل الدرجات والثبات."}
+    steps:
+      - text: {en: "Add Reverse items for sat3.", fr: "Ajoutez Inverser des items pour sat3.", ar: "أضف «عكس البنود» لـ sat3."}
+        check: {kind: node, type: survey.reverse_items, params: {items: [sat3]}}
+  - id: alpha
+    concept: reliability
+    dataset: sample://survey.csv
+    title: {en: "Is the scale reliable?", fr: "L'échelle est-elle fiable ?", ar: "هل المقياس ثابت؟"}
+    story: {en: "Four items should measure one idea: satisfaction. Do they agree with each other?", fr: "Quatre items devraient mesurer une idée : la satisfaction. Concordent-ils ?", ar: "يُفترض أن تقيس أربعة بنود فكرة واحدة: الرضا. هل تتفق فيما بينها؟"}
+    takeaway: {en: "Cronbach's α ≥ .70 is usually acceptable; ω is a more general alternative.", fr: "Un α de Cronbach ≥ .70 est généralement acceptable ; ω est une alternative plus générale.", ar: "ألفا كرونباخ ≥ .70 مقبول عادة؛ وأوميغا بديل أعم."}
+    steps:
+      - text: {en: "Reverse sat3, then add Reliability for sat1–sat4 after it.", fr: "Inversez sat3, puis ajoutez Fiabilité pour sat1–sat4 après.", ar: "اعكس sat3 ثم أضف «الثبات» لـ sat1–sat4 بعده."}
+        check: {kind: after, first: [survey.reverse_items], then: [survey.reliability]}
+      - text: {en: "Reach α of at least .70.", fr: "Atteignez un α d'au moins .70.", ar: "صِل إلى ألفا .70 على الأقل."}
+        check: {kind: value, type: survey.reliability, key: alpha, op: ">=", value: 0.7}
+  - id: clean_then_analyse
+    concept: reproducibility
+    dataset: sample://students.csv
+    title: {en: "Every step visible", fr: "Chaque étape visible", ar: "كل خطوة مرئية"}
+    story: {en: "Keep only students with attendance of at least 50 % and compute a new variable — as steps anyone can re-run.", fr: "Gardez les étudiants avec au moins 50 % d'assiduité et calculez une nouvelle variable — en étapes que chacun peut rejouer.", ar: "احتفظ بالطلاب ذوي الحضور 50 % على الأقل واحسب متغيراً جديداً — بخطوات يمكن لأي أحد إعادتها."}
+    takeaway: {en: "Visible preparation steps make an analysis repeatable and checkable.", fr: "Des étapes de préparation visibles rendent une analyse reproductible et vérifiable.", ar: "خطوات التحضير المرئية تجعل التحليل قابلاً للتكرار والتحقق."}
+    steps:
+      - text: {en: "Add Filter rows (e.g. attendance >= 50).", fr: "Ajoutez Filtrer les lignes (p. ex. attendance >= 50).", ar: "أضف «تصفية الصفوف» (مثل attendance >= 50)."}
+        check: {kind: node, type: prep.filter, params: {condition: "*"}}
+      - text: {en: "After it, Compute a new variable and Describe the result.", fr: "Ensuite, calculez une nouvelle variable et décrivez le résultat.", ar: "بعدها احسب متغيراً جديداً وصِف النتيجة."}
+        check: {kind: after, first: [prep.compute], then: [explore.describe]}
+  - id: share_code
+    concept: reproducibility
+    dataset: sample://students.csv
+    title: {en: "Share it as code", fr: "Partager sous forme de code", ar: "شاركه كشيفرة"}
+    story: {en: "A colleague uses R or Python. Give them a script that gives the same numbers.", fr: "Un collègue utilise R ou Python. Donnez-lui un script qui donne les mêmes nombres.", ar: "زميلك يستخدم R أو Python. أعطه سكربتاً يعطي الأرقام نفسها."}
+    takeaway: {en: "Exported code reproduces the workflow from the original file.", fr: "Le code exporté reproduit le flux à partir du fichier d'origine.", ar: "تعيد الشيفرة المصدّرة إنتاج التدفق من الملف الأصلي."}
+    steps:
+      - text: {en: "Run any analysis (e.g. a t-test).", fr: "Lancez une analyse (p. ex. un test t).", ar: "شغّل أي تحليل (مثل اختبار t)."}
+        check: {kind: node, type: [stats.t_test_independent, stats.anova_oneway, stats.correlation, stats.linear_regression, stats.chi_square]}
+      - text: {en: "Share → Code: export it as Python, R or Quarto.", fr: "Partager → Code : exportez-le en Python, R ou Quarto.", ar: "مشاركة ← شيفرة: صدّره بلغة Python أو R أو Quarto."}
+        check: {kind: event, name: export_code}

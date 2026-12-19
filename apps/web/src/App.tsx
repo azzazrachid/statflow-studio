@@ -1,6 +1,7 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import {
   FilePlus2,
+  GraduationCap,
   FolderOpen,
   History,
   Lightbulb,
@@ -21,6 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, waitForEngine } from "./api/client";
 import type { ProjectFile } from "./api/types";
+import { Academy } from "./components/Academy";
 import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
 import { CommandPalette, type Command } from "./components/CommandPalette";
@@ -33,6 +35,7 @@ import { GuidePanel } from "./components/GuidePanel";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { Home } from "./components/Home";
 import { JourneyBar, type Step } from "./components/JourneyBar";
+import { MissionBar } from "./components/MissionBar";
 import { Wizard } from "./components/Wizard";
 import { addRecent, saveSession, sessionAsProject } from "./lib/session";
 import { Inspector } from "./components/Inspector";
@@ -81,6 +84,7 @@ export default function App() {
   const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [saveTemplate, setSaveTemplate] = useState(false);
+  const [academyOpen, setAcademyOpen] = useState(false);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
@@ -232,6 +236,7 @@ export default function App() {
     { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
     { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
     { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
+    { id: "academy", label: t("academy.title"), group: "view", run: () => setAcademyOpen(true) },
     { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
     {
       id: "shortcuts",
@@ -471,6 +476,16 @@ export default function App() {
         </button>
         <button
           type="button"
+          className="btn !px-2"
+          onClick={() => setAcademyOpen(true)}
+          title={t("academy.title")}
+          aria-label={t("academy.title")}
+          data-testid="academy-open"
+        >
+          <GraduationCap size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
           className={`btn !px-2 ${discoveriesOpen ? "btn-primary" : ""}`}
           onClick={() => setDiscoveriesOpen((v) => !v)}
           title={t("discoveries.title")}
@@ -518,6 +533,7 @@ export default function App() {
           <ReactFlowProvider>
             <Canvas dark={dark} />
           </ReactFlowProvider>
+          <MissionBar />
           {showHome && (
             <Home
               onOpen={() => void openData()}
@@ -525,6 +541,7 @@ export default function App() {
               onTemplate={(id) => void openTemplate(id)}
               onContinue={(saved) => useWorkflow.getState().loadProject(sessionAsProject(saved), null)}
               onRecent={(r) => void openProjectFile(r.path)}
+              onAcademy={() => setAcademyOpen(true)}
             />
           )}
           {dragging && (
@@ -595,6 +612,7 @@ export default function App() {
       {wizard && <Wizard onDone={() => setWizard(false)} />}
       <Celebration />
       {saveTemplate && <SaveTemplateDialog onClose={() => setSaveTemplate(false)} />}
+      {academyOpen && <Academy onClose={() => setAcademyOpen(false)} />}
       {summaryOpen && (
         <SessionSummary
           onClose={() => setSummaryOpen(false)}

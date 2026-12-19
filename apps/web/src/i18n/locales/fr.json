@@ -18,7 +18,8 @@
     "templateHint": "Questionnaires, recherche, entreprise — ou les vôtres",
     "drop": "…ou déposez un fichier de données n'importe où dans cette fenêtre",
     "continue": "Reprendre là où vous vous êtes arrêté",
-    "lastSession": "{{title}} — {{count}} étapes"
+    "lastSession": "{{title}} — {{count}} étapes",
+    "academy": "Apprendre avec des missions de 5 minutes"
   },
   "toolbar": {
     "new": "Nouveau",
@@ -598,5 +599,42 @@
     "title": "Votre première analyse est prête — voici ce qu'elle signifie",
     "show": "Voir les détails",
     "off": "Ne plus célébrer"
+  },
+  "academy": {
+    "title": "StatFlow Academy",
+    "tabs": {
+      "missions": "Missions",
+      "glossary": "Glossaire"
+    },
+    "streaks": "Compter mes jours d'apprentissage",
+    "days": "{{count}} jours d'apprentissage",
+    "searchGlossary": "Chercher dans le glossaire…",
+    "badge": "Notion maîtrisée",
+    "done": "Fait",
+    "minutes": "{{count}} min",
+    "steps": "Ce qu'il faut faire",
+    "byDoing": "Chaque étape se coche toute seule quand votre flux le montre — rien à cliquer.",
+    "start": "Commencer la mission",
+    "again": "Recommencer",
+    "leave": "Quitter la mission",
+    "complete": "Mission accomplie — ce que vous avez appris",
+    "concepts": {
+      "descriptives": "Décrire les données",
+      "visualization": "Visualiser",
+      "comparison": "Comparer des groupes",
+      "association": "Relations",
+      "regression": "Régression",
+      "reliability": "Fiabilité",
+      "reproducibility": "Reproductibilité"
+    },
+    "illustrations": {
+      "descriptives": "Une distribution avec sa moyenne (pointillés) et sa dispersion (flèches).",
+      "visualization": "Un histogramme : la hauteur des barres montre combien de valeurs tombent dans chaque intervalle.",
+      "comparison": "Deux groupes qui se chevauchent : le test demande si l'écart entre leurs centres dépasse le hasard.",
+      "association": "Un tableau où les cases foncées sont plus fréquentes : les catégories vont ensemble.",
+      "regression": "Des points et la droite qui les prédit le mieux ; la pente est l'effet par unité.",
+      "reliability": "Des items qui pointent vers la même idée ; l'orange doit d'abord être inversé.",
+      "reproducibility": "Des étapes visibles que chacun peut rejouer et obtenir le même résultat."
+    }
   }
 }

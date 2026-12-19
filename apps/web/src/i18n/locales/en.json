@@ -18,7 +18,8 @@
     "templateHint": "Questionnaires, research, business — or your own",
     "drop": "…or drop a data file anywhere on this window",
     "continue": "Continue where you left off",
-    "lastSession": "{{title}} — {{count}} steps"
+    "lastSession": "{{title}} — {{count}} steps",
+    "academy": "Learn with 5-minute missions"
   },
   "toolbar": {
     "new": "New",
@@ -598,5 +599,42 @@
     "title": "Your first analysis is ready — here is what it means",
     "show": "Show me the details",
     "off": "Don't celebrate again"
+  },
+  "academy": {
+    "title": "StatFlow Academy",
+    "tabs": {
+      "missions": "Missions",
+      "glossary": "Glossary"
+    },
+    "streaks": "Count my learning days",
+    "days": "{{count}} learning days",
+    "searchGlossary": "Search the glossary…",
+    "badge": "Concept mastered",
+    "done": "Done",
+    "minutes": "{{count}} min",
+    "steps": "What to do",
+    "byDoing": "Each step ticks itself when your workflow shows it — there is nothing to click.",
+    "start": "Start the mission",
+    "again": "Do it again",
+    "leave": "Leave the mission",
+    "complete": "Mission complete — what you learned",
+    "concepts": {
+      "descriptives": "Describing data",
+      "visualization": "Visualising",
+      "comparison": "Comparing groups",
+      "association": "Relationships",
+      "regression": "Regression",
+      "reliability": "Reliability",
+      "reproducibility": "Reproducibility"
+    },
+    "illustrations": {
+      "descriptives": "A distribution with its mean (dashed) and spread (arrows).",
+      "visualization": "A histogram: bar heights show how many values fall in each range.",
+      "comparison": "Two overlapping groups: the test asks if the gap between their centres is larger than chance.",
+      "association": "A table where darker cells are more common: the categories go together.",
+      "regression": "Points and the line that best predicts them; the slope is the effect per unit.",
+      "reliability": "Items that point to the same idea; the orange one must be reversed first.",
+      "reproducibility": "Visible steps that anyone can run again and get the same result."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { api, ApiError } from "../api/client";
 import type { CodeLanguage, ReportFormat } from "../api/types";
 import { chartImages, downloadBase64 } from "../lib/charts";
 import { downloadText, isTauri, pickSaveAs } from "../lib/platform";
+import { academyEvent } from "../store/academy";
 import { useWorkflow } from "../store/workflow";
 
 const EXT: Record<ReportFormat, string> = { docx: "docx", html: "html", pdf: "pdf" };
@@ -82,6 +83,7 @@ export function ExportDialog({
         quarto_engine: engine,
         ...(path ? { path } : {}),
       });
+      academyEvent("export_code");
       const content = (res as { content?: string }).content;
       if (content !== undefined) downloadText(res.filename, content, "text/plain");
       s.setJourney({ shared: true });

@@ -12,6 +12,7 @@ export function Home(props: {
   onTemplate: (id: string) => void;
   onContinue: (s: SavedSession) => void;
   onRecent: (r: RecentProject) => void;
+  onAcademy?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const [templates, setTemplates] = useState<TemplateInfo[] | null>(null);
@@ -105,7 +106,22 @@ export function Home(props: {
             </ul>
           </section>
         )}
-        <p className="mt-6 text-xs text-muted">{t("home.drop")}</p>
+        <p className="mt-6 text-xs text-muted">
+          {t("home.drop")}
+          {props.onAcademy && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                className="text-[var(--color-accent)] underline"
+                onClick={props.onAcademy}
+                data-testid="home-academy"
+              >
+                {t("home.academy")}
+              </button>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );

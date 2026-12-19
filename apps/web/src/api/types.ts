@@ -333,3 +333,25 @@ export interface DiscoveryResult {
   discoveries: Discovery[];
   note: string;
 }
+
+// ---- Phase 3: academy ----------------------------------------------------------------------------
+export type Concept =
+  | "descriptives"
+  | "visualization"
+  | "comparison"
+  | "association"
+  | "regression"
+  | "reliability"
+  | "reproducibility";
+
+export interface Mission {
+  id: string;
+  concept: Concept;
+  minutes: number;
+  dataset: string;
+  illustration: string;
+  title: string;
+  story: string;
+  takeaway: string;
+  steps: { text: string; kind: string; event: string | null }[];
+}

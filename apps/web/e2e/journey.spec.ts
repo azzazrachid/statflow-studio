@@ -158,3 +158,27 @@ test("save a workflow as a personal template and start from it", async ({ page }
   await page.getByTestId("template-list").getByText("Étude pilote — été").click();
   await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
 });
+
+test("an Academy mission ticks its steps from the real workflow and earns mastery", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("statflow.wizardDone", "1");
+    localStorage.setItem("statflow.firstResultShown", "1");
+  });
+  await page.goto("/");
+  await page.getByTestId("home-academy").click();
+  await page.getByTestId("mission-first_ttest").click();
+  await expect(page.getByTestId("mastery-comparison")).toHaveText("0/4");
+  await page.getByTestId("mission-start").click();
+  const bar = page.getByTestId("mission-bar");
+  await expect(bar).toContainText("Compare final_grade");
+  await expect(page.getByTestId("mission-done")).toHaveCount(0);
+  await page.getByTestId("guide-toggle").click();
+  await page
+    .getByTestId("guide-question")
+    .fill("Do students who attended tutoring obtain better final grades?");
+  await page.getByTestId("guide-ask").click();
+  await page.getByTestId("guide-approve").click();
+  await expect(page.getByTestId("mission-done")).toContainText("effect size");
+  await page.getByTestId("academy-open").click();
+  await expect(page.getByTestId("mastery-comparison")).toHaveText("1/4");
+});
