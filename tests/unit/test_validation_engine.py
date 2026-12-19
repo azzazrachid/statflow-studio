@@ -148,3 +148,24 @@ def test_units_and_decimal_commas():
     assert m.resolve_params({"outcome": "a", "group": "b", "confidence": "0,9"})["confidence"] == 0.9
     issues = validate_params(m, {"outcome": "a", "group": "b", "confidence": "95"})
     assert [(i.param, i.code) for i in issues] == [("confidence", "maximum")]
+
+
+def test_guide_tools_report_every_problem_with_data_columns():
+    from statflow_core.guide.tools import GuideSession
+
+    wf = {
+        "nodes": [{"id": "read", "type": "io.read_csv", "params": {"path": "sample://students.csv"}}],
+        "edges": [],
+    }
+    ex = Executor(REG, OutputCache())
+    s = GuideSession(REG, ex, wf, auto_approve=True)
+    bad = s.call(
+        "add_node", {"type": "stats.t_test_independent", "params": {"outcome": "gender", "group": "nope"}}
+    )
+    assert "error" in bad, bad
+    assert "'gender' is categorical" in bad["error"] and "no column 'nope'" in bad["error"]
+    good = {"outcome": "final_grade", "group": "tutoring"}
+    ok = s.call("add_node", {"type": "stats.t_test_independent", "params": good})
+    assert "error" not in ok, ok
+    res = s.call("set_parameters", {"node_id": ok["node_id"], "params": {"confidence": 3}})
+    assert "at most 0.999" in res["error"]
