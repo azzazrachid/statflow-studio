@@ -24,12 +24,20 @@ versions follow [Semantic Versioning](https://semver.org/).
   sentences of results follow the interface language; switching language re-renders results without
   recomputing them. Translations use exactly the numbers of the English sentence (tested, ADR 0021).
 - Charts record the number of cases they show (`usermeta.statflow.n`).
+- **Copy for Word and PowerPoint**: every chart has *Copy image* (white background, 2× resolution) and
+  *Download as PNG*; data previews have *Copy table* (pastes as a table in Word, as cells in Excel).
+- **Report themes**: APA (default), Corporate and Minimal for Word, HTML and PDF. A theme changes fonts,
+  colours and table rules only, never the content.
+- **Accessibility checks**: automated WCAG 2.1 A/AA scans (axe-core) of the main screens in light, dark and
+  Arabic run with the end-to-end tests.
 
 ### Changed
 - Read CSV now writes an "in words" sentence like the other readers.
 - Paired t-test: the answer says "9.66 lower" instead of "-9.66 lower"; with one column per measurement it
   no longer inserts the English words "the measurement" into translated text.
 - Results in right-to-left languages keep formulas such as `n = 300` left-to-right.
+- Status and link colours meet WCAG AA contrast in light and dark themes; the table preview can be
+  scrolled with the keyboard.
 - The toolbar no longer makes the window scroll sideways at 1280 px; less-used buttons show icons only
   below 1536 px.
 
