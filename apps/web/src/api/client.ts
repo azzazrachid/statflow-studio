@@ -12,6 +12,7 @@ import type {
   GlossaryTerm,
   GuideResponse,
   GuideSettings,
+  NodeCheck,
   NodeManifest,
   Pitfall,
   Plan,
@@ -86,6 +87,12 @@ export const api = {
     request<RunResponse>("/api/workflow/run", {
       method: "POST",
       body: JSON.stringify({ workflow, targets, language: i18n.language }),
+    }),
+  /** Parameter problems and incoming columns of one node, without running the analysis (ADR 0025). */
+  checkNode: (workflow: Workflow, nodeId: string) =>
+    request<NodeCheck>("/api/nodes/validate", {
+      method: "POST",
+      body: JSON.stringify({ workflow, node_id: nodeId }),
     }),
   sampleData: () => request<SampleFile[]>("/api/sample-data"),
   upload: (file: File) => {

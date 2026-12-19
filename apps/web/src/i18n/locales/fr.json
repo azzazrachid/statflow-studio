@@ -88,7 +88,11 @@
     "noColumns": "Aucune variable adaptée — exécutez d'abord l'étape des données.",
     "widen": "Élargir le panneau",
     "narrow": "Réduire le panneau",
-    "outputData": "Données en sortie : {{name}}"
+    "outputData": "Données en sortie : {{name}}",
+    "expertOptions": "Réglages experts",
+    "colorPick": "Choisir une couleur",
+    "colorSwatch": "Utiliser la couleur {{color}}",
+    "checkFailed": "Les réglages n'ont pas pu être vérifiés : {{message}}"
   },
   "status": {
     "idle": "Non exécuté",
@@ -741,5 +745,22 @@
     "checkNow": "Vérifier maintenant",
     "notice": "StatFlow Studio {{version}} est disponible.",
     "see": "Voir les nouveautés"
+  },
+  "validation": {
+    "unknown": "Ce réglage n'existe pas dans cette version du nœud.",
+    "type": "Cette valeur n'est pas valide pour ce réglage.",
+    "option": "Choisissez l'une des options proposées.",
+    "minimum": "La plus petite valeur autorisée est {{minimum}}.",
+    "maximum": "La plus grande valeur autorisée est {{maximum}}.",
+    "required": "Ce réglage est obligatoire.",
+    "column_missing": "Il n'y a pas de colonne « {{column}} » dans les données qui arrivent à ce nœud.",
+    "column_kind": "« {{column}} » est de type {{kind}} ; ce réglage demande des données de type {{expected}}.",
+    "constraint": "{{message}}",
+    "kinds": {
+      "numeric": "numérique",
+      "categorical": "catégoriel",
+      "datetime": "date",
+      "any": "quelconque"
+    }
   }
 }

@@ -9,14 +9,25 @@ export interface Port {
   optional?: boolean;
 }
 
+export type ParamLevel = "essential" | "standard" | "advanced" | "expert" | "beginner";
+
 export interface ParameterSpec {
   id: string;
-  type: "string" | "integer" | "number" | "boolean" | "enum" | "file" | "column" | "columns" | "level";
+  type:
+    "string" | "integer" | "number" | "boolean" | "enum" | "file" | "column" | "columns" | "level" | "color";
   label: string;
   description?: string;
   default?: unknown;
   required?: boolean;
-  level?: "beginner" | "expert";
+  /** The engine maps v1 values (beginner → essential, none → standard), ADR 0023. */
+  level?: ParamLevel;
+  /** What a change does: cosmetic (looks), analytical (method), data (rows/values), structural. */
+  impact?: "cosmetic" | "analytical" | "data" | "structural";
+  aliases?: string[];
+  unit?: "percent" | "fraction" | "count" | "px" | "seconds";
+  step?: number;
+  /** false: changing it only changes the look (no recomputation needed). */
+  affects_cache?: boolean;
   options?: (string | number)[];
   minimum?: number;
   maximum?: number;
@@ -62,6 +73,8 @@ export interface WorkflowNode {
   params: Record<string, unknown>;
   position: { x: number; y: number };
   label?: string | null;
+  /** Node version the parameters were written for (ADR 0023). */
+  version?: string | null;
 }
 
 export interface WorkflowEdge {
@@ -165,6 +178,8 @@ export interface NodeResult {
 
 export interface RunResponse {
   results: Record<string, NodeResult>;
+  /** Nodes whose saved parameters were brought up to their current version. */
+  migrated?: Record<string, { version: string; params: Record<string, unknown> }>;
   cache: { hits: number; misses: number; entries: number };
 }
 
@@ -402,4 +417,28 @@ export interface DashboardData {
     spec: Record<string, unknown>;
     warnings: ChartWarning[];
   }[];
+}
+
+/** One problem with a parameter value, from the shared validation engine (ADR 0025). */
+export interface ValidationIssue {
+  param: string;
+  code:
+    | "unknown"
+    | "type"
+    | "option"
+    | "minimum"
+    | "maximum"
+    | "required"
+    | "column_missing"
+    | "column_kind"
+    | "constraint";
+  message: string;
+  severity: "error" | "warning";
+  values: Record<string, unknown>;
+}
+
+export interface NodeCheck {
+  issues: ValidationIssue[];
+  /** Columns reaching each input port (null: unknown until the upstream node works). */
+  ports: Record<string, ColumnInfo[] | null>;
 }

@@ -16,6 +16,8 @@ export interface NodeData extends Record<string, unknown> {
   params: Record<string, unknown>;
   /** Added by the Flow Guide but not recommended by the rules engine (§9). */
   unverified?: boolean;
+  /** Node version the parameters were written for (ADR 0023); absent in projects saved before it. */
+  version?: string;
 }
 export type FlowNode = Node<NodeData, "statflow">;
 
@@ -184,7 +186,8 @@ function newId(type: string, existing: FlowNode[]): string {
   return id;
 }
 
-function defaults(m: NodeManifest): Record<string, unknown> {
+/** Manifest defaults of a node's parameters. */
+export function paramDefaults(m: NodeManifest): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const p of m.parameters) if (p.default !== undefined) out[p.id] = p.default;
   return out;
@@ -267,7 +270,7 @@ export const useWorkflow = create<State>((set, get) => {
         id,
         type: "statflow",
         position,
-        data: { type, params: { ...defaults(m), ...(opts.params ?? {}) } },
+        data: { type, params: { ...paramDefaults(m), ...(opts.params ?? {}) }, version: m.version },
       };
       let edges = state.edges;
       if (from) {
@@ -380,7 +383,7 @@ export const useWorkflow = create<State>((set, get) => {
         id,
         type: "statflow",
         position: freeSpotBelow(state.nodes, src),
-        data: { type, params: { ...defaults(m), ...params } },
+        data: { type, params: { ...paramDefaults(m), ...params }, version: m.version },
       };
       const out = m.outputs.find((o) => o.type === "table")!.id;
       const edges = state.edges.map((e) =>
@@ -437,6 +440,7 @@ export const useWorkflow = create<State>((set, get) => {
         type: n.data.type,
         params: n.data.params,
         position: { x: Math.round(n.position.x), y: Math.round(n.position.y) },
+        ...(n.data.version ? { version: n.data.version } : {}),
       })),
       edges: get().edges.map((e) => ({
         id: e.id,
@@ -460,7 +464,25 @@ export const useWorkflow = create<State>((set, get) => {
       try {
         const res = await api.run(workflow);
         if (ticket !== runCounter) return; // a newer run superseded this one
-        set({ results: res.results, running: false, runError: null, lastRunMs: performance.now() - t0 });
+        const migrated = res.migrated ?? {};
+        const nodes = Object.keys(migrated).length
+          ? // saved parameters brought up to the current node version: show what actually runs (not an edit)
+            get().nodes.map((n) =>
+              migrated[n.id]
+                ? {
+                    ...n,
+                    data: { ...n.data, params: migrated[n.id].params, version: migrated[n.id].version },
+                  }
+                : n,
+            )
+          : get().nodes;
+        set({
+          nodes,
+          results: res.results,
+          running: false,
+          runError: null,
+          lastRunMs: performance.now() - t0,
+        });
       } catch (e) {
         if (ticket !== runCounter) return;
         const msg = e instanceof ApiError ? e.message : String(e);
@@ -494,7 +516,7 @@ export const useWorkflow = create<State>((set, get) => {
         id: n.id,
         type: "statflow",
         position: n.position,
-        data: { type: n.type, params: n.params ?? {} },
+        data: { type: n.type, params: n.params ?? {}, ...(n.version ? { version: n.version } : {}) },
       }));
       const edges: Edge[] = p.workflow.edges.map((e, i) => ({
         id: e.id ?? `e_${i}`,
@@ -558,7 +580,16 @@ export const useWorkflow = create<State>((set, get) => {
           id: n.id,
           type: "statflow",
           position: prev?.position ?? n.position,
-          data: { type: n.type, params: n.params ?? {}, ...(unverified ? { unverified: true } : {}) },
+          data: {
+            type: n.type,
+            params: n.params ?? {},
+            ...(unverified ? { unverified: true } : {}),
+            ...(n.version
+              ? { version: n.version }
+              : prev?.data.version
+                ? { version: prev.data.version }
+                : {}),
+          },
         };
       });
       const edges: Edge[] = workflow.edges.map((e, i) => ({

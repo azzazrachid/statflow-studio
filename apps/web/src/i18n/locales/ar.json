@@ -88,7 +88,11 @@
     "noColumns": "لا توجد متغيرات مناسبة بعد — شغّل خطوة البيانات أولاً.",
     "widen": "توسيع اللوحة",
     "narrow": "تضييق اللوحة",
-    "outputData": "البيانات الناتجة: {{name}}"
+    "outputData": "البيانات الناتجة: {{name}}",
+    "expertOptions": "إعدادات الخبراء",
+    "colorPick": "اختر لوناً",
+    "colorSwatch": "استخدم اللون {{color}}",
+    "checkFailed": "تعذّر التحقق من الإعدادات: {{message}}"
   },
   "status": {
     "idle": "لم تُشغَّل",
@@ -741,5 +745,22 @@
     "checkNow": "التحقق الآن",
     "notice": "يتوفر StatFlow Studio {{version}}.",
     "see": "عرض الجديد"
+  },
+  "validation": {
+    "unknown": "هذا الإعداد غير موجود في هذا الإصدار من العقدة.",
+    "type": "هذه القيمة غير صالحة لهذا الإعداد.",
+    "option": "اختر أحد الخيارات المعروضة.",
+    "minimum": "أصغر قيمة مسموح بها هي {{minimum}}.",
+    "maximum": "أكبر قيمة مسموح بها هي {{maximum}}.",
+    "required": "هذا الإعداد مطلوب.",
+    "column_missing": "لا يوجد عمود «{{column}}» في البيانات الواصلة إلى هذه العقدة.",
+    "column_kind": "«{{column}}» من نوع {{kind}}؛ يتطلب هذا الإعداد بيانات من نوع {{expected}}.",
+    "constraint": "{{message}}",
+    "kinds": {
+      "numeric": "رقمي",
+      "categorical": "فئوي",
+      "datetime": "تاريخ",
+      "any": "أي نوع"
+    }
   }
 }

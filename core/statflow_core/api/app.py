@@ -120,7 +120,7 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     def validate_node(req: NodeRequest) -> dict[str, Any]:
         """All problems with a node's parameters (the same engine as runs, AI and parser use)."""
         from statflow_core.graph.propagation import input_columns
-        from statflow_core.nodes.validation import ColumnInfo, validate_params
+        from statflow_core.nodes.validation import columns_from_preview, validate_params
         from statflow_core.project.migrations import migrate_workflow
 
         wf, _ = migrate_workflow(req.workflow, registry)
@@ -130,14 +130,7 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
         ports = input_columns(executor, wf, req.node_id)
-        columns = {
-            port: {
-                c["name"]: ColumnInfo(c["name"], c["kind"], len(c.get("levels") or []) or 10_000)
-                for c in cols
-            }
-            for port, cols in ports.items()
-            if cols is not None
-        }
+        columns = {port: columns_from_preview(cols) for port, cols in ports.items() if cols is not None}
         params = req.params if req.params is not None else node.params
         issues = validate_params(manifest, params, columns)
         return {"issues": [i.to_dict() for i in issues], "ports": ports}

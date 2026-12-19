@@ -297,3 +297,32 @@ test("classic menus add nodes (mouse and keyboard)", async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId("classic-menu")).toBeVisible();
 });
+
+test("settings are checked on the exact field; histogram rules, groups and colours", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await page.locator('[data-testid^="node-read"]').first().click();
+  await page.locator("body").press("Control+k");
+  await page.getByTestId("command-palette").locator("input").fill("histogram");
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-testid^="node-histogram"]')).toBeVisible();
+  const inspector = page.getByRole("complementary", { name: "Inspector" });
+  // column lists come from the data reaching the node; the group list offers categories only
+  await expect(inspector.getByLabel("Group by").locator("option", { hasText: "track" })).toHaveCount(1);
+  await expect(inspector.getByLabel("Group by").locator("option", { hasText: "study_hours" })).toHaveCount(0);
+  // a fixed number of bars appears only for that rule, and an impossible value is flagged on the field
+  await expect(inspector.getByLabel("Number of bars")).toHaveCount(0);
+  await inspector.getByLabel("Binning rule").selectOption("count");
+  const bars = inspector.getByLabel("Number of bars");
+  await bars.fill("0");
+  await expect(inspector.getByText("The smallest allowed value is 1.")).toBeVisible();
+  await expect(bars).toHaveAttribute("aria-invalid", "true");
+  await bars.fill("12");
+  await expect(inspector.getByText("The smallest allowed value is 1.")).toHaveCount(0);
+  // colours: a palette swatch sets the bar colour
+  const orange = inspector.getByRole("button", { name: "Use colour #E69F00" });
+  await orange.click();
+  await expect(orange).toHaveAttribute("aria-pressed", "true");
+  await expect(inspector.getByLabel("Bar colour")).toHaveValue("#e69f00");
+});

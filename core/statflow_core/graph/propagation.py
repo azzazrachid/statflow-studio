@@ -79,3 +79,16 @@ def input_columns(
     prop = _Propagator(executor, workflow, project_dir)
     manifest = executor.registry.get(prop.wf.node(node_id).type)
     return {p["id"]: prop.input(node_id, p["id"]) for p in manifest.inputs}
+
+
+def output_columns(
+    executor: Executor, workflow: Workflow, node_id: str, port: str | None = None, project_dir: Any = None
+) -> ColumnList | None:
+    """Columns of a node's table output (its first table output when ``port`` is None)."""
+    prop = _Propagator(executor, workflow, project_dir)
+    manifest = executor.registry.get(prop.wf.node(node_id).type)
+    if port is None:
+        port = next((p["id"] for p in manifest.outputs if p["type"] == "table"), None)
+        if port is None:
+            return None
+    return prop.output(node_id, port)

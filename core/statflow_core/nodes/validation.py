@@ -57,6 +57,11 @@ def columns_of(df: pd.DataFrame) -> dict[str, ColumnInfo]:
     return out
 
 
+def columns_from_preview(cols: list[dict[str, Any]]) -> dict[str, ColumnInfo]:
+    """Preview column descriptions (name, kind, levels for small categories) as validation input."""
+    return {c["name"]: ColumnInfo(c["name"], c["kind"], len(c.get("levels") or []) or 10_000) for c in cols}
+
+
 def effective_level(spec: dict[str, Any]) -> str:
     """Manifest level with the v1 values mapped: beginner → essential, none → standard (ADR 0023)."""
     level = spec.get("level")

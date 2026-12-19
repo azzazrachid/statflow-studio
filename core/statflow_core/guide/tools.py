@@ -339,9 +339,9 @@ class GuideSession:
             raise ToolError(f"Unknown node type '{type}'.")
         manifest = self.registry.get(type)
         params = dict(params or {})
-        manifest.resolve_params(params)  # validates names and required values
-        nid = self._new_id(type)
         source = connect_from or (self.source_id if manifest.inputs else None)
+        self._validate(manifest, params, source)
+        nid = self._new_id(type)
         node: dict[str, Any] = {"id": nid, "type": type, "params": params, "position": self._position(source)}
         if label:
             node["label"] = label
@@ -364,6 +364,25 @@ class GuideSession:
             out["edge"] = self.tool_connect_nodes(source, nid)["edge"]
         return out
 
+    def _validate(self, manifest: Any, params: dict[str, Any], source: str | None) -> None:
+        """The shared validation engine (ADR 0025): every problem at once, columns checked against the data
+        flowing in from ``source`` when it can be known without running analyses."""
+        from statflow_core.graph.propagation import output_columns
+        from statflow_core.nodes.validation import columns_from_preview, validate_params
+
+        columns = None
+        if source and manifest.inputs:
+            try:
+                cols = output_columns(self.executor, Workflow.model_validate(self.workflow), source)
+            except (KeyError, WorkflowError):
+                cols = None
+            if cols is not None:
+                info = columns_from_preview(cols)
+                columns = {p["id"]: info for p in manifest.inputs}
+        issues = [i for i in validate_params(manifest, params, columns) if i.severity == "error"]
+        if issues:
+            raise ToolError(" ".join(i.message for i in issues))
+
     def tool_connect_nodes(
         self, source: str, target: str, source_port: str | None = None, target_port: str | None = None
     ) -> dict[str, Any]:
@@ -382,7 +401,8 @@ class GuideSession:
     def tool_set_parameters(self, node_id: str, params: dict[str, Any]) -> dict[str, Any]:
         node = self.node(node_id)
         merged = {**node.get("params", {}), **params}
-        self.registry.get(node["type"]).resolve_params(merged)
+        source = next((e["source"] for e in self.workflow["edges"] if e["target"] == node_id), None)
+        self._validate(self.registry.get(node["type"]), merged, source)
         node["params"] = merged
         self.actions.append({"op": "set_parameters", "node_id": node_id, "params": dict(params)})
         return {"node_id": node_id, "params": merged}

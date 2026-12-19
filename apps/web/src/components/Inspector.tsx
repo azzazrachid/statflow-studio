@@ -14,8 +14,17 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { ColumnInfo, NodeManifest, ParameterSpec } from "../api/types";
+import { OKABE_ITO } from "../lib/palette";
 import { chooseBrowserFile, pickFilePath } from "../lib/platform";
-import { SUGGESTED_NEXT, useWorkflow } from "../store/workflow";
+import { paramDefaults, SUGGESTED_NEXT, useWorkflow } from "../store/workflow";
+import {
+  checkedColumns,
+  issueText,
+  NodeCheckContext,
+  uiLevel,
+  useNodeCheck,
+  useNodeCheckContext,
+} from "./nodeCheck";
 import { nodeIcon, nodeName, nodeSummary } from "./nodeMeta";
 import { PreviewView } from "./ResultView";
 
@@ -71,10 +80,17 @@ function ParamField({
 }) {
   const { t } = useTranslation();
   const update = useWorkflow((s) => s.updateParams);
-  const allColumns = useUpstreamColumns(nodeId, spec.from_input);
-  const levelSource = useUpstreamColumns(nodeId, spec.levels_from ? "table" : undefined);
+  const check = useNodeCheckContext();
+  const ranColumns = useUpstreamColumns(nodeId, spec.from_input);
+  const ranLevels = useUpstreamColumns(nodeId, spec.levels_from ? "table" : undefined);
+  // columns propagated from the current workflow first (known before any run), else the last run's
+  const allColumns = checkedColumns(check, spec.from_input) ?? ranColumns;
+  const levelSource = (spec.levels_from ? checkedColumns(check, "table") : null) ?? ranLevels;
+  const issue = check.issues.find((i) => i.param === spec.id);
   const set = (v: unknown) => update(nodeId, { [spec.id]: v });
   const id = `p-${nodeId}-${spec.id}`;
+  const errorId = `${id}-error`;
+  const invalid = issue ? { "aria-invalid": true, "aria-describedby": errorId } : {};
   const columns = columnChoices(allColumns, spec.column_kind);
   const optionLabel = (o: string | number) =>
     spec.option_labels?.[String(o)] ?? (o === "auto" ? t("inspector.auto") : o === "\t" ? "Tab" : String(o));
@@ -105,7 +121,13 @@ function ParamField({
       break;
     case "enum":
       control = (
-        <select id={id} className="input" value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
+        <select
+          id={id}
+          className="input"
+          value={String(value ?? "")}
+          onChange={(e) => set(e.target.value)}
+          {...invalid}
+        >
           {spec.options?.map((o) => (
             <option key={String(o)} value={String(o)}>
               {optionLabel(o)}
@@ -118,7 +140,7 @@ function ParamField({
       const current = String(value ?? "");
       const known = columns.some((c) => c.name === current);
       control = (
-        <select id={id} className="input" value={current} onChange={(e) => set(e.target.value)}>
+        <select id={id} className="input" value={current} onChange={(e) => set(e.target.value)} {...invalid}>
           <option value="">
             {spec.placeholder ?? (spec.required ? t("inspector.choose") : t("inspector.none"))}
           </option>
@@ -156,7 +178,12 @@ function ParamField({
     case "columns": {
       const selected = new Set(Array.isArray(value) ? (value as string[]) : []);
       control = (
-        <div className="flex flex-wrap gap-1" role="group" aria-labelledby={`${id}-label`}>
+        <div
+          className="flex flex-wrap gap-1"
+          role="group"
+          aria-labelledby={`${id}-label`}
+          {...(issue ? { "aria-describedby": errorId } : {})}
+        >
           {columns.length === 0 && <span className="text-xs text-muted">{t("inspector.noColumns")}</span>}
           {columns.map((c) => {
             const on = selected.has(c.name);
@@ -186,6 +213,38 @@ function ParamField({
       );
       break;
     }
+    case "color": {
+      const current = String(value ?? spec.default ?? "#000000").toLowerCase();
+      control = (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <input
+            id={id}
+            type="color"
+            className="h-7 w-10 cursor-pointer rounded border border-base bg-transparent p-0.5"
+            value={/^#[0-9a-f]{6}$/.test(current) ? current : "#000000"}
+            title={t("inspector.colorPick")}
+            onChange={(e) => set(e.target.value)}
+            {...invalid}
+          />
+          {OKABE_ITO.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`h-5 w-5 rounded-full border ${
+                current === c.toLowerCase()
+                  ? "ring-2 ring-[var(--color-accent)] ring-offset-1"
+                  : "border-base"
+              }`}
+              style={{ background: c }}
+              aria-label={t("inspector.colorSwatch", { color: c })}
+              aria-pressed={current === c.toLowerCase()}
+              onClick={() => set(c.toLowerCase())}
+            />
+          ))}
+        </div>
+      );
+      break;
+    }
     case "boolean":
       control = (
         <input
@@ -207,7 +266,8 @@ function ParamField({
           value={value === null || value === undefined ? "" : String(value)}
           min={spec.minimum}
           max={spec.maximum}
-          step={spec.type === "integer" ? 1 : "any"}
+          step={spec.step ?? (spec.type === "integer" ? 1 : "any")}
+          {...invalid}
           onChange={(e) => set(e.target.value === "" ? spec.default : Number(e.target.value))}
         />
       );
@@ -222,6 +282,7 @@ function ParamField({
           placeholder={spec.placeholder}
           value={String(value ?? "")}
           onChange={(e) => set(e.target.value)}
+          {...invalid}
         />
       ) : (
         <input
@@ -231,9 +292,15 @@ function ParamField({
           placeholder={spec.placeholder}
           value={String(value ?? "")}
           onChange={(e) => set(e.target.value)}
+          {...invalid}
         />
       );
   }
+  const message = issue && (
+    <p id={errorId} className="text-[11px] font-medium leading-snug text-[var(--color-err-text)]">
+      {issueText(t, issue, spec)}
+    </p>
+  );
   if (spec.type === "boolean") {
     return (
       <div className="space-y-1">
@@ -241,6 +308,7 @@ function ParamField({
           {control}
           {spec.label}
         </label>
+        {message}
         {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
       </div>
     );
@@ -252,6 +320,7 @@ function ParamField({
         {spec.required && <span className="text-[var(--color-err-text)]"> *</span>}
       </label>
       {control}
+      {message}
       {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
     </div>
   );
@@ -302,6 +371,7 @@ export function Inspector({ dark }: { dark: boolean }) {
   const manifest = useWorkflow((s) => (node ? s.manifests[node.data.type] : undefined));
   const result = useWorkflow((s) => (selectedId ? s.results[selectedId] : undefined));
   const removeNode = useWorkflow((s) => s.removeNode);
+  const { check, error: checkError } = useNodeCheck(node && manifest ? node.id : null);
   const [wide, setWide] = useState(() => localStorage.getItem("statflow.inspectorWide") === "1");
   const toggleWide = () => {
     localStorage.setItem("statflow.inspectorWide", wide ? "0" : "1");
@@ -319,178 +389,200 @@ export function Inspector({ dark }: { dark: boolean }) {
     );
   }
   const Icon = nodeIcon(manifest);
-  const visible = manifest.parameters.filter((p) => isVisible(p, node.data.params));
-  const beginner = visible.filter((p) => p.level !== "expert");
-  const expert = visible.filter((p) => p.level === "expert");
+  // visibility follows the values the node runs with: saved values over manifest defaults (as the engine does)
+  const effective = { ...paramDefaults(manifest), ...node.data.params };
+  const visible = manifest.parameters.filter((p) => isVisible(p, effective));
+  const main = visible.filter((p) => ["essential", "standard"].includes(uiLevel(p.level)));
+  const advanced = visible.filter((p) => uiLevel(p.level) === "advanced");
+  const expert = visible.filter((p) => uiLevel(p.level) === "expert");
   const hasReport = Object.values(result?.outputs ?? {}).some((p) => p.kind === "report");
 
   return (
-    <aside
-      className={`surface flex ${width} shrink-0 flex-col overflow-y-auto border-s border-base transition-[width]`}
-      aria-label={t("inspector.title")}
-    >
-      <header className="flex items-start gap-2 border-b border-base p-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
-          <Icon size={18} aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{nodeName(t, manifest)}</h2>
-          <p className="text-xs text-muted">{nodeSummary(t, manifest)}</p>
-        </div>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={toggleWide}
-          title={wide ? t("inspector.narrow") : t("inspector.widen")}
-          aria-label={wide ? t("inspector.narrow") : t("inspector.widen")}
-          aria-pressed={wide}
-        >
-          {wide ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
-        </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={() => removeNode(node.id)}
-          title={t("inspector.remove")}
-          aria-label={t("inspector.remove")}
-        >
-          <Trash2 size={14} aria-hidden />
-        </button>
-      </header>
+    <NodeCheckContext.Provider value={check}>
+      <aside
+        className={`surface flex ${width} shrink-0 flex-col overflow-y-auto border-s border-base transition-[width]`}
+        aria-label={t("inspector.title")}
+      >
+        <header className="flex items-start gap-2 border-b border-base p-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
+            <Icon size={18} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold">{nodeName(t, manifest)}</h2>
+            <p className="text-xs text-muted">{nodeSummary(t, manifest)}</p>
+          </div>
+          <button
+            type="button"
+            className="btn !px-2"
+            onClick={toggleWide}
+            title={wide ? t("inspector.narrow") : t("inspector.widen")}
+            aria-label={wide ? t("inspector.narrow") : t("inspector.widen")}
+            aria-pressed={wide}
+          >
+            {wide ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
+          </button>
+          <button
+            type="button"
+            className="btn !px-2"
+            onClick={() => removeNode(node.id)}
+            title={t("inspector.remove")}
+            aria-label={t("inspector.remove")}
+          >
+            <Trash2 size={14} aria-hidden />
+          </button>
+        </header>
 
-      <div className="space-y-5 p-4">
-        {manifest.help.plain && (
-          <details className="rounded-lg bg-[var(--surface-2)] p-3 text-xs">
-            <summary className="flex cursor-pointer items-center gap-1 font-medium">
-              <Info size={13} aria-hidden /> {t("inspector.help")}
-            </summary>
-            <p className="mt-2 leading-relaxed">{manifest.help.plain}</p>
-            {manifest.help.when_to_use && (
-              <p className="mt-2 leading-relaxed">✓ {manifest.help.when_to_use}</p>
-            )}
-            {manifest.help.when_not_to_use && (
-              <p className="mt-1 leading-relaxed">✗ {manifest.help.when_not_to_use}</p>
-            )}
-          </details>
-        )}
+        <div className="space-y-5 p-4">
+          {manifest.help.plain && (
+            <details className="rounded-lg bg-[var(--surface-2)] p-3 text-xs">
+              <summary className="flex cursor-pointer items-center gap-1 font-medium">
+                <Info size={13} aria-hidden /> {t("inspector.help")}
+              </summary>
+              <p className="mt-2 leading-relaxed">{manifest.help.plain}</p>
+              {manifest.help.when_to_use && (
+                <p className="mt-2 leading-relaxed">✓ {manifest.help.when_to_use}</p>
+              )}
+              {manifest.help.when_not_to_use && (
+                <p className="mt-1 leading-relaxed">✗ {manifest.help.when_not_to_use}</p>
+              )}
+            </details>
+          )}
 
-        {manifest.parameters.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
-              {t("inspector.settings")}
-            </h3>
-            {beginner.map((p) => (
-              <ParamField
-                key={p.id}
-                nodeId={node.id}
-                spec={p}
-                value={node.data.params[p.id]}
-                params={node.data.params}
-              />
-            ))}
-            {expert.length > 0 && (
-              <details className="group">
-                <summary className="flex cursor-pointer items-center gap-1 text-xs font-medium text-muted">
-                  <ChevronDown size={13} className="transition group-open:rotate-180" aria-hidden />
-                  {t("inspector.advanced")}
-                </summary>
-                <div className="mt-3 space-y-3">
-                  {expert.map((p) => (
-                    <ParamField
-                      key={p.id}
-                      nodeId={node.id}
-                      spec={p}
-                      value={node.data.params[p.id]}
-                      params={node.data.params}
-                    />
-                  ))}
-                </div>
-              </details>
-            )}
-          </section>
-        )}
-
-        <section className="space-y-3" aria-live="polite">
-          <h3 className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted">
-            <span>{t("inspector.results")}</span>
-            {result && result.status !== "error" && result.status !== "skipped" && (
-              <span className="font-normal normal-case tracking-normal">
-                {result.status === "cached"
-                  ? t("inspector.cached")
-                  : t("inspector.duration", { ms: Math.round(result.duration_ms) })}
-              </span>
-            )}
-          </h3>
-          {!result && <p className="text-xs text-muted">{t("inspector.noResult")}</p>}
-          {result?.error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-[var(--color-err)] bg-[color-mix(in_srgb,var(--color-err)_8%,transparent)] p-3 text-xs"
-            >
-              <p className="flex items-center gap-1 font-semibold text-[var(--color-err-text)]">
-                <AlertTriangle size={14} aria-hidden /> {result.error.message}
-              </p>
-              {result.error.why && (
-                <p className="mt-1">
-                  <b>{t("inspector.why")}:</b> {result.error.why}
+          {manifest.parameters.length > 0 && (
+            <section className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                {t("inspector.settings")}
+              </h3>
+              {checkError && (
+                <p className="text-[11px] text-muted" role="status">
+                  {t("inspector.checkFailed", { message: checkError })}
                 </p>
               )}
-              {result.error.fix && (
-                <p className="mt-1">
-                  <b>{t("inspector.fix")}:</b> {result.error.fix}
-                </p>
-              )}
-            </div>
-          )}
-          {result?.info?.interpretation && !hasReport && (
-            <div className="rounded-lg border-s-4 border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                {t("inspector.inWords")}
-              </p>
-              <p className="whitespace-pre-line text-sm leading-relaxed" data-testid="interpretation">
-                <MathText text={result.info.interpretation} />
-              </p>
-            </div>
-          )}
-          {result && result.warnings.length > 0 && (
-            <ul className="space-y-1 text-xs text-[var(--color-warn-text)]">
-              {result.warnings.map((w) => (
-                <li key={w} className="flex gap-1">
-                  <AlertTriangle size={13} className="mt-px shrink-0" aria-hidden /> {w}
-                </li>
+              {main.map((p) => (
+                <ParamField
+                  key={p.id}
+                  nodeId={node.id}
+                  spec={p}
+                  value={node.data.params[p.id]}
+                  params={effective}
+                />
               ))}
-            </ul>
-          )}
-          {result?.outputs &&
-            manifest.outputs
-              .filter((o) => result.outputs?.[o.id] && result.outputs[o.id].kind !== "text")
-              .map((o) => {
-                const preview = result.outputs![o.id];
-                const view = <PreviewView preview={preview} dark={dark} nodeId={node.id} />;
-                if (hasReport && preview.kind !== "report") {
-                  // Data passed on to the next node: available, but folded so the report stays the focus.
-                  return (
-                    <details key={o.id} className="text-xs">
-                      <summary className="cursor-pointer font-medium text-muted">
-                        {t("inspector.outputData", { name: o.label ?? o.id })}
+              {(
+                [
+                  ["advanced", advanced, t("inspector.advanced")],
+                  ["expert", expert, t("inspector.expertOptions")],
+                ] as const
+              ).map(
+                ([key, specs, title]) =>
+                  specs.length > 0 && (
+                    <details
+                      key={key}
+                      className="group"
+                      open={specs.some((p) => check.issues.some((i) => i.param === p.id)) || undefined}
+                    >
+                      <summary className="flex cursor-pointer items-center gap-1 text-xs font-medium text-muted">
+                        <ChevronDown size={13} className="transition group-open:rotate-180" aria-hidden />
+                        {title}
                       </summary>
-                      <div className="mt-2">{view}</div>
+                      <div className="mt-3 space-y-3">
+                        {specs.map((p) => (
+                          <ParamField
+                            key={p.id}
+                            nodeId={node.id}
+                            spec={p}
+                            value={node.data.params[p.id]}
+                            params={effective}
+                          />
+                        ))}
+                      </div>
                     </details>
-                  );
-                }
-                return (
-                  <div key={o.id}>
-                    {manifest.outputs.length > 1 && !hasReport && (
-                      <p className="mb-1 text-xs font-medium">{o.label ?? o.id}</p>
-                    )}
-                    {view}
-                  </div>
-                );
-              })}
-        </section>
+                  ),
+              )}
+            </section>
+          )}
 
-        <Suggestions nodeId={node.id} manifest={manifest} />
-      </div>
-    </aside>
+          <section className="space-y-3" aria-live="polite">
+            <h3 className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted">
+              <span>{t("inspector.results")}</span>
+              {result && result.status !== "error" && result.status !== "skipped" && (
+                <span className="font-normal normal-case tracking-normal">
+                  {result.status === "cached"
+                    ? t("inspector.cached")
+                    : t("inspector.duration", { ms: Math.round(result.duration_ms) })}
+                </span>
+              )}
+            </h3>
+            {!result && <p className="text-xs text-muted">{t("inspector.noResult")}</p>}
+            {result?.error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-[var(--color-err)] bg-[color-mix(in_srgb,var(--color-err)_8%,transparent)] p-3 text-xs"
+              >
+                <p className="flex items-center gap-1 font-semibold text-[var(--color-err-text)]">
+                  <AlertTriangle size={14} aria-hidden /> {result.error.message}
+                </p>
+                {result.error.why && (
+                  <p className="mt-1">
+                    <b>{t("inspector.why")}:</b> {result.error.why}
+                  </p>
+                )}
+                {result.error.fix && (
+                  <p className="mt-1">
+                    <b>{t("inspector.fix")}:</b> {result.error.fix}
+                  </p>
+                )}
+              </div>
+            )}
+            {result?.info?.interpretation && !hasReport && (
+              <div className="rounded-lg border-s-4 border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  {t("inspector.inWords")}
+                </p>
+                <p className="whitespace-pre-line text-sm leading-relaxed" data-testid="interpretation">
+                  <MathText text={result.info.interpretation} />
+                </p>
+              </div>
+            )}
+            {result && result.warnings.length > 0 && (
+              <ul className="space-y-1 text-xs text-[var(--color-warn-text)]">
+                {result.warnings.map((w) => (
+                  <li key={w} className="flex gap-1">
+                    <AlertTriangle size={13} className="mt-px shrink-0" aria-hidden /> {w}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {result?.outputs &&
+              manifest.outputs
+                .filter((o) => result.outputs?.[o.id] && result.outputs[o.id].kind !== "text")
+                .map((o) => {
+                  const preview = result.outputs![o.id];
+                  const view = <PreviewView preview={preview} dark={dark} nodeId={node.id} />;
+                  if (hasReport && preview.kind !== "report") {
+                    // Data passed on to the next node: available, but folded so the report stays the focus.
+                    return (
+                      <details key={o.id} className="text-xs">
+                        <summary className="cursor-pointer font-medium text-muted">
+                          {t("inspector.outputData", { name: o.label ?? o.id })}
+                        </summary>
+                        <div className="mt-2">{view}</div>
+                      </details>
+                    );
+                  }
+                  return (
+                    <div key={o.id}>
+                      {manifest.outputs.length > 1 && !hasReport && (
+                        <p className="mb-1 text-xs font-medium">{o.label ?? o.id}</p>
+                      )}
+                      {view}
+                    </div>
+                  );
+                })}
+          </section>
+
+          <Suggestions nodeId={node.id} manifest={manifest} />
+        </div>
+      </aside>
+    </NodeCheckContext.Provider>
   );
 }

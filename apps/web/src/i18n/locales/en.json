@@ -88,7 +88,11 @@
     "noColumns": "No suitable variables yet — run the data step first.",
     "widen": "Widen panel",
     "narrow": "Narrow panel",
-    "outputData": "Output data: {{name}}"
+    "outputData": "Output data: {{name}}",
+    "expertOptions": "Expert settings",
+    "colorPick": "Pick a colour",
+    "colorSwatch": "Use colour {{color}}",
+    "checkFailed": "Settings could not be checked: {{message}}"
   },
   "status": {
     "idle": "Not run",
@@ -741,5 +745,22 @@
     "checkNow": "Check now",
     "notice": "StatFlow Studio {{version}} is available.",
     "see": "See what's new"
+  },
+  "validation": {
+    "unknown": "This setting does not exist in this version of the node.",
+    "type": "This value is not valid for this setting.",
+    "option": "Choose one of the listed options.",
+    "minimum": "The smallest allowed value is {{minimum}}.",
+    "maximum": "The largest allowed value is {{maximum}}.",
+    "required": "This setting is required.",
+    "column_missing": "There is no column “{{column}}” in the data reaching this node.",
+    "column_kind": "“{{column}}” is {{kind}}; this setting needs {{expected}} data.",
+    "constraint": "{{message}}",
+    "kinds": {
+      "numeric": "numeric",
+      "categorical": "categorical",
+      "datetime": "date",
+      "any": "any"
+    }
   }
 }
