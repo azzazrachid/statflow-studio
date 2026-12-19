@@ -24,6 +24,8 @@ dependencies = [
   "python-docx>=1.2.0",
   "fpdf2>=2.9.0",
   "uharfbuzz>=0.57.0",
+  "anthropic>=2.23.0",
+  "keyring>=25.7.0",
 ]
 
 [project.scripts]
@@ -85,3 +87,4 @@ known-first-party = ["statflow_core", "tests"]
 "scripts/knowledge/glossary_source.py" = ["E501"]  # trilingual glossary data
 "scripts/codegen/templates_source.py" = ["E501"]  # R / Python code templates (data)
 "core/statflow_core/reports/document.py" = ["E501"]  # trilingual report text
+"core/statflow_core/guide/agent.py" = ["E501"]  # trilingual Guide text
