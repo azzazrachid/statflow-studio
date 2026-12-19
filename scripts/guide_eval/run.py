@@ -107,9 +107,13 @@ def evaluate(
     explanation_ok = bool(out["ran"] and out["message"].strip() and not missing and not errors)
     found = {p["id"] for p in out["pitfalls"]}
     warn_ok = set(s["must_warn"]) <= found if s["must_warn"] else None
-    # independent check of the final text against everything the run produced
+    # independent check of the final text against everything the engine computed in this run:
+    # node outputs, the data profile and the tool results the model received (e.g. assumption checks)
     allowed = allowed_numbers(
-        s["question"], [r.outputs for r in session.results.values()], session.data_profile().to_dict()
+        s["question"],
+        [r.outputs for r in session.results.values()],
+        session.data_profile().to_dict(),
+        session.tool_results,
     )
     final = validate(out["message"], allowed)
     return {
@@ -131,6 +135,7 @@ def evaluate(
             + [f"missing mention: {m}" for m in missing]
             + [f"node error: {e}" for e in errors]
             + ([f"warnings found: {sorted(found)}"] if warn_ok is False else [])
+            + ([f"ungrounded in final text: {final.ungrounded}"] if final.ungrounded else [])
         ),
     }
 
@@ -140,10 +145,10 @@ def pct(rows: list[dict[str, Any]], key: str) -> str:
     return f"{100 * sum(vals) / len(vals):.0f}% ({sum(vals)}/{len(vals)})" if vals else "—"
 
 
-def write_report(rows: list[dict[str, Any]], provider: str, model: str) -> Path:
+def write_report(rows: list[dict[str, Any]], provider: str, model: str, suffix: str = "") -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.date.today().isoformat()
-    base = OUT / f"guide_eval_{stamp}_{provider}"
+    base = OUT / f"guide_eval_{stamp}_{provider}{suffix}"
     with base.with_suffix(".csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
@@ -196,6 +201,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provider", choices=["off", "ollama", "anthropic"], default="off")
     ap.add_argument("--model", default=None)
     ap.add_argument("--only", nargs="*", help="scenario ids")
+    ap.add_argument(
+        "--suffix",
+        default="",
+        help="added to the report name (e.g. _subset) so a partial run does not overwrite the full report",
+    )
     args = ap.parse_args(argv)
     provider: Provider | None = None
     model = "rules"
@@ -241,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
             else "MISS"
         )
         print(f"{flag} {r['id']} {r['category']:<18} {r['method']:<28} {r['details'][:90]}")
-    path = write_report(rows, args.provider, model)
+    path = write_report(rows, args.provider, model, args.suffix)
     print(f"\nReport: {path.relative_to(ROOT)}")
     return 0
 

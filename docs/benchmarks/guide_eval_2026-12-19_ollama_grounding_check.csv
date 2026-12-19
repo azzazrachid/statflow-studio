@@ -1,0 +1,3 @@
+id,category,language,plan_ok,method_ok,explanation_ok,warn_ok,method,ungrounded_before,ungrounded_after,fallback,latency_ms,provider_used,details
+S015,two_groups,en,True,True,False,,stats.t_test_paired,0,0,False,53908,ollama,missing mention: effect size
+S049,must_warn,en,True,False,False,False,,0,0,False,80256,ollama,warnings found: []

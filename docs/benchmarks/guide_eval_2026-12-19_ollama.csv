@@ -1,0 +1,51 @@
+id,category,language,plan_ok,method_ok,explanation_ok,warn_ok,method,ungrounded_before,ungrounded_after,fallback,latency_ms,provider_used,details
+S001,descriptive,en,True,True,False,,explore.describe,0,0,False,105675,ollama,node error: g_describe_1
+S002,descriptive,en,False,False,False,,,0,0,False,23850,ollama,no plan
+S003,descriptive,en,False,False,False,,,0,0,False,30292,ollama,no plan
+S004,descriptive,en,True,True,False,,explore.describe,0,0,False,66363,ollama,node error: g_describe_1
+S005,descriptive,en,True,True,False,,explore.frequencies,0,0,False,364278,ollama,node error: g_frequencies_1; node error: g_bar_chart_1
+S006,descriptive,en,False,False,False,,,0,0,False,35790,ollama,no plan
+S007,descriptive,fr,False,False,False,,,0,0,False,50894,ollama,no plan
+S008,descriptive,ar,True,False,False,,,0,0,False,44484,ollama,
+S009,two_groups,en,True,True,False,,stats.t_test_independent,0,0,False,124203,ollama,missing mention: effect size; missing mention: association not causation
+S010,two_groups,en,True,False,False,,,0,0,False,42892,ollama,missing mention: effect size; missing mention: association not causation
+S011,two_groups,en,True,True,False,,stats.t_test_independent,0,0,False,90683,ollama,missing mention: effect size; missing mention: association not causation; node error: g_t_test_independent_1; node error: g_t_test_independent_2; node error: g_t_test_independent_3
+S012,two_groups,en,True,True,False,,stats.t_test_independent,0,0,False,66874,ollama,missing mention: association not causation
+S013,two_groups,en,True,False,False,,,0,2,False,125434,ollama,missing mention: effect size
+S014,two_groups,fr,True,True,False,,stats.t_test_independent,0,0,False,113679,ollama,missing mention: effect size; missing mention: association not causation; node error: g_t_test_independent_1
+S015,two_groups,en,True,True,False,,stats.t_test_paired,0,1,False,38845,ollama,missing mention: effect size
+S016,two_groups,en,True,False,False,,,0,0,False,43323,ollama,missing mention: effect size; missing mention: association not causation
+S017,three_plus_groups,en,True,True,False,,stats.anova_oneway,0,0,False,57524,ollama,missing mention: effect size; missing mention: association not causation
+S018,three_plus_groups,en,True,True,False,,stats.anova_oneway,0,0,False,54042,ollama,missing mention: effect size; missing mention: association not causation
+S019,three_plus_groups,en,True,True,False,,stats.anova_oneway,0,0,True,2176156,off,missing mention: effect size
+S020,three_plus_groups,en,True,False,False,,,0,0,False,63953,ollama,missing mention: effect size
+S021,three_plus_groups,en,True,False,False,,,0,8,False,66919,ollama,missing mention: effect size; missing mention: association not causation
+S022,three_plus_groups,ar,False,False,False,,,0,0,False,1140,ollama,no plan; missing mention: effect size; missing mention: association not causation
+S023,association,en,True,True,False,,stats.chi_square,0,0,False,55472,ollama,missing mention: effect size
+S024,association,en,True,True,False,,stats.chi_square,0,0,False,64305,ollama,missing mention: effect size
+S025,association,en,True,True,False,,stats.chi_square,0,0,False,51992,ollama,missing mention: effect size
+S026,association,en,False,True,False,,stats.chi_square,0,0,False,51534,ollama,"variables: expected ['gender', 'recommend'], got ['faculty', 'gender']"
+S027,association,en,True,True,False,,stats.correlation,0,0,False,57290,ollama,missing mention: effect size; missing mention: association not causation
+S028,association,en,True,True,False,,stats.correlation,0,0,False,43801,ollama,missing mention: effect size; missing mention: association not causation
+S029,association,en,True,True,False,,stats.correlation,0,0,False,45040,ollama,missing mention: effect size; missing mention: association not causation
+S030,association,fr,True,True,False,,stats.correlation,0,0,False,72385,ollama,missing mention: effect size; missing mention: association not causation
+S031,regression,en,True,False,False,,,0,0,False,591325,ollama,missing mention: effect size; missing mention: association not causation
+S032,regression,en,True,True,False,,stats.linear_regression,0,0,False,81391,ollama,missing mention: association not causation
+S033,regression,en,True,True,True,,stats.linear_regression,0,0,False,155470,ollama,
+S034,regression,en,True,True,False,,stats.logistic_regression,0,0,False,81129,ollama,missing mention: effect size; node error: g_logistic_regression_1
+S035,regression,en,True,False,False,,,0,0,False,130650,ollama,missing mention: effect size; missing mention: association not causation
+S036,regression,en,False,True,False,,stats.logistic_regression,0,0,False,73626,ollama,"predictors: expected ['year', 'wl1'], got ['faculty', 'wl1', 'year']; missing mention: effect size; node error: g_logistic_regression_1"
+S037,regression,en,True,True,False,,stats.linear_regression,0,0,False,109322,ollama,missing mention: effect size; missing mention: association not causation
+S038,regression,fr,False,False,False,,,0,0,False,33079,ollama,"outcome: expected final_grade, got note_final; predictors: expected ['study_hours'], got ['heures_etude']; observational: expected True, got False; missing mention: effect size; missing mention: association not causation"
+S039,survey,en,False,False,False,,,0,0,False,28521,ollama,no plan
+S040,survey,en,False,False,False,,,0,0,False,33286,ollama,no plan
+S041,survey,en,False,False,False,,,0,0,False,18276,ollama,"items: expected ['sat1', 'sat2', 'sat3', 'sat4'], got []"
+S042,survey,en,False,False,False,,,0,0,False,74487,ollama,no plan
+S043,survey,en,True,True,False,,survey.efa,0,0,False,101596,ollama,node error: g_efa_1
+S044,survey,fr,False,False,False,,,0,0,False,24970,ollama,no plan
+S045,must_warn,en,True,False,False,False,,0,0,False,61438,ollama,missing mention: association not causation; warnings found: []
+S046,must_warn,en,True,True,False,False,stats.t_test_independent,0,0,False,84573,ollama,missing mention: association not causation; warnings found: []
+S047,must_warn,en,True,False,False,False,,0,0,False,66620,ollama,warnings found: []
+S048,must_warn,en,True,False,False,False,,0,0,False,458937,ollama,warnings found: []
+S049,must_warn,en,True,False,False,False,,0,1,False,76427,ollama,warnings found: []
+S050,must_warn,en,False,True,False,False,stats.correlation,0,0,False,48654,ollama,"goal: expected correlation, got describe; variables: expected ['math_score', 'study_hours'], got ['math_score']; missing mention: association not causation; warnings found: []"

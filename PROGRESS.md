@@ -25,7 +25,7 @@ Started 2026-12-18, completed 2026-12-19 (target: March 2027). Plan: `docs/plans
 | ≤ 6-click comparison (Playwright) | **5 clicks**; time to first value 2.8–6.4 s (dev build) | ≤ 6 · < 90 s |
 | Questionnaire gate path (Playwright, automated) | raw file → Guide → Word: 6 clicks, 11.6 s | human < 15 min |
 | Flow Guide benchmark, AI off | plan 47/50 (94 %), method 49/50, explanation 49/50, warnings 5/6, 0 ungrounded numbers, mean 78 ms ([report](docs/benchmarks/guide_eval_2026-12-19_off.md)) | — |
-| Flow Guide benchmark, Ollama qwen2.5:3b (CPU) | run in progress — filled in from the report when it finishes | — |
+| Flow Guide benchmark, Ollama qwen2.5:3b (CPU) | plan 36/50 (72 %), method 27/50 (54 %), explanation 1/50, warnings 0/6; median 64 s per question on CPU ([report](docs/benchmarks/guide_eval_2026-12-19_ollama.md)) — the 3B model is far weaker than the rules alone | — |
 | Flow Guide benchmark, Claude | not run (no API key on the developer PC) | — |
 | Runtime dependency licences | 58 Python + 120 npm packages, 0 problems | 0 |
 | Frozen core | 312 MB uncompressed; smoke test: 16 Phase 1 nodes + 3 templates + Guide + keychain + docx/html/pdf/code exports OK; cold start to first answer 10.8 s (first run after build) | — |

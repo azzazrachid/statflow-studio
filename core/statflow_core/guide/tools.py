@@ -155,6 +155,8 @@ class GuideSession:
     auto_approve: bool = False
     actions: list[dict[str, Any]] = field(default_factory=list)
     trace: list[dict[str, Any]] = field(default_factory=list)
+    # every tool result the model received (engine-computed); kept for audits, not sent to the UI
+    tool_results: list[Any] = field(default_factory=list)
     plan: Plan | None = None
     recommendation: dict[str, Any] | None = None
     results: dict[str, Any] = field(default_factory=dict)
@@ -289,6 +291,7 @@ class GuideSession:
         except (ToolError, NodeError, KeyError, WorkflowError) as exc:
             result = {"error": str(exc).strip("'\"")}
         self.trace.append({"tool": name, "args": args, "ok": "error" not in result})
+        self.tool_results.append(result)
         return result
 
     # ------------------------------------------------------------------ tools
