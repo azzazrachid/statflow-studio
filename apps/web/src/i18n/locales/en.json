@@ -696,5 +696,32 @@
     "zoom": "Zoom the axis",
     "export": "Download the dashboard (HTML)",
     "empty": "Nothing to show yet: run an analysis or a chart first."
+  },
+  "classic": {
+    "title": "Classic menus",
+    "toggle": "Classic menus (Data, Analyse…)",
+    "menus": {
+      "data": "Data",
+      "transform": "Transform",
+      "analyse": "Analyse",
+      "graphs": "Graphs"
+    },
+    "groups": {
+      "open": "Open a file",
+      "cases": "Select and sort cases",
+      "restructure": "Combine and reshape",
+      "check": "Check the data",
+      "variables": "Variables",
+      "missing": "Missing values and outliers",
+      "scales": "Questionnaire scales",
+      "descriptives": "Descriptive statistics",
+      "means": "Compare means",
+      "nonparametric": "Nonparametric tests",
+      "correlate": "Correlate",
+      "regression": "Regression",
+      "scale": "Scale",
+      "other": "Planning and corrections",
+      "charts": "Charts"
+    }
   }
 }

@@ -696,5 +696,32 @@
     "zoom": "Zoomer l'axe",
     "export": "Télécharger le tableau de bord (HTML)",
     "empty": "Rien à afficher : lancez d'abord une analyse ou un graphique."
+  },
+  "classic": {
+    "title": "Menus classiques",
+    "toggle": "Menus classiques (Données, Analyse…)",
+    "menus": {
+      "data": "Données",
+      "transform": "Transformer",
+      "analyse": "Analyse",
+      "graphs": "Graphiques"
+    },
+    "groups": {
+      "open": "Ouvrir un fichier",
+      "cases": "Sélectionner et trier les observations",
+      "restructure": "Combiner et restructurer",
+      "check": "Vérifier les données",
+      "variables": "Variables",
+      "missing": "Valeurs manquantes et aberrantes",
+      "scales": "Échelles de questionnaire",
+      "descriptives": "Statistiques descriptives",
+      "means": "Comparer des moyennes",
+      "nonparametric": "Tests non paramétriques",
+      "correlate": "Corrélation",
+      "regression": "Régression",
+      "scale": "Échelle",
+      "other": "Planification et corrections",
+      "charts": "Graphiques"
+    }
   }
 }

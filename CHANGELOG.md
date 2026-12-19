@@ -28,6 +28,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   *Download as PNG*; data previews have *Copy table* (pastes as a table in Word, as cells in Excel).
 - **Report themes**: APA (default), Corporate and Minimal for Word, HTML and PDF. A theme changes fonts,
   colours and table rules only, never the content.
+- **Classic menus** (optional, toolbar or Ctrl+K): Data, Transform, Analyse (Descriptive statistics,
+  Compare means, Nonparametric tests, Correlate, Regression, Scale…) and Graphs; each item adds the node
+  and connects it to the selected step. Keyboard navigation follows the ARIA menubar pattern.
 - **Accessibility checks**: automated WCAG 2.1 A/AA scans (axe-core) of the main screens in light, dark and
   Arabic run with the end-to-end tests.
 

@@ -275,3 +275,25 @@ test("the report keeps its content in every look; the chosen look is remembered"
   await page.getByTestId("share").click();
   await expect(page.getByTestId("export-theme").getByRole("radio", { name: /Corporate/ })).toBeChecked();
 });
+
+test("classic menus add nodes (mouse and keyboard)", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await page.locator('[data-testid^="node-read"]').first().click();
+  await page.getByTestId("classic-toggle").click();
+  await page.getByTestId("classic-analyse").click();
+  await expect(page.getByRole("menu", { name: "Analyse" })).toBeVisible();
+  await page.getByTestId("classic-item-stats.t_test_independent").click();
+  await expect(page.locator('[data-testid^="node-t_test_independent"]')).toBeVisible();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  // keyboard: Graphs menu, first item is the histogram
+  await page.getByTestId("classic-graphs").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByTestId("classic-item-viz.histogram")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-testid^="node-histogram"]')).toBeVisible();
+  // the setting is remembered
+  await page.reload();
+  await expect(page.getByTestId("classic-menu")).toBeVisible();
+});

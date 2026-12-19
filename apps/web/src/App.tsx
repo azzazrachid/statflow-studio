@@ -18,6 +18,7 @@ import {
   Undo2,
   Upload,
   X,
+  Menu,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +27,7 @@ import type { ProjectFile } from "./api/types";
 import { Academy } from "./components/Academy";
 import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
+import { ClassicMenu } from "./components/ClassicMenu";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { Celebration } from "./components/Celebration";
 import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
@@ -91,6 +93,12 @@ export default function App() {
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
+  const [classic, setClassic] = useState(() => localStorage.getItem("statflow.classicMenus") === "1");
+  const toggleClassic = () =>
+    setClassic((c) => {
+      localStorage.setItem("statflow.classicMenus", c ? "0" : "1");
+      return !c;
+    });
   const s = useWorkflow();
 
   // "Continue where you left off": keep the current canvas in local storage (never sent anywhere)
@@ -253,6 +261,7 @@ export default function App() {
     { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
     { id: "academy", label: t("academy.title"), group: "view", run: () => setAcademyOpen(true) },
     { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
+    { id: "classic", label: t("classic.toggle"), group: "view", run: toggleClassic },
     {
       id: "shortcuts",
       label: t("toolbar.shortcuts"),
@@ -534,6 +543,17 @@ export default function App() {
         <button
           type="button"
           className="btn !px-2"
+          onClick={toggleClassic}
+          title={t("classic.toggle")}
+          aria-label={t("classic.toggle")}
+          aria-pressed={classic}
+          data-testid="classic-toggle"
+        >
+          <Menu size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="btn !px-2"
           onClick={toggleTheme}
           title={t("toolbar.theme")}
           aria-label={t("toolbar.theme")}
@@ -550,6 +570,7 @@ export default function App() {
           <Keyboard size={15} aria-hidden />
         </button>
       </header>
+      {classic && <ClassicMenu />}
 
       <JourneyBar onStep={onStep} onSummary={() => setSummaryOpen(true)} />
 

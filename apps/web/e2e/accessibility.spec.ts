@@ -59,4 +59,7 @@ test("workspace in Arabic (right-to-left)", async ({ page }) => {
   await page.getByLabel("Language").selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expectAccessible(page, "workspace-ar");
+  await page.getByTestId("classic-toggle").click();
+  await page.getByTestId("classic-analyse").click();
+  await expectAccessible(page, "classic-menu-ar");
 });
