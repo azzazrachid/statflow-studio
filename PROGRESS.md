@@ -1,7 +1,7 @@
 # Progress
 
-## Phase 3 — Delight, learning, polish (v0.4.0) — in progress
-Started 2026-12-19. Plan: `docs/plans/phase-3.md`.
+## Phase 3 — Delight, learning, polish (v0.4.0)
+Started and completed 2026-12-19 (target: April 2027). Plan: `docs/plans/phase-3.md`.
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -14,6 +14,50 @@ Started 2026-12-19. Plan: `docs/plans/phase-3.md`.
 | 7 | i18n: node names, parameter labels, help and result sentences in fr/ar (47 nodes, ADR 0021); docs site home/download/quick start/privacy in fr/ar | ✅ |
 | 8 | Polish: accessibility (axe WCAG 2.1 AA in e2e, 0 serious issues) ✅, copy chart/table ✅, report themes ✅, classic menus ✅, 100k/1M-row timings ✅ ([report](docs/benchmarks/performance.md)) | ✅ |
 | 9 | Auto-update (Tauri updater, signed `latest.json`, opt-in checks; code signing unavailable, ADR 0022) | ✅ (end-to-end update test after v0.4.0 → next release) |
+
+### Measured results (all from real runs on the developer PC, i5-1135G7, 7.7 GB RAM)
+| Metric | Result | Target |
+|---|---|---|
+| Reference values | 266 / 266 pass (Appendix C 10 / 10 exact) | 100 % |
+| Python tests | 388 passed; coverage 90 % | ≥ 80 % |
+| Web tests | Vitest 41 passed; Playwright e2e 17 passed (incl. 4 axe WCAG 2.1 AA scans: 0 serious/critical) | — |
+| Translations | 47 / 47 nodes in fr and ar; every result template renders in both from a real run | 100 % |
+| Performance, 1 000 000 × 50 CSV | import 1.7 s · preview 0.25 s · 6 analysis nodes 16.1 s · cached re-run 0.001 s · peak 1.1 GB ([report](docs/benchmarks/performance.md)) | usable on 8 GB |
+| Performance, 100 000 × 50 CSV | import 0.17 s · 6 analysis nodes 2.8 s · response 0.46 MB | — |
+| Runtime dependency licences | 58 Python + 122 npm packages, 0 problems | 0 |
+| Frozen core | 313 MB uncompressed; smoke test: 16 nodes + 9 templates + Guide + reports OK; cold start to first answer 6.3 s; fr/ar texts served by the frozen engine | — |
+| Signed update artifacts | local signed build wrote `…-setup.exe.sig`; `latest.json` generated from it | — |
+
+### Release verification (v0.4.0, built by GitHub Actions)
+- Release "StatFlow Studio v0.4.0 (Preview — Phase 3)": https://github.com/azzazrachid/statflow-studio/releases/tag/v0.4.0
+- Assets: setup.exe 99.0 MB, stable-name copy, MSI 138.7 MB, portable zip 136.4 MB, SHA256SUMS.txt,
+  `latest.json` (all < 200 MB). `releases/latest/download/StatFlow-Studio-Setup-x64.exe` and
+  `…/latest.json` answer 200; the manifest names v0.4.0, the tag's setup `.exe` and a 448-character signature.
+- Downloaded setup `.exe`: SHA-256 matches `SHA256SUMS.txt`.
+- CI on the release commit green (CI, CodeQL); release workflow green, update artifacts signed with the
+  GitHub secret key; docs site deployed (performance page online).
+
+### Phase-gate checklist (Appendix G)
+- [x] CI green on Windows, Linux and macOS (all jobs, incl. Playwright e2e and axe checks)
+- [x] Reference tests 100 % (266/266, Appendix C 10/10) · coverage ≥ 80 % (90 %)
+- [x] Windows `.exe` + portable zip + MSI + SHA256SUMS + `latest.json` on the GitHub release; stable links verified
+- [ ] Installed and tested on a clean Windows machine without Python/R (**pending — user action**)
+- [x] Docs site updated, now also in French and Arabic (home, download, quick start, privacy); ADRs 0018–0022
+- [x] README features/roadmap updated with real status only
+- [ ] SUS ≥ 80 with 5 users (gate of Phase 3) — protocol in `docs/usability/` (**user action**)
+- [x] `PROGRESS.md`, `CHANGELOG.md`, `CLAUDE.md`, ADRs updated
+
+**§6.3 ethics:** no telemetry; update checks only on request or opt-in (off by default) and installed only
+after consent; celebration can be switched off and respects reduced motion; Academy rewards understanding
+on the real workflow, never running more tests; Discoveries are labelled exploratory and FDR-controlled.
+
+### Not done / open (carried forward)
+- **SUS ≥ 80 with 5 users** and the questionnaire usability gate — **user action**.
+- Clean-machine installation test — **user action**.
+- Authenticode code signing — no certificate (ADR 0022); SmartScreen instructions stay on the download page.
+- End-to-end auto-update can only be exercised from v0.4.0 to the next release.
+- Engine restart after a crash (not implemented; reported as not measured in the performance report).
+- Report headings, table labels and chart titles are still English; numbers keep the dot decimal.
 
 ## Phase 2 — Guidance, surveys and reports (v0.3.0)
 Started 2026-12-18, completed 2026-12-19 (target: March 2027). Plan: `docs/plans/phase-2.md`.
