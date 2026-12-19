@@ -153,6 +153,7 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     from statflow_core.api.guidance import router as guidance_router
     from statflow_core.api.guide import router as guide_router
     from statflow_core.api.insights import router as insights_router
+    from statflow_core.api.story import router as story_router
     from statflow_core.api.templates import router as templates_router
 
     app.include_router(guidance_router)
@@ -161,6 +162,7 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     app.include_router(insights_router)
     app.include_router(templates_router)
     app.include_router(academy_router)
+    app.include_router(story_router)
 
     @app.post("/api/project/load")
     def project_load(req: LoadRequest) -> dict[str, Any]:

@@ -1,6 +1,10 @@
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  ChartWarning,
+  DashboardData,
   DiscoveryResult,
+  Story,
+  StoryInput,
   Mission,
   CodeLanguage,
   ExportResult,
@@ -126,6 +130,45 @@ export const api = {
     }),
   discover: (body: { workflow: Workflow; node_id: string; language?: string; limit?: number }) =>
     request<DiscoveryResult>("/api/insights/discover", { method: "POST", body: JSON.stringify(body) }),
+  story: (body: { workflow: Workflow; language: string } & Partial<StoryInput>) =>
+    request<Story>("/api/story", { method: "POST", body: JSON.stringify(body) }),
+  storyHtml: (
+    body: {
+      workflow: Workflow;
+      language: string;
+      charts: Record<string, string[]>;
+      chart_titles: Record<string, string>;
+      path?: string;
+    } & Partial<StoryInput>,
+  ) =>
+    request<{ filename: string; content?: string; path?: string }>("/api/story", {
+      method: "POST",
+      body: JSON.stringify({ ...body, format: "html" }),
+    }),
+  dashboard: (workflow: Workflow, language: string) =>
+    request<DashboardData>("/api/dashboard", {
+      method: "POST",
+      body: JSON.stringify({ workflow, language }),
+    }),
+  dashboardHtml: (body: {
+    workflow: Workflow;
+    language: string;
+    title: string;
+    kpis: string[];
+    charts: string[];
+    images: Record<string, string>;
+    footer: boolean;
+    path?: string;
+  }) =>
+    request<{ filename: string; content?: string; path?: string }>("/api/dashboard", {
+      method: "POST",
+      body: JSON.stringify({ ...body, format: "html" }),
+    }),
+  chartWarnings: (spec: Record<string, unknown>, language: string) =>
+    request<ChartWarning[]>("/api/dashboard/warnings", {
+      method: "POST",
+      body: JSON.stringify({ spec, language }),
+    }),
   missions: (language: string) =>
     request<Mission[]>(`/api/academy/missions?language=${encodeURIComponent(language)}`),
   checkMission: (mission_id: string, workflow: Workflow) =>

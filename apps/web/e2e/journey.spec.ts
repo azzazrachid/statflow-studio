@@ -182,3 +182,33 @@ test("an Academy mission ticks its steps from the real workflow and earns master
   await page.getByTestId("academy-open").click();
   await expect(page.getByTestId("mastery-comparison")).toHaveText("1/4");
 });
+
+test("Story Mode follows the audience and the dashboard flags a zoomed bar axis", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("statflow.wizardDone", "1");
+    localStorage.setItem("statflow.firstResultShown", "1");
+  });
+  await page.goto("/");
+  await page.getByTestId("home-template").click();
+  await page.getByTestId("template-ab_test").click();
+  await page.getByTestId("story-open").click();
+  const preview = page.getByTestId("story-preview");
+  await expect(page.getByTestId("story-section-finding")).toBeVisible();
+  await page.getByTestId("story-context").fill("We tested a new landing page.");
+  await expect(page.getByTestId("story-section-context")).toContainText("We tested a new landing page.");
+  await page.getByTestId("audience-teacher").click();
+  await expect(page.getByTestId("story-section-evidence")).toContainText("Assumption checks");
+  await page.getByTestId("audience-public").click();
+  await expect(page.getByTestId("story-section-evidence")).not.toContainText("Assumption checks");
+  await expect(preview).toContainText("cases");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("story-export").click();
+  expect((await download).suggestedFilename()).toMatch(/\.html$/);
+
+  await page.getByTestId("tab-dashboard").click();
+  await expect(page.getByTestId("kpi-read:rows")).toBeVisible();
+  await expect(page.getByTestId("dash-chart-bar")).toBeVisible();
+  await expect(page.getByTestId("warn-truncated_axis")).toHaveCount(0);
+  await page.getByTestId("zoom-bar").click();
+  await expect(page.getByTestId("warn-truncated_axis")).toBeVisible();
+});

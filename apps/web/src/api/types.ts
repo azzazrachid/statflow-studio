@@ -355,3 +355,51 @@ export interface Mission {
   takeaway: string;
   steps: { text: string; kind: string; event: string | null }[];
 }
+
+// ---- Phase 3: story mode and dashboard -----------------------------------------------------------
+export type Audience = "teacher" | "manager" | "executive" | "public";
+
+export interface StorySentence {
+  text: string;
+  node: string | null;
+  keys: string[];
+  suggested: boolean;
+}
+
+export interface Story {
+  title: string;
+  audience: Audience;
+  language: string;
+  main: string | null;
+  sections: { id: string; title: string; sentences: StorySentence[] }[];
+  charts: string[];
+  candidates: { id: string; title: string }[];
+}
+
+export interface StoryInput {
+  audience: Audience;
+  title: string;
+  context: string;
+  question: string;
+  action: string;
+  main: string | null;
+  footer: boolean;
+}
+
+export interface ChartWarning {
+  id: string;
+  message: string;
+}
+
+export interface DashboardData {
+  kpis: { id: string; node: string; key: string; label: string; value: string; note: string }[];
+  charts: {
+    id: string;
+    node: string;
+    index: number | null;
+    title: string;
+    n: number | null;
+    spec: Record<string, unknown>;
+    warnings: ChartWarning[];
+  }[];
+}

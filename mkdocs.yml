@@ -58,6 +58,7 @@ nav:
       - Learn with the Academy: how-to/academy.md
       - Analyse a questionnaire: how-to/questionnaire.md
       - Reports and code: how-to/reports.md
+      - Story and dashboard: how-to/story-dashboard.md
       - Formulas in Filter and Compute: how-to/formulas.md
   - Reference:
       - Nodes: reference/nodes/index.md

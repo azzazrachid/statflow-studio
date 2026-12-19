@@ -636,5 +636,49 @@
       "reliability": "Des items qui pointent vers la même idée ; l'orange doit d'abord être inversé.",
       "reproducibility": "Des étapes visibles que chacun peut rejouer et obtenir le même résultat."
     }
+  },
+  "story": {
+    "studio": "Récit et tableau de bord",
+    "tab": "Récit",
+    "preview": "Aperçu",
+    "audience": "Pour qui ?",
+    "audiences": {
+      "teacher": "Enseignant·e",
+      "manager": "Manager",
+      "executive": "Direction",
+      "public": "Grand public"
+    },
+    "audienceHelp": {
+      "teacher": "Statistiques complètes (APA), vérifications et remarques.",
+      "manager": "Explication simple avec la taille d'effet et les remarques.",
+      "executive": "La réponse, un nombre et un graphique.",
+      "public": "Mots de tous les jours, sans termes statistiques."
+    },
+    "titleLabel": "Titre",
+    "main": "Résultat clé",
+    "inputs": {
+      "context": "Contexte (vos mots)",
+      "question": "Question",
+      "action": "Que faire (votre décision)"
+    },
+    "placeholders": {
+      "context": "Pourquoi cette analyse ?",
+      "question": "Laissez vide pour reprendre le titre de l'analyse",
+      "action": "Laissez vide pour une suggestion prudente"
+    },
+    "footer": "Ajouter la mention « Réalisé avec StatFlow »",
+    "export": "Télécharger le récit (HTML)",
+    "from": "Issu de l'étape : {{step}} — cliquez pour l'afficher",
+    "linked": "Les phrases soulignées viennent d'une étape d'analyse ; cliquez pour la voir. Les phrases en italique sont des suggestions à modifier."
+  },
+  "dashboard": {
+    "tab": "Tableau de bord",
+    "help": "Cochez les tuiles et graphiques à garder. Les nombres viennent de vos étapes exécutées.",
+    "kpis": "Chiffres clés",
+    "charts": "Graphiques",
+    "include": "Inclure",
+    "zoom": "Zoomer l'axe",
+    "export": "Télécharger le tableau de bord (HTML)",
+    "empty": "Rien à afficher : lancez d'abord une analyse ou un graphique."
   }
 }

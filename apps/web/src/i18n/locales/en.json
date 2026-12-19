@@ -636,5 +636,49 @@
       "reliability": "Items that point to the same idea; the orange one must be reversed first.",
       "reproducibility": "Visible steps that anyone can run again and get the same result."
     }
+  },
+  "story": {
+    "studio": "Story and dashboard",
+    "tab": "Story",
+    "preview": "Preview",
+    "audience": "Who is it for?",
+    "audiences": {
+      "teacher": "Teacher",
+      "manager": "Manager",
+      "executive": "Executive",
+      "public": "Public"
+    },
+    "audienceHelp": {
+      "teacher": "Full statistics (APA), assumption checks and notes.",
+      "manager": "Plain explanation with the effect size and notes.",
+      "executive": "The answer, one number and one chart.",
+      "public": "Everyday words, no statistical terms."
+    },
+    "titleLabel": "Title",
+    "main": "Key finding",
+    "inputs": {
+      "context": "Context (your words)",
+      "question": "Question",
+      "action": "What to do (your decision)"
+    },
+    "placeholders": {
+      "context": "Why was this analysis done?",
+      "question": "Leave empty to use the analysis title",
+      "action": "Leave empty for a cautious suggestion"
+    },
+    "footer": "Add the “Made with StatFlow” footer",
+    "export": "Download the story (HTML)",
+    "from": "From the step: {{step}} — click to show it",
+    "linked": "Underlined sentences come from an analysis step; click one to see it. Italic sentences are suggestions to edit."
+  },
+  "dashboard": {
+    "tab": "Dashboard",
+    "help": "Tick the tiles and charts to keep. Numbers come from your executed steps.",
+    "kpis": "Key numbers",
+    "charts": "Charts",
+    "include": "Include",
+    "zoom": "Zoom the axis",
+    "export": "Download the dashboard (HTML)",
+    "empty": "Nothing to show yet: run an analysis or a chart first."
   }
 }

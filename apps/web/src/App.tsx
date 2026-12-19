@@ -1,5 +1,6 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import {
+  BookOpenText,
   FilePlus2,
   GraduationCap,
   FolderOpen,
@@ -36,6 +37,7 @@ import { HistoryPanel } from "./components/HistoryPanel";
 import { Home } from "./components/Home";
 import { JourneyBar, type Step } from "./components/JourneyBar";
 import { MissionBar } from "./components/MissionBar";
+import { StoryStudio } from "./components/StoryStudio";
 import { Wizard } from "./components/Wizard";
 import { addRecent, saveSession, sessionAsProject } from "./lib/session";
 import { Inspector } from "./components/Inspector";
@@ -85,6 +87,7 @@ export default function App() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [saveTemplate, setSaveTemplate] = useState(false);
   const [academyOpen, setAcademyOpen] = useState(false);
+  const [studio, setStudio] = useState<"story" | "dashboard" | null>(null);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
@@ -233,6 +236,8 @@ export default function App() {
     { id: "ai", label: t("ai.title"), group: "guide", run: () => setAiSettings(true) },
     { id: "report", label: t("export.createReport"), group: "share", run: () => setExportTab("report") },
     { id: "code", label: t("export.createCode"), group: "share", run: () => setExportTab("code") },
+    { id: "story", label: t("story.tab"), group: "share", run: () => setStudio("story") },
+    { id: "dashboard", label: t("dashboard.tab"), group: "share", run: () => setStudio("dashboard") },
     { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
     { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
     { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
@@ -477,6 +482,17 @@ export default function App() {
         <button
           type="button"
           className="btn !px-2"
+          onClick={() => setStudio("story")}
+          disabled={!s.nodes.length}
+          title={t("story.studio")}
+          aria-label={t("story.studio")}
+          data-testid="story-open"
+        >
+          <BookOpenText size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="btn !px-2"
           onClick={() => setAcademyOpen(true)}
           title={t("academy.title")}
           aria-label={t("academy.title")}
@@ -613,6 +629,7 @@ export default function App() {
       <Celebration />
       {saveTemplate && <SaveTemplateDialog onClose={() => setSaveTemplate(false)} />}
       {academyOpen && <Academy onClose={() => setAcademyOpen(false)} />}
+      {studio && <StoryStudio initialTab={studio} onClose={() => setStudio(null)} />}
       {summaryOpen && (
         <SessionSummary
           onClose={() => setSummaryOpen(false)}

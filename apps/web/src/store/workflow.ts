@@ -60,6 +60,9 @@ interface State {
   question: string;
   plan: Plan | null;
   shared: boolean;
+  /** Per-project view settings saved in the .sflow file (story inputs, dashboard choices). */
+  ui: Record<string, unknown>;
+  setUi: (patch: Record<string, unknown>) => void;
 
   setManifests: (list: NodeManifest[]) => void;
   addNode: (
@@ -234,6 +237,7 @@ export const useWorkflow = create<State>((set, get) => {
     question: "",
     plan: null,
     shared: false,
+    ui: {},
     fitTick: 0,
 
     setManifests: (list) => set({ manifests: Object.fromEntries(list.map((m) => [m.id, m])) }),
@@ -470,6 +474,8 @@ export const useWorkflow = create<State>((set, get) => {
       runTimer = setTimeout(() => void get().run(), 350);
     },
 
+    setUi: (patch) => set({ ui: { ...get().ui, ...patch }, dirty: true }),
+
     toProject: () => ({
       format: "statflow-project",
       format_version: 1,
@@ -480,7 +486,7 @@ export const useWorkflow = create<State>((set, get) => {
           .filter(([, r]) => r.hash)
           .map(([k, r]) => [k, r.hash as string]),
       ),
-      ui: {},
+      ui: get().ui,
     }),
 
     loadProject: (p, path = null) => {
@@ -510,6 +516,7 @@ export const useWorkflow = create<State>((set, get) => {
         question: "",
         plan: null,
         shared: false,
+        ui: p.ui ?? {},
         fitTick: get().fitTick + 1,
       });
       void get().run();
@@ -526,6 +533,7 @@ export const useWorkflow = create<State>((set, get) => {
         future: [],
         dirty: false,
         selectedId: null,
+        ui: {},
         question: "",
         plan: null,
         shared: false,
