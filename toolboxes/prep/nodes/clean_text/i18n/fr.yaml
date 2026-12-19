@@ -1,0 +1,31 @@
+name: Nettoyer le texte
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  columns:
+    label: Variables
+    description: Laissez vide pour toutes les variables texte.
+  trim:
+    label: Supprimer les espaces au début et à la fin
+  collapse:
+    label: Remplacer les espaces répétés par un seul
+  case:
+    label: Casse des lettres
+    option_labels:
+      keep: Laisser tel quel
+      lower: minuscules
+      upper: MAJUSCULES
+      title: Première Lettre En Majuscule
+  empty_to_missing:
+    label: Le texte vide devient manquant
+help:
+  summary: Supprimer les espaces parasites et harmoniser la casse des catégories saisies à la main.
+  plain: >-
+    Supprime les espaces parasites et harmonise la casse des lettres. Le texte arabe n'est pas modifié par les options
+    de casse.
+  when_to_use: Catégories saisies à la main, options libres d'enquête, fichiers fusionnés.
+  when_not_to_use: Noms ou codes où la casse compte.
+  example: Supprimer les espaces et mettre en forme la colonne « city ».
+interpretation_template:
+  answer: '{{ changed }} valeur(s) modifiée(s) dans {{ n }} variable(s).'

@@ -1,0 +1,36 @@
+name: Diagramme en barres
+inputs:
+  table: Données
+outputs:
+  chart: Graphique
+  table: Valeurs
+parameters:
+  x:
+    label: Catégories
+  statistic:
+    label: Hauteur des barres
+    option_labels:
+      count: Nombre de cas
+      percent: Pourcentage de cas
+      mean: Moyenne d'une variable
+      median: Médiane d'une variable
+      sum: Somme d'une variable
+  y:
+    label: Variable
+  group:
+    label: Séparer les barres par (facultatif)
+  error_bars:
+    label: Afficher les intervalles de confiance à 95 %
+  horizontal:
+    label: Barres horizontales
+help:
+  summary: Comparer des effectifs, des pourcentages ou des moyennes entre catégories.
+  plain: >-
+    Les barres partent toujours de zéro, pour que leurs longueurs se comparent honnêtement. Avec des moyennes, les
+    barres d'erreur montrent l'intervalle de confiance à 95 % : la précision avec laquelle chaque moyenne est connue.
+  when_to_use: Variables catégorielles (effectifs) ou variable numérique résumée par groupe (moyennes).
+  when_not_to_use: Montrer la distribution d'une variable numérique (histogramme ou boîte à moustaches).
+  example: Moyenne de final_grade par filière, avec intervalles de confiance.
+interpretation_template:
+  answer: >-
+    La plus haute : {{ top }} ({{ top_value | num }}) ; la plus basse : {{ bottom }} ({{ bottom_value | num }}).

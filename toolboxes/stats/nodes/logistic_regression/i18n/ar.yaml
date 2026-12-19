@@ -1,0 +1,44 @@
+name: الانحدار اللوجستي (نتيجة نعم/لا)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+  table: المعاملات
+  data: البيانات مع الاحتمالات
+parameters:
+  outcome:
+    label: المتغير التابع (قيمتان ممكنتان)
+  event:
+    label: أي قيمة هي الحدث؟
+    description: 'مثل «yes» أو «pass» أو 1. الافتراضي: القيمة الثانية.'
+  predictors:
+    label: المتنبئات
+  categorical:
+    label: المعاملة كفئات
+  threshold:
+    label: عتبة التصنيف
+  confidence:
+    label: مستوى الثقة
+help:
+  summary: 'ما الذي يجعل نتيجة نعم/لا أكثر احتمالاً؟ مثلاً: أي العوامل تتنبأ بالنجاح في الامتحان؟'
+  plain: >-
+    يُنمذج الانحدار اللوجستي احتمال الحدث. نسبة الأرجحية الأكبر من 1 تعني أن الحدث يصبح أكثر احتمالاً عند ارتفاع
+    المتنبئ، والأصغر من 1 تعني أقل احتمالاً.
+  when_to_use: متغير تابع بقيمتين بالضبط (نجاح/رسوب، نعم/لا، 0/1) ومتنبئ واحد أو أكثر.
+  when_not_to_use: متغير تابع رقمي (استخدم الانحدار الخطي)؛ أكثر من فئتين للنتيجة.
+  example: am ~ wt في mtcars (ناقل الحركة اليدوي حسب وزن السيارة).
+interpretation_template:
+  answer: >-
+    {% if significant %}يغيّر {{ top.term }} احتمال {{ outcome }} = {{ event }}: ارتفاع {{ top.term }} يجعله {{
+    'أكثر' if top.b > 0 else 'أقل' }} احتمالاً (نسبة الأرجحية {{ top.or | num }}).{% else %}لا تغيّر المتنبئات احتمال
+    {{ outcome }} = {{ event }} بوضوح.{% endif %}
+  explanation: >-
+    {% for c in coefs %}بالنسبة إلى {% if c.level is not none %}{{ c.src }} = {{ c.level }} (مقارنة بـ {{ c.ref
+    }}){% else %}كل وحدة إضافية من {{ c.term }}{% endif %}، تُضرب أرجحية {{ event }} في {{ c.or | num }} (p {{ c.p
+    | p }}{{ '' if c.p < 0.05 else '، غير واضح' }}). {% endfor %}يصنّف النموذج {{ (accuracy * 100) | num(0) }}%
+    من الحالات تصنيفاً صحيحاً (العتبة {{ threshold | num }})؛ وتوقّع القيمة الأكثر شيوعاً للجميع يعطي {{ (baseline
+    * 100) | num(0) }}%. R² الزائف لماكفادن = {{ mcfadden_r2 | apa }}.
+  technical: >-
+    الانحدار اللوجستي، N = {{ n }} ({{ n_event }} حدثاً): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}، p {{ p
+    | p }}، AIC = {{ aic | num }}، R² لماكفادن = {{ mcfadden_r2 | apa }}، R² لناغلكيرك = {{ nagelkerke_r2 | apa
+    }}.

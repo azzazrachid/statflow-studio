@@ -69,10 +69,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         )
     resid = (obs - expected) / np.sqrt(expected)
     i, j = np.unravel_index(np.argmax(np.abs(resid)), resid.shape)
-    biggest = (
-        f"{tab.index[i]} × {tab.columns[j]} has {int(obs[i, j])} observations where "
-        f"{expected[i, j]:.1f} were expected"
-    )
+    biggest = {
+        "row": str(tab.index[i]),
+        "col": str(tab.columns[j]),
+        "obs": int(obs[i, j]),
+        "exp": float(expected[i, j]),
+    }
     counts_rows = []
     for r_i, r_name in enumerate(tab.index):
         rec: dict[str, Any] = {row: r_name}

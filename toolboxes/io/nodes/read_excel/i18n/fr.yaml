@@ -1,0 +1,22 @@
+name: Lire Excel
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier
+    description: Un classeur Excel (.xlsx).
+  sheet:
+    label: Feuille
+    description: Nom de la feuille à lire. Laissez vide pour la première feuille.
+  header_row:
+    label: Ligne des noms de colonnes
+help:
+  summary: Lire une feuille d'un classeur Excel (.xlsx) dans un tableau de données.
+  plain: >-
+    La première ligne de la feuille sert de noms de colonnes (changez-la si votre tableau commence plus bas). Chaque
+    colonne devient une variable ; les dates et les nombres gardent leur type.
+  when_to_use: Vos données sont dans un classeur Excel.
+  when_not_to_use: Anciens fichiers .xls — ouvrez-les dans Excel et enregistrez-les d'abord en .xlsx.
+  example: Un export de questionnaire Google Forms enregistré en .xlsx.
+interpretation_template:
+  answer: '{{ rows }} lignes et {{ cols }} colonnes lues dans la feuille « {{ sheet }} ».'

@@ -1,0 +1,59 @@
+name: Analyse factorielle exploratoire
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Saturations
+parameters:
+  items:
+    label: Items
+  n_factors:
+    label: Nombre de facteurs
+    description: 0 = laisser l'analyse parallèle décider.
+  rotation:
+    label: Rotation
+    option_labels:
+      oblimin: Oblimin — les facteurs peuvent être corrélés (recommandée)
+      promax: Promax — les facteurs peuvent être corrélés
+      varimax: Varimax — facteurs non corrélés
+      none: Aucune
+  method:
+    label: Extraction
+    option_labels:
+      minres: Résidu minimum (recommandée)
+      pa: Axes principaux
+  cutoff:
+    label: Masquer les saturations inférieures à
+  seed:
+    label: Graine aléatoire (analyse parallèle)
+help:
+  summary: >-
+    Quelles questions vont ensemble ? Trouve les dimensions sous-jacentes (facteurs) d'un ensemble d'items.
+  plain: >-
+    L'analyse factorielle regarde comment les réponses sont corrélées et regroupe les items qui varient ensemble.
+    Chaque groupe est un facteur — une dimension sous-jacente comme « satisfaction » ou « charge de travail ». Une
+    saturation indique à quel point un item appartient à un facteur (au-delà de .40, c'est net). StatFlow propose
+    le nombre de facteurs par analyse parallèle : il garde les facteurs qui expliquent plus que des données aléatoires.
+  when_to_use: >-
+    Construire ou vérifier un questionnaire ; avant de calculer des scores d'échelle à partir de nombreux items.
+  when_not_to_use: >-
+    Moins d'environ 100 répondants ou moins de 3 items par facteur attendu ; tester une structure fixée (c'est l'analyse
+    factorielle confirmatoire).
+  example: 'survey.csv : les huit items sat1–sat4 et wl1–wl4 forment deux facteurs.'
+interpretation_template:
+  answer: >-
+    Les {{ k }} items se regroupent en {{ m }} facteur{{ 's' if m != 1 }}{% if groups %} : {% for g in groups %}{{
+    g.factor }} ({{ g.members }}){{ '; ' if not loop.last }}{% endfor %}{% endif %}.
+  explanation: >-
+    {{ m }} facteur{{ 's' if m != 1 }} {{ 'ont été retenus' if m != 1 else 'a été retenu' }} ({{ 'nombre choisi
+    par vous' if how == 'user' else "proposé par l'analyse parallèle" }}) ; ensemble, ils expliquent {{ variance_pct
+    | num }} % de la variance des items. L'adéquation de l'échantillon est {{ kmo_word | w }} (KMO = {{ kmo | apa
+    }}). {% if unclear %}Items sans facteur net (aucune saturation d'au moins {{ cutoff | num }}) : {{ unclear }}.{%
+    endif %} {% if cross %}Items saturant sur plusieurs facteurs : {{ cross }}.{% endif %} {% if phi %}Corrélations
+    entre facteurs : {{ phi | join(', ') }}.{% endif %}
+  technical: >-
+    Analyse factorielle exploratoire ({{ 'résidu minimum' if method == 'minres' else 'axes principaux' }}, {{ 'sans
+    rotation' if rotation == 'none' else 'rotation ' ~ rotation }}) de {{ k }} items, n = {{ n }}. KMO = {{ kmo
+    | num }} ; test de Bartlett χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}. L'analyse
+    parallèle ({{ iterations }} jeux de données aléatoires, 95e centile) a proposé {{ suggested }} facteur{{ 's'
+    if suggested != 1 }}.

@@ -1,0 +1,43 @@
+name: Corrélation
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Matrice de corrélation
+parameters:
+  columns:
+    label: Variables (deux ou plus)
+  method:
+    label: Type de corrélation
+    option_labels:
+      pearson: Pearson (relation en ligne droite)
+      spearman: Spearman (rangs ; toute hausse ou baisse régulière)
+      kendall: Tau-b de Kendall (rangs ; nombreux ex æquo)
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: >-
+    Deux variables numériques varient-elles ensemble ? P. ex. plus d'heures d'étude, de meilleures notes ?
+  plain: >-
+    Une corrélation mesure à quel point deux variables varient ensemble. Elle ne montre pas que l'une cause l'autre
+    : un troisième facteur peut agir sur les deux.
+  when_to_use: Deux variables numériques ou plus (ou ordinales, avec Spearman) mesurées sur les mêmes cas.
+  when_not_to_use: Relations courbes (regardez d'abord un nuage de points) ; catégories (utilisez le khi-deux).
+  example: Poids des voitures et consommation (mpg) dans mtcars.
+interpretation_template:
+  answer: >-
+    {% if pair %}{% if significant %}Oui — {{ x }} et {{ y }} sont liés : quand l'un est plus élevé, l'autre tend
+    à être plus {{ 'élevé' if r > 0 else 'bas' }}.{% else %}Pas de lien net entre {{ x }} et {{ y }}.{% endif %}{%
+    else %}{{ n_sig }} paires de variables sur {{ n_pairs }} sont nettement liées{% if strongest %} ; la plus forte
+    : {{ strongest }}{% endif %}.{% endif %}
+  explanation: >-
+    {% if pair %}La corrélation vaut {{ r | apa }} : un lien {{ direction | w }} d'ampleur {{ magnitude | w }}{%
+    if ci_low is not none %} ({{ ci(ci_low, ci_high, 2, confidence) }}){% endif %}. {% if significant %}Un lien
+    aussi fort serait peu probable par hasard (p {{ p | p }}, n = {{ n }}).{% else %}Un lien de ce type peut facilement
+    apparaître par hasard (p {{ p | p }}, n = {{ n }}).{% endif %} Une corrélation ne montre pas de relation de
+    cause à effet.{% else %}Voir la matrice pour chaque paire. Une corrélation ne montre pas de relation de cause
+    à effet.{% endif %}
+  technical: >-
+    {% if pair %}{{ symbol }}({{ df | df }}) = {{ r | apa }}, p {{ p | p }}{% if ci_low is not none %}, {{ ci(ci_low,
+    ci_high, 2, confidence) }}{% endif %}.{% else %}Corrélations de {{ method_name }}, suppression par paires ;
+    les valeurs p ne sont pas corrigées pour les comparaisons multiples.{% endif %}

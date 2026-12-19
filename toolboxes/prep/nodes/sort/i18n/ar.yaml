@@ -1,0 +1,18 @@
+name: الترتيب
+inputs:
+  table: البيانات
+outputs:
+  table: البيانات المرتبة
+parameters:
+  by:
+    label: الترتيب حسب
+  descending:
+    label: الأكبر أولاً
+help:
+  summary: ترتيب الصفوف حسب متغير أو أكثر.
+  plain: الترتيب لا يغيّر أي نتيجة، لكنه يجعل الجداول أسهل قراءة.
+  when_to_use: قبل النظر إلى الحالات الأعلى أو الأدنى.
+  when_not_to_use: —
+  example: رتّب حسب final_grade، الأكبر أولاً.
+interpretation_template:
+  answer: رُتّب حسب {{ by }}.

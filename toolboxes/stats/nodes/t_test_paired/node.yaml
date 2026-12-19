@@ -1,7 +1,7 @@
 id: stats.t_test_paired
 name: Before and after (paired t-test)
 category: stats
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: repeat
@@ -48,7 +48,7 @@ help:
   teach_me: paired_t_test
 interpretation_template:
   answer: >-
-    {% if significant %}Yes — {{ outcome }} changed: on average {{ a }} is {{ mean_diff | num }}
+    {% if significant %}Yes — {{ outcome or 'the measurement' }} changed: on average {{ a }} is {{ mean_diff | abs | num }}
     {{ 'higher' if mean_diff > 0 else 'lower' }} than {{ b }}.{% else %}No clear change between {{ a }} and
     {{ b }} (average difference {{ mean_diff | num }}).{% endif %}
   explanation: >-

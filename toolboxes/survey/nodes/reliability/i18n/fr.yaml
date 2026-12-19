@@ -1,0 +1,46 @@
+name: Fidélité de l'échelle (α de Cronbach)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Statistiques des items
+parameters:
+  items:
+    label: Items de l'échelle
+  reverse:
+    label: Items à inverser d'abord
+    description: Items formulés négativement (seulement s'ils ne sont pas déjà inversés).
+  scale_min:
+    label: Réponse la plus basse possible
+  scale_max:
+    label: Réponse la plus haute possible
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: >-
+    Les items d'une échelle mesurent-ils la même chose de façon cohérente ? α de Cronbach et ω de McDonald.
+  plain: >-
+    Si plusieurs questions mesurent la même idée, les personnes qui ont un score élevé à l'une devraient avoir tendance
+    à avoir un score élevé aux autres. L'α de Cronbach (et l'ω de McDonald, qui fait moins d'hypothèses) résument
+    cette cohérence de 0 à 1. Environ .70 ou plus est en général jugé acceptable pour la recherche, .80 ou plus
+    bon. Le tableau des items montre quelles questions s'accordent moins bien avec l'échelle.
+  when_to_use: Avant de combiner des items en un score d'échelle ; pour présenter un questionnaire dans un article.
+  when_not_to_use: >-
+    Des items qui mesurent des idées différentes (vérifiez d'abord la structure par analyse factorielle) ; des items
+    isolés.
+  example: 'survey.csv : sat1, sat2, sat3 (inversé), sat4.'
+interpretation_template:
+  answer: >-
+    La fidélité de l'échelle est {{ verdict | w }} (α de Cronbach = {{ alpha | apa }}, ω de McDonald = {{ omega
+    | apa }}).
+  explanation: >-
+    Avec {{ k }} items et {{ n }} répondants, α = {{ alpha | apa }} ({{ ci(ci_low, ci_high, 2, confidence) }}).
+    {% if weakest %}L'item qui s'accorde le moins est {{ weakest }} (r item–total corrigé = {{ weakest_r | apa }}){%
+    if improves %} ; sans lui, α vaudrait {{ weakest_alpha | apa }}{% endif %}.{% endif %} {% if negative %}Certains
+    items sont corrélés négativement avec les autres ({{ negative }}) : ils sont probablement formulés dans l'autre
+    sens et devraient être inversés.{% endif %} En règle générale, .70 est acceptable et .80 bon ; des valeurs très
+    élevées (au-dessus de .95) peuvent signifier que les items se répètent.
+  technical: >-
+    α de Cronbach = {{ alpha | num(3) }} ({{ ci(ci_low, ci_high, 3, confidence) }}, Feldt), α standardisé = {{ alpha_std
+    | num(3) }}, ω total de McDonald = {{ omega | num(3) }} (solution à un facteur, résidu minimum), r moyen entre
+    items = {{ mean_r | num(3) }}, k = {{ k }}, n = {{ n }}.

@@ -1,0 +1,39 @@
+name: Corriger pour tests multiples
+inputs:
+  test_1: Test 1
+  test_2: Test 2
+  test_3: Test 3
+  test_4: Test 4
+  test_5: Test 5
+  test_6: Test 6
+  test_7: Test 7
+  test_8: Test 8
+outputs:
+  report: Résultat
+  table: Valeurs p corrigées
+parameters:
+  method:
+    label: Correction
+    option_labels:
+      holm: Holm (recommandée)
+      bonferroni: Bonferroni (la plus stricte)
+      BH: Benjamini–Hochberg (taux de fausses découvertes)
+  alpha:
+    label: Seuil de signification
+help:
+  summary: Corriger les valeurs p quand plusieurs tests répondent à des questions liées.
+  plain: >-
+    Chaque test au seuil de 5 % a une chance sur 20 de donner une fausse alerte. Avec plusieurs tests, le risque
+    qu'au moins un soit une fausse alerte augmente vite. La méthode de Holm corrige les valeurs p pour que le risque
+    global reste à 5 % ; Benjamini–Hochberg contrôle plutôt la part de faux résultats (pour un travail exploratoire).
+  when_to_use: >-
+    Chaque fois que vous présentez plusieurs tests qui répondent à des questions liées sur les mêmes données.
+  when_not_to_use: Les comparaisons post hoc de l'ANOVA ou de Kruskal–Wallis sont déjà corrigées.
+  example: Trois tests t comparant les groupes de tutorat sur les maths, l'assiduité et la note finale.
+interpretation_template:
+  answer: >-
+    {% if n_sig %}{{ n_sig }} test(s) sur {{ n }} restent significatifs après la correction de {{ method_name }}{%
+    else %}Aucun des {{ n }} tests ne reste significatif après la correction de {{ method_name }}{% endif %}{% if
+    n_lost %} ({{ n_lost }} ne le sont plus){% endif %}.
+  explanation: '{% for r in rows %}{{ r.test }} : p {{ r.p | p }} → p corrigée {{ r.p_adj | p }}. {% endfor %}'
+  technical: Valeurs p corrigées pour {{ n }} tests avec la méthode de {{ method_name }} (α = {{ alpha }}).

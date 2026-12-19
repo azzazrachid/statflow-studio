@@ -1,0 +1,17 @@
+name: قراءة Parquet
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: الملف
+  columns:
+    label: هذه الأعمدة فقط (اختياري)
+    description: أسماء أعمدة مفصولة بفواصل؛ قراءة أعمدة أقل أسرع.
+help:
+  summary: قراءة ملف Parquet — صيغة سريعة ومضغوطة لمجموعات البيانات الكبيرة.
+  plain: يخزن Parquet كل عمود معاً ويحافظ على الأنواع بدقة، فتُفتح الملفات الكبيرة بسرعة.
+  when_to_use: بيانات مصدّرة من Python أو R أو Spark أو مستودع بيانات بصيغة ‎.parquet.
+  when_not_to_use: جداول صغيرة مُعدّة يدوياً (CSV أو Excel أسهل للمشاركة).
+  example: معاملات مبيعات سنة كاملة مصدّرة من مستودع بيانات.
+interpretation_template:
+  answer: قُرئ {{ rows }} صفاً و{{ cols }} عموداً.

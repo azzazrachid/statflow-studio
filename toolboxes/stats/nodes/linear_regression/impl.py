@@ -161,28 +161,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                 f"{n} rows for {k - 1} coefficient(s); about 10 rows per coefficient is a common minimum.",
             )
         )
-    # plain-language coefficient sentences (numbers only from the fit)
-    sentences = []
+    # coefficients for the plain-language sentences in the template (numbers only from the fit)
+    coefs = []
     for row in coef_rows[1:]:
         term = row["term"]
         src = d.source[d.terms.index(term)]
-        if src in d.reference:
-            lvl = term[len(src) + 1 : -1]
-            base = (
-                f"Compared with {src} = {d.reference[src]}, {src} = {lvl} has {outcome} {num(abs(row['b']))} "
-                f"{'higher' if row['b'] > 0 else 'lower'}"
-            )
-        else:
-            way = "higher" if row["b"] > 0 else "lower"
-            base = f"Each extra unit of {term} goes with {outcome} {num(abs(row['b']))} {way}"
-        sentences.append(base + f" ({p_text(row['p'])}{'' if row['p'] < 0.05 else ', not clear'}).")
+        level = term[len(src) + 1 : -1] if src in d.reference else None
+        coefs.append(
+            {
+                "term": term,
+                "src": src,
+                "level": level,
+                "ref": d.reference.get(src),
+                "b": row["b"],
+                "p": row["p"],
+            }
+        )
     strongest = max(coef_rows[1:], key=lambda r: abs(r["t"]))
-    top = (
-        f"{strongest['term']} matters most "
-        f"({'higher' if strongest['b'] > 0 else 'lower'} {outcome} when it is higher)"
-        if strongest["p"] < 0.05
-        else ""
-    )
+    top = {"term": strongest["term"], "b": strongest["b"]} if strongest["p"] < 0.05 else None
     out_data = data.copy()
     out_data["predicted"] = res.fittedvalues
     out_data["residual"] = res.resid
@@ -196,7 +192,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         template_values={
             "outcome": outcome,
             "significant": significant(values["p"]),
-            "coefs": sentences,
+            "coefs": coefs,
             "top": top,
         },
         tables=[

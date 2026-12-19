@@ -1,5 +1,20 @@
 # Progress
 
+## Phase 3 — Delight, learning, polish (v0.4.0) — in progress
+Started 2026-12-19. Plan: `docs/plans/phase-3.md`.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Discoveries (exploratory, BH across all tests, ≤ 3 shown, "Analyse properly") | ✅ |
+| 2 | Session summary and first-result celebration | ✅ |
+| 3 | Personal templates + gallery of 8 | ✅ |
+| 4 | Academy: 20 missions checked on the real workflow, mastery, Teach-me illustrations | ✅ |
+| 5 | Story Mode (lite) with audience switch and HTML export | ✅ (Preview) |
+| 6 | Dashboard Builder (lite) with misleading-chart warnings | ✅ (Preview) |
+| 7 | i18n: node names, parameter labels, help and result sentences in fr/ar (47 nodes, ADR 0021) | ✅ — docs site fr/ar pending |
+| 8 | Polish: accessibility, copy chart/table, report themes, classic menus, 100k-row timings | ⏳ |
+| 9 | Auto-update (Tauri updater) | ⏳ |
+
 ## Phase 2 — Guidance, surveys and reports (v0.3.0)
 Started 2026-12-18, completed 2026-12-19 (target: March 2027). Plan: `docs/plans/phase-2.md`.
 

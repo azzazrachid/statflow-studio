@@ -1,0 +1,46 @@
+name: Régression logistique (résultat oui/non)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Coefficients
+  data: Données avec probabilités
+parameters:
+  outcome:
+    label: Résultat (deux valeurs possibles)
+  event:
+    label: Quelle valeur est l'événement ?
+    description: 'P. ex. « yes », « pass » ou 1. Par défaut : la seconde valeur.'
+  predictors:
+    label: Prédicteurs
+  categorical:
+    label: Traiter comme des catégories
+  threshold:
+    label: Seuil de classement
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: >-
+    Qu'est-ce qui rend un résultat oui/non plus probable ? P. ex. quels facteurs prédisent la réussite à l'examen
+    ?
+  plain: >-
+    La régression logistique modélise la probabilité de l'événement. Un rapport de cotes supérieur à 1 signifie
+    que l'événement devient plus probable quand le prédicteur augmente ; inférieur à 1, moins probable.
+  when_to_use: Un résultat à exactement deux valeurs (réussite/échec, oui/non, 0/1) et un ou plusieurs prédicteurs.
+  when_not_to_use: Un résultat numérique (régression linéaire) ; plus de deux catégories de résultat.
+  example: am ~ wt dans mtcars (boîte manuelle selon le poids de la voiture).
+interpretation_template:
+  answer: >-
+    {% if significant %}{{ top.term }} change la probabilité de {{ outcome }} = {{ event }} : un {{ top.term }}
+    plus élevé la rend {{ 'plus' if top.b > 0 else 'moins' }} probable (rapport de cotes {{ top.or | num }}).{%
+    else %}Les prédicteurs ne changent pas nettement la probabilité de {{ outcome }} = {{ event }}.{% endif %}
+  explanation: >-
+    {% for c in coefs %}Pour {% if c.level is not none %}{{ c.src }} = {{ c.level }} (par rapport à {{ c.ref }}){%
+    else %}chaque unité de {{ c.term }} en plus{% endif %}, la cote de {{ event }} est multipliée par {{ c.or |
+    num }} (p {{ c.p | p }}{{ '' if c.p < 0.05 else ', pas net' }}). {% endfor %}Le modèle classe correctement {{
+    (accuracy * 100) | num(0) }} % des cas (seuil {{ threshold | num }}) ; prédire la valeur la plus fréquente pour
+    tout le monde donnerait {{ (baseline * 100) | num(0) }} %. Pseudo-R² de McFadden = {{ mcfadden_r2 | apa }}.
+  technical: >-
+    Régression logistique, N = {{ n }} ({{ n_event }} événements) : χ²({{ df_model | df }}) = {{ lr_chi2 | num }},
+    p {{ p | p }}, AIC = {{ aic | num }}, R² de McFadden = {{ mcfadden_r2 | apa }}, R² de Nagelkerke = {{ nagelkerke_r2
+    | apa }}.

@@ -1,0 +1,22 @@
+name: Calculer une variable
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  name:
+    label: Nom de la nouvelle variable
+  formula:
+    label: Formule
+  label:
+    label: Description (facultatif)
+help:
+  summary: Créer une variable à partir d'une formule, comme dans un tableur.
+  plain: >-
+    Utilisez les noms de colonnes, des nombres et + − * / comme dans un tableur : (q1 + q2 + q3) / 3, log(income),
+    if_else(final_grade >= 10, "pass", "fail"). row_mean(q1, q2, q3) fait la moyenne des items en ignorant les valeurs
+    manquantes.
+  when_to_use: Scores d'échelle, ratios, changements d'unité, transformations, indicateurs oui/non.
+  when_not_to_use: Regrouper des valeurs en catégories (Recoder est plus simple).
+  example: attendance_rate = attended / sessions * 100
+interpretation_template:
+  answer: '{{ name }} créée{% if missing %} ({{ missing }} valeurs manquantes){% endif %}.'

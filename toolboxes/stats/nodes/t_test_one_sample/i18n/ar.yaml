@@ -1,0 +1,38 @@
+name: المقارنة بقيمة (اختبار t لعينة واحدة)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+parameters:
+  column:
+    label: المتغير
+  mu:
+    label: القيمة المرجعية
+    description: مثل معيار أو هدف أو منتصف المقياس.
+  alternative:
+    label: ماذا تتوقع؟
+    option_labels:
+      two-sided: مختلف عن القيمة
+      greater: أعلى من القيمة
+      less: أدنى من القيمة
+  confidence:
+    label: مستوى الثقة
+help:
+  summary: 'هل يختلف المتوسط عن قيمة معيّنة؟ مثلاً: هل متوسط الرضا أعلى من منتصف المقياس 3؟'
+  plain: يقارن متوسط متغير واحد بعدد ثابت (معيار، هدف، منتصف مقياس).
+  when_to_use: متغير رقمي واحد وقيمة مرجعية ذات معنى.
+  when_not_to_use: مقارنة مجموعتين أو قياسين (استخدم اختبارات المجموعتين أو العينات المترابطة).
+  example: هل يختلف متوسط mpg في mtcars عن 20؟
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — متوسط {{ column }} ({{ mean | num }}) {{ 'أعلى' if mean > mu else 'أدنى' }} من {{
+    mu | num }}.{% else %}لا يوجد فرق واضح — متوسط {{ column }} ({{ mean | num }}) قريب من {{ mu | num }}.{% endif
+    %}
+  explanation: >-
+    المتوسط {{ mean | num }} ({{ ci(ci_low, ci_high, 2, confidence) }})، أي بفارق {{ (mean - mu) | num }} عن {{
+    mu | num }}. {% if significant %}يُستبعد فارق بهذا الحجم لو كان المتوسط الحقيقي {{ mu | num }} (p {{ p | p }}).{%
+    else %}قد يظهر فارق كهذا بسهولة بالصدفة (p {{ p | p }}).{% endif %} حجم الفارق {{ magnitude | w }} (d لكوهين
+    = {{ cohen_d | num }}).
+  technical: >-
+    اختبار t لعينة واحدة مقابل {{ mu | num }}: t({{ df | df }}) = {{ statistic | num }}، p {{ p | p }}، d = {{ cohen_d
+    | num }}، M = {{ mean | num }}، {{ ci(ci_low, ci_high, 2, confidence) }}.

@@ -1,0 +1,21 @@
+name: قراءة SPSS
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: الملف
+  apply_labels:
+    label: عرض تسميات القيم بدل الرموز
+    description: مثلاً «أنثى» بدل 1.
+  encoding:
+    label: ترميز النص
+help:
+  summary: قراءة ملف SPSS ‏(.sav) مع تسميات المتغيرات والقيم ومستويات القياس.
+  plain: >-
+    تخزن ملفات SPSS أكثر من الأرقام: لكل متغير وصف (تسمية) وأسماء لرموزه (1 = أنثى، 2 = ذكر) ومستوى قياس. يحتفظ
+    StatFlow بكل ذلك؛ انظر قاموس البيانات.
+  when_to_use: بياناتك من SPSS (أو صدّرتها أداة استبيان بصيغة ‎.sav).
+  when_not_to_use: ملفات مخرجات SPSS ‏(.spv) — فهي نتائج وليست بيانات.
+  example: استبيان مصدَّر من LimeSurvey بصيغة ‎.sav.
+interpretation_template:
+  answer: قُرئ {{ rows }} صفاً و{{ cols }} متغيراً ({{ n_labels }} منها بتسميات قيم).

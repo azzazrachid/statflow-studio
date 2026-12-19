@@ -1,0 +1,36 @@
+name: Tableau croisé
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Tableau
+parameters:
+  row:
+    label: Lignes
+  column:
+    label: Colonnes
+  weight:
+    label: Colonne d'effectifs (facultatif)
+  percent:
+    label: Pourcentages
+    option_labels:
+      row: Dans chaque ligne
+      column: Dans chaque colonne
+      total: Sur le total
+      none: Effectifs seulement
+help:
+  summary: Compter les combinaisons de deux variables catégorielles, avec pourcentages en ligne ou en colonne.
+  plain: >-
+    Chaque case compte les cas ayant cette combinaison. Les pourcentages en ligne répondent à : « dans chaque groupe
+    en ligne, comment les cas se répartissent-ils entre les colonnes ? ».
+  when_to_use: Examiner deux variables catégorielles ensemble, avant un test du khi-deux.
+  when_not_to_use: Variables numériques avec beaucoup de valeurs (regroupez-les d'abord avec Recoder).
+  example: Transmission (am) selon le nombre de vitesses dans mtcars.
+interpretation_template:
+  answer: >-
+    {{ row }} × {{ column }} : {{ n }} cas dans {{ r }} × {{ c }} cases. La combinaison la plus fréquente est {{
+    top }} ({{ top_n }} cas).
+  explanation: >-
+    {% if percent != 'none' %}Les pourcentages sont calculés {{ percent_text | w }}.{% endif %} Utilisez le test
+    du khi-deux pour vérifier si les deux variables sont liées.
+  technical: Effectifs{% if weight %} pondérés par {{ weight }}{% endif %} ; valeurs manquantes exclues.

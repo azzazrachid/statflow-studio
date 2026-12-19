@@ -1,3 +1,4 @@
+import { MathText } from "./MathText";
 import {
   AlertTriangle,
   ChevronDown,
@@ -446,8 +447,8 @@ export function Inspector({ dark }: { dark: boolean }) {
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
                 {t("inspector.inWords")}
               </p>
-              <p className="whitespace-pre-line text-sm leading-relaxed" dir="ltr">
-                {result.info.interpretation}
+              <p className="whitespace-pre-line text-sm leading-relaxed" data-testid="interpretation">
+                <MathText text={result.info.interpretation} />
               </p>
             </div>
           )}

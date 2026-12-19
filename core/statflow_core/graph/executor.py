@@ -50,6 +50,7 @@ class NodeResult:
     warnings: list[str] = field(default_factory=list)
     error: dict[str, str] | None = None
     info: dict[str, Any] = field(default_factory=dict)
+    template_values: dict[str, Any] | None = None  # for re-rendering sentences in another language
 
     def to_dict(self, with_previews: bool = True) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -143,7 +144,9 @@ class Executor:
         workflow: Workflow,
         targets: list[str] | None = None,
         project_dir: Path | None = None,
+        language: str = "en",
     ) -> dict[str, NodeResult]:
+        """Run (or reuse) every wanted node; sentences are rendered in ``language`` (cache is neutral)."""
         order = self.validate(workflow)
         wanted = ancestors(workflow, targets) if targets else set(order)
         incoming: dict[str, dict[str, tuple[str, str]]] = defaultdict(dict)
@@ -159,6 +162,13 @@ class Executor:
             results[node_id] = self._run_node(
                 wnode.id, wnode.params, manifest, incoming[node_id], results, project_dir
             )
+        if language != "en":
+            from statflow_core.nodes.i18n import localize_result
+
+            for node_id, res in results.items():
+                results[node_id] = localize_result(
+                    res, self.registry.get(workflow.node(node_id).type), language
+                )
         return results
 
     def _run_node(
@@ -231,6 +241,7 @@ class Executor:
                 outputs=cached["outputs"],
                 warnings=list(cached["warnings"]),
                 info=dict(cached["info"]),
+                template_values=cached.get("template_values"),
             )
 
         inputs: dict[str, Any] = {}
@@ -262,7 +273,15 @@ class Executor:
                     "trace": traceback.format_exc(limit=5),
                 },
             )
-        self.cache.put(h, {"outputs": outputs, "warnings": list(ctx.warnings), "info": dict(ctx.extra)})
+        self.cache.put(
+            h,
+            {
+                "outputs": outputs,
+                "warnings": list(ctx.warnings),
+                "info": dict(ctx.extra),
+                "template_values": ctx.template_values,
+            },
+        )
         return NodeResult(
             node_id,
             "done",
@@ -271,6 +290,7 @@ class Executor:
             outputs=outputs,
             warnings=list(ctx.warnings),
             info=dict(ctx.extra),
+            template_values=ctx.template_values,
         )
 
 

@@ -1,0 +1,26 @@
+name: Nuage de points
+inputs:
+  table: Données
+outputs:
+  chart: Graphique
+parameters:
+  x:
+    label: Axe horizontal (x)
+  y:
+    label: Axe vertical (y)
+  color:
+    label: Couleur selon (facultatif)
+  trend:
+    label: Afficher la droite de tendance
+help:
+  summary: Montrer comment deux variables numériques sont liées — chaque point est un cas.
+  plain: >-
+    Cherchez une forme : des points qui montent ensemble (lien positif), qui descendent (négatif), une courbe, des
+    groupes ou quelques points loin des autres. La droite de tendance est la droite des moindres carrés.
+  when_to_use: Avant une corrélation ou une régression, pour vérifier que la relation est à peu près droite.
+  when_not_to_use: Des catégories sur un axe (boîte à moustaches ou diagramme en barres).
+  example: math_score en fonction de study_hours dans students.csv.
+interpretation_template:
+  answer: >-
+    {{ n }} points{% if slope is not none %} ; la droite de tendance a une pente de {{ slope | num }} en {{ y }}
+    par unité de {{ x }} (r = {{ r | apa }}){% endif %}.

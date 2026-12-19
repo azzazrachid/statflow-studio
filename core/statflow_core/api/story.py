@@ -44,10 +44,10 @@ class DashboardRequest(BaseModel):
     path: str | None = None
 
 
-def _run(request: Request, wf: Workflow) -> dict[str, Any]:
+def _run(request: Request, wf: Workflow, language: str) -> dict[str, Any]:
     executor: Executor = request.app.state.executor
     try:
-        return executor.run(wf) if wf.nodes else {}
+        return executor.run(wf, language=language) if wf.nodes else {}
     except (WorkflowError, KeyError) as exc:
         raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
 
@@ -66,7 +66,7 @@ def _filename(title: str) -> str:
 def story(req: StoryRequest, request: Request) -> dict[str, Any]:
     s = build_story(
         req.workflow,
-        _run(request, req.workflow),
+        _run(request, req.workflow, req.language),
         audience=req.audience,
         language=req.language,
         title=req.title,
@@ -83,7 +83,7 @@ def story(req: StoryRequest, request: Request) -> dict[str, Any]:
 
 @router.post("/dashboard")
 def dashboard(req: DashboardRequest, request: Request) -> dict[str, Any]:
-    d = build_dashboard(req.workflow, _run(request, req.workflow), language=req.language)
+    d = build_dashboard(req.workflow, _run(request, req.workflow, req.language), language=req.language)
     if req.format != "html":
         return d
     kpis = [k for k in d["kpis"] if req.kpis is None or k["id"] in req.kpis]

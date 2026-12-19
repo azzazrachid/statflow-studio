@@ -1,0 +1,60 @@
+name: قبل وبعد (ويلكوكسون للرتب المؤشرة)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+parameters:
+  layout:
+    label: كيف رُتّبت البيانات؟
+    option_labels:
+      two_columns: عمود لكل قياس (مثل قبل، بعد)
+      long: صف لكل قياس مع معرّف الشخص
+  first:
+    label: القياس الأول
+  second:
+    label: القياس الثاني
+  outcome:
+    label: المتغير
+  group:
+    label: الحالة أو الوقت
+  subject:
+    label: معرّف الشخص
+  level_first:
+    label: الحالة الأولى
+  level_second:
+    label: الحالة الثانية
+  alternative:
+    label: ماذا تتوقع؟
+    option_labels:
+      two-sided: تغيّر في أي اتجاه
+      greater: القياس الأول أعلى
+      less: القياس الأول أدنى
+  method:
+    label: قيمة p
+    option_labels:
+      auto: تلقائي (دقيقة للعينات الصغيرة بلا قيم متساوية)
+      exact: دقيقة
+      asymptotic: التقريب الطبيعي
+  continuity:
+    label: تصحيح الاستمرارية
+help:
+  summary: هل تغيّر الأشخاص أنفسهم دون افتراض فروق طبيعية؟ يستخدم رتب الفروق.
+  plain: >-
+    يُحسب لكل شخص الفرق الأول − الثاني، ويتحقق الاختبار إن كانت الفروق الموجبة والسالبة متوازنة. تُستبعد الأزواج
+    التي لا فرق فيها.
+  when_to_use: قياسات مترابطة بفروق ملتوية أو عينات صغيرة أو مقاييس رتبية.
+  when_not_to_use: مجموعتان مستقلتان (استخدم مان-ويتني).
+  example: درجات الاكتئاب قبل العلاج وبعده (Hollander & Wolfe, 1973).
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — تغيّرت القيم: يميل {{ a }} إلى أن يكون {{ 'أعلى' if rank_biserial > 0 else 'أدنى'
+    }} من {{ b }} (وسيط الفرق {{ median_diff | num }}).{% else %}لا يوجد تغيّر واضح بين {{ a }} و{{ b }} (وسيط الفرق
+    {{ median_diff | num }}).{% endif %}
+  explanation: >-
+    من بين {{ n }} زوجاً، انخفض {{ n_pos }} من {{ a }} إلى {{ b }}، وارتفع {{ n_neg }}، ولم يتغير {{ n_zero }} (لا
+    تُستخدم الأزواج التي لم تتغير). {% if significant %}يُستبعد اختلال بهذا الحجم بالصدفة (p {{ p | p }}).{% else
+    %}قد يظهر اختلال كهذا بسهولة بالصدفة (p {{ p | p }}).{% endif %} معامل الارتباط الرتبي الثنائي للأزواج المترابطة
+    {{ rank_biserial | apa }} ({{ magnitude | w }}).
+  technical: >-
+    اختبار ويلكوكسون للرتب المؤشرة ({{ method_used }}): V = {{ statistic | num }}، p {{ p | p }}، r_rb = {{ rank_biserial
+    | apa }}، n = {{ n_used }} فرقاً غير صفري.

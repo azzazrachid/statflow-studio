@@ -1,0 +1,22 @@
+name: قراءة Excel
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: الملف
+    description: مصنف Excel ‏(.xlsx).
+  sheet:
+    label: الورقة
+    description: اسم الورقة المراد قراءتها. اتركه فارغاً للورقة الأولى.
+  header_row:
+    label: صف أسماء الأعمدة
+help:
+  summary: قراءة ورقة من مصنف Excel ‏(.xlsx) في جدول بيانات.
+  plain: >-
+    يُستخدم الصف الأول من الورقة أسماءً للأعمدة (غيّره إن بدأ جدولك في صف أدنى). يصبح كل عمود متغيراً، وتحتفظ التواريخ
+    والأرقام بنوعها.
+  when_to_use: بياناتك في مصنف Excel.
+  when_not_to_use: ملفات ‎.xls القديمة — افتحها في Excel واحفظها بصيغة ‎.xlsx أولاً.
+  example: استبيان مصدَّر من Google Forms ومحفوظ بصيغة ‎.xlsx.
+interpretation_template:
+  answer: قُرئ {{ rows }} صفاً و{{ cols }} عموداً من الورقة «{{ sheet }}».

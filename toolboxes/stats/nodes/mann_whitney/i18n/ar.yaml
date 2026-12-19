@@ -1,0 +1,50 @@
+name: مقارنة مجموعتين (مان-ويتني)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+parameters:
+  outcome:
+    label: المتغير
+  group:
+    label: المجموعات
+  first:
+    label: المجموعة الأولى
+  second:
+    label: المجموعة الثانية
+  alternative:
+    label: ماذا تتوقع؟
+    option_labels:
+      two-sided: فرق في أي اتجاه
+      greater: المجموعة الأولى أعلى
+      less: المجموعة الأولى أدنى
+  method:
+    label: قيمة p
+    option_labels:
+      auto: تلقائي (دقيقة للعينات الصغيرة بلا قيم متساوية)
+      exact: دقيقة
+      asymptotic: التقريب الطبيعي
+  continuity:
+    label: تصحيح الاستمرارية
+help:
+  summary: >-
+    هل تختلف مجموعتان دون افتراض التوزيع الطبيعي؟ يعمل على الرتب، فيناسب البيانات الملتوية والمقاييس الرتبية.
+  plain: >-
+    تُرتَّب كل القيم من الأصغر إلى الأكبر؛ فإن مالت رتب إحدى المجموعتين إلى الارتفاع فقيمها تميل إلى الارتفاع. وللقيم
+    المتطرفة تأثير ضئيل.
+  when_to_use: مجموعتان مستقلتان؛ متغير ملتوٍ أو مجموعات صغيرة أو مقياس رتبي (مثل تقييمات 1–5).
+  when_not_to_use: الأشخاص أنفسهم مقيسون مرتين (استخدم اختبار ويلكوكسون للرتب المؤشرة).
+  example: mpg حسب نوع ناقل الحركة (am) في mtcars.
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — يميل {{ outcome }} إلى أن يكون {{ 'أعلى' if rank_biserial > 0 else 'أدنى' }} في {{
+    a }} منه في {{ b }} (الوسيطان {{ median_a | num }} و{{ median_b | num }}).{% else %}لا يوجد فرق واضح في {{ outcome
+    }} بين {{ a }} و{{ b }} (الوسيطان {{ median_a | num }} و{{ median_b | num }}).{% endif %}
+  explanation: >-
+    {% if significant %}يُستبعد ظهور فرق في الرتب بهذا الحجم لو كانت المجموعتان متماثلتين فعلاً (p {{ p | p }}).{%
+    else %}قد يظهر فرق كهذا بسهولة بالصدفة (p {{ p | p }}).{% endif %} معامل الارتباط الرتبي الثنائي {{ rank_biserial
+    | apa }}، وهو أثر {{ magnitude | w }}: إذا اخترت قيمة عشوائية من كل مجموعة، تكون قيمة {{ a }} هي الأعلى في {{
+    (prob_superiority * 100) | num(0) }}% من المرات.
+  technical: >-
+    اختبار مان-ويتني ({{ method_used }}{{ '، تصحيح الاستمرارية' if correction_used else '' }}): W = {{ statistic
+    | num }}، p {{ p | p }}، r_rb = {{ rank_biserial | apa }}، n₁ = {{ n_a }}، n₂ = {{ n_b }}.

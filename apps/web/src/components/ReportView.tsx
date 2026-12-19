@@ -1,3 +1,4 @@
+import { MathText } from "./MathText";
 import { ArrowRight, BookOpen, Check, Copy, Download, Wrench } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -269,15 +270,12 @@ export function ReportView({ report, nodeId, dark }: { report: Report; nodeId?: 
         <CopyButton label={t("report.copyAll")} onCopy={copyAll} />
       </div>
 
-      <div
-        className="rounded-lg border-s-4 border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3"
-        dir="ltr"
-      >
+      <div className="rounded-lg border-s-4 border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
           {t("report.answer")}
         </p>
         <p className="text-sm font-medium leading-relaxed whitespace-pre-line" data-testid="report-answer">
-          {report.answer}
+          <MathText text={report.answer} />
         </p>
         {level >= 2 && report.explanation && (
           <p className="mt-2 text-sm leading-relaxed whitespace-pre-line" data-testid="report-explanation">
@@ -355,10 +353,9 @@ export function ReportView({ report, nodeId, dark }: { report: Report; nodeId?: 
               </h4>
               <p
                 className="rounded-lg bg-[var(--surface-2)] p-2 font-serif text-sm"
-                dir="ltr"
                 data-testid="report-technical"
               >
-                {report.technical}
+                <MathText text={report.technical} />
               </p>
             </section>
           )}

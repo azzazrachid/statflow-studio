@@ -153,6 +153,7 @@ class GuideSession:
     source_id: str | None = None
     question: str = ""
     auto_approve: bool = False
+    language: str = "en"  # language of result sentences returned by executed nodes
     actions: list[dict[str, Any]] = field(default_factory=list)
     trace: list[dict[str, Any]] = field(default_factory=list)
     # every tool result the model received (engine-computed); kept for audits, not sent to the UI
@@ -394,7 +395,7 @@ class GuideSession:
         return self.execute()
 
     def execute(self) -> dict[str, Any]:
-        self.results = self.executor.run(Workflow.model_validate(self.workflow))
+        self.results = self.executor.run(Workflow.model_validate(self.workflow), language=self.language)
         self.ran = True
         summary = {nid: r.status for nid, r in self.results.items()}
         errors = {

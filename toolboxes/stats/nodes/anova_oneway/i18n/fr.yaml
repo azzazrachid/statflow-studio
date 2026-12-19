@@ -1,0 +1,49 @@
+name: Comparer plusieurs groupes (ANOVA)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Statistiques par groupe
+parameters:
+  outcome:
+    label: Résultat mesuré
+  group:
+    label: Groupes
+  variant:
+    label: Version du test
+    option_labels:
+      auto: Automatique — Welch quand la dispersion diffère (recommandé)
+      classic: Test F classique (dispersions égales)
+      welch: ANOVA de Welch (dispersions inégales)
+  post_hoc:
+    label: Quels groupes diffèrent ? (post hoc)
+    option_labels:
+      auto: Automatique (Tukey, ou Games–Howell si dispersions inégales)
+      tukey: Tukey HSD
+      games_howell: Games–Howell
+      none: Aucun
+help:
+  summary: 'Trois groupes ou plus ont-ils des moyennes différentes ? Puis : lesquels ?'
+  plain: >-
+    L'ANOVA vérifie si les moyennes des groupes diffèrent plus que ce que le hasard produit habituellement. Si c'est
+    le cas, les comparaisons post hoc montrent quelles paires de groupes diffèrent, en gardant le risque de fausse
+    alerte sous contrôle.
+  when_to_use: >-
+    Un résultat numérique et une variable de groupe à trois groupes ou plus (fonctionne aussi avec deux).
+  when_not_to_use: >-
+    Mesures répétées des mêmes personnes ; données très asymétriques dans de petits groupes (utilisez Kruskal–Wallis).
+  example: Comparer final_grade entre les trois filières dans students.csv.
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — la moyenne de {{ outcome }} diffère entre les {{ k }} groupes de {{ group }}{% if
+    pairs %} : {{ pairs }}{% endif %}.{% else %}Pas de différence nette de la moyenne de {{ outcome }} entre les
+    {{ k }} groupes de {{ group }}.{% endif %}
+  explanation: >-
+    Moyennes par groupe : {{ means }}. {% if significant %}Des écarts aussi grands seraient peu probables si tous
+    les groupes étaient en réalité identiques (p {{ p | p }}).{% else %}Des écarts de ce type peuvent facilement
+    apparaître par hasard (p {{ p | p }}).{% endif %} {{ group }} explique {{ (eta_sq * 100) | num(1) }} % de la
+    variation de {{ outcome }}, un effet d'ampleur {{ magnitude | w }} (η² = {{ eta_sq | apa }}).{% if posthoc_name
+    %} Comparaisons de {{ posthoc_name }} : {{ n_sig }} paires sur {{ n_pairs }} diffèrent.{% endif %}
+  technical: >-
+    {{ method }} : F({{ df1 | df }}, {{ df2 | df }}) = {{ statistic | num }}, p {{ p | p }}, η² = {{ eta_sq | apa
+    }}, ω² = {{ omega_sq | apa }}.{% if posthoc_name %} Post hoc : {{ posthoc_name }}.{% endif %}

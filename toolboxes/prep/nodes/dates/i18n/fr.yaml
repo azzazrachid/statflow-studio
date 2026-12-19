@@ -1,0 +1,38 @@
+name: Dates
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  column:
+    label: Variable date
+  format:
+    label: Format de date
+    option_labels:
+      auto: Automatique
+      day_first: Jour d'abord (31/12/2026)
+      month_first: Mois d'abord (12/31/2026)
+      iso: Année d'abord (2026-12-31)
+      excel_serial: Numéros de jour Excel (46022)
+  year:
+    label: Ajouter l'année
+  month:
+    label: Ajouter le mois
+  day:
+    label: Ajouter le jour du mois
+  weekday:
+    label: Ajouter le jour de la semaine
+  quarter:
+    label: Ajouter le trimestre
+  days_until:
+    label: Jours jusqu'à une autre date (facultatif)
+help:
+  summary: Lire des dates et en extraire l'année, le mois, le jour ou des durées.
+  plain: >-
+    Les dates arrivent dans de nombreux formats (31/12/2026, 2026-12-31, nombres Excel). Choisissez le format si
+    la détection automatique se trompe — 03/04 peut être le 3 avril ou le 4 mars.
+  when_to_use: Regrouper par mois ou par année, calculer des durées, repérer des saisons.
+  when_not_to_use: Heures seules (pas encore prises en charge).
+  example: Ajouter l'année et le mois à partir de order_date.
+interpretation_template:
+  answer: >-
+    {{ parsed }} valeurs sur {{ total }} lues comme des dates{% if failed %} ({{ failed }} illisibles){% endif %}.

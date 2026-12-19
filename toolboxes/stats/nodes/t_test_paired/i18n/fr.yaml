@@ -1,0 +1,57 @@
+name: Avant et après (test t apparié)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+parameters:
+  layout:
+    label: Comment les données sont-elles organisées ?
+    option_labels:
+      two_columns: Une colonne par mesure (p. ex. avant, après)
+      long: Une ligne par mesure, avec un identifiant de sujet
+  first:
+    label: Première mesure
+  second:
+    label: Seconde mesure
+  outcome:
+    label: Résultat
+  group:
+    label: Condition ou moment
+  subject:
+    label: Identifiant du sujet
+  level_first:
+    label: Première condition
+  level_second:
+    label: Seconde condition
+  alternative:
+    label: Qu'attendez-vous ?
+    option_labels:
+      two-sided: Un changement dans un sens ou dans l'autre
+      greater: Première mesure plus élevée
+      less: Première mesure plus basse
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: Les mêmes personnes ont-elles changé entre deux mesures ? P. ex. les notes avant et après un cours.
+  plain: >-
+    Quand chaque personne est mesurée deux fois, on compare chacune à elle-même : le test regarde les différences
+    (première − seconde) et vérifie si leur moyenne diffère de zéro.
+  when_to_use: Les mêmes sujets (ou des paires appariées) mesurés deux fois sur une échelle numérique.
+  when_not_to_use: >-
+    Des personnes différentes dans chaque groupe (Comparer deux groupes) ; des différences très asymétriques dans
+    de petits échantillons (test de Wilcoxon).
+  example: 'Données sleep de R : sommeil supplémentaire de 10 patients avec deux médicaments.'
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — {{ outcome or 'la mesure' }} a changé : en moyenne, {{ a }} est plus {{ 'élevé' if
+    mean_diff > 0 else 'bas' }} que {{ b }} de {{ mean_diff | abs | num }}.{% else %}Pas de changement net entre
+    {{ a }} et {{ b }} (différence moyenne {{ mean_diff | num }}).{% endif %}
+  explanation: >-
+    Pour chacune des {{ n }} paires, on a calculé la différence {{ a }} − {{ b }}. La différence moyenne vaut {{
+    mean_diff | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}). {% if significant %}Un changement aussi grand
+    serait peu probable si rien n'avait changé (p {{ p | p }}).{% else %}Un changement de ce type peut facilement
+    apparaître par hasard (p {{ p | p }}).{% endif %} Le changement est d'ampleur {{ magnitude | w }} (d_z de Cohen
+    = {{ cohen_dz | num }}).
+  technical: >-
+    Test t apparié : t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d_z = {{ cohen_dz | num }}, différence
+    moyenne = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.

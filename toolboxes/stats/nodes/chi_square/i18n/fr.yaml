@@ -1,0 +1,50 @@
+name: Test du khi-deux
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Effectifs
+parameters:
+  row:
+    label: Première variable catégorielle (lignes)
+  column:
+    label: Seconde variable catégorielle (colonnes)
+  weight:
+    label: Colonne d'effectifs (facultatif)
+    description: >-
+      À utiliser quand chaque ligne est une case d'un tableau avec son effectif (comme « pondérer les observations
+      » dans SPSS).
+  correction:
+    label: Correction de continuité de Yates (2 × 2 seulement)
+  exact:
+    label: Test exact de Fisher (tableaux 2 × 2)
+    option_labels:
+      auto: Quand les effectifs sont petits
+      always: Toujours
+      never: Jamais
+help:
+  summary: Deux variables catégorielles sont-elles liées ? P. ex. le choix de filière dépend-il du genre ?
+  plain: >-
+    Le test compare les effectifs de chaque case du tableau avec ceux qu'on attendrait si les deux variables étaient
+    indépendantes. Le V de Cramér (de 0 à 1) indique la force du lien.
+  when_to_use: >-
+    Deux variables catégorielles mesurées sur des personnes différentes (chaque personne comptée une fois).
+  when_not_to_use: Très petits effectifs (test exact de Fisher pour 2 × 2) ; catégories appariées (McNemar, plus
+    tard).
+  example: Préférence partisane selon le genre (Agresti, 2007).
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — {{ row }} et {{ column }} sont liés.{% else %}Pas de lien net entre {{ row }} et {{
+    column }}.{% endif %}
+  explanation: >-
+    {% if significant %}Les effectifs s'écartent de ce qu'on attendrait sans lien entre les deux variables plus
+    que ne le fait habituellement le hasard (p {{ p | p }}).{% if biggest %} Le plus grand écart : {{ biggest.row
+    }} × {{ biggest.col }} compte {{ biggest.obs }} observations là où {{ biggest.exp | fmt(1) }} étaient attendues.{%
+    endif %}{% else %}Les effectifs sont proches de ce qu'on attendrait sans lien entre les deux variables (p {{
+    p | p }}).{% endif %} L'intensité du lien est {{ magnitude | w }} (V de Cramér = {{ cramers_v | apa }}), sur
+    {{ n }} observations. {% if fisher_p is not none %}Le test exact de Fisher donne p {{ fisher_p | p }}.{% endif
+    %}
+  technical: >-
+    χ²({{ df | df }}, N = {{ n }}) = {{ statistic | num }}, p {{ p | p }}, V de Cramér = {{ cramers_v | apa }}{%
+    if correction_used %} (correction de Yates){% endif %}.{% if fisher_p is not none %} Test exact de Fisher :
+    p {{ fisher_p | p }}, rapport de cotes = {{ odds_ratio | num }}.{% endif %}

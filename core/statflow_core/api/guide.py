@@ -34,15 +34,20 @@ class ExplainRequest(BaseModel):
     plan: dict[str, Any] | None = None
     source_id: str | None = None
     level: str = "standard"
+    language: str = "en"
 
 
 class KeyRequest(BaseModel):
     key: str = Field(min_length=10)
 
 
-def _session(request: Request, workflow: Workflow, source_id: str | None, auto: bool) -> GuideSession:
+def _session(
+    request: Request, workflow: Workflow, source_id: str | None, auto: bool, language: str = "en"
+) -> GuideSession:
     executor: Executor = request.app.state.executor
-    return GuideSession(executor.registry, executor, workflow.model_dump(), source_id, auto_approve=auto)
+    return GuideSession(
+        executor.registry, executor, workflow.model_dump(), source_id, auto_approve=auto, language=language
+    )
 
 
 @router.post("/ask")
@@ -55,7 +60,7 @@ def ask(req: AskRequest, request: Request) -> dict[str, Any]:
         provider = make_provider(cfg)
     except ProviderError as exc:
         provider, note = None, str(exc)
-    session = _session(request, req.workflow, req.source_id, bool(cfg["auto_approve"]))
+    session = _session(request, req.workflow, req.source_id, bool(cfg["auto_approve"]), req.language)
     outcome = run_turn(session, req.question, provider, req.language, req.level, req.plan, req.method)
     out = outcome.to_dict()
     if note and not out["note"]:
@@ -68,7 +73,7 @@ def explain(req: ExplainRequest, request: Request) -> dict[str, Any]:
     """After the user approved and ran the plan: grounded explanation, story draft and pitfalls."""
     from statflow_core.advisor.plan import Plan
 
-    session = _session(request, req.workflow, req.source_id, True)
+    session = _session(request, req.workflow, req.source_id, True, req.language)
     session.question = req.question
     if req.plan:
         try:

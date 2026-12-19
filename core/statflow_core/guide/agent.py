@@ -307,6 +307,7 @@ def run_turn(
             session.workflow_original,
             session.source_id,
             auto_approve=session.auto_approve,
+            language=session.language,
         )
         message = deterministic(fresh, question, lang)
         return GuideOutcome(

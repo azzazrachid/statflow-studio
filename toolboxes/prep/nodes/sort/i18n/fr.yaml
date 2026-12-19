@@ -1,0 +1,18 @@
+name: Trier
+inputs:
+  table: Données
+outputs:
+  table: Données triées
+parameters:
+  by:
+    label: Trier par
+  descending:
+    label: Les plus grands d'abord
+help:
+  summary: Ordonner les lignes selon une ou plusieurs variables.
+  plain: Trier ne change aucun résultat, mais rend les tableaux plus faciles à lire.
+  when_to_use: Avant de regarder les premiers ou les derniers cas.
+  when_not_to_use: —
+  example: Trier par final_grade, les plus grands d'abord.
+interpretation_template:
+  answer: Trié par {{ by }}.

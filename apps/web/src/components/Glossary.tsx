@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from "react";
+import { MathText } from "./MathText";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { GlossaryTerm } from "../api/types";
@@ -98,7 +99,7 @@ export function GlossaryText({ text }: { text: string }) {
             {p.text}
           </abbr>
         ) : (
-          <Fragment key={i}>{p.text}</Fragment>
+          <MathText key={i} text={p.text} />
         ),
       )}
     </>

@@ -5,6 +5,38 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Discoveries** panel: scans pairs of variables, corrects across all tests (Benjamini–Hochberg), keeps
+  effects above a floor, shows at most three, labelled *exploratory*; "Analyse properly" adds the real node
+  (ADR 0018).
+- **Session summary** (steps done, key findings from executed nodes) and a one-time **first-result
+  celebration** that respects reduced motion and can be switched off.
+- **Templates**: save any workflow as a personal template; gallery of 8 built-in templates.
+- **StatFlow Academy**: 20 missions over 7 concepts, in English, French and Arabic. Each step is checked
+  on your real workflow (never on button clicks); "Teach me" cards with illustrations; mastery and learning
+  days are stored on your computer only (ADR 0019).
+- **Story Mode** (Preview): context → question → key finding → evidence → implication → action, for a
+  teacher, manager, executive or the public; every sentence is linked to the node and numbers it quotes.
+  **Dashboard Builder** (Preview): suggested KPI tiles from executed nodes and warnings for misleading
+  charts (zoomed bar axis, dual axis, pies with many slices, 3-D, unknown n). Both export to one HTML file
+  (ADR 0020).
+- **French and Arabic everywhere in nodes**: node names, parameter labels and choices, help and the
+  sentences of results follow the interface language; switching language re-renders results without
+  recomputing them. Translations use exactly the numbers of the English sentence (tested, ADR 0021).
+- Charts record the number of cases they show (`usermeta.statflow.n`).
+
+### Changed
+- Read CSV now writes an "in words" sentence like the other readers.
+- Paired t-test: the answer says "9.66 lower" instead of "-9.66 lower"; with one column per measurement it
+  no longer inserts the English words "the measurement" into translated text.
+- Results in right-to-left languages keep formulas such as `n = 300` left-to-right.
+- The toolbar no longer makes the window scroll sideways at 1280 px; less-used buttons show icons only
+  below 1536 px.
+
+### Known limitations
+- Report titles, method names, table headers, check labels, warnings and chart titles are still English;
+  numbers keep the dot decimal.
+
 ## [0.3.0] — 2026-12-19 — Phase 2 "guidance, surveys and reports" (preview)
 
 ### Added

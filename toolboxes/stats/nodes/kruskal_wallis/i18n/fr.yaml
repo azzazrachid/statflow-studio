@@ -1,0 +1,44 @@
+name: Comparer plusieurs groupes (Kruskal–Wallis)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+parameters:
+  outcome:
+    label: Résultat
+  group:
+    label: Groupes
+  post_hoc:
+    label: Quels groupes diffèrent ? (post hoc)
+    option_labels:
+      dunn: Test de Dunn
+      none: Aucun
+  adjust:
+    label: Correction pour comparaisons multiples
+    option_labels:
+      holm: Holm (recommandée)
+      bonferroni: Bonferroni
+      none: Aucune
+help:
+  summary: >-
+    Comme l'ANOVA, mais sur les rangs : pour des données asymétriques, de petits groupes ou des échelles ordinales.
+  plain: >-
+    Toutes les valeurs sont classées ensemble ; si certains groupes ont des rangs nettement plus élevés que d'autres,
+    les groupes diffèrent. Les comparaisons de Dunn montrent ensuite quelles paires diffèrent.
+  when_to_use: Trois groupes indépendants ou plus ; résultat asymétrique, petits groupes ou échelles ordinales.
+  when_not_to_use: Mesures répétées des mêmes personnes.
+  example: L'ozone selon le mois dans les données airquality de R.
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — {{ outcome }} diffère entre les {{ k }} groupes de {{ group }}{% if pairs %} : {{
+    pairs }}{% endif %}. {% else %}Pas de différence nette de {{ outcome }} entre les {{ k }} groupes de {{ group
+    }}.{% endif %}
+  explanation: >-
+    Médianes par groupe : {{ medians }}. {% if significant %}Des écarts de rangs aussi grands seraient peu probables
+    si les groupes étaient en réalité identiques (p {{ p | p }}).{% else %}Des écarts de ce type peuvent facilement
+    apparaître par hasard (p {{ p | p }}).{% endif %} La taille d'effet ε² = {{ epsilon_sq | apa }} est {{ magnitude
+    | w }}.{% if n_pairs %} Comparaisons de Dunn : {{ n_sig }} paires sur {{ n_pairs }} diffèrent (correction {{
+    adjust }}).{% endif %}
+  technical: >-
+    Test de Kruskal–Wallis : H({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, ε² = {{ epsilon_sq | apa }},
+    N = {{ n }}.

@@ -1,0 +1,38 @@
+name: Inverser des items
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  items:
+    label: Items à inverser
+  scale_min:
+    label: Réponse la plus basse possible
+    description: >-
+      P. ex. 1 pour une échelle de 1 à 5. Laissez vide pour utiliser les étiquettes de valeurs ou les données.
+  scale_max:
+    label: Réponse la plus haute possible
+    description: P. ex. 5 pour une échelle de 1 à 5.
+  mode:
+    label: Résultat
+    option_labels:
+      new: Ajouter des copies inversées (nom_r)
+      replace: Remplacer les items d'origine
+  suffix:
+    label: Suffixe des nouveaux items
+help:
+  summary: >-
+    Inverser les items formulés négativement pour qu'une réponse élevée signifie toujours plus de ce que mesure
+    l'échelle.
+  plain: >-
+    Dans un questionnaire, certaines questions sont formulées dans l'autre sens (« Le cours était ennuyeux »). Sur
+    une échelle de 1 à 5, l'inversion transforme 1 en 5, 2 en 4, etc. (nouvelle = minimum + maximum − réponse),
+    pour que tous les items aillent dans le même sens avant de calculer un score ou de vérifier la fidélité.
+  when_to_use: >-
+    Avant les scores d'échelle, la fidélité ou l'analyse factorielle, pour les items formulés dans le sens opposé.
+  when_not_to_use: Des items qui vont déjà dans le même sens que les autres — les inverser abîmerait l'échelle.
+  example: >-
+    survey.csv : sat3 (« J'ai souvent l'impression que le cours est une perte de temps ») est inversé en sat3_r.
+interpretation_template:
+  answer: >-
+    {{ n }} item(s) inversé(s) sur une échelle de {{ low }} à {{ high }}{% if mode == 'new' %} dans de nouvelles
+    variables ({{ names }}){% endif %}.

@@ -1,0 +1,40 @@
+name: Comparer deux groupes (test t)
+inputs: {table: Données}
+outputs: {report: Résultat, table: Statistiques par groupe}
+parameters:
+  outcome: {label: Résultat mesuré}
+  group: {label: Groupes (le groupe de chaque ligne)}
+  first: {label: Premier groupe, description: Seulement si la variable de groupe a plus de deux groupes.}
+  second: {label: Second groupe}
+  variant:
+    label: Version du test
+    option_labels: {welch: "Welch — ne suppose pas des dispersions égales (recommandé)", student: "Student — suppose des dispersions égales"}
+  alternative:
+    label: Qu'attendez-vous ?
+    option_labels: {two-sided: "Une différence dans un sens ou dans l'autre", greater: "Premier groupe plus élevé", less: "Premier groupe plus bas"}
+  confidence: {label: Niveau de confiance}
+help:
+  summary: Deux groupes ont-ils des moyennes différentes ? P. ex. le tutorat améliore-t-il les notes ?
+  plain: >-
+    Le test t compare les moyennes de deux groupes indépendants et indique si l'écart est plus grand que ce que
+    le hasard produit habituellement. La version de Welch (par défaut) reste correcte quand les groupes ont une
+    dispersion ou une taille différente.
+  when_to_use: Un résultat numérique et une variable de groupe à deux modalités ; des personnes différentes dans chaque groupe.
+  when_not_to_use: >-
+    Les mêmes personnes mesurées deux fois (test t apparié) ; plus de deux groupes (ANOVA à un facteur) ; données
+    très asymétriques dans de petits groupes (test de Mann–Whitney).
+  example: Comparer final_grade entre les étudiants avec et sans tutorat (students.csv).
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — {{ outcome }} est plus {{ 'élevé' if mean_a > mean_b else 'bas' }} dans {{ a }}
+    ({{ mean_a | num }}) que dans {{ b }} ({{ mean_b | num }}).{% else %}Pas de différence nette — {{ outcome }} est
+    semblable dans {{ a }} ({{ mean_a | num }}) et {{ b }} ({{ mean_b | num }}).{% endif %}
+  explanation: >-
+    L'écart entre les moyennes est de {{ mean_diff | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}).
+    {% if significant %}Un écart aussi grand serait peu probable si les deux groupes étaient en réalité
+    identiques (p {{ p | p }}).{% else %}Un écart de cette taille peut facilement apparaître par hasard
+    (p {{ p | p }}) : les données ne montrent donc pas de vraie différence — ce qui ne prouve pas qu'il n'y en a
+    aucune.{% endif %} L'ampleur de la différence est {{ magnitude | w }} (d de Cohen = {{ cohen_d | num }}).
+  technical: >-
+    {{ method }} : t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d = {{ cohen_d | num }},
+    g de Hedges = {{ hedges_g | num }}, différence de moyennes = {{ mean_diff | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.

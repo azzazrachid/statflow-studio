@@ -1,7 +1,7 @@
 id: stats.chi_square
 name: Are two categories related? (chi-square)
 category: stats
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: grid-3x3
@@ -42,7 +42,8 @@ interpretation_template:
     and {{ column }}.{% endif %}
   explanation: >-
     {% if significant %}The counts differ from what we would expect if the two were unrelated more than chance
-    usually produces (p {{ p | p }}).{% if biggest %} The largest difference: {{ biggest }}.{% endif %}{% else %}The
+    usually produces (p {{ p | p }}).{% if biggest %} The largest difference: {{ biggest.row }} × {{ biggest.col }} has {{ biggest.obs }} observations where
+    {{ biggest.exp | fmt(1) }} were expected.{% endif %}{% else %}The
     counts are close to what we would expect if the two were unrelated (p {{ p | p }}).{% endif %} The strength of
     the relationship is {{ magnitude }} (Cramér's V = {{ cramers_v | apa }}), based on {{ n }} observations.
     {% if fisher_p is not none %}Fisher's exact test gives p {{ fisher_p | p }}.{% endif %}

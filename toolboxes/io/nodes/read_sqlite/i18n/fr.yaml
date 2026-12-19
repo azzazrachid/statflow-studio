@@ -1,0 +1,22 @@
+name: Lire SQLite
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier de base de données
+  table:
+    label: Table
+    description: Nom de la table à lire.
+  query:
+    label: Requête SQL (facultatif)
+    description: Une requête SELECT ; la base est ouverte en lecture seule.
+help:
+  summary: Lire une table (ou le résultat d'une requête SQL) d'une base de données SQLite.
+  plain: >-
+    SQLite est une base de données contenue dans un seul fichier, utilisée par de nombreuses applications. Choisissez
+    une table ou écrivez une requête SELECT. Le fichier est ouvert en lecture seule : il ne peut pas être modifié.
+  when_to_use: Vos données sont dans un fichier .sqlite ou .db.
+  when_not_to_use: Serveurs de bases de données comme PostgreSQL (prévu pour une version ultérieure).
+  example: Lire la table « responses » de la base d'une application d'enquête.
+interpretation_template:
+  answer: '{{ rows }} lignes et {{ cols }} colonnes lues depuis {{ source }}.'

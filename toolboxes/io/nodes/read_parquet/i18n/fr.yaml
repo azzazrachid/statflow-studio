@@ -1,0 +1,18 @@
+name: Lire Parquet
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier
+  columns:
+    label: Seulement ces colonnes (facultatif)
+    description: Noms de colonnes séparés par des virgules ; lire moins de colonnes est plus rapide.
+help:
+  summary: Lire un fichier Parquet — un format rapide et compact pour les grands jeux de données.
+  plain: >-
+    Parquet range chaque colonne d'un bloc et conserve exactement les types : les gros fichiers s'ouvrent vite.
+  when_to_use: Données exportées de Python, R, Spark ou d'un entrepôt de données en .parquet.
+  when_not_to_use: Petits tableaux faits à la main (CSV ou Excel sont plus simples à partager).
+  example: Une année de ventes exportée d'un entrepôt de données.
+interpretation_template:
+  answer: '{{ rows }} lignes et {{ cols }} colonnes lues.'

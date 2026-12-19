@@ -1,0 +1,18 @@
+name: Lire Stata
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier
+  apply_labels:
+    label: Afficher les étiquettes de valeurs au lieu des codes
+help:
+  summary: Lire un fichier Stata (.dta) avec ses étiquettes de variables et de valeurs.
+  plain: >-
+    Les fichiers Stata conservent les descriptions des variables et les noms des codes ; StatFlow garde les deux
+    (voir le Dictionnaire des données).
+  when_to_use: Vos données viennent de Stata ou d'un dépôt qui publie des fichiers .dta.
+  when_not_to_use: Fichiers do ou journaux Stata.
+  example: Un jeu de données d'enquête publique téléchargé en .dta.
+interpretation_template:
+  answer: '{{ rows }} lignes et {{ cols }} variables lues ({{ n_labels }} avec des étiquettes de valeurs).'

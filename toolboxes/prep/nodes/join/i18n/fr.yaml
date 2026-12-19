@@ -1,0 +1,32 @@
+name: Joindre deux tables
+inputs:
+  left: Table principale
+  right: Table à ajouter
+outputs:
+  table: Données jointes
+parameters:
+  'on':
+    label: Colonne(s) de correspondance dans la table principale
+    description: Laissez vide pour utiliser les colonnes communes aux deux tables.
+  right_on:
+    label: Colonne(s) de correspondance dans la table à ajouter
+    description: Seulement si les noms diffèrent.
+  how:
+    label: Quelles lignes garder
+    option_labels:
+      left: Toutes les lignes de la table principale (comme RECHERCHEV)
+      inner: Seulement les lignes présentes dans les deux
+      outer: Toutes les lignes des deux tables
+      right: Toutes les lignes de la table à ajouter
+help:
+  summary: Rassembler deux tables qui partagent une colonne d'identifiant.
+  plain: >-
+    Les lignes sont appariées sur une ou plusieurs colonnes clés (comme student_id). Choisissez si les lignes sans
+    correspondance sont gardées. Si une clé apparaît plusieurs fois dans la table à ajouter, des lignes sont répétées
+    — StatFlow vous prévient.
+  when_to_use: Vos informations sont réparties sur deux fichiers qui partagent une colonne d'identifiant.
+  when_not_to_use: 'Empiler deux fichiers aux mêmes colonnes (prévu : Ajouter).'
+  example: Joindre grades.csv et attendance.xlsx sur student_id.
+interpretation_template:
+  answer: >-
+    {{ rows }} lignes après la jointure ; {{ matched }} lignes principales sur {{ left_rows }} ont trouvé une correspondance.

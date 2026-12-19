@@ -1,0 +1,63 @@
+name: Taille d'échantillon et puissance
+inputs: {}
+outputs:
+  report: Résultat
+parameters:
+  test:
+    label: Analyse prévue
+    option_labels:
+      t_two: Comparer deux groupes (test t)
+      t_paired: Avant et après (test t apparié)
+      t_one: Comparer à une valeur
+      anova: Comparer plusieurs groupes (ANOVA)
+      correlation: Corrélation
+      chi_square: Khi-deux
+  solve_for:
+    label: Que voulez-vous trouver ?
+    option_labels:
+      n: Combien de participants il me faut
+      power: La puissance de mon étude
+      effect: Le plus petit effet que je peux détecter
+  effect:
+    label: Taille d'effet attendue
+    description: >-
+      d de Cohen pour les tests t (0,2 faible, 0,5 moyen, 0,8 fort) ; f pour l'ANOVA (0,1/0,25/0,4) ; r pour la
+      corrélation (0,1/0,3/0,5) ; w pour le khi-deux (0,1/0,3/0,5).
+  power:
+    label: Puissance souhaitée
+  n:
+    label: Taille d'échantillon (par groupe pour les tests t et l'ANOVA)
+  alpha:
+    label: Seuil de signification (α)
+  groups:
+    label: Nombre de groupes (ANOVA)
+  df:
+    label: Degrés de liberté (khi-deux)
+    description: (lignes − 1) × (colonnes − 1).
+help:
+  summary: Combien de participants me faut-il ? Planifier une étude avant de collecter les données.
+  plain: >-
+    La puissance est la probabilité que votre étude détecte un effet qui existe vraiment. Avec la taille d'effet
+    attendue, α et la puissance voulue (souvent 80 %), vous obtenez la taille d'échantillon nécessaire.
+  when_to_use: Avant de collecter les données, ou pour juger si une étude terminée pouvait trouver un effet.
+  when_not_to_use: >-
+    Pour expliquer après coup un résultat non significatif avec l'effet observé (« puissance post hoc »).
+  example: Un effet moyen (d = 0,5) avec 80 % de puissance demande 64 personnes par groupe.
+interpretation_template:
+  answer: >-
+    {% if solve_for == 'n' %}Il vous faut {{ n_needed }} {{ 'participants par groupe' if test in ('t_two', 'anova')
+    else ('paires' if test == 't_paired' else 'participants') }} pour détecter un effet {{ symbol }} = {{ effect_g
+    }} avec {{ (power * 100) | num(0) }} % de puissance.{% elif solve_for == 'power' %}Avec {{ n }} {{ 'participants
+    par groupe' if test in ('t_two', 'anova') else ('paires' if test == 't_paired' else 'participants') }}, l'étude
+    a {{ (power * 100) | num(0) }} % de puissance pour détecter un effet {{ symbol }} = {{ effect_g }}.{% else %}Avec
+    {{ n }} {{ 'participants par groupe' if test in ('t_two', 'anova') else ('paires' if test == 't_paired' else
+    'participants') }} et {{ (power * 100) | num(0) }} % de puissance, le plus petit effet détectable de façon fiable
+    est {{ effect | num }}.{% endif %}
+  explanation: >-
+    La puissance est la probabilité de trouver l'effet s'il existe vraiment. 80 % est un minimum courant : en dessous,
+    un effet réel passe facilement inaperçu. Le calcul suppose un seuil de signification de {{ alpha | num }} et
+    un test bilatéral.
+  technical: >-
+    {{ test_name }} : taille d'effet {{ symbol }} = {{ effect | num(3) }}, α = {{ alpha | num }}, puissance = {{
+    power | num(3) }}, n = {{ n_exact | num(2) }} ({{ 'participants par groupe' if test in ('t_two', 'anova') else
+    ('paires' if test == 't_paired' else 'participants') }}).

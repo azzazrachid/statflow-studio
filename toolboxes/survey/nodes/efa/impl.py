@@ -84,7 +84,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     requested = int(params["n_factors"] or 0)
     if requested:
         m = requested
-        how = "number chosen by you"
+        how = "user"
         if m > max_m:
             raise NodeError(
                 f"{m} factors is too many for {k} items.",
@@ -94,7 +94,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
             )
     else:
         m = min(max(par.suggested, 1), max_m)
-        how = "suggested by parallel analysis"
+        how = "parallel"
     extraction = P.minres(R, m) if params["method"] == "minres" else P.principal_axis(R, m)
     rot = P.organise(P.rotate(extraction.loadings, params["rotation"]))
     L = rot.loadings
@@ -146,18 +146,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     for j, f in enumerate(factors):
         members = [items[i] for i in order if main[i] == j and abs(L[i, j]) >= cutoff]
         if members:
-            groups.append(f"{f} ({', '.join(members)})")
+            groups.append({"factor": f, "members": ", ".join(members)})
     unclear = [items[i] for i in range(k) if np.abs(L[i]).max() < cutoff]
     cross = [items[i] for i in range(k) if (np.abs(L[i]) >= cutoff).sum() > 1]
     heywood = [items[i] for i in range(k) if h2[i] >= 0.999]
-    phi_text = ""
+    phi: list[str] = []
     if rot.phi is not None and m > 1:
-        pairs = [
+        phi = [
             f"{factors[a]}–{factors[b]} r = {rot.phi[a, b]:.2f}".replace("0.", ".")
             for a in range(m)
             for b in range(a + 1, m)
         ]
-        phi_text = "Factor correlations: " + ", ".join(pairs) + "."
 
     need = max(100, 5 * k)
     checks = [
@@ -252,15 +251,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         values=values,
         template_values={
             "m": m,
-            "groups": "; ".join(groups),
+            "groups": groups,
             "how": how,
             "kmo_word": kmo_word(ad.kmo),
             "cutoff": cutoff,
             "unclear": ", ".join(unclear),
             "cross": ", ".join(cross),
-            "phi_text": phi_text,
-            "method_name": METHODS[params["method"]],
-            "rotation_name": ROTATIONS[params["rotation"]],
+            "phi": phi,
+            "method": params["method"],
+            "rotation": params["rotation"],
             "iterations": par.iterations,
             "items": items,
         },

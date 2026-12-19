@@ -1,0 +1,25 @@
+name: Restructurer (large vers long)
+inputs:
+  table: Données
+outputs:
+  table: Données longues
+parameters:
+  columns:
+    label: Colonnes à empiler
+  names_to:
+    label: Nom de la nouvelle variable « quelle colonne »
+  values_to:
+    label: Nom de la nouvelle variable des valeurs
+  drop_missing:
+    label: Supprimer les valeurs vides
+help:
+  summary: 'Empiler plusieurs colonnes en une seule : une ligne par mesure.'
+  plain: >-
+    Transforme « une ligne par personne, une colonne par mesure » en « une ligne par mesure ». Beaucoup de graphiques
+    et de tests (ANOVA, Kruskal–Wallis) ont besoin de ce format long.
+  when_to_use: >-
+    Comparer plusieurs items de questionnaire ou moments de mesure avec des tests de groupes ou des boîtes à moustaches.
+  when_not_to_use: Passer du format long au format large (utilisez Pivoter).
+  example: Empiler score_t1, score_t2, score_t3 en time + score.
+interpretation_template:
+  answer: '{{ rows }} lignes après l''empilement de {{ n }} colonnes.'

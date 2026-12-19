@@ -16,3 +16,8 @@ Read CSV and choose `;` (and `,` as decimal mark if numbers look like `12,5`).
 (Arabic Windows) / `cp1252` (French Windows).
 
 **Where are the statistical tests?** They arrive in v0.2.0 ([roadmap](roadmap.md)).
+
+**Can I use StatFlow in French or Arabic?** Yes — choose the language in the toolbar. Menus, node names,
+settings, help and the sentences of results switch at once (nothing is recomputed); Arabic uses a
+right-to-left layout. Report titles, table headers, check labels, warnings and chart titles are still
+English, and numbers keep the dot decimal (as in APA style).

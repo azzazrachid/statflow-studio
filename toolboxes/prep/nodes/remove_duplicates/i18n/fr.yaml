@@ -1,0 +1,25 @@
+name: Supprimer les doublons
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  columns:
+    label: Comparer seulement ces colonnes
+    description: >-
+      Laissez vide pour comparer des lignes entières ; choisissez une colonne d'identifiant pour garder une ligne
+      par identifiant.
+  keep:
+    label: Quelle copie garder
+    option_labels:
+      first: La première
+      last: La dernière
+help:
+  summary: Retirer les lignes en double.
+  plain: >-
+    Des lignes sont des doublons quand toutes les colonnes comparées sont égales. La première (ou la dernière) copie
+    est gardée.
+  when_to_use: Exports d'enquête avec doubles envois ; fichiers fusionnés avec des lignes répétées.
+  when_not_to_use: Mesures répétées d'une même personne qui sont de vraies données.
+  example: Garder une ligne par student_id.
+interpretation_template:
+  answer: '{{ removed }} ligne(s) en double supprimée(s) ; il reste {{ rows }} lignes.'

@@ -1,7 +1,7 @@
 id: stats.logistic_regression
 name: Logistic regression (yes/no outcome)
 category: stats
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: git-branch
@@ -34,9 +34,12 @@ help:
   teach_me: logistic_regression
 interpretation_template:
   answer: >-
-    {% if significant %}{{ top }}.{% else %}The predictors do not clearly change the chance of {{ outcome }} = {{ event }}.{% endif %}
+    {% if significant %}{{ top.term }} changes the chance of {{ outcome }} = {{ event }}: higher {{ top.term }} makes it
+    {{ 'more' if top.b > 0 else 'less' }} likely (odds ratio {{ top.or | num }}).{% else %}The predictors do not clearly change the chance of {{ outcome }} = {{ event }}.{% endif %}
   explanation: >-
-    {% for c in coefs %}{{ c }} {% endfor %}The model classifies {{ (accuracy * 100) | num(0) }}% of the cases correctly
+    {% for c in coefs %}For {% if c.level is not none %}{{ c.src }} = {{ c.level }} (compared with {{ c.ref }}){% else %}each
+    extra unit of {{ c.term }}{% endif %}, the odds of {{ event }} are multiplied by {{ c.or | num }} (p {{ c.p | p }}{{ '' if
+    c.p < 0.05 else ', not clear' }}). {% endfor %}The model classifies {{ (accuracy * 100) | num(0) }}% of the cases correctly
     (threshold {{ threshold | num }}); predicting the most common value for everyone would give {{ (baseline * 100) | num(0) }}%.
     McFadden's pseudo-R² = {{ mcfadden_r2 | apa }}.
   technical: >-

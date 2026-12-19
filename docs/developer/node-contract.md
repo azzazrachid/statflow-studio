@@ -34,6 +34,27 @@ Port types: `table`, `model`, `chart`, `report_block`, `scalar`, `text`. Paramet
 `integer`, `number`, `boolean`, `enum` (with `options`), `file`, `column` / `columns` (with `from_input`
 and `column_kind`).
 
+## Translations (optional)
+
+Add `i18n/fr.yaml` and `i18n/ar.yaml` next to `node.yaml` to show the node in French and Arabic:
+
+```yaml
+name: Compter les lignes
+inputs: {table: Données}
+outputs: {count: Nombre}
+parameters:
+  column: {label: Variable, description: Laissez vide pour toutes., option_labels: {all: Toutes}}
+help:
+  summary: Compter les lignes d'une table.
+interpretation_template: "La table a {{ n }} lignes."
+```
+
+Every key is optional; anything missing falls back to English. The translated template must use exactly
+the variables of the English one (no number may be dropped or added), and it is rendered with the same
+values, so pass values to `ctx.interpret(...)` / `template_values`, not English phrases. Words such as
+`small`, `large`, `positive` can go through the `w` filter (`{{ magnitude | w }}`). See
+[ADR 0021](../decisions/0021-node-translations.md).
+
 ## Implementation
 ```python
 from statflow_core.nodes.types import NodeContext, NodeError

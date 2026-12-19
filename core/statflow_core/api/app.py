@@ -34,6 +34,7 @@ MAX_UPLOAD_BYTES = 512 * 1024 * 1024
 class RunRequest(BaseModel):
     workflow: Workflow
     targets: list[str] | None = None
+    language: str = "en"  # language of result sentences
 
 
 class SaveRequest(BaseModel):
@@ -86,8 +87,10 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
         }
 
     @app.get("/api/nodes")
-    def nodes() -> list[dict[str, Any]]:
-        return [m.data for m in registry.all()]
+    def nodes(language: str = "en") -> list[dict[str, Any]]:
+        from statflow_core.nodes.i18n import localized_manifest
+
+        return [localized_manifest(m, language) for m in registry.all()]
 
     @app.post("/api/workflow/validate")
     def validate(req: RunRequest) -> dict[str, Any]:
@@ -100,7 +103,7 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     @app.post("/api/workflow/run")
     def run(req: RunRequest) -> dict[str, Any]:
         try:
-            results = executor.run(req.workflow, req.targets)
+            results = executor.run(req.workflow, req.targets, language=req.language)
         except (WorkflowError, KeyError) as exc:
             raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
         return {

@@ -1,0 +1,38 @@
+name: التواريخ
+inputs: &id001
+  table: البيانات
+outputs: *id001
+parameters:
+  column:
+    label: متغير التاريخ
+  format:
+    label: صيغة التاريخ
+    option_labels:
+      auto: تلقائي
+      day_first: اليوم أولاً (31/12/2026)
+      month_first: الشهر أولاً (12/31/2026)
+      iso: السنة أولاً (2026-12-31)
+      excel_serial: أرقام أيام Excel ‏(46022)
+  year:
+    label: إضافة السنة
+  month:
+    label: إضافة الشهر
+  day:
+    label: إضافة يوم الشهر
+  weekday:
+    label: إضافة يوم الأسبوع
+  quarter:
+    label: إضافة الربع
+  days_until:
+    label: عدد الأيام حتى تاريخ آخر (اختياري)
+help:
+  summary: قراءة التواريخ واستخراج السنة والشهر واليوم أو المدد.
+  plain: >-
+    تأتي التواريخ بصيغ كثيرة (31/12/2026 و2026-12-31 وأرقام Excel). اختر الصيغة إن أخطأ التخمين التلقائي — فقد يعني
+    03/04 الثالث من أبريل أو الرابع من مارس.
+  when_to_use: التجميع حسب الشهر أو السنة، حساب المدد، الأنماط الموسمية.
+  when_not_to_use: الأوقات وحدها (غير مدعومة بعد).
+  example: أضف السنة والشهر من order_date.
+interpretation_template:
+  answer: >-
+    قُرئت {{ parsed }} من {{ total }} قيمة كتواريخ{% if failed %} (تعذّرت قراءة {{ failed }}){% endif %}.

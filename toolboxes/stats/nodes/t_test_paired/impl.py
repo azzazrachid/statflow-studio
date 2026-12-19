@@ -43,7 +43,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "mean_a": float(np.mean(xa)),
         "mean_b": float(np.mean(xb)),
     }
-    outcome = params.get("outcome") if params["layout"] == "long" else "the measurement"
+    # two-column layout: the template words "the measurement" per language
+    outcome = params.get("outcome") if params["layout"] == "long" else ""
     checks = [
         assumptions.normality({"differences": d}, "the Wilcoxon signed-rank test", "differences"),
         assumptions.extreme_values({"differences": d}),

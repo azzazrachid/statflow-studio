@@ -212,3 +212,22 @@ test("Story Mode follows the audience and the dashboard flags a zoomed bar axis"
   await page.getByTestId("zoom-bar").click();
   await expect(page.getByTestId("warn-truncated_axis")).toBeVisible();
 });
+
+test("switching language translates node names and result sentences", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  const describe = page.locator('[data-testid^="node-describe"]');
+  await expect(describe).toContainText(/\d/);
+  await describe.click();
+  const answer = page.getByTestId("interpretation");
+  await expect(answer).toContainText("mean");
+  await page.getByLabel("Language").selectOption("fr");
+  // manifests are fetched again in French and the workflow re-runs (cached, sentences re-rendered)
+  await expect(describe).toContainText("Décrire");
+  await expect(answer).toContainText("moyenne");
+  await page.locator('select:has(option[value="ar"])').first().selectOption("ar");
+  await expect(describe).toContainText("وصف");
+  await expect(answer).toContainText("المتوسط");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+});

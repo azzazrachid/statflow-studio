@@ -1,0 +1,35 @@
+name: Recoder
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  column:
+    label: Variable
+  rules:
+    label: Règles
+    description: >-
+      Une règle par ligne : valeurs = nouvelle valeur. « a : b » est un intervalle (inclus) ; « else = … » pour
+      le reste ; « missing » pour vide.
+  new_name:
+    label: Enregistrer dans une nouvelle colonne
+  other:
+    label: Valeurs sans règle
+    option_labels:
+      keep: Les garder inchangées
+      missing: Les rendre manquantes
+  ordered:
+    label: Les nouvelles valeurs ont un ordre (ordinale)
+    description: L'ordre des règles devient l'ordre des catégories.
+help:
+  summary: Regrouper ou renommer des valeurs selon des règles simples.
+  plain: >-
+    Écrivez une règle par ligne. « 1, 2 = low » transforme 1 et 2 en « low » ; « 18 : 25 = young » couvre toutes
+    les valeurs de 18 à 25 ; « else = other » traite le reste. Inversez un item 1–5 avec 1 = 5, 2 = 4, 4 = 2, 5
+    = 1.
+  when_to_use: >-
+    Regrouper des âges, fusionner des catégories rares, inverser des items de questionnaire, corriger des codes.
+  when_not_to_use: Des calculs (utilisez Calculer).
+  example: 'age : 18 : 24 = 18–24, 25 : 34 = 25–34, else = 35+'
+interpretation_template:
+  answer: >-
+    {{ changed }} valeurs de {{ column }} modifiées{% if new_name %}, enregistrées dans {{ new_name }}{% endif %}.

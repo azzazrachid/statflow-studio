@@ -118,6 +118,16 @@ export default function App() {
     }
   }, []);
 
+  // labels, help and result sentences follow the interface language (numbers come from the cache)
+  useEffect(() => {
+    if (engine.kind !== "ready") return;
+    void api.nodes(i18n.language).then((list) => {
+      useWorkflow.getState().setManifests(list);
+      if (useWorkflow.getState().nodes.length) void useWorkflow.getState().run();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i18n.language]);
+
   useEffect(() => {
     void connect();
   }, [connect]);
@@ -369,9 +379,9 @@ export default function App() {
       }}
       onDrop={onWindowDrop}
     >
-      <header className="surface flex h-12 shrink-0 items-center gap-2 border-b border-base px-3">
+      <header className="surface flex h-12 shrink-0 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-base px-3 [&>*]:shrink-0">
         <img src="/logo.svg" alt="" className="h-6 w-6" />
-        <h1 className="me-2 font-semibold">
+        <h1 className="me-2 whitespace-nowrap font-semibold">
           {t("app.name")}
           <span className="ms-2 rounded bg-[var(--color-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-accent)]">
             {t("app.preview")}
@@ -380,7 +390,7 @@ export default function App() {
         <div className="h-6 w-px bg-[var(--border)]" />
         <button type="button" className="btn" onClick={() => s.newProject()} title={t("toolbar.new")}>
           <FilePlus2 size={15} aria-hidden />
-          <span className="hidden lg:inline">{t("toolbar.new")}</span>
+          <span className="hidden 2xl:inline">{t("toolbar.new")}</span>
         </button>
         <button
           type="button"
@@ -398,7 +408,7 @@ export default function App() {
           title={t("toolbar.openProject")}
         >
           <FolderOpen size={15} aria-hidden />
-          <span className="hidden lg:inline">{t("toolbar.openProject")}</span>
+          <span className="hidden 2xl:inline">{t("toolbar.openProject")}</span>
         </button>
         <button
           type="button"
@@ -407,7 +417,7 @@ export default function App() {
           title={`${t("toolbar.save")} (Ctrl+S)`}
         >
           <Save size={15} aria-hidden />
-          <span className="hidden lg:inline">{t("toolbar.save")}</span>
+          <span className="hidden 2xl:inline">{t("toolbar.save")}</span>
           {s.dirty && <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" aria-hidden />}
         </button>
         <div className="h-6 w-px bg-[var(--border)]" />

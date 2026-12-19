@@ -58,7 +58,7 @@ def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=f"Unknown format '{req.format}'.")
     executor: Executor = request.app.state.executor
     try:
-        results = executor.run(req.workflow)
+        results = executor.run(req.workflow, language=req.language)
     except (WorkflowError, KeyError) as exc:
         raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
     doc = build_document(

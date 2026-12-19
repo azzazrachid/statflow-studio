@@ -110,10 +110,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         values=values,
         template_values={
             "solve_for": solve,
-            "unit": UNITS[test],
+            "test": test,
             "n_needed": n_needed,
             "n": n_needed,
-            "effect_word": f"an effect of {sym} = {effect:g}",
+            "effect_g": f"{effect:g}",
             "test_name": NAMES[test],
             "symbol": sym,
         },

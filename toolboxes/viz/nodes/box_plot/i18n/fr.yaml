@@ -1,0 +1,27 @@
+name: Boîte à moustaches
+inputs:
+  table: Données
+outputs:
+  chart: Graphique
+  table: Statistiques des boîtes
+parameters:
+  column:
+    label: Variable
+  group:
+    label: Comparer des groupes (facultatif)
+  points:
+    label: Afficher tous les points
+help:
+  summary: >-
+    Comparer la dispersion d'une variable numérique entre groupes — médiane, quartiles et valeurs inhabituelles.
+  plain: >-
+    La boîte contient la moitié centrale des valeurs ; le trait à l'intérieur est la médiane. Les moustaches vont
+    jusqu'aux valeurs les plus éloignées dans la limite de 1,5 × la hauteur de la boîte ; les points au-delà sont
+    des valeurs inhabituelles à vérifier.
+  when_to_use: Avant de comparer des groupes avec un test t, une ANOVA ou leurs versions sur les rangs.
+  when_not_to_use: Très petits groupes (affichez plutôt tous les points).
+  example: final_grade par filière dans students.csv.
+interpretation_template:
+  answer: >-
+    {% for g in groups %}{{ g.group }} : médiane {{ g.median | num }}, moitié centrale de {{ g.q1 | num }} à {{
+    g.q3 | num }}{% if g.n_out %}, {{ g.n_out }} valeur(s) inhabituelle(s){% endif %}. {% endfor %}

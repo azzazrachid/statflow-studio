@@ -1,0 +1,23 @@
+name: Sélectionner des colonnes
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  keep:
+    label: Garder seulement ces colonnes
+    description: Laissez vide pour tout garder (dans cet ordre).
+  drop:
+    label: Supprimer ces colonnes
+  rename:
+    label: Renommer
+    description: 'Une par ligne : ancien nom = nouveau nom.'
+help:
+  summary: Garder, supprimer ou renommer des variables.
+  plain: >-
+    Choisissez les variables dont vous avez besoin ; moins de colonnes rend les données plus lisibles. Renommer
+    conserve les étiquettes.
+  when_to_use: Avant l'analyse, pour garder seulement les variables utiles ou leur donner des noms clairs.
+  when_not_to_use: Supprimer des lignes (utilisez Filtrer les lignes).
+  example: Renommer « Q3_a » en « satisfaction ».
+interpretation_template:
+  answer: '{{ cols }} colonnes gardées{% if renamed %}, {{ renamed }} renommées{% endif %}.'

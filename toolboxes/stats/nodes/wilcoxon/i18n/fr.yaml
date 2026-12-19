@@ -1,0 +1,63 @@
+name: Avant et après (rangs signés de Wilcoxon)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+parameters:
+  layout:
+    label: Comment les données sont-elles organisées ?
+    option_labels:
+      two_columns: Une colonne par mesure (p. ex. avant, après)
+      long: Une ligne par mesure, avec un identifiant de sujet
+  first:
+    label: Première mesure
+  second:
+    label: Seconde mesure
+  outcome:
+    label: Résultat
+  group:
+    label: Condition ou moment
+  subject:
+    label: Identifiant du sujet
+  level_first:
+    label: Première condition
+  level_second:
+    label: Seconde condition
+  alternative:
+    label: Qu'attendez-vous ?
+    option_labels:
+      two-sided: Un changement dans un sens ou dans l'autre
+      greater: Première mesure plus élevée
+      less: Première mesure plus basse
+  method:
+    label: Valeur p
+    option_labels:
+      auto: Automatique (exacte pour les petits échantillons sans ex æquo)
+      exact: Exacte
+      asymptotic: Approximation normale
+  continuity:
+    label: Correction de continuité
+help:
+  summary: >-
+    Les mêmes personnes ont-elles changé, sans supposer des différences normales ? Utilise les rangs des différences.
+  plain: >-
+    Pour chaque personne, on calcule la différence première − seconde ; le test vérifie si les différences positives
+    et négatives s'équilibrent. Les paires sans différence sont écartées.
+  when_to_use: >-
+    Mesures appariées avec des différences asymétriques, de petits échantillons ou des échelles ordinales.
+  when_not_to_use: Deux groupes indépendants (Mann–Whitney).
+  example: Scores de dépression avant et après traitement (Hollander & Wolfe, 1973).
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — les valeurs ont changé : {{ a }} tend à être plus {{ 'élevé' if rank_biserial > 0
+    else 'bas' }} que {{ b }} (différence médiane {{ median_diff | num }}).{% else %}Pas de changement net entre
+    {{ a }} et {{ b }} (différence médiane {{ median_diff | num }}).{% endif %}
+  explanation: >-
+    Sur {{ n }} paires, {{ n_pos }} ont baissé de {{ a }} à {{ b }}, {{ n_neg }} ont augmenté et {{ n_zero }} n'ont
+    pas changé (les paires sans changement ne sont pas utilisées). {% if significant %}Un déséquilibre aussi grand
+    serait peu probable par hasard (p {{ p | p }}).{% else %}Un déséquilibre de ce type peut facilement apparaître
+    par hasard (p {{ p | p }}).{% endif %} La corrélation rang-bisériale pour paires appariées vaut {{ rank_biserial
+    | apa }} ({{ magnitude | w }}).
+  technical: >-
+    Test des rangs signés de Wilcoxon ({{ method_used }}) : V = {{ statistic | num }}, p {{ p | p }}, r_rb = {{
+    rank_biserial | apa }}, n = {{ n_used }} différences non nulles.

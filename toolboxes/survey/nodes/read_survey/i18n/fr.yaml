@@ -1,0 +1,41 @@
+name: Lire un export d'enquête
+inputs: {}
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier
+    description: Export CSV ou Excel des réponses.
+  platform:
+    label: Exporté depuis
+    option_labels:
+      auto: Détecter automatiquement
+      limesurvey: LimeSurvey
+      kobo: KoboToolbox / ODK
+      other: Autre (Google Forms, Excel…)
+  drop_metadata:
+    label: Retirer les colonnes techniques
+    description: Dates d'envoi, identifiants d'appareil, durées…
+  convert_answers:
+    label: Transformer les réponses d'échelle en nombres
+    description: >-
+      « Pas du tout d'accord » … « Tout à fait d'accord » deviennent 1 … 5, les mots étant gardés comme étiquettes.
+  complete_only:
+    label: Garder seulement les réponses complètes
+help:
+  summary: >-
+    Importer des réponses exportées de LimeSurvey, KoboToolbox ou d'un autre outil d'enquête, prêtes pour l'analyse.
+  plain: >-
+    Les outils d'enquête ajoutent des colonnes techniques (dates, identifiants, durées) et exportent souvent les
+    réponses en mots. Ce lecteur retire les colonnes techniques, donne aux questions des noms courts (en gardant
+    le texte de la question comme étiquette) et transforme les réponses d'échelle comme « Pas du tout d'accord …
+    Tout à fait d'accord » en nombres 1 … 5 avec les mots comme étiquettes de valeurs, pour calculer tout de suite
+    scores et fidélité.
+  when_to_use: Exports bruts de réponses à un questionnaire (CSV ou Excel).
+  when_not_to_use: Des données déjà propres — Lire un CSV ou Lire un fichier Excel suffit.
+  example: Un export LimeSurvey avec des codes de question SAT[SQ001] … et des réponses « Agree », « Neutral ».
+interpretation_template:
+  answer: >-
+    {{ rows }} réponses et {{ columns }} questions lues depuis un export {{ "d'enquête" if platform_name == 'survey'
+    else platform_name }}{% if dropped %} ; {{ dropped }} colonne(s) technique(s) retirée(s){% endif %}{% if converted
+    %} ; {{ converted }} question(s) d'échelle converties en nombres{% endif %}.

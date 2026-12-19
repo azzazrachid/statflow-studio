@@ -1,0 +1,30 @@
+name: إعادة الترميز
+inputs: &id001
+  table: البيانات
+outputs: *id001
+parameters:
+  column:
+    label: المتغير
+  rules:
+    label: القواعد
+    description: 'قاعدة في كل سطر: القيم = القيمة الجديدة. «a : b» مدى (شامل)؛ «else = …» للباقي؛ «missing» للفارغ.'
+  new_name:
+    label: الحفظ في عمود جديد
+  other:
+    label: القيم بلا قاعدة
+    option_labels:
+      keep: إبقاؤها دون تغيير
+      missing: جعلها مفقودة
+  ordered:
+    label: للقيم الجديدة ترتيب (رتبي)
+    description: يصبح ترتيب القواعد ترتيب الفئات.
+help:
+  summary: تجميع القيم أو إعادة تسميتها بقواعد بسيطة.
+  plain: >-
+    اكتب قاعدة في كل سطر. «1, 2 = low» تحوّل 1 و2 إلى «low»؛ و«18 : 25 = young» تشمل كل القيم من 18 إلى 25؛ و«else
+    = other» تعالج الباقي. اعكس بنداً من 1–5 بـ 1 = 5، 2 = 4، 4 = 2، 5 = 1.
+  when_to_use: تجميع الأعمار، دمج الفئات النادرة، عكس بنود الاستبيان، تصحيح الرموز.
+  when_not_to_use: العمليات الحسابية (استخدم حساب متغير).
+  example: 'age: 18 : 24 = 18–24, 25 : 34 = 25–34, else = 35+'
+interpretation_template:
+  answer: تغيّرت {{ changed }} قيمة من {{ column }}{% if new_name %}، وحُفظت في {{ new_name }}{% endif %}.

@@ -1,0 +1,55 @@
+name: قبل وبعد (اختبار t للعينات المترابطة)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+parameters:
+  layout:
+    label: كيف رُتّبت البيانات؟
+    option_labels:
+      two_columns: عمود لكل قياس (مثل قبل، بعد)
+      long: صف لكل قياس مع معرّف الشخص
+  first:
+    label: القياس الأول
+  second:
+    label: القياس الثاني
+  outcome:
+    label: المتغير
+  group:
+    label: الحالة أو الوقت
+  subject:
+    label: معرّف الشخص
+  level_first:
+    label: الحالة الأولى
+  level_second:
+    label: الحالة الثانية
+  alternative:
+    label: ماذا تتوقع؟
+    option_labels:
+      two-sided: تغيّر في أي اتجاه
+      greater: القياس الأول أعلى
+      less: القياس الأول أدنى
+  confidence:
+    label: مستوى الثقة
+help:
+  summary: 'هل تغيّر الأشخاص أنفسهم بين قياسين؟ مثلاً: الدرجات قبل دورة وبعدها.'
+  plain: >-
+    عندما يُقاس كل شخص مرتين، نقارن كل شخص بنفسه: ينظر الاختبار إلى الفروق (الأول − الثاني) ويتحقق إن كان متوسطها
+    يختلف عن الصفر.
+  when_to_use: الأشخاص أنفسهم (أو أزواج متناظرة) مقيسون مرتين على مقياس رقمي.
+  when_not_to_use: >-
+    أشخاص مختلفون في كل مجموعة (استخدم مقارنة مجموعتين)؛ فروق شديدة الالتواء في عينات صغيرة (استخدم اختبار ويلكوكسون).
+  example: 'بيانات sleep في R: النوم الإضافي لعشرة مرضى مع دواءين.'
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — تغيّر {{ outcome or 'القياس' }}: في المتوسط {{ a }} {{ 'أعلى' if mean_diff > 0 else
+    'أدنى' }} من {{ b }} بمقدار {{ mean_diff | abs | num }}.{% else %}لا يوجد تغيّر واضح بين {{ a }} و{{ b }} (متوسط
+    الفرق {{ mean_diff | num }}).{% endif %}
+  explanation: >-
+    لكل زوج من الأزواج الـ{{ n }} حسبنا الفرق {{ a }} − {{ b }}. متوسط الفرق {{ mean_diff | num }} ({{ ci(ci_low,
+    ci_high, 2, confidence) }}). {% if significant %}يُستبعد تغيّر بهذا الحجم لو لم يتغير شيء (p {{ p | p }}).{%
+    else %}قد يظهر تغيّر كهذا بسهولة بالصدفة (p {{ p | p }}).{% endif %} حجم التغيّر {{ magnitude | w }} (d_z لكوهين
+    = {{ cohen_dz | num }}).
+  technical: >-
+    اختبار t للعينات المترابطة: t({{ df | df }}) = {{ statistic | num }}، p {{ p | p }}، d_z = {{ cohen_dz | num
+    }}، متوسط الفرق = {{ mean_diff | num }}، {{ ci(ci_low, ci_high, 2, confidence) }}.

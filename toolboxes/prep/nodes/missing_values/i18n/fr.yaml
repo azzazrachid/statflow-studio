@@ -1,0 +1,43 @@
+name: Gérer les valeurs manquantes
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  columns:
+    label: Variables
+    description: Laissez vide pour toutes les variables.
+  codes:
+    label: Codes signifiant « manquant »
+    description: >-
+      Transformer d'abord ces codes en vraies valeurs manquantes (comme les « manquantes utilisateur » de SPSS).
+  strategy:
+    label: Ensuite
+    option_labels:
+      keep: Garder les valeurs manquantes (convertir seulement les codes)
+      drop_rows: Supprimer les lignes avec une valeur manquante
+      mean: Remplacer par la moyenne
+      median: Remplacer par la médiane
+      mode: Remplacer par la valeur la plus fréquente
+      value: Remplacer par une valeur fixe
+      flag: Ajouter une colonne indicatrice « était manquant »
+  value:
+    label: Valeur fixe
+help:
+  summary: >-
+    Transformer les codes de non-réponse en valeurs manquantes, puis les garder, les supprimer ou les remplacer.
+  plain: >-
+    La plupart des analyses écartent automatiquement les lignes avec des valeurs manquantes. Remplacer par la moyenne
+    ou la médiane garde les lignes mais fait paraître les données moins variables qu'elles ne le sont — StatFlow
+    vous en avertit. Marquer les valeurs manquantes permet de vérifier si les personnes sans réponse diffèrent.
+  when_to_use: Les données utilisent des codes pour « pas de réponse », ou il vous faut des lignes complètes.
+  when_not_to_use: >-
+    Beaucoup de valeurs manquantes (> 20 %) non aléatoires — parlez-en à un statisticien (l'imputation multiple
+    est prévue).
+  example: Codes -99 et 999 en manquant, puis suppression des lignes incomplètes.
+interpretation_template:
+  answer: >-
+    {% if converted %}{{ converted }} valeurs codées rendues manquantes. {% endif %}{% if strategy == 'drop_rows'
+    %}{{ removed }} lignes supprimées sur {{ total }}.{% elif strategy == 'flag' %}Colonnes indicatrices ajoutées
+    pour les variables avec des valeurs manquantes.{% elif strategy == 'keep' %}{{ kept }} valeurs manquantes conservées.{%
+    else %}{{ filled }} valeurs manquantes remplacées par {{ 'une valeur fixe' if strategy == 'value' else ('la
+    valeur la plus fréquente' if strategy == 'mode' else strategy | w) }}.{% endif %}

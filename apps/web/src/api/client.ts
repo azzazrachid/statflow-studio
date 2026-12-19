@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
   ChartWarning,
@@ -77,11 +78,14 @@ export async function waitForEngine(timeoutMs = 30000): Promise<{ version: strin
 }
 
 export const api = {
-  nodes: () => request<NodeManifest[]>("/api/nodes"),
+  /** Node manifests with labels and help in the interface language (English fallback). */
+  nodes: (language: string = i18n.language) =>
+    request<NodeManifest[]>(`/api/nodes?language=${encodeURIComponent(language)}`),
+  /** Result sentences come back in the interface language; numbers and the cache do not depend on it. */
   run: (workflow: Workflow, targets?: string[]) =>
     request<RunResponse>("/api/workflow/run", {
       method: "POST",
-      body: JSON.stringify({ workflow, targets }),
+      body: JSON.stringify({ workflow, targets, language: i18n.language }),
     }),
   sampleData: () => request<SampleFile[]>("/api/sample-data"),
   upload: (file: File) => {
@@ -126,7 +130,7 @@ export const api = {
   guideExplain: (body: { workflow: Workflow; question: string; plan: Plan | null; level?: string }) =>
     request<{ message: string; story: StoryPart[]; pitfalls: Pitfall[] }>("/api/guide/explain", {
       method: "POST",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ language: i18n.language, ...body }),
     }),
   discover: (body: { workflow: Workflow; node_id: string; language?: string; limit?: number }) =>
     request<DiscoveryResult>("/api/insights/discover", { method: "POST", body: JSON.stringify(body) }),

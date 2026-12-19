@@ -1,7 +1,7 @@
 id: stats.power
 name: Sample size and power
 category: stats
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: gauge
@@ -41,16 +41,16 @@ help:
   glossary: [power, effect_size, sample_size, alpha, type_ii_error]
 interpretation_template:
   answer: >-
-    {% if solve_for == 'n' %}You need {{ n_needed }} {{ unit }} to detect {{ effect_word }} with {{ (power * 100) | num(0) }}%
-    power.{% elif solve_for == 'power' %}With {{ n }} {{ unit }}, the study has {{ (power * 100) | num(0) }}% power to detect
-    {{ effect_word }}.{% else %}With {{ n }} {{ unit }} and {{ (power * 100) | num(0) }}% power, the smallest effect you can
+    {% if solve_for == 'n' %}You need {{ n_needed }} {{ 'participants per group' if test in ('t_two', 'anova') else ('pairs' if test == 't_paired' else 'participants') }} to detect an effect of {{ symbol }} = {{ effect_g }} with {{ (power * 100) | num(0) }}%
+    power.{% elif solve_for == 'power' %}With {{ n }} {{ 'participants per group' if test in ('t_two', 'anova') else ('pairs' if test == 't_paired' else 'participants') }}, the study has {{ (power * 100) | num(0) }}% power to detect
+    an effect of {{ symbol }} = {{ effect_g }}.{% else %}With {{ n }} {{ 'participants per group' if test in ('t_two', 'anova') else ('pairs' if test == 't_paired' else 'participants') }} and {{ (power * 100) | num(0) }}% power, the smallest effect you can
     reliably detect is {{ effect | num }}.{% endif %}
   explanation: >-
     Power is the chance of finding the effect if it really exists. 80% is a common minimum: with less, a real
     effect is easily missed. The calculation assumes a significance level of {{ alpha | num }} and a two-sided test.
   technical: >-
     {{ test_name }}: effect size {{ symbol }} = {{ effect | num(3) }}, α = {{ alpha | num }}, power = {{ power | num(3) }},
-    n = {{ n_exact | num(2) }} ({{ unit }}).
+    n = {{ n_exact | num(2) }} ({{ 'participants per group' if test in ('t_two', 'anova') else ('pairs' if test == 't_paired' else 'participants') }}).
 code_template:
   python: |-
     from statsmodels.stats import power as smp

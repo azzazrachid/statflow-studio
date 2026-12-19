@@ -1,0 +1,44 @@
+name: اختبار كاي مربع
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+  table: التكرارات
+parameters:
+  row:
+    label: المتغير الفئوي الأول (الصفوف)
+  column:
+    label: المتغير الفئوي الثاني (الأعمدة)
+  weight:
+    label: عمود التكرارات (اختياري)
+    description: استخدمه عندما يكون كل صف خلية من جدول مع تكرارها (مثل «ترجيح الحالات» في SPSS).
+  correction:
+    label: تصحيح ييتس للاستمرارية (2 × 2 فقط)
+  exact:
+    label: اختبار فيشر الدقيق (جداول 2 × 2)
+    option_labels:
+      auto: عندما تكون الخلايا صغيرة
+      always: دائماً
+      never: أبداً
+help:
+  summary: 'هل يرتبط متغيران فئويان؟ مثلاً: هل يرتبط اختيار المسار بالجنس؟'
+  plain: >-
+    يقارن الاختبار التكرارات في كل خلية من الجدول بالتكرارات المتوقعة لو كان المتغيران غير مرتبطين. ويبيّن معامل
+    كرامر V (من 0 إلى 1) قوة العلاقة.
+  when_to_use: متغيران فئويان مقيسان على أشخاص مختلفين (كل شخص يُحسب مرة واحدة).
+  when_not_to_use: تكرارات صغيرة جداً (اختبار فيشر الدقيق لـ 2 × 2)؛ فئات مترابطة (ماكنمار، لاحقاً).
+  example: الانتماء الحزبي حسب الجنس (Agresti, 2007).
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — {{ row }} و{{ column }} مرتبطان.{% else %}لا توجد علاقة واضحة بين {{ row }} و{{ column
+    }}.{% endif %}
+  explanation: >-
+    {% if significant %}تختلف التكرارات عن المتوقع لو كان المتغيران غير مرتبطين أكثر مما تُنتجه الصدفة عادة (p {{
+    p | p }}).{% if biggest %} أكبر فرق: في {{ biggest.row }} × {{ biggest.col }} {{ biggest.obs }} مشاهدة بينما
+    كان المتوقع {{ biggest.exp | fmt(1) }}.{% endif %}{% else %}التكرارات قريبة من المتوقع لو كان المتغيران غير
+    مرتبطين (p {{ p | p }}).{% endif %} قوة العلاقة {{ magnitude | w }} (V لكرامر = {{ cramers_v | apa }})، بناءً
+    على {{ n }} مشاهدة. {% if fisher_p is not none %}يعطي اختبار فيشر الدقيق p {{ fisher_p | p }}.{% endif %}
+  technical: >-
+    χ²({{ df | df }}, N = {{ n }}) = {{ statistic | num }}، p {{ p | p }}، V لكرامر = {{ cramers_v | apa }}{% if
+    correction_used %} (تصحيح ييتس){% endif %}.{% if fisher_p is not none %} اختبار فيشر الدقيق: p {{ fisher_p |
+    p }}، نسبة الأرجحية = {{ odds_ratio | num }}.{% endif %}

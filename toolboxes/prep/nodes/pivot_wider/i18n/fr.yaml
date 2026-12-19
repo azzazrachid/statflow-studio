@@ -1,0 +1,28 @@
+name: Pivoter (long vers large)
+inputs:
+  table: Données
+outputs:
+  table: Données larges
+parameters:
+  id_columns:
+    label: Une ligne par
+    description: P. ex. student_id. Laissez vide pour une seule ligne au total.
+  names_from:
+    label: Nouvelles colonnes à partir des valeurs de
+  values_from:
+    label: Valeurs
+  aggregate:
+    label: Si plusieurs valeurs tombent dans une case
+help:
+  summary: >-
+    Passer d'une ligne par mesure à une ligne par personne, ou résumer comme un tableau croisé dynamique.
+  plain: >-
+    Des données « longues » ont une ligne par mesure ; des données « larges » ont une ligne par personne et une
+    colonne par mesure. Ce nœud passe du long au large et peut résumer (moyenne, somme, effectif) comme un tableau
+    croisé dynamique.
+  when_to_use: >-
+    Préparer un test apparié à partir de données longues ; faire un tableau de synthèse selon deux catégories.
+  when_not_to_use: Passer du large au long (utilisez Restructurer).
+  example: 'id_columns : student ; names_from : time ; values_from : score.'
+interpretation_template:
+  answer: '{{ rows }} lignes × {{ new_cols }} nouvelles colonnes à partir de {{ names_from }}.'

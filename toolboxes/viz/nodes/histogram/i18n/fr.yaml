@@ -1,0 +1,27 @@
+name: Histogramme
+inputs:
+  table: Données
+outputs:
+  chart: Graphique
+  bins: Effectifs par classe
+parameters:
+  column:
+    label: Variable
+    description: Variable numérique à représenter. Laissez vide pour utiliser la première variable numérique.
+  bins:
+    label: Nombre de barres
+    description: 0 choisit automatiquement (la plus grande des règles de Sturges et de Freedman–Diaconis).
+help:
+  summary: Montrer comment se répartissent les valeurs d'une variable numérique.
+  plain: >-
+    Les valeurs sont regroupées en intervalles (classes) et chaque barre montre combien d'observations tombent dans
+    un intervalle. Regardez le centre, la dispersion, la symétrie de la forme et les barres isolées (valeurs extrêmes
+    possibles).
+  when_to_use: Pour regarder la forme d'une variable numérique avant de choisir un test.
+  when_not_to_use: Pour des catégories, utilisez un diagramme en barres.
+  example: L'histogramme de study_hours dans students.csv révèle trois valeurs extrêmes au-delà de 50 heures.
+interpretation_template:
+  answer: >-
+    {{ column }} : {{ n }} valeurs en {{ n_bins }} intervalles de {{ lo | fmt }} à {{ hi | fmt }} ; la barre la
+    plus haute ({{ peak_count }} valeurs) couvre {{ peak_lo | fmt }} à {{ peak_hi | fmt }}.{% if missing %} {{ missing
+    }} valeurs manquantes ne sont pas affichées.{% endif %}

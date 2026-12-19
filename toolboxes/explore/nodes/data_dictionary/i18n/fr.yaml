@@ -1,0 +1,25 @@
+name: Dictionnaire des données
+inputs:
+  table: Données
+outputs:
+  report: Vue d'ensemble
+  table: Dictionnaire
+help:
+  summary: Une ligne par variable — étiquette, type, niveau de mesure, valeurs manquantes et exemples.
+  plain: >-
+    Comme l'Affichage des variables de SPSS. Vérifiez que chaque variable a le type attendu : les nombres comme
+    nombres, les groupes comme catégories et un ordre pour les échelles de notation.
+  when_to_use: Juste après l'ouverture d'un fichier, et avant de choisir des analyses.
+  when_not_to_use: —
+  example: Ouvrir students.csv, puis Dictionnaire des données.
+interpretation_template:
+  answer: >-
+    {{ n_cols }} variables et {{ n_rows }} lignes : {{ n_scale }} numériques (échelle), {{ n_ordinal }} ordinales,
+    {{ n_nominal }} nominales{% if n_date %}, {{ n_date }} dates{% endif %}.
+  explanation: >-
+    {% if with_missing %}{{ with_missing }} variable(s) ont des valeurs manquantes ; le plus : {{ most_missing }}.{%
+    else %}Aucune variable n'a de valeurs manquantes.{% endif %} Changez un type ou un niveau avec Convertir les
+    types.
+  technical: >-
+    Les niveaux de mesure viennent du fichier quand il les contient (SPSS) ; sinon ils sont devinés à partir des
+    valeurs.

@@ -1,0 +1,21 @@
+name: حساب متغير جديد
+inputs: &id001
+  table: البيانات
+outputs: *id001
+parameters:
+  name:
+    label: اسم المتغير الجديد
+  formula:
+    label: الصيغة
+  label:
+    label: الوصف (اختياري)
+help:
+  summary: إنشاء متغير من صيغة كما في جدول البيانات.
+  plain: >-
+    استخدم أسماء الأعمدة والأرقام و+ − * / كما في جدول البيانات: ‎(q1 + q2 + q3) / 3 أو log(income) أو if_else(final_grade
+    >= 10, "pass", "fail"). تحسب row_mean(q1, q2, q3) متوسط البنود مع تجاهل المفقود منها.
+  when_to_use: درجات المقاييس، النسب، تغيير الوحدات، التحويلات، مؤشرات نعم/لا.
+  when_not_to_use: تجميع القيم في فئات (إعادة الترميز أبسط).
+  example: attendance_rate = attended / sessions * 100
+interpretation_template:
+  answer: أُنشئ {{ name }}{% if missing %} ({{ missing }} قيمة مفقودة){% endif %}.

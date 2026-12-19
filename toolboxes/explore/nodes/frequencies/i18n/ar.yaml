@@ -1,0 +1,29 @@
+name: التكرارات
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+  table: جدول التكرارات
+parameters:
+  columns:
+    label: المتغيرات
+    description: اتركه فارغاً لكل المتغيرات الفئوية.
+  order:
+    label: الترتيب
+    option_labels:
+      values: حسب القيمة
+      count: الأكثر تكراراً أولاً
+help:
+  summary: كم حالة في كل فئة؟ أعداد ونسب مئوية للمتغيرات الفئوية.
+  plain: >-
+    لكل فئة: العدد، ونسبتها من كل الحالات، ونسبتها بين الحالات ذات القيمة (النسبة الصحيحة)، والمجموع التراكمي (النسبة
+    التراكمية).
+  when_to_use: النظرة الأولى على المتغيرات الفئوية (الجنس، المسار، إجابات على مقياس من 1 إلى 5).
+  when_not_to_use: قياسات متصلة بقيم مختلفة كثيرة (استخدم الوصف والمدرج التكراري).
+  example: عدد الأسطوانات (cyl) في mtcars.
+interpretation_template:
+  answer: >-
+    {% for v in variables %}{{ v.name }}: الأكثر شيوعاً {{ v.top }} ({{ v.top_pct | num(1) }}%){% if v.missing %}،
+    {{ v.missing }} مفقودة{% endif %}. {% endfor %}
+  explanation: '{% for v in variables %}لدى {{ v.name }} {{ v.k }} فئات بين {{ v.n }} حالة. {% endfor %}'
+  technical: نسب من كل الحالات؛ النسبة الصحيحة تستبعد القيم المفقودة.

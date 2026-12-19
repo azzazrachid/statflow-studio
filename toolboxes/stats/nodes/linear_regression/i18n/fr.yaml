@@ -1,0 +1,46 @@
+name: Régression linéaire
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Coefficients
+  data: Données avec prédictions
+parameters:
+  outcome:
+    label: Résultat (ce que vous voulez expliquer)
+  predictors:
+    label: Prédicteurs (variables explicatives)
+  categorical:
+    label: Traiter comme des catégories
+    description: Codes numériques (p. ex. 1, 2, 3) qui sont en réalité des groupes.
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: >-
+    Comment plusieurs variables prédisent-elles un résultat numérique ? De combien chacune le fait-elle varier ?
+  plain: >-
+    La régression trace la meilleure droite (ou le meilleur plan) à travers les données. Chaque coefficient indique
+    de combien le résultat change quand ce prédicteur augmente d'une unité, les autres prédicteurs restant fixes.
+    Le R² est la part de la variation du résultat que le modèle explique.
+  when_to_use: Un résultat numérique et un ou plusieurs prédicteurs (numériques ou catégoriels).
+  when_not_to_use: Un résultat oui/non (régression logistique) ; des relations nettement courbes (transformez d'abord).
+  example: mpg ~ wt dans mtcars.
+interpretation_template:
+  answer: >-
+    {% if significant %}Le modèle explique {{ (r2 * 100) | num(0) }} % des différences de {{ outcome }}{% if top
+    %} ; {{ top.term }} compte le plus ({{ outcome }} plus {{ 'élevé' if top.b > 0 else 'bas' }} quand il est plus
+    élevé){% endif %}.{% else %}Les prédicteurs n'expliquent pas nettement {{ outcome }} (ils en expliquent {{ (r2
+    * 100) | num(0) }} %, ce que le hasard seul pourrait produire).{% endif %}
+  explanation: >-
+    {% for c in coefs %}{% if c.level is not none %}Par rapport à {{ c.src }} = {{ c.ref }}, {{ c.src }} = {{ c.level
+    }} a un {{ outcome }} plus {{ 'élevé' if c.b > 0 else 'bas' }} de {{ c.b | abs | num }}{% else %}Chaque unité
+    de {{ c.term }} en plus va avec un {{ outcome }} plus {{ 'élevé' if c.b > 0 else 'bas' }} de {{ c.b | abs |
+    num }}{% endif %} (p {{ c.p | p }}{{ '' if c.p < 0.05 else ', pas net' }}). {% endfor %}{% if significant %}Ensemble,
+    les prédicteurs expliquent {{ (r2 * 100) | num(1) }} % de la variation de {{ outcome }} (R² ajusté = {{ adj_r2
+    | apa }}), plus que le hasard (p {{ p | p }}).{% else %}Ensemble, ils expliquent {{ (r2 * 100) | num(1) }} %
+    de la variation, ce qui ne dépasse pas le hasard (p {{ p | p }}).{% endif %} Erreur de prédiction typique :
+    {{ sigma | num }}.
+  technical: >-
+    Régression linéaire (MCO), N = {{ n }} : R² = {{ r2 | apa }}, R² ajusté = {{ adj_r2 | apa }}, F({{ df1 | df
+    }}, {{ df2 | df }}) = {{ f | num }}, p {{ p | p }}, erreur type résiduelle = {{ sigma | num }}, AIC = {{ aic
+    | num }}.

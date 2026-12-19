@@ -1,0 +1,34 @@
+name: Score d'échelle
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  items:
+    label: Items
+  name:
+    label: Nom du score
+  method:
+    label: Score
+    option_labels:
+      mean: Moyenne des items (même étendue que les réponses)
+      sum: Total des items
+  min_answered:
+    label: Part minimale d'items répondus
+    description: Les répondants qui ont répondu à moins d'items obtiennent un score manquant.
+  label:
+    label: Description (facultatif)
+help:
+  summary: Combiner les items d'une échelle de questionnaire en un score par répondant (moyenne ou total).
+  plain: >-
+    Une échelle mesure une idée avec plusieurs questions. Le score est la moyenne (ou le total) des réponses d'un
+    répondant. Ceux qui ont sauté quelques items obtiennent quand même un score à partir des items répondus, s'ils
+    en ont répondu assez (80 % par défaut) ; un total est alors ramené à l'ensemble des items.
+  when_to_use: Après avoir inversé les items formulés négativement et vérifié la fidélité des items.
+  when_not_to_use: >-
+    Des items qui mesurent des choses différentes (vérifiez d'abord avec l'analyse factorielle et la fidélité).
+  example: 'survey.csv : satisfaction = moyenne de sat1, sat2, sat3_r, sat4.'
+interpretation_template:
+  answer: >-
+    {{ name }} créé = {{ 'moyenne' if method_name == 'average' else 'total' }} de {{ k }} items (moyenne {{ mean
+    | num }}, ET {{ sd | num }}){% if missing %} ; {{ missing }} répondant(s) ont répondu à trop peu d'items et
+    n'ont pas de score{% endif %}.

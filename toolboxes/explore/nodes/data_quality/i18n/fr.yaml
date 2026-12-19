@@ -1,0 +1,28 @@
+name: Contrôle qualité des données
+inputs:
+  table: Données
+outputs:
+  report: Rapport de qualité
+  table: Problèmes
+help:
+  summary: >-
+    Un score de qualité de 0 à 100, la liste des problèmes et des corrections en un clic (chaque correction est
+    un nœud visible).
+  plain: >-
+    Vérifie la complétude (valeurs manquantes), les lignes en double, les nombres stockés comme texte, les libellés
+    de catégories incohérents (p. ex. « Male » et « male »), les valeurs extrêmes et les colonnes inutiles. Corriger
+    reste votre choix : chaque correction ajoute un nœud que vous pouvez inspecter, modifier ou supprimer.
+  when_to_use: À chaque ouverture de nouvelles données, avant de les analyser.
+  when_not_to_use: —
+  example: Ouvrir students.csv, puis Contrôle qualité des données.
+interpretation_template:
+  answer: >-
+    Score de qualité des données : {{ score }}/100 ({{ grade | w }}). {% if n_issues %}{{ n_issues }} point(s) à
+    vérifier{% if top %}, à commencer par : {{ top }}{% endif %}.{% else %}Aucun problème trouvé.{% endif %}
+  explanation: >-
+    Complétude {{ completeness | pct(0) }}, lignes uniques {{ uniqueness | pct(0) }}, types valides {{ validity
+    | pct(0) }}, libellés cohérents {{ consistency | pct(0) }}, valeurs sans extrêmes {{ plausibility | pct(0) }},
+    colonnes utiles {{ structure | pct(0) }}. Les corrections sont des suggestions : examinez chacune avant de l'appliquer.
+  technical: >-
+    Score = 30 × complétude + 15 × unicité + 20 × validité + 15 × cohérence + 10 × plausibilité + 10 × structure
+    (ADR 0013).

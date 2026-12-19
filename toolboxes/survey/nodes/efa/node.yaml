@@ -1,7 +1,7 @@
 id: survey.efa
 name: Exploratory factor analysis
 category: survey
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: network
@@ -46,15 +46,16 @@ help:
   teach_me: factor_analysis
 interpretation_template:
   answer: >-
-    The {{ k }} items group into {{ m }} factor{{ 's' if m != 1 }}{% if groups %}: {{ groups }}{% endif %}.
+    The {{ k }} items group into {{ m }} factor{{ 's' if m != 1 }}{% if groups %}: {% for g in groups %}{{ g.factor }} ({{ g.members }}){{ '; ' if not loop.last }}{% endfor %}{% endif %}.
   explanation: >-
-    {{ m }} factor{{ 's' if m != 1 }} {{ 'were' if m != 1 else 'was' }} kept ({{ how }}); together they explain {{ variance_pct | num }} % of the
-    variance of the items. Sampling adequacy is {{ kmo_word }} (KMO = {{ kmo | apa }}).
+    {{ m }} factor{{ 's' if m != 1 }} {{ 'were' if m != 1 else 'was' }} kept ({{ 'number chosen by you' if how == 'user' else 'suggested by parallel analysis' }}); together they explain {{ variance_pct | num }} % of the
+    variance of the items. Sampling adequacy is {{ kmo_word | w }} (KMO = {{ kmo | apa }}).
     {% if unclear %}Items without a clear factor (no loading of {{ cutoff | num }} or more): {{ unclear }}.{% endif %}
     {% if cross %}Items loading on more than one factor: {{ cross }}.{% endif %}
-    {% if phi_text %}{{ phi_text }}{% endif %}
+    {% if phi %}Factor correlations: {{ phi | join(', ') }}.{% endif %}
   technical: >-
-    Exploratory factor analysis ({{ method_name }}, {{ rotation_name }} rotation) of {{ k }} items, n = {{ n }}.
+    Exploratory factor analysis ({{ 'minimum residual' if method == 'minres' else 'principal axis' }}, {{ 'no' if rotation == 'none' else rotation }}
+    rotation) of {{ k }} items, n = {{ n }}.
     KMO = {{ kmo | num }}; Bartlett's test χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}.
     Parallel analysis ({{ iterations }} random data sets, 95th percentile) suggested {{ suggested }} factor{{ 's' if suggested != 1 }}.
 code_template:

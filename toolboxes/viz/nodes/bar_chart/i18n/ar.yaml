@@ -1,0 +1,35 @@
+name: مخطط الأعمدة
+inputs:
+  table: البيانات
+outputs:
+  chart: المخطط
+  table: القيم
+parameters:
+  x:
+    label: الفئات
+  statistic:
+    label: ارتفاع الأعمدة
+    option_labels:
+      count: عدد الحالات
+      percent: نسبة الحالات
+      mean: متوسط متغير
+      median: وسيط متغير
+      sum: مجموع متغير
+  y:
+    label: المتغير
+  group:
+    label: تقسيم الأعمدة حسب (اختياري)
+  error_bars:
+    label: إظهار فترات الثقة 95%
+  horizontal:
+    label: أعمدة أفقية
+help:
+  summary: مقارنة التكرارات أو النسب أو المتوسطات بين الفئات.
+  plain: >-
+    تبدأ الأعمدة دائماً من الصفر لتُقارن أطوالها بأمانة. ومع المتوسطات تُظهر أشرطة الخطأ فترة الثقة 95%: مدى دقة
+    معرفة كل متوسط.
+  when_to_use: المتغيرات الفئوية (التكرارات) أو متغير رقمي ملخّص حسب المجموعة (المتوسطات).
+  when_not_to_use: عرض توزيع متغير رقمي (استخدم المدرج التكراري أو المخطط الصندوقي).
+  example: متوسط final_grade حسب المسار مع فترات الثقة.
+interpretation_template:
+  answer: 'الأعلى: {{ top }} ({{ top_value | num }})؛ الأدنى: {{ bottom }} ({{ bottom_value | num }}).'

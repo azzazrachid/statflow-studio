@@ -60,11 +60,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                     out[c] = s.where(~m, np.nan)
     strategy = params["strategy"]
     before = int(out[cols].isna().sum().sum())
-    action = f"{before} missing values kept."
+    # numbers for the interpretation template (the sentence itself lives in node.yaml / i18n)
+    counts = {"kept": before, "removed": 0, "total": len(out), "filled": 0}
     if strategy == "drop_rows":
         n0 = len(out)
         out = carry(df, out.dropna(subset=cols).reset_index(drop=True))
-        action = f"{n0 - len(out)} of {n0} rows removed."
+        counts["removed"] = n0 - len(out)
         if n0 and (n0 - len(out)) / n0 > 0.2:
             ctx.warn("More than 20% of rows were removed; the remaining data may not represent everyone.")
     elif strategy in ("mean", "median", "mode", "value"):
@@ -100,13 +101,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                 s = s.cat.add_categories([fill])
             out[c] = s.fillna(fill)
             filled += n
-        action = f"{filled} missing values filled with the {strategy}."
+        counts["filled"] = filled
         if strategy in ("mean", "median") and filled:
             ctx.warn("Filling with the mean or median shrinks the spread and can bias results; report it.")
     elif strategy == "flag":
         for c in cols:
             if out[c].isna().any():
                 out[f"{c}_missing"] = out[c].isna().astype(int)
-        action = "Indicator columns added for variables with missing values."
-    ctx.extra["interpretation"] = ctx.interpret(converted=converted, action=action)
+    ctx.extra["interpretation"] = ctx.interpret(converted=converted, strategy=strategy, **counts)
     return {"table": out}

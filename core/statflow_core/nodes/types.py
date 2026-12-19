@@ -35,6 +35,9 @@ class NodeContext:
     manifest: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)
+    # values the interpretation template was filled with: kept (not sent to the UI) so the same
+    # sentences can be rendered again in another language without re-running the node
+    template_values: dict[str, Any] | None = None
 
     def warn(self, message: str) -> None:
         self.warnings.append(message)
@@ -46,6 +49,7 @@ class NodeContext:
         template = self.manifest.get("interpretation_template", "")
         if isinstance(template, dict):
             return self.interpret_layers(**values)["answer"]
+        self.template_values = values
         return render_interpretation(template, values) if template else ""
 
     def interpret_layers(self, **values: Any) -> dict[str, str]:
@@ -55,6 +59,7 @@ class NodeContext:
         template = self.manifest.get("interpretation_template") or {}
         if isinstance(template, str):
             template = {"answer": template}
+        self.template_values = values
         return {
             layer: render_interpretation(template[layer], values) if template.get(layer) else ""
             for layer in ("answer", "explanation", "technical")

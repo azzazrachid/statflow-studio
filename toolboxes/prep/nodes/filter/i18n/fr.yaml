@@ -1,0 +1,20 @@
+name: Filtrer les lignes
+inputs:
+  table: Données
+outputs:
+  table: Données filtrées
+parameters:
+  condition:
+    label: Garder les lignes où
+  invert:
+    label: Supprimer plutôt ces lignes
+help:
+  summary: Garder seulement les lignes qui remplissent une condition.
+  plain: >-
+    Écrivez une condition avec vos noms de colonnes : age >= 18, track == "science", final_grade < 10 or is_missing(income).
+    Combinez avec and / or. Les valeurs texte vont entre guillemets ; les noms avec espaces entre accents graves.
+  when_to_use: Analyser un sous-groupe, ou supprimer des lignes invalides.
+  when_not_to_use: Supprimer des colonnes (utilisez Sélectionner des colonnes).
+  example: final_grade >= 10 and tutoring == "yes"
+interpretation_template:
+  answer: '{{ kept }} lignes gardées sur {{ total }} ({{ removed }} supprimées).'

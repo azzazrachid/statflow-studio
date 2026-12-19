@@ -1,0 +1,37 @@
+name: قراءة تصدير استبيان
+inputs: {}
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: الملف
+    description: تصدير CSV أو Excel للإجابات.
+  platform:
+    label: مُصدَّر من
+    option_labels:
+      auto: اكتشاف تلقائي
+      limesurvey: LimeSurvey
+      kobo: KoboToolbox / ODK
+      other: أخرى (Google Forms، Excel…)
+  drop_metadata:
+    label: حذف الأعمدة التقنية
+    description: تواريخ الإرسال، معرّفات الأجهزة، الأوقات…
+  convert_answers:
+    label: تحويل إجابات التقييم إلى أرقام
+    description: «غير موافق بشدة» … «موافق بشدة» تصبح 1 … 5 مع الإبقاء على الكلمات كتسميات.
+  complete_only:
+    label: الإبقاء على الإجابات المكتملة فقط
+help:
+  summary: استيراد الإجابات المصدَّرة من LimeSurvey أو KoboToolbox أو أداة استبيان أخرى جاهزة للتحليل.
+  plain: >-
+    تضيف أدوات الاستبيان أعمدة تقنية (تواريخ، معرّفات، أوقات) وكثيراً ما تصدّر الإجابات كلمات. يحذف هذا القارئ الأعمدة
+    التقنية، ويعطي الأسئلة أسماء قصيرة (مع الإبقاء على نص السؤال كتسمية)، ويحوّل إجابات التقييم مثل «غير موافق بشدة
+    … موافق بشدة» إلى الأرقام 1 … 5 مع الإبقاء على الكلمات كتسميات للقيم، لتحسب الدرجات والثبات مباشرة.
+  when_to_use: تصديرات خام لإجابات استبيان (CSV أو Excel).
+  when_not_to_use: بيانات نظيفة أصلاً — تكفي قراءة CSV أو قراءة Excel.
+  example: تصدير LimeSurvey برموز أسئلة SAT[SQ001] … وإجابات «Agree» و«Neutral».
+interpretation_template:
+  answer: >-
+    قُرئت {{ rows }} إجابة و{{ columns }} سؤالاً من تصدير {{ 'استبيان' if platform_name == 'survey' else platform_name
+    }}{% if dropped %}؛ حُذف {{ dropped }} عمود تقني{% endif %}{% if converted %}؛ حُوّل {{ converted }} سؤال تقييم
+    إلى أرقام{% endif %}.

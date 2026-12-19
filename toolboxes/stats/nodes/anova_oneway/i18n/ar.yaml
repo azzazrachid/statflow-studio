@@ -1,0 +1,46 @@
+name: مقارنة عدة مجموعات (تحليل التباين)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+  table: إحصاءات المجموعات
+parameters:
+  outcome:
+    label: المتغير المقاس
+  group:
+    label: المجموعات
+  variant:
+    label: صيغة الاختبار
+    option_labels:
+      auto: تلقائي — ويلش عند اختلاف التشتت (موصى به)
+      classic: اختبار F التقليدي (تشتت متساوٍ)
+      welch: تحليل تباين ويلش (تشتت غير متساوٍ)
+  post_hoc:
+    label: أي المجموعات تختلف؟ (مقارنات بعدية)
+    option_labels:
+      auto: تلقائي (توكي، أو غيمز-هاول عند عدم تساوي التشتت)
+      tukey: توكي HSD
+      games_howell: غيمز-هاول
+      none: بلا
+help:
+  summary: 'هل لثلاث مجموعات أو أكثر متوسطات مختلفة؟ ثم: أيها؟'
+  plain: >-
+    يتحقق تحليل التباين إن كانت متوسطات المجموعات تختلف أكثر مما تُنتجه الصدفة عادة. فإن اختلفت، تُظهر المقارنات
+    البعدية أي أزواج المجموعات تختلف، مع إبقاء خطر الإنذار الكاذب تحت السيطرة.
+  when_to_use: متغير رقمي واحد ومتغير مجموعات بثلاث مجموعات أو أكثر (يعمل أيضاً مع اثنتين).
+  when_not_to_use: قياسات متكررة للأشخاص أنفسهم؛ بيانات شديدة الالتواء في مجموعات صغيرة (استخدم كروسكال-واليس).
+  example: قارن final_grade بين المسارات الدراسية الثلاثة في students.csv.
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — يختلف متوسط {{ outcome }} بين مجموعات {{ group }} الـ{{ k }}{% if pairs %}: {{ pairs
+    }}{% endif %}.{% else %}لا يوجد فرق واضح في متوسط {{ outcome }} بين مجموعات {{ group }} الـ{{ k }}.{% endif
+    %}
+  explanation: >-
+    متوسطات المجموعات: {{ means }}. {% if significant %}يُستبعد ظهور فروق بهذا الحجم لو كانت كل المجموعات متماثلة
+    فعلاً (p {{ p | p }}).{% else %}قد تظهر فروق كهذه بسهولة بالصدفة (p {{ p | p }}).{% endif %} يفسّر {{ group
+    }} {{ (eta_sq * 100) | num(1) }}% من التباين في {{ outcome }}، وهو أثر {{ magnitude | w }} (η² = {{ eta_sq |
+    apa }}).{% if posthoc_name %} مقارنات {{ posthoc_name }}: يختلف {{ n_sig }} من {{ n_pairs }} أزواج.{% endif
+    %}
+  technical: >-
+    {{ method }}: F({{ df1 | df }}, {{ df2 | df }}) = {{ statistic | num }}، p {{ p | p }}، η² = {{ eta_sq | apa
+    }}، ω² = {{ omega_sq | apa }}.{% if posthoc_name %} المقارنات البعدية: {{ posthoc_name }}.{% endif %}

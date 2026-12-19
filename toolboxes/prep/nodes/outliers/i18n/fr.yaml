@@ -1,0 +1,39 @@
+name: Gérer les valeurs extrêmes
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  columns:
+    label: Variables
+  method:
+    label: Comment repérer les valeurs extrêmes
+    option_labels:
+      iqr: Règle de la boîte à moustaches (au-delà de k × IQR des quartiles)
+      zscore: À plus de k écarts-types de la moyenne
+  k:
+    label: k
+    description: >-
+      1,5 = règle habituelle de la boîte à moustaches, 3 = seulement les valeurs extrêmes (IQR) ; 3 pour les scores
+      z.
+  action:
+    label: Que faire
+    option_labels:
+      flag: Seulement les marquer (ajouter une colonne)
+      missing: Les rendre manquantes
+      remove: Supprimer ces lignes
+      winsorize: Les ramener à la limite (winsorisation)
+help:
+  summary: Repérer les valeurs extrêmes, puis les marquer, les retirer ou les ramener à une limite.
+  plain: >-
+    Une valeur extrême peut être une erreur de saisie (âge 250) ou un cas réel mais inhabituel. Regardez avant de
+    supprimer : les marquer d'abord permet de comparer les résultats avec et sans elles.
+  when_to_use: Vérifier les erreurs de saisie ; tests de robustesse.
+  when_not_to_use: >-
+    Pour rendre des résultats « significatifs » — retirer des données réelles pour obtenir un résultat est une pratique
+    douteuse.
+  example: Marquer les valeurs de study_hours au-delà de 3 × IQR.
+interpretation_template:
+  answer: >-
+    {{ n_out }} valeur(s) extrême(s) trouvée(s) dans {{ n_cols }} variable(s) ; action : {% if action == 'flag'
+    %}marquées{% elif action == 'missing' %}rendues manquantes{% elif action == 'remove' %}lignes supprimées{% elif
+    action == 'winsorize' %}ramenées à la limite{% else %}{{ action }}{% endif %}.

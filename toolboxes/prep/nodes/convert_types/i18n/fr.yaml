@@ -1,0 +1,36 @@
+name: Convertir les types
+inputs: &id001
+  table: Données
+outputs: *id001
+parameters:
+  columns:
+    label: Variables
+  to:
+    label: Convertir en
+    option_labels:
+      number: Nombre (échelle)
+      text: Texte
+      category: Catégorie sans ordre (nominale)
+      ordered: Catégorie ordonnée (ordinale)
+      date: Date
+      boolean: Oui/non
+  order:
+    label: Ordre des catégories
+    description: Séparées par des virgules, de la plus basse à la plus haute. Laissez vide pour trier les valeurs.
+  decimal_comma:
+    label: Les nombres utilisent une virgule décimale (12,5)
+help:
+  summary: Corriger le type d'une variable ou fixer son niveau de mesure.
+  plain: >-
+    Le type décide quelles analyses ont du sens. Des codes 1/2/3 pour des groupes doivent être des catégories ;
+    des nombres lus comme texte (p. ex. « 12,5 ») doivent être des nombres. Les catégories ordinales gardent un
+    ordre (bas < moyen < haut).
+  when_to_use: Une variable a été lue avec le mauvais type, ou vous voulez fixer son niveau de mesure.
+  when_not_to_use: Changer les valeurs elles-mêmes (utilisez Recoder).
+  example: Traiter « satisfaction » (1–5) comme des catégories ordonnées.
+interpretation_template:
+  answer: >-
+    {{ n }} variable(s) convertie(s) en {% if to == 'number' %}nombres{% elif to == 'text' %}texte{% elif to ==
+    'category' %}catégories{% elif to == 'ordered' %}catégories ordonnées{% elif to == 'date' %}dates{% elif to
+    == 'boolean' %}oui/non{% else %}{{ to }}{% endif %}{% if failed %} ; {{ failed }} valeur(s) n'ont pas pu être
+    converties{% endif %}.

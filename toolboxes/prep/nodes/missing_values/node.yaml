@@ -1,7 +1,7 @@
 id: prep.missing_values
 name: Handle missing values
 category: prep
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: circle-dashed
@@ -32,7 +32,11 @@ help:
   when_not_to_use: Many missing values (> 20%) that are not random — talk to a statistician (multiple imputation is planned).
   example: "Codes -99 and 999 to missing, then remove incomplete rows."
   glossary: [missing_value, imputation, listwise_deletion]
-interpretation_template: "{% if converted %}{{ converted }} coded values made missing. {% endif %}{{ action }}"
+interpretation_template: >-
+  {% if converted %}{{ converted }} coded values made missing. {% endif %}{% if strategy == 'drop_rows' %}{{ removed }} of
+  {{ total }} rows removed.{% elif strategy == 'flag' %}Indicator columns added for variables with missing
+  values.{% elif strategy == 'keep' %}{{ kept }} missing values kept.{% else %}{{ filled }} missing values filled with
+  the {{ 'fixed value' if strategy == 'value' else strategy }}.{% endif %}
 code_template:
   python: |-
     {{ out }} = {{ inp }}.copy()

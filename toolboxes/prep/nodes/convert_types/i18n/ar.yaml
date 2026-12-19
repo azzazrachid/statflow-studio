@@ -1,0 +1,34 @@
+name: تحويل الأنواع
+inputs: &id001
+  table: البيانات
+outputs: *id001
+parameters:
+  columns:
+    label: المتغيرات
+  to:
+    label: التحويل إلى
+    option_labels:
+      number: رقم (فتري)
+      text: نص
+      category: فئة بلا ترتيب (اسمي)
+      ordered: فئة مرتبة (رتبي)
+      date: تاريخ
+      boolean: نعم/لا
+  order:
+    label: ترتيب الفئات
+    description: مفصولة بفواصل من الأدنى إلى الأعلى. اتركه فارغاً لترتيب القيم.
+  decimal_comma:
+    label: الأرقام تستخدم فاصلة عشرية (12,5)
+help:
+  summary: تصحيح نوع متغير أو تحديد مستوى قياسه.
+  plain: >-
+    يحدد النوع التحليلات المناسبة. رموز مثل 1/2/3 للمجموعات يجب أن تكون فئات، والأرقام المقروءة كنص (مثل «12,5»)
+    يجب أن تكون أرقاماً. تحافظ الفئات الرتبية على ترتيب (منخفض < متوسط < مرتفع).
+  when_to_use: قُرئ متغير بنوع خاطئ، أو تريد تحديد مستوى قياسه.
+  when_not_to_use: تغيير القيم نفسها (استخدم إعادة الترميز).
+  example: عامِل «satisfaction» ‏(1–5) كفئات مرتبة.
+interpretation_template:
+  answer: >-
+    حُوّل {{ n }} متغير إلى {% if to == 'number' %}أرقام{% elif to == 'text' %}نص{% elif to == 'category' %}فئات{%
+    elif to == 'ordered' %}فئات مرتبة{% elif to == 'date' %}تواريخ{% elif to == 'boolean' %}نعم/لا{% else %}{{ to
+    }}{% endif %}{% if failed %}؛ تعذّر تحويل {{ failed }} قيمة{% endif %}.

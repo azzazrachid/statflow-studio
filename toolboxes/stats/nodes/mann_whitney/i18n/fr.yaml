@@ -1,0 +1,54 @@
+name: Comparer deux groupes (Mann–Whitney)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+parameters:
+  outcome:
+    label: Résultat
+  group:
+    label: Groupes
+  first:
+    label: Premier groupe
+  second:
+    label: Second groupe
+  alternative:
+    label: Qu'attendez-vous ?
+    option_labels:
+      two-sided: Une différence dans un sens ou dans l'autre
+      greater: Premier groupe plus élevé
+      less: Premier groupe plus bas
+  method:
+    label: Valeur p
+    option_labels:
+      auto: Automatique (exacte pour les petits échantillons sans ex æquo)
+      exact: Exacte
+      asymptotic: Approximation normale
+  continuity:
+    label: Correction de continuité
+help:
+  summary: >-
+    Deux groupes diffèrent-ils, sans supposer des données normales ? Fonctionne sur les rangs : adapté aux données
+    asymétriques et aux échelles ordinales.
+  plain: >-
+    Toutes les valeurs sont classées de la plus petite à la plus grande ; si un groupe a tendance à avoir des rangs
+    plus élevés, ses valeurs ont tendance à être plus élevées. Les valeurs extrêmes ont peu d'influence.
+  when_to_use: >-
+    Deux groupes indépendants ; résultat asymétrique, petits groupes ou échelle ordinale (p. ex. notes de 1 à 5).
+  when_not_to_use: Les mêmes personnes mesurées deux fois (test des rangs signés de Wilcoxon).
+  example: mpg selon le type de boîte (am) dans mtcars.
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — {{ outcome }} tend à être plus {{ 'élevé' if rank_biserial > 0 else 'bas' }} dans
+    {{ a }} que dans {{ b }} (médianes {{ median_a | num }} et {{ median_b | num }}).{% else %}Pas de différence
+    nette de {{ outcome }} entre {{ a }} et {{ b }} (médianes {{ median_a | num }} et {{ median_b | num }}).{% endif
+    %}
+  explanation: >-
+    {% if significant %}Un écart de rangs aussi grand serait peu probable si les groupes étaient en réalité identiques
+    (p {{ p | p }}).{% else %}Un écart de ce type peut facilement apparaître par hasard (p {{ p | p }}).{% endif
+    %} La corrélation rang-bisériale vaut {{ rank_biserial | apa }}, un effet d'ampleur {{ magnitude | w }} : si
+    l'on tire au hasard une valeur dans chaque groupe, celle de {{ a }} est la plus élevée {{ (prob_superiority
+    * 100) | num(0) }} % du temps.
+  technical: >-
+    Test de Mann–Whitney ({{ method_used }}{{ ', correction de continuité' if correction_used else '' }}) : W =
+    {{ statistic | num }}, p {{ p | p }}, r_rb = {{ rank_biserial | apa }}, n₁ = {{ n_a }}, n₂ = {{ n_b }}.

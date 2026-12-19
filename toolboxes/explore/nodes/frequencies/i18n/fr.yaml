@@ -1,0 +1,30 @@
+name: Fréquences
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Tableau des fréquences
+parameters:
+  columns:
+    label: Variables
+    description: Laissez vide pour toutes les variables catégorielles.
+  order:
+    label: Ordre
+    option_labels:
+      values: Par valeur
+      count: Les plus fréquentes d'abord
+help:
+  summary: Combien de cas dans chaque catégorie ? Effectifs et pourcentages des variables catégorielles.
+  plain: >-
+    Pour chaque catégorie : l'effectif, le pourcentage de tous les cas, le pourcentage parmi les cas renseignés
+    (% valide) et le total cumulé (% cumulé).
+  when_to_use: >-
+    Le premier regard sur les variables catégorielles (genre, filière, réponses sur une échelle de 1 à 5).
+  when_not_to_use: Mesures continues avec beaucoup de valeurs différentes (utilisez Décrire et Histogramme).
+  example: Nombre de cylindres (cyl) dans mtcars.
+interpretation_template:
+  answer: >-
+    {% for v in variables %}{{ v.name }} : la plus fréquente est {{ v.top }} ({{ v.top_pct | num(1) }} %){% if v.missing
+    %}, {{ v.missing }} manquantes{% endif %}. {% endfor %}
+  explanation: '{% for v in variables %}{{ v.name }} a {{ v.k }} catégories parmi {{ v.n }} cas. {% endfor %}'
+  technical: Pourcentages de tous les cas ; le % valide exclut les valeurs manquantes.

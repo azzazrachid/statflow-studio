@@ -1,0 +1,22 @@
+name: Lire SPSS
+outputs:
+  table: Données
+parameters:
+  path:
+    label: Fichier
+  apply_labels:
+    label: Afficher les étiquettes de valeurs au lieu des codes
+    description: P. ex. « Femme » au lieu de 1.
+  encoding:
+    label: Encodage du texte
+help:
+  summary: Lire un fichier SPSS (.sav) avec ses étiquettes de variables, de valeurs et ses niveaux de mesure.
+  plain: >-
+    Les fichiers SPSS contiennent plus que des nombres : chaque variable peut avoir une description (étiquette),
+    des noms pour ses codes (1 = Femme, 2 = Homme) et un niveau de mesure. StatFlow conserve tout ; voir le Dictionnaire
+    des données.
+  when_to_use: Vos données viennent de SPSS (ou ont été exportées en .sav par un outil d'enquête).
+  when_not_to_use: Fichiers de résultats SPSS (.spv) — ce sont des résultats, pas des données.
+  example: Un questionnaire exporté de LimeSurvey en .sav.
+interpretation_template:
+  answer: '{{ rows }} lignes et {{ cols }} variables lues ({{ n_labels }} avec des étiquettes de valeurs).'

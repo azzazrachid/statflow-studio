@@ -21,8 +21,12 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   guide/         tools (GuideSession), agent (deterministic + model loop), grounding, providers, settings (ADR 0015)
   reports/       document model, render (docx/html/pdf, Noto fonts, Arabic RTL), interpret (ADR 0016)
   codegen/       workflow → Python/R/Quarto (templates in scripts/codegen/templates_source.py)
+  nodes/i18n.py  node translations: <node dir>/i18n/{fr,ar}.yaml merged into manifests; results re-rendered
+                 from NodeResult.template_values in the requested language (ADR 0021)
+  academy/       missions (knowledge/academy/missions.yaml) checked on the real workflow (ADR 0019)
+  story/         Story Mode + dashboard (KPIs, misleading-chart warnings) from executed nodes (ADR 0020)
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
-toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py}   node manifests + implementations (plugins use the same layout)
+toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
 toolboxes: io (6 readers) · prep (14) · explore (5) · stats (13) · survey (5) · viz (4) — 47 nodes
 sample_data/    students.csv (Appendix B generator, unchanged, seed 2027), survey.csv
 tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios)
@@ -78,6 +82,9 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   (the reference suite reads it). Match R conventions (factor level order, "later-earlier" pairs) and
   state the exact R call in the YAML case; quote YAML ids like `"on"`, `"n"`, and labels with `, : ?`.
 - Interpretation text only from `interpretation_template` filled with real outputs (`ctx.interpret(...)`).
+  Pass values, not English phrases, so `i18n/{fr,ar}.yaml` templates can re-render them; a translated
+  template must use exactly the English variables (`tests/unit/test_node_i18n.py`). New node → add both
+  translations and, if no built-in template runs it, a workflow in `tests/unit/i18n_workflows.json`.
 - Never hard-code paths; use `statflow_core.paths`. Test with spaces and Arabic/French characters.
 - All UI strings in `apps/web/src/i18n/locales/{en,fr,ar}.json` (key parity is tested). Use logical CSS
   (`ms-/me-/ps-/pe-/start/end`) so RTL works.
@@ -92,4 +99,5 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
 "Preview"-labelled normal releases so releases/latest/download works · 0010 three-layer report_block
 results · 0011 safe expression language · 0012 Phase 1 dependencies and frozen-build fixes · 0013 Data
 Quality Score · 0014 knowledge base + rules engine have the final word · 0015 Flow Guide (tools only,
-number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Phase 2 deps + e2e
+number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Phase 2 deps + e2e · 0018 discoveries (FDR) · 0019 Academy ·
+0020 story + dashboard · 0021 node translations (same template variables as English)

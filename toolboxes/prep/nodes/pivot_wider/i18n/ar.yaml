@@ -1,0 +1,25 @@
+name: المحوري (من طويل إلى عريض)
+inputs:
+  table: البيانات
+outputs:
+  table: البيانات العريضة
+parameters:
+  id_columns:
+    label: صف واحد لكل
+    description: مثل student_id. اتركه فارغاً لصف واحد إجمالاً.
+  names_from:
+    label: أعمدة جديدة من قيم
+  values_from:
+    label: القيم
+  aggregate:
+    label: إن وقعت عدة قيم في خلية واحدة
+help:
+  summary: الانتقال من صف لكل قياس إلى صف لكل شخص، أو التلخيص كجدول محوري.
+  plain: >-
+    للبيانات «الطويلة» صف لكل قياس، وللبيانات «العريضة» صف لكل شخص مع عمود لكل قياس. تنتقل هذه العقدة من الطويل
+    إلى العريض ويمكنها التلخيص (المتوسط، المجموع، العدد) كجدول محوري.
+  when_to_use: تحضير اختبار للعينات المترابطة من بيانات طويلة؛ إعداد جدول ملخص حسب فئتين.
+  when_not_to_use: الانتقال من العريض إلى الطويل (استخدم إعادة التشكيل).
+  example: 'id_columns: student؛ names_from: time؛ values_from: score.'
+interpretation_template:
+  answer: '{{ rows }} صفاً × {{ new_cols }} أعمدة جديدة من {{ names_from }}.'

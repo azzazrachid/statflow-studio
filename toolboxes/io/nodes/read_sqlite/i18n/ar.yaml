@@ -1,0 +1,22 @@
+name: قراءة SQLite
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: ملف قاعدة البيانات
+  table:
+    label: الجدول
+    description: اسم الجدول المراد قراءته.
+  query:
+    label: استعلام SQL (اختياري)
+    description: استعلام SELECT؛ تُفتح قاعدة البيانات للقراءة فقط.
+help:
+  summary: قراءة جدول (أو نتيجة استعلام SQL) من قاعدة بيانات SQLite.
+  plain: >-
+    SQLite قاعدة بيانات محفوظة في ملف واحد تستخدمها تطبيقات كثيرة. اختر جدولاً أو اكتب استعلام SELECT. يُفتح الملف
+    للقراءة فقط فلا يمكن تغييره.
+  when_to_use: بياناتك في ملف ‎.sqlite أو ‎.db.
+  when_not_to_use: خوادم قواعد البيانات مثل PostgreSQL (مخطط لها في إصدار لاحق).
+  example: اقرأ جدول «responses» من قاعدة بيانات تطبيق استبيان.
+interpretation_template:
+  answer: قُرئ {{ rows }} صفاً و{{ cols }} عموداً من {{ source }}.

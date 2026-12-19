@@ -1,0 +1,41 @@
+name: مقارنة عدة مجموعات (كروسكال-واليس)
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+parameters:
+  outcome:
+    label: المتغير
+  group:
+    label: المجموعات
+  post_hoc:
+    label: أي المجموعات تختلف؟ (مقارنات بعدية)
+    option_labels:
+      dunn: اختبار دَن
+      none: بلا
+  adjust:
+    label: تصحيح المقارنات المتعددة
+    option_labels:
+      holm: هولم (موصى به)
+      bonferroni: بونفيروني
+      none: بلا
+help:
+  summary: 'مثل تحليل التباين لكن على الرتب: للبيانات الملتوية والمجموعات الصغيرة والمقاييس الرتبية.'
+  plain: >-
+    تُرتَّب كل القيم معاً؛ فإن كانت لبعض المجموعات رتب أعلى بوضوح من غيرها فالمجموعات مختلفة. ثم تُظهر مقارنات دَن
+    أي الأزواج تختلف.
+  when_to_use: ثلاث مجموعات مستقلة أو أكثر؛ متغير ملتوٍ أو مجموعات صغيرة أو مقاييس رتبية.
+  when_not_to_use: قياسات متكررة للأشخاص أنفسهم.
+  example: الأوزون حسب الشهر في بيانات airquality في R.
+interpretation_template:
+  answer: >-
+    {% if significant %}نعم — يختلف {{ outcome }} بين مجموعات {{ group }} الـ{{ k }}{% if pairs %}: {{ pairs }}{%
+    endif %}. {% else %}لا يوجد فرق واضح في {{ outcome }} بين مجموعات {{ group }} الـ{{ k }}.{% endif %}
+  explanation: >-
+    وسيطات المجموعات: {{ medians }}. {% if significant %}يُستبعد ظهور فروق في الرتب بهذا الحجم لو كانت المجموعات
+    متماثلة فعلاً (p {{ p | p }}).{% else %}قد تظهر فروق كهذه بسهولة بالصدفة (p {{ p | p }}).{% endif %} حجم الأثر
+    ε² = {{ epsilon_sq | apa }} وهو {{ magnitude | w }}.{% if n_pairs %} مقارنات دَن: يختلف {{ n_sig }} من {{ n_pairs
+    }} أزواج (تصحيح {{ adjust }}).{% endif %}
+  technical: >-
+    اختبار كروسكال-واليس: H({{ df | df }}) = {{ statistic | num }}، p {{ p | p }}، ε² = {{ epsilon_sq | apa }}،
+    N = {{ n }}.

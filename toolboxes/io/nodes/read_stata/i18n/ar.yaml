@@ -1,0 +1,16 @@
+name: قراءة Stata
+outputs:
+  table: البيانات
+parameters:
+  path:
+    label: الملف
+  apply_labels:
+    label: عرض تسميات القيم بدل الرموز
+help:
+  summary: قراءة ملف Stata ‏(.dta) مع تسميات المتغيرات والقيم.
+  plain: تحتفظ ملفات Stata بأوصاف المتغيرات وأسماء الرموز؛ ويحتفظ StatFlow بالاثنين (انظر قاموس البيانات).
+  when_to_use: بياناتك من Stata أو من مستودع ينشر ملفات ‎.dta.
+  when_not_to_use: ملفات الأوامر (do) أو السجلات في Stata.
+  example: مجموعة بيانات مسح عام محمّلة بصيغة ‎.dta.
+interpretation_template:
+  answer: قُرئ {{ rows }} صفاً و{{ cols }} متغيراً ({{ n_labels }} منها بتسميات قيم).

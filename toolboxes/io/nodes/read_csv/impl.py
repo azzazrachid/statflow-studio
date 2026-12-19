@@ -69,4 +69,5 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     if encoding not in ("utf-8-sig", "utf-8"):
         ctx.warn(f"The file was read with the {encoding} encoding.")
     ctx.extra["detected"] = {"delimiter": sep, "encoding": encoding}
+    ctx.extra["interpretation"] = ctx.interpret(n_rows=len(df), n_cols=df.shape[1])
     return {"table": df}

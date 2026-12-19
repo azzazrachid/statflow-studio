@@ -1,0 +1,41 @@
+name: Comparer à une valeur (test t à un échantillon)
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+parameters:
+  column:
+    label: Variable
+  mu:
+    label: Valeur de comparaison
+    description: P. ex. une norme, un objectif ou le milieu de l'échelle.
+  alternative:
+    label: Qu'attendez-vous ?
+    option_labels:
+      two-sided: Différente de la valeur
+      greater: Supérieure à la valeur
+      less: Inférieure à la valeur
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: >-
+    La moyenne diffère-t-elle d'une valeur donnée ? P. ex. la satisfaction moyenne dépasse-t-elle le milieu de l'échelle,
+    3 ?
+  plain: >-
+    Compare la moyenne d'une variable à un nombre fixe (une norme, un objectif, le milieu d'une échelle).
+  when_to_use: Une variable numérique et une valeur de référence qui a du sens.
+  when_not_to_use: Comparer deux groupes ou deux mesures (tests à deux groupes ou appariés).
+  example: La moyenne de mpg dans mtcars diffère-t-elle de 20 ?
+interpretation_template:
+  answer: >-
+    {% if significant %}Oui — la moyenne de {{ column }} ({{ mean | num }}) est {{ 'supérieure' if mean > mu else
+    'inférieure' }} à {{ mu | num }}.{% else %}Pas de différence nette — la moyenne de {{ column }} ({{ mean | num
+    }}) est proche de {{ mu | num }}.{% endif %}
+  explanation: >-
+    La moyenne vaut {{ mean | num }} ({{ ci(ci_low, ci_high, 2, confidence) }}), soit un écart de {{ (mean - mu)
+    | num }} par rapport à {{ mu | num }}. {% if significant %}Un écart aussi grand serait peu probable si la vraie
+    moyenne était {{ mu | num }} (p {{ p | p }}).{% else %}Un écart de ce type peut facilement apparaître par hasard
+    (p {{ p | p }}).{% endif %} L'écart est d'ampleur {{ magnitude | w }} (d de Cohen = {{ cohen_d | num }}).
+  technical: >-
+    Test t à un échantillon contre {{ mu | num }} : t({{ df | df }}) = {{ statistic | num }}, p {{ p | p }}, d =
+    {{ cohen_d | num }}, M = {{ mean | num }}, {{ ci(ci_low, ci_high, 2, confidence) }}.

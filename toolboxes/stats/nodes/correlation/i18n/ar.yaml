@@ -1,0 +1,40 @@
+name: الارتباط
+inputs:
+  table: البيانات
+outputs:
+  report: النتيجة
+  table: مصفوفة الارتباط
+parameters:
+  columns:
+    label: المتغيرات (اثنان أو أكثر)
+  method:
+    label: نوع الارتباط
+    option_labels:
+      pearson: بيرسون (علاقة خطية)
+      spearman: سبيرمان (الرتب؛ أي زيادة أو نقصان منتظم)
+      kendall: تاو-ب لكندال (الرتب؛ قيم متساوية كثيرة)
+  confidence:
+    label: مستوى الثقة
+help:
+  summary: 'هل يتغير متغيران رقميان معاً؟ مثلاً: ساعات دراسة أكثر، درجات أعلى؟'
+  plain: >-
+    يقيس الارتباط مدى تغيّر متغيرين معاً. لكنه لا يُثبت أن أحدهما سبب الآخر: فقد يؤثر عامل ثالث في كليهما.
+  when_to_use: متغيران رقميان أو أكثر (أو رتبيان مع سبيرمان) مقيسان على الحالات نفسها.
+  when_not_to_use: العلاقات المنحنية (انظر أولاً إلى مخطط الانتشار)؛ الفئات (استخدم كاي مربع).
+  example: وزن السيارة واستهلاك الوقود (mpg) في mtcars.
+interpretation_template:
+  answer: >-
+    {% if pair %}{% if significant %}نعم — {{ x }} و{{ y }} مرتبطان: عندما يرتفع أحدهما يميل الآخر إلى أن يكون {{
+    'أعلى' if r > 0 else 'أدنى' }}.{% else %}لا توجد علاقة واضحة بين {{ x }} و{{ y }}.{% endif %}{% else %}يرتبط
+    {{ n_sig }} من {{ n_pairs }} أزواج من المتغيرات بوضوح{% if strongest %}؛ أقواها {{ strongest }}{% endif %}.{%
+    endif %}
+  explanation: >-
+    {% if pair %}معامل الارتباط {{ r | apa }}، أي ارتباط {{ direction | w }} حجمه {{ magnitude | w }}{% if ci_low
+    is not none %} ({{ ci(ci_low, ci_high, 2, confidence) }}){% endif %}. {% if significant %}يُستبعد ظهور علاقة
+    بهذه القوة بالصدفة (p {{ p | p }}، n = {{ n }}).{% else %}قد تظهر علاقة كهذه بسهولة بالصدفة (p {{ p | p }}،
+    n = {{ n }}).{% endif %} الارتباط لا يُثبت السببية.{% else %}انظر المصفوفة لكل زوج. الارتباط لا يُثبت السببية.{%
+    endif %}
+  technical: >-
+    {% if pair %}{{ symbol }}({{ df | df }}) = {{ r | apa }}، p {{ p | p }}{% if ci_low is not none %}، {{ ci(ci_low,
+    ci_high, 2, confidence) }}{% endif %}.{% else %}ارتباطات {{ method_name }}، حذف زوجي؛ قيم p غير مصحّحة للمقارنات
+    المتعددة.{% endif %}

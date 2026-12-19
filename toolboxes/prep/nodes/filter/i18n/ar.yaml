@@ -1,0 +1,20 @@
+name: تصفية الصفوف
+inputs:
+  table: البيانات
+outputs:
+  table: البيانات المصفّاة
+parameters:
+  condition:
+    label: الإبقاء على الصفوف التي
+  invert:
+    label: حذف هذه الصفوف بدلاً من ذلك
+help:
+  summary: الإبقاء على الصفوف التي تحقق شرطاً فقط.
+  plain: >-
+    اكتب شرطاً بأسماء أعمدتك: age >= 18 أو track == "science" أو final_grade < 10 or is_missing(income). اجمع الشروط
+    بـ and / or. القيم النصية بين علامتي تنصيص، والأسماء التي فيها مسافات بين علامتي `.
+  when_to_use: لتحليل مجموعة فرعية أو حذف صفوف غير صالحة.
+  when_not_to_use: لحذف أعمدة (استخدم اختيار الأعمدة).
+  example: final_grade >= 10 and tutoring == "yes"
+interpretation_template:
+  answer: أُبقي {{ kept }} من {{ total }} صفاً (حُذف {{ removed }}).

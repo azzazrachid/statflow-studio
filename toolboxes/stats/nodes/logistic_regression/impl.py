@@ -11,7 +11,7 @@ from scipy import stats
 
 from statflow_core.data.meta import carry
 from statflow_core.nodes.types import NodeContext, NodeError
-from statflow_core.stats.apa import num, p_text, significant
+from statflow_core.stats.apa import num, significant
 from statflow_core.stats.columns import complete, level_order, require
 from statflow_core.stats.models import design_matrix, fit_logit, vif
 from statflow_core.stats.report import Check, Table
@@ -122,23 +122,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                 "" if status == "green" else "Remove overlapping predictors.",
             )
         )
-    sentences = []
+    # coefficients for the plain-language sentences in the template (numbers only from the fit)
+    coefs = []
     for row in coef_rows[1:]:
         term = row["term"]
         src = d.source[d.terms.index(term)]
-        if src in d.reference:
-            what = f"{src} = {term[len(src) + 1 : -1]} (compared with {d.reference[src]})"
-        else:
-            what = f"each extra unit of {term}"
-        sentences.append(
-            f"For {what}, the odds of {event} are multiplied by {num(row['or'])} "
-            f"({p_text(row['p'])}{'' if row['p'] < 0.05 else ', not clear'})."
+        level = term[len(src) + 1 : -1] if src in d.reference else None
+        coefs.append(
+            {
+                "term": term,
+                "src": src,
+                "level": level,
+                "ref": d.reference.get(src),
+                "or": row["or"],
+                "p": row["p"],
+            }
         )
     strongest = max(coef_rows[1:], key=lambda r: abs(r["z"]))
-    top = (
-        f"{strongest['term']} changes the chance of {outcome} = {event}: higher {strongest['term']} makes it "
-        f"{'more' if strongest['b'] > 0 else 'less'} likely (odds ratio {num(strongest['or'])})"
-    )
+    top = {"term": strongest["term"], "b": strongest["b"], "or": strongest["or"]}
     out = data.copy()
     out[f"probability_{event}"] = prob
     out["predicted"] = np.where(pred, event, other)
@@ -151,7 +152,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
             "outcome": outcome,
             "event": event,
             "significant": significant(values["p"]),
-            "coefs": sentences,
+            "coefs": coefs,
             "top": top,
             "threshold": params["threshold"],
         },
