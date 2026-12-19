@@ -1,0 +1,18 @@
+id: S016
+category: two_groups
+dataset: sample_data/survey.csv
+question: Do women and men answer wl1 differently?
+expected_plan:
+  goal: compare_groups
+  outcome: wl1
+  grouping: gender
+  design: independent
+  observational: true
+expected_methods:
+- stats.mann_whitney
+accepted_alternatives:
+- stats.t_test_independent
+must_mention:
+- effect size
+- association not causation
+must_warn: []

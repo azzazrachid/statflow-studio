@@ -1,0 +1,16 @@
+id: S015
+category: two_groups
+dataset: sample_data/survey.csv
+question: Do respondents rate sat1 higher than sat2?
+expected_plan:
+  goal: compare_paired
+  first: sat1
+  second: sat2
+  design: paired
+expected_methods:
+- stats.wilcoxon
+accepted_alternatives:
+- stats.t_test_paired
+must_mention:
+- effect size
+must_warn: []

@@ -88,3 +88,4 @@ known-first-party = ["statflow_core", "tests"]
 "scripts/codegen/templates_source.py" = ["E501"]  # R / Python code templates (data)
 "core/statflow_core/reports/document.py" = ["E501"]  # trilingual report text
 "core/statflow_core/guide/agent.py" = ["E501"]  # trilingual Guide text
+"scripts/guide_eval/run.py" = ["E501"]  # report table strings

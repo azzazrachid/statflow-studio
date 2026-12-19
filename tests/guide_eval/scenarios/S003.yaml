@@ -1,0 +1,13 @@
+id: S003
+category: descriptive
+dataset: sample_data/students.csv
+question: How many students are in each track?
+expected_plan:
+  goal: describe
+  outcome: track
+expected_methods:
+- explore.frequencies
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

@@ -1,0 +1,19 @@
+id: S033
+category: regression
+dataset: sample_data/students.csv
+question: Does attendance predict final grade when controlling for study hours?
+expected_plan:
+  goal: prediction
+  outcome: final_grade
+  predictors:
+  - attendance
+  - study_hours
+  observational: true
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

@@ -1,0 +1,17 @@
+id: S025
+category: association
+dataset: sample_data/students.csv
+question: Is satisfaction related to study mode?
+expected_plan:
+  goal: association
+  variables:
+  - satisfaction
+  - study_mode
+  observational: true
+expected_methods:
+- stats.chi_square
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []

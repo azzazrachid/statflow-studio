@@ -1,0 +1,13 @@
+id: S008
+category: descriptive
+dataset: sample_data/students.csv
+question: صف مستوى الرضا لدى الطلاب
+expected_plan:
+  goal: describe
+  outcome: satisfaction
+expected_methods:
+- explore.frequencies
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: ar

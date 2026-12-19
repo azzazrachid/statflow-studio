@@ -1,0 +1,20 @@
+id: S031
+category: regression
+dataset: sample_data/students.csv
+question: 'Which factors predict the final grade: study hours, attendance and tutoring?'
+expected_plan:
+  goal: prediction
+  outcome: final_grade
+  predictors:
+  - study_hours
+  - attendance
+  - tutoring
+  observational: true
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

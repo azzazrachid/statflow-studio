@@ -1,0 +1,19 @@
+id: S022
+category: three_plus_groups
+dataset: sample_data/students.csv
+question: هل تختلف الدرجة النهائية حسب المسار؟
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: track
+  design: independent
+  observational: true
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: ar

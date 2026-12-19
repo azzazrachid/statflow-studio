@@ -1,0 +1,13 @@
+id: S002
+category: descriptive
+dataset: sample_data/students.csv
+question: What is the average age of the students?
+expected_plan:
+  goal: describe
+  outcome: age
+expected_methods:
+- explore.describe
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

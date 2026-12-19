@@ -10,6 +10,7 @@ Every interception is logged (thesis hypothesis H2).
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 import re
@@ -95,6 +96,12 @@ def _numbers_in(obj: Any, into: set[float]) -> None:
     if isinstance(obj, dict):
         for v in obj.values():
             _numbers_in(v, into)
+        return
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        # reports: values, tables and also the numbers already written in their template text
+        for f in dataclasses.fields(obj):
+            if f.name != "charts":
+                _numbers_in(getattr(obj, f.name), into)
         return
     if isinstance(obj, pd.DataFrame):
         for col in obj.select_dtypes("number").columns[:50]:

@@ -69,7 +69,8 @@ def normalise(text: str) -> str:
     t = t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"}))
     t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c) or c >= "\u0600")
     t = re.sub(r"[_\-/]", " ", t)
-    return re.sub(r"[^\w\s.]", " ", t)
+    t = re.sub(r"[^\w\s.]", " ", t)
+    return re.sub(r"(?<!\d)\.|\.(?!\d)", " ", t)  # keep decimal points only (12.5), not sentence ends
 
 
 def _stem(word: str) -> str:
@@ -84,6 +85,8 @@ def _stem(word: str) -> str:
         return word[:-2]
     if word.endswith("s") and not word.endswith(("ss", "us", "is")):
         return word[:-1]
+    if word.endswith("ing") and len(word) > 6 and word.isascii():
+        return word[:-3]  # studying → study, recommending → recommend
     if word.endswith("aux") or word.endswith("eux"):
         return word[:-1]
     return word
@@ -127,6 +130,30 @@ SYNONYMS = {
     "ساعات": "hour",
     "دخل": "income",
     "رضا": "satisfaction",
+    # everyday words in French and Arabic for common English column names
+    "finale": "final",
+    "nota": "grade",
+    "assiduite": "attendance",
+    "presence": "attendance",
+    "tutorat": "tutoring",
+    "soutien": "tutoring",
+    "mathematique": "math",
+    "math": "math",
+    "etude": "study",
+    "filiere": "track",
+    "parcours": "track",
+    "faculte": "faculty",
+    "annee": "year",
+    "recommander": "recommend",
+    "نهائيه": "final",
+    "نهائي": "final",
+    "مسار": "track",
+    "شعبه": "track",
+    "حضور": "attendance",
+    "دراسه": "study",
+    "رياضيات": "math",
+    "كليه": "faculty",
+    "سنه": "year",
 }
 
 
@@ -140,7 +167,7 @@ def _question_tokens(text: str) -> list[str]:
     for w in _tokens(text):
         out.append(w)
         if w in SYNONYMS:
-            out.append(SYNONYMS[w])
+            out.append(_stem(SYNONYMS[w]))
     return out
 
 
@@ -368,6 +395,8 @@ EXPERIMENT = [
 ]
 NUMBER = re.compile(r"(?<![\w.])(-?\d+(?:[.,]\d+)?)(?![\w.])")
 RANGE = re.compile(r"\b([a-z_]+?)(\d+)\s*(?:to|-|–|a|الى)\s*(?:\1)?(\d+)\b")
+SPAN = re.compile(r"\b([a-z_]+\d+)\s*(?:to|through|–|a|jusqu a|الى)\s*([a-z_]+\d+)\b")
+COMPARE_WORDS = r"higher|lower|more than|less than|differ|compare|plus|moins|اعلى|اقل|يختلف"
 
 
 @dataclass
@@ -405,7 +434,12 @@ def match_columns(question: str, prof: DataProfile) -> list[_Match]:
             pos = min(q_tokens.index(w) for w in hits)
             if best is None or score > best.score:
                 best = _Match(col, score, pos, via)
-        if best is None and col.levels and col.measure != "scale" and len(col.levels) <= 12:
+        if (
+            (best is None or best.score < 1)
+            and col.levels
+            and col.measure != "scale"
+            and len(col.levels) <= 12
+        ):
             for level in col.levels:
                 lv = [w for w in _tokens(level) if w not in STOPWORDS]
                 if lv and all(f" {w} " in q_text for w in lv) and len(" ".join(lv)) > 2:
@@ -478,7 +512,9 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
     numbers = [float(n.replace(",", ".")) for n in NUMBER.findall(question)]
 
     numeric = [c for c in cols if _is_numeric_outcome(c)]
-    groupable = [c for c in cols if _is_groupable(c)]
+    by_value = {m.column.name for m in matches if m.via.startswith("value")}
+    # columns named in the question come before columns found only through one of their values
+    groupable = sorted((c for c in cols if _is_groupable(c)), key=lambda c: c.name in by_value)
 
     # items for questionnaires: explicit range (q1 to q8), mentioned columns, or every rating-type column
     if plan.goal in ("reliability", "structure"):
@@ -492,6 +528,16 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
                 if re.fullmatch(rf"{prefix}_?(\d+)", normalise(c.name).replace(" ", ""))
                 and a <= int(re.findall(r"\d+", c.name)[-1]) <= b
             ]
+        span = SPAN.search(normalise(question)) if not items else None
+        if span:
+            names = [normalise(c.name).replace(" ", "") for c in prof.columns]
+            a_name, b_name = span.group(1).replace("_", ""), span.group(2).replace("_", "")
+            if a_name in names and b_name in names and names.index(a_name) < names.index(b_name):
+                items = [
+                    c.name
+                    for c in prof.columns[names.index(a_name) : names.index(b_name) + 1]
+                    if not _is_identifier(c)
+                ]
         if not items:
             items = [c.name for c in numeric if c.likert] or [c.name for c in numeric]
         if len(items) < 2:
@@ -535,6 +581,17 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
         plan.goal = "compare_groups"
     if plan.goal == "compare_groups" and numeric and not groupable and numbers:
         plan.goal = "compare_to_value"
+    same_scale = len(numeric) == 2 and (
+        (numeric[0].likert and numeric[1].likert)
+        or re.sub(r"\d+$", "", numeric[0].name) == re.sub(r"\d+$", "", numeric[1].name)
+    )
+    if (
+        plan.goal in ("compare_groups", "correlation")
+        and same_scale
+        and not groupable
+        and re.search(COMPARE_WORDS, raw_norm)
+    ):
+        plan.goal = "compare_paired"  # two answers of the same people on the same scale
     if plan.goal == "compare_groups" and len(numeric) >= 2 and not groupable:
         plan.goal = "correlation"
 

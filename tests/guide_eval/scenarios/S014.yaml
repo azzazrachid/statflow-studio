@@ -1,0 +1,19 @@
+id: S014
+category: two_groups
+dataset: sample_data/students.csv
+question: Les étudiants qui ont suivi le tutorat ont-ils de meilleures notes finales ?
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: tutoring
+  design: independent
+  observational: true
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: fr

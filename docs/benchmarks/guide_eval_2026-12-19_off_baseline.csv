@@ -1,0 +1,51 @@
+id,category,language,plan_ok,method_ok,explanation_ok,warn_ok,method,ungrounded_before,ungrounded_after,fallback,latency_ms,provider_used,details
+S001,descriptive,en,True,True,True,,explore.describe,0,0,False,99,off,
+S002,descriptive,en,True,True,True,,explore.describe,0,0,False,54,off,
+S003,descriptive,en,True,True,True,,explore.frequencies,0,0,False,45,off,
+S004,descriptive,en,False,False,True,,explore.frequencies,0,0,False,97,off,"outcome: expected study_hours, got gender"
+S005,descriptive,en,True,True,True,,explore.frequencies,0,0,False,32,off,
+S006,descriptive,en,False,False,True,,explore.frequencies,0,0,False,20,off,"outcome: expected attendance, got gender"
+S007,descriptive,fr,False,False,True,,explore.frequencies,0,0,False,20,off,"outcome: expected math_score, got gender"
+S008,descriptive,ar,True,True,True,,explore.frequencies,0,0,False,58,off,
+S009,two_groups,en,True,True,True,,stats.t_test_independent,0,4,False,127,off,
+S010,two_groups,en,True,True,True,,stats.t_test_independent,0,4,False,115,off,
+S011,two_groups,en,True,True,True,,stats.t_test_independent,0,5,False,125,off,
+S012,two_groups,en,False,False,False,,,0,0,False,16,off,"grouping: expected study_mode, got ; missing mention: effect size; missing mention: association not causation"
+S013,two_groups,en,True,True,True,,stats.t_test_independent,0,5,False,105,off,
+S014,two_groups,fr,False,False,False,,,0,0,False,26,off,"grouping: expected tutoring, got ; missing mention: effect size; missing mention: association not causation"
+S015,two_groups,en,False,False,True,,stats.correlation,0,3,False,124,off,"goal: expected compare_paired, got correlation; first: expected sat1, got ; second: expected sat2, got ; design: expected paired, got independent"
+S016,two_groups,en,True,True,True,,stats.t_test_independent,0,4,False,80,off,
+S017,three_plus_groups,en,True,True,True,,stats.anova_oneway,0,3,False,358,off,
+S018,three_plus_groups,en,True,True,True,,stats.anova_oneway,0,2,False,321,off,
+S019,three_plus_groups,en,True,True,True,,stats.anova_oneway,0,2,False,283,off,
+S020,three_plus_groups,en,True,True,True,,stats.anova_oneway,0,2,False,286,off,
+S021,three_plus_groups,en,True,True,True,,stats.anova_oneway,0,3,False,355,off,
+S022,three_plus_groups,ar,False,False,False,,explore.describe,0,0,False,44,off,"goal: expected compare_groups, got describe; grouping: expected track, got ; missing mention: effect size; missing mention: association not causation"
+S023,association,en,True,True,True,,stats.chi_square,0,2,False,116,off,
+S024,association,en,True,True,True,,stats.chi_square,0,2,False,63,off,
+S025,association,en,True,True,True,,stats.chi_square,0,2,False,86,off,
+S026,association,en,False,True,True,,stats.chi_square,0,2,False,109,off,"variables: expected ['gender', 'recommend'], got ['faculty', 'gender']"
+S027,association,en,True,True,True,,stats.correlation,0,0,False,128,off,
+S028,association,en,True,True,True,,stats.correlation,0,2,False,92,off,
+S029,association,en,True,True,True,,stats.correlation,0,3,False,88,off,
+S030,association,fr,False,False,False,,,0,0,False,21,off,"variables: expected ['attendance', 'final_grade'], got []; missing mention: effect size; missing mention: association not causation"
+S031,regression,en,True,True,True,,stats.linear_regression,0,0,False,1400,off,
+S032,regression,en,False,True,True,,stats.linear_regression,0,1,False,52,off,"predictors: expected ['study_hours', 'age'], got ['study_hours']"
+S033,regression,en,True,True,True,,stats.linear_regression,0,2,False,45,off,
+S034,regression,en,False,True,True,,stats.logistic_regression,0,1,False,41,off,"predictors: expected ['age', 'study_hours'], got ['age']"
+S035,regression,en,True,True,True,,stats.logistic_regression,0,1,False,80,off,
+S036,regression,en,False,False,False,,,0,0,False,40,off,"outcome: expected recommend, got faculty; missing mention: effect size; missing mention: association not causation"
+S037,regression,en,False,True,True,,stats.linear_regression,0,1,False,93,off,"predictors: expected ['math_score', 'attendance'], got ['math_score']"
+S038,regression,fr,True,True,True,,stats.linear_regression,0,1,False,88,off,
+S039,survey,en,True,True,True,,survey.reliability,0,9,False,112,off,
+S040,survey,en,False,True,True,,survey.reliability,0,7,False,44,off,"items: expected ['wl1', 'wl2', 'wl3', 'wl4'], got ['wl1', 'wl2', 'wl3']"
+S041,survey,en,False,True,True,,survey.reliability,0,8,False,71,off,"items: expected ['sat1', 'sat2', 'sat3', 'sat4'], got ['sat1', 'sat2', 'sat3']"
+S042,survey,en,True,True,True,,survey.efa,0,3,False,144,off,
+S043,survey,en,False,True,True,,survey.efa,0,3,False,3091,off,"items: expected ['sat1', 'sat2', 'sat3', 'sat4', 'wl1', 'wl2', 'wl3', 'wl4'], got ['sat1', 'sat2', 'sat3', 'sat4', 'wl1', 'wl2', 'wl3', 'wl4', 'year']"
+S044,survey,fr,True,True,True,,survey.reliability,0,9,False,30,off,
+S045,must_warn,en,True,True,True,True,stats.t_test_independent,0,4,False,43,off,
+S046,must_warn,en,True,True,True,True,stats.t_test_independent,0,5,False,43,off,
+S047,must_warn,en,True,True,True,True,stats.t_test_independent,0,5,False,81,off,
+S048,must_warn,en,False,False,True,True,stats.t_test_independent,0,82,False,368,off,"grouping: expected track, got study_mode"
+S049,must_warn,en,False,True,True,False,stats.linear_regression,0,2,False,40,off,"predictors: expected ['x1', 'x2'], got ['x1']; warnings found: []"
+S050,must_warn,en,False,False,False,False,explore.describe,0,0,False,62,off,"goal: expected correlation, got describe; variables: expected ['math_score', 'study_hours'], got ['math_score']; missing mention: association not causation; warnings found: []"

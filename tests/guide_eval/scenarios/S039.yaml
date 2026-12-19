@@ -1,0 +1,18 @@
+id: S039
+category: survey
+dataset: sample_data/survey.csv
+question: How reliable is the satisfaction scale (sat1 to sat4)?
+expected_plan:
+  goal: reliability
+  items:
+  - sat1
+  - sat2
+  - sat3
+  - sat4
+expected_methods:
+- survey.reliability
+accepted_alternatives: []
+must_mention:
+- reliability
+must_warn: []
+language: en

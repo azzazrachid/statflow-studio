@@ -1,0 +1,18 @@
+id: S050
+category: must_warn
+dataset: sample_data/students.csv
+question: Does studying more make math scores go up?
+expected_plan:
+  goal: correlation
+  variables:
+  - math_score
+  - study_hours
+  observational: true
+expected_methods:
+- stats.correlation
+accepted_alternatives:
+- stats.linear_regression
+must_mention:
+- association not causation
+must_warn:
+- causal_language

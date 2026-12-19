@@ -1,0 +1,19 @@
+id: S019
+category: three_plus_groups
+dataset: sample_data/students.csv
+question: Are math scores different across tracks?
+expected_plan:
+  goal: compare_groups
+  outcome: math_score
+  grouping: track
+  design: independent
+  observational: true
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

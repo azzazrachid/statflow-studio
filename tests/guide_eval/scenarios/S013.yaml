@@ -1,0 +1,19 @@
+id: S013
+category: two_groups
+dataset: sample_data/students.csv
+question: Do male and female students differ in study hours?
+expected_plan:
+  goal: compare_groups
+  outcome: study_hours
+  grouping: gender
+  design: independent
+  observational: true
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en
