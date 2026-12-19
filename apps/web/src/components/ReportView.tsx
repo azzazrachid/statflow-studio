@@ -1,5 +1,6 @@
 import { MathText } from "./MathText";
-import { ArrowRight, BookOpen, Check, Copy, Download, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, Download, Wrench } from "lucide-react";
+import { CopyButton, copyRich, escapeHtml } from "./Copy";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GlossaryText } from "./Glossary";
@@ -46,10 +47,6 @@ export function formatValue(v: unknown, format: CellFormat): string {
 }
 
 // ---------------------------------------------------------------- export helpers
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 /** An APA-style table (no vertical lines; rules above and below the header and at the end). */
 export function tableToHtml(table: ReportTable, number?: number): string {
   const cell = "padding:2pt 8pt;";
@@ -98,24 +95,6 @@ export function tableToCsv(table: ReportTable): string {
   ].join("\n");
 }
 
-export async function copyRich(html: string, text: string): Promise<boolean> {
-  try {
-    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/html": new Blob([html], { type: "text/html" }),
-          "text/plain": new Blob([text], { type: "text/plain" }),
-        }),
-      ]);
-      return true;
-    }
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // ---------------------------------------------------------------- explanation level (persisted)
 const LEVEL_KEY = "statflow.explanationLevel";
 function useLevel(): [number, (n: number) => void] {
@@ -135,27 +114,6 @@ const LIGHT: Record<AssumptionCheck["status"], string> = {
   red: "bg-[var(--color-err)]",
   grey: "bg-gray-400",
 };
-
-function CopyButton({ onCopy, label }: { onCopy: () => Promise<boolean>; label: string }) {
-  const { t } = useTranslation();
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      className="btn !px-2 !py-1 text-xs"
-      onClick={async () => {
-        if (await onCopy()) {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        }
-      }}
-      title={label}
-    >
-      {done ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
-      {done ? t("report.copied") : label}
-    </button>
-  );
-}
 
 export function ReportTableView({ table, number }: { table: ReportTable; number?: number }) {
   const { t } = useTranslation();

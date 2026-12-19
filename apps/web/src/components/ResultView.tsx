@@ -1,6 +1,9 @@
+import { Download } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { Preview } from "../api/types";
+import { downloadBase64, specToPng } from "../lib/charts";
+import { CopyButton, copyPng, copyRich, escapeHtml } from "./Copy";
 import { ReportView } from "./ReportView";
 
 export function formatCell(v: unknown): string {
@@ -14,14 +17,41 @@ export function formatCell(v: unknown): string {
   return String(v);
 }
 
-export function TableView({ preview }: { preview: Extract<Preview, { kind: "table" }> }) {
+type TablePreview = Extract<Preview, { kind: "table" }>;
+
+/** The rows shown (at most the preview's first rows) as an HTML table and as tab-separated text. */
+export function previewToClipboard(preview: TablePreview): { html: string; text: string } {
+  const names = preview.columns.map((c) => c.name);
+  const cell = (v: unknown) => (v === null || v === undefined ? "" : formatCell(v));
+  const head = names.map(
+    (c) => `<th style="border-bottom:1px solid #000;padding:2pt 6pt">${escapeHtml(c)}</th>`,
+  );
+  const body = preview.rows.map(
+    (r) => `<tr>${r.map((v) => `<td style="padding:2pt 6pt">${escapeHtml(cell(v))}</td>`).join("")}</tr>`,
+  );
+  const html = `<table style="border-collapse:collapse;font-size:10pt"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  const text = [names.join("\t"), ...preview.rows.map((r) => r.map(cell).join("\t"))].join("\n");
+  return { html, text };
+}
+
+export function TableView({ preview }: { preview: TablePreview }) {
   const { t } = useTranslation();
   return (
     <div>
-      <p className="mb-1 text-xs text-muted">
-        {t("inspector.rows", { rows: preview.n_rows, cols: preview.n_cols })}
-        {preview.truncated && <> · {t("inspector.truncated", { n: preview.rows.length })}</>}
-      </p>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <p className="text-xs text-muted">
+          {t("inspector.rows", { rows: preview.n_rows, cols: preview.n_cols })}
+          {preview.truncated && <> · {t("inspector.truncated", { n: preview.rows.length })}</>}
+        </p>
+        <CopyButton
+          label={t("inspector.copyTable")}
+          testId="copy-table"
+          onCopy={() => {
+            const { html, text } = previewToClipboard(preview);
+            return copyRich(html, text);
+          }}
+        />
+      </div>
       <div
         className="max-h-72 overflow-auto rounded-lg border border-base"
         dir="ltr"
@@ -66,7 +96,16 @@ export function TableView({ preview }: { preview: Extract<Preview, { kind: "tabl
   );
 }
 
-export function ChartView({ spec, dark }: { spec: Record<string, unknown>; dark: boolean }) {
+export function ChartView({
+  spec,
+  dark,
+  tools = true,
+}: {
+  spec: Record<string, unknown>;
+  dark: boolean;
+  tools?: boolean;
+}) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let disposed = false;
@@ -78,7 +117,7 @@ export function ChartView({ spec, dark }: { spec: Record<string, unknown>; dark:
           // CSP-safe: evaluate Vega expressions with an interpreter instead of eval/new Function
           ast: true,
           expr: interp.expressionInterpreter,
-          actions: { export: true, source: false, compiled: false, editor: false },
+          actions: false,
           renderer: "svg",
           theme: dark ? "dark" : undefined,
           config: { background: "transparent", font: "Inter Variable, sans-serif" },
@@ -93,8 +132,38 @@ export function ChartView({ spec, dark }: { spec: Record<string, unknown>; dark:
       finalize?.();
     };
   }, [spec, dark]);
+  const name = String(spec.title ?? spec.description ?? "chart")
+    .replace(/[^\p{L}\p{N}]+/gu, "_")
+    .slice(0, 60);
   return (
-    <div ref={ref} className="w-full" dir="ltr" role="img" aria-label={String(spec.description ?? "chart")} />
+    <div>
+      <div
+        ref={ref}
+        className="w-full"
+        dir="ltr"
+        role="img"
+        aria-label={String(spec.description ?? "chart")}
+      />
+      {tools && (
+        <div className="mt-1 flex justify-end gap-1">
+          {/* white background, twice the screen resolution: pastes cleanly into Word and PowerPoint */}
+          <CopyButton
+            label={t("report.copyImage")}
+            testId="copy-chart"
+            onCopy={async () => copyPng(await specToPng(spec, 2))}
+          />
+          <button
+            type="button"
+            className="btn !px-2 !py-1 text-xs"
+            title={t("report.downloadPng")}
+            aria-label={t("report.downloadPng")}
+            onClick={async () => downloadBase64(`${name}.png`, await specToPng(spec, 2), "image/png")}
+          >
+            <Download size={13} aria-hidden />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

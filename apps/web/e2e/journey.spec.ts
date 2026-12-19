@@ -231,3 +231,24 @@ test("switching language translates node names and result sentences", async ({ p
   await expect(answer).toContainText("المتوسط");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
+
+test("charts and tables copy to the clipboard for Word and PowerPoint", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await page.locator('[data-testid^="node-read"]').first().click();
+  await page.getByTestId("copy-table").click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.split("\n")[0]).toContain("student_id\tgender");
+  // a chart: add a histogram with the palette, then copy it as an image
+  await page.locator("body").press("Control+k");
+  await page.getByTestId("command-palette").locator("input").fill("histogram");
+  await page.keyboard.press("Enter");
+  // the new node is selected, so the Inspector shows its chart
+  await expect(page.locator('[data-testid^="node-histogram"]')).toBeVisible();
+  await page.getByTestId("copy-chart").click();
+  await expect(page.getByTestId("copy-chart")).toContainText("Copied");
+  const types = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types));
+  expect(types).toContain("image/png");
+});

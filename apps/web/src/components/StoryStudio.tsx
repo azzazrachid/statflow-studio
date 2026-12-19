@@ -478,7 +478,11 @@ function DashboardTab() {
                   <ZoomIn size={12} aria-hidden /> {t("dashboard.zoom")}
                 </button>
               </div>
-              <ChartView spec={specOf(c)} dark={document.documentElement.classList.contains("dark")} />
+              <ChartView
+                spec={specOf(c)}
+                dark={document.documentElement.classList.contains("dark")}
+                tools={false}
+              />
               <figcaption className="mt-1 text-xs text-muted">
                 {c.title}
                 {c.n !== null && ` · n = ${c.n}`}
