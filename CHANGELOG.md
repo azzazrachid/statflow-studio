@@ -56,6 +56,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The Flow Guide moved from a side panel into the *Assistant* tab; **History** opens in the bottom panel.
 - AI settings refuse any setting whose name looks like a key, token, secret or password.
 
+### Security
+- DOMPurify (bundled by Monaco) pinned to 3.5.1, which fixes two `SAFE_FOR_TEMPLATES` bypasses
+  (StatFlow does not use that option).
+
 ## [0.5.0-3] — 2026-12-19 — Next phase, Stage 3 "code transparency" (pre-release)
 
 ### Added

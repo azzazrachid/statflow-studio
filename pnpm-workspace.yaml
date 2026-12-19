@@ -3,3 +3,6 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - "@tailwindcss/oxide"
+# monaco-editor 0.58 pins dompurify 3.4.17 (GHSA SAFE_FOR_TEMPLATES bypasses); 3.5.1 is the patched release
+overrides:
+  dompurify: 3.5.1

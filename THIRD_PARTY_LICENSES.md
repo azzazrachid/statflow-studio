@@ -1043,7 +1043,7 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [d3-transition](https://d3js.org/d3-transition/) | 3.0.2 | ISC |
 | [d3-zoom](https://d3js.org/d3-zoom/) | 3.0.1 | ISC |
 | [delaunator](https://github.com/mapbox/delaunator#readme) | 5.1.0 | ISC |
-| [dompurify](https://github.com/cure53/DOMPurify) | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
+| [dompurify](https://github.com/cure53/DOMPurify) | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
 | [emoji-regex](https://mths.be/emoji-regex) | 10.6.0 | MIT |
 | [escalade](https://github.com/lukeed/escalade#readme) | 3.2.0 | MIT |
 | [fast-json-patch](https://starcounter-jack.github.io/JSON-Patch/) | 3.2.0 | MIT |
