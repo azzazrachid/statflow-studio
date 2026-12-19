@@ -981,7 +981,7 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [uvicorn](https://uvicorn.dev/) | 0.58.0 | BSD-3-Clause |
 | [wrapt](https://github.com/GrahamDumpleton/wrapt) | 2.5.2 | BSD-2-Clause |
 
-## User interface (120 packages)
+## User interface (122 packages)
 
 | Package | Version | Licence |
 |---|---|---|
@@ -989,6 +989,8 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [@fontsource-variable/noto-kufi-arabic](https://fontsource.org/fonts/noto-kufi-arabic) | 5.3.1 | OFL-1.1 |
 | [@tauri-apps/api](https://github.com/tauri-apps/tauri#readme) | 2.13.0 | Apache-2.0 OR MIT |
 | [@tauri-apps/plugin-dialog](https://github.com/tauri-apps/plugins-workspace#readme) | 2.9.0 | MIT OR Apache-2.0 |
+| [@tauri-apps/plugin-process](https://github.com/tauri-apps/plugins-workspace#readme) | 2.4.0 | MIT OR Apache-2.0 |
+| [@tauri-apps/plugin-updater](https://github.com/tauri-apps/plugins-workspace#readme) | 2.14.1 | MIT OR Apache-2.0 |
 | [@types/d3-color](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color) | 3.1.3 | MIT |
 | [@types/d3-drag](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-drag) | 3.0.7 | MIT |
 | [@types/d3-interpolate](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate) | 3.0.4 | MIT |

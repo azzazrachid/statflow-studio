@@ -28,18 +28,31 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "publisher": "StatFlow Studio contributors",
     "copyright": "© 2026 StatFlow Studio contributors — AGPL-3.0-or-later",
     "category": "Education",
     "shortDescription": "AI-guided visual data analysis",
     "longDescription": "Free, open-source, AI-guided visual data analysis — from raw data to a report in minutes.",
     "homepage": "https://azzazrachid.github.io/statflow-studio/",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-    "resources": { "resources/core/": "core/" },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/core/": "core/"
+    },
     "fileAssociations": [
       {
-        "ext": ["sflow"],
+        "ext": [
+          "sflow"
+        ],
         "name": "StatFlow project",
         "description": "StatFlow Studio project",
         "role": "Editor",
@@ -47,14 +60,36 @@
       }
     ],
     "windows": {
-      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["English", "French", "Arabic"],
+        "languages": [
+          "English",
+          "French",
+          "Arabic"
+        ],
         "displayLanguageSelector": true,
         "installerIcon": "icons/icon.ico"
       },
-      "wix": { "language": ["en-US"] }
+      "wix": {
+        "language": [
+          "en-US"
+        ]
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwQzJFNzZFNTQyODQ3MzEKUldReFJ5aFVidWZDa0lIdUxRakNmSjlONFFid0hnaVMyaUp5ZHZzcWFxLzBNb2t3dFIvRThoS3oK",
+      "endpoints": [
+        "https://github.com/azzazrachid/statflow-studio/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

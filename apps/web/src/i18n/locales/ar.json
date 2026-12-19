@@ -723,5 +723,23 @@
       "other": "التخطيط والتصحيحات",
       "charts": "الرسوم البيانية"
     }
+  },
+  "updates": {
+    "title": "التحديثات",
+    "check": "البحث عن تحديثات",
+    "checking": "جارٍ البحث عن تحديثات…",
+    "unsupported": "يثبّت تطبيق سطح المكتب التحديثات. في المتصفح، نزّل أحدث إصدار من",
+    "downloadPage": "صفحة التنزيل",
+    "latest": "لديك أحدث إصدار ({{version}}).",
+    "error": "تعذّر البحث عن تحديثات: {{message}}",
+    "available": "يتوفر StatFlow Studio {{version}} (لديك {{current}}).",
+    "installHint": "يُتحقَّق من توقيع StatFlow قبل التثبيت. احفظ مشروعك أولاً: سيُعاد تشغيل StatFlow.",
+    "install": "التثبيت وإعادة التشغيل",
+    "later": "ليس الآن",
+    "downloading": "جارٍ تنزيل التحديث…",
+    "autoCheck": "التحقق عند بدء StatFlow",
+    "checkNow": "التحقق الآن",
+    "notice": "يتوفر StatFlow Studio {{version}}.",
+    "see": "عرض الجديد"
   }
 }

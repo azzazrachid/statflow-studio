@@ -723,5 +723,23 @@
       "other": "Planning and corrections",
       "charts": "Charts"
     }
+  },
+  "updates": {
+    "title": "Updates",
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "unsupported": "Updates are installed by the desktop app. In the browser, get the latest version from the",
+    "downloadPage": "download page",
+    "latest": "You have the latest version ({{version}}).",
+    "error": "Could not check for updates: {{message}}",
+    "available": "StatFlow Studio {{version}} is available (you have {{current}}).",
+    "installHint": "The update is checked against StatFlow's signature before it is installed. Save your project first: StatFlow restarts.",
+    "install": "Install and restart",
+    "later": "Not now",
+    "downloading": "Downloading the update…",
+    "autoCheck": "Check when StatFlow starts",
+    "checkNow": "Check now",
+    "notice": "StatFlow Studio {{version}} is available.",
+    "see": "See what's new"
   }
 }

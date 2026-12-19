@@ -15,5 +15,10 @@
 - Les rapports et le code exporté sont écrits uniquement là où vous les enregistrez. « Reprendre là où vous
   vous êtes arrêté » garde votre dernier flux de travail (pas vos données) dans le stockage local de l'application.
 - StatFlow Academy enregistre vos progrès sur votre ordinateur uniquement.
+- **Les mises à jour ne sont recherchées que si vous le demandez** (*Rechercher des mises à jour* dans la
+  palette de commandes) ou si vous activez *Vérifier au démarrage de StatFlow* (désactivé par défaut). Une
+  vérification télécharge un petit fichier depuis GitHub (`latest.json`) ; rien sur vous ni sur vos données
+  n'est envoyé. Une mise à jour n'est installée qu'avec votre accord, et seulement si sa signature
+  correspond à la clé de StatFlow.
 - Les futures mesures d'usage (pour l'étude de recherche) seront **facultatives, stockées localement**, et
   exportées seulement par vous.

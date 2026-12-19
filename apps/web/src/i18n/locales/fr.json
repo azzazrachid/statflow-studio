@@ -723,5 +723,23 @@
       "other": "Planification et corrections",
       "charts": "Graphiques"
     }
+  },
+  "updates": {
+    "title": "Mises à jour",
+    "check": "Rechercher des mises à jour",
+    "checking": "Recherche de mises à jour…",
+    "unsupported": "Les mises à jour sont installées par l'application de bureau. Dans le navigateur, téléchargez la dernière version depuis la",
+    "downloadPage": "page de téléchargement",
+    "latest": "Vous avez la dernière version ({{version}}).",
+    "error": "Impossible de rechercher des mises à jour : {{message}}",
+    "available": "StatFlow Studio {{version}} est disponible (vous avez la {{current}}).",
+    "installHint": "La signature de StatFlow est vérifiée avant l'installation. Enregistrez d'abord votre projet : StatFlow redémarre.",
+    "install": "Installer et redémarrer",
+    "later": "Plus tard",
+    "downloading": "Téléchargement de la mise à jour…",
+    "autoCheck": "Vérifier au démarrage de StatFlow",
+    "checkNow": "Vérifier maintenant",
+    "notice": "StatFlow Studio {{version}} est disponible.",
+    "see": "Voir les nouveautés"
   }
 }

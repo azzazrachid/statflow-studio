@@ -17,12 +17,19 @@ All files are on the [releases page](https://github.com/azzazrachid/statflow-stu
 - No Python, R or internet connection required to use StatFlow.
 
 ## "Windows protected your PC" (SmartScreen)
-The installer is not yet code-signed (an application to the free SignPath Foundation programme for
-open-source projects is planned). Until then Windows may show a blue SmartScreen window:
+The installer is not yet code-signed: no certificate is available (an application to the free SignPath
+Foundation programme for open-source projects is planned; see ADR 0022). Updates are signed separately. Until then Windows may show a blue SmartScreen window:
 
 1. Click **More info**.
 2. Check that the publisher line says *Unknown publisher* and the file name is the one you downloaded.
 3. Click **Run anyway**.
+
+## Updates
+Open the command palette (**Ctrl+K**) and choose **Check for updates**, or turn on *Check when StatFlow
+starts* in that window (off by default). StatFlow shows what is new and installs the update only after you
+click **Install and restart**; every update is checked against StatFlow's signature first. Save your
+project before installing. The portable zip and the MSI are not updated automatically: download the new
+version from the releases page.
 
 ## Verify your download (optional)
 Each release contains `SHA256SUMS.txt`. In PowerShell:

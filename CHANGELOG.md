@@ -31,6 +31,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **Classic menus** (optional, toolbar or Ctrl+K): Data, Transform, Analyse (Descriptive statistics,
   Compare means, Nonparametric tests, Correlate, Regression, Scale…) and Graphs; each item adds the node
   and connects it to the selected step. Keyboard navigation follows the ARIA menubar pattern.
+- **Updates** (desktop app): *Check for updates* in the command palette shows what is new and installs only
+  after *Install and restart*; updates are verified against StatFlow's signature. Checking at start is
+  opt-in (off by default). Each release carries a signed `latest.json` (ADR 0022).
 - **Accessibility checks**: automated WCAG 2.1 A/AA scans (axe-core) of the main screens in light, dark and
   Arabic run with the end-to-end tests.
 

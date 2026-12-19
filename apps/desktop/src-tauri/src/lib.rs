@@ -18,6 +18,12 @@ async fn backend_info(sidecar: State<'_, Arc<Sidecar>>) -> Result<BackendInfo, S
         .map_err(|e| e.to_string())?
 }
 
+/// Stops the analysis engine so an update can replace its files (Windows locks running executables).
+#[tauri::command]
+fn stop_engine(sidecar: State<'_, Arc<Sidecar>>) {
+    sidecar.stop();
+}
+
 /// File passed on the command line (double-clicked .sflow, "Open with" a .csv).
 #[tauri::command]
 fn launch_file(file: State<'_, LaunchFile>) -> Option<String> {
@@ -33,9 +39,15 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(Arc::clone(&sidecar))
         .manage(LaunchFile(launch))
-        .invoke_handler(tauri::generate_handler![backend_info, launch_file])
+        .invoke_handler(tauri::generate_handler![
+            backend_info,
+            launch_file,
+            stop_engine
+        ])
         .setup(|app| {
             let sc = app.state::<Arc<Sidecar>>().inner().clone();
             sc.start(app.handle());

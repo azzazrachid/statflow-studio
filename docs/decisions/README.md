@@ -25,3 +25,4 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0019](0019-academy.md) | Academy missions are checked on the real workflow | Accepted |
 | [0020](0020-story-and-dashboard.md) | Story Mode and Dashboard Builder quote executed nodes only | Accepted |
 | [0021](0021-node-translations.md) | Node texts and result sentences in French and Arabic | Accepted |
+| [0022](0022-updater-and-signing.md) | Signed updates from GitHub Releases; no Windows code signing yet | Accepted |

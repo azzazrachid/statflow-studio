@@ -55,7 +55,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Web tests/lint | `pnpm --filter web test` · `pnpm --filter web lint` · `pnpm --filter web format` |
 | Rust lint | `cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings` |
 | Freeze core | `uv run python scripts/release/build_sidecar.py` (includes smoke test) |
-| Installer | `pnpm --filter desktop tauri build` → `apps/desktop/src-tauri/target/release/bundle/{nsis,msi}` |
+| Installer | `TAURI_SIGNING_PRIVATE_KEY=$USERPROFILE/.tauri/statflow-updater.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$(cat $USERPROFILE/.tauri/statflow-updater.password) pnpm --filter desktop tauri build` → `bundle/{nsis,msi}` (+ `.sig`; ADR 0022) |
 | Release assets | `uv run python scripts/release/post_release.py --tag vX.Y.Z [--publish]` |
 | Licences | `uv run python scripts/release/third_party_licenses.py [--check]` |
 | Docs | `uv run python scripts/docs/generate_node_reference.py && uv run mkdocs serve` |
@@ -101,4 +101,5 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
 results · 0011 safe expression language · 0012 Phase 1 dependencies and frozen-build fixes · 0013 Data
 Quality Score · 0014 knowledge base + rules engine have the final word · 0015 Flow Guide (tools only,
 number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Phase 2 deps + e2e · 0018 discoveries (FDR) · 0019 Academy ·
-0020 story + dashboard · 0021 node translations (same template variables as English)
+0020 story + dashboard · 0021 node translations (same template variables as English) ·
+0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet

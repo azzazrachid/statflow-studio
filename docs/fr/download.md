@@ -25,6 +25,13 @@ SmartScreen :
    téléchargé.
 3. Cliquez sur **Exécuter quand même**.
 
+## Mises à jour
+Ouvrez la palette de commandes (**Ctrl+K**) et choisissez **Rechercher des mises à jour**, ou activez
+*Vérifier au démarrage de StatFlow* dans cette fenêtre (désactivé par défaut). StatFlow affiche les
+nouveautés et n'installe la mise à jour qu'après un clic sur **Installer et redémarrer** ; chaque mise à
+jour est d'abord vérifiée avec la signature de StatFlow. Enregistrez votre projet avant d'installer. Le zip
+portable et le MSI ne se mettent pas à jour automatiquement : téléchargez la nouvelle version.
+
 ## Vérifier le téléchargement (facultatif)
 Chaque version contient `SHA256SUMS.txt`. Dans PowerShell :
 ```powershell

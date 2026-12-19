@@ -28,6 +28,8 @@ import { Academy } from "./components/Academy";
 import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
 import { ClassicMenu } from "./components/ClassicMenu";
+import { UpdatesDialog } from "./components/UpdatesDialog";
+import { autoCheckEnabled, checkForUpdate, type UpdateState } from "./lib/updates";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { Celebration } from "./components/Celebration";
 import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
@@ -93,6 +95,13 @@ export default function App() {
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
+  const [updates, setUpdates] = useState<{ initial?: UpdateState } | null>(null);
+  const [updateNotice, setUpdateNotice] = useState<Extract<UpdateState, { kind: "available" }> | null>(null);
+  // opt-in only (off by default): one quiet check at start, shown as a dismissible notice
+  useEffect(() => {
+    if (!autoCheckEnabled()) return;
+    void checkForUpdate().then((u) => u.kind === "available" && setUpdateNotice(u));
+  }, []);
   const [classic, setClassic] = useState(() => localStorage.getItem("statflow.classicMenus") === "1");
   const toggleClassic = () =>
     setClassic((c) => {
@@ -269,6 +278,7 @@ export default function App() {
       group: "view",
       run: () => setShowShortcuts(true),
     },
+    { id: "updates", label: t("updates.check"), group: "view", run: () => setUpdates({}) },
     ...LANGUAGES.map((l) => ({
       id: `lang:${l.code}`,
       label: `${t("toolbar.language")}: ${l.label}`,
@@ -570,6 +580,33 @@ export default function App() {
           <Keyboard size={15} aria-hidden />
         </button>
       </header>
+      {updateNotice && (
+        <div
+          className="surface flex items-center gap-3 border-b border-base px-3 py-1.5 text-sm"
+          role="status"
+          data-testid="update-notice"
+        >
+          <span className="flex-1">{t("updates.notice", { version: updateNotice.version })}</span>
+          <button
+            type="button"
+            className="btn !py-1 text-xs"
+            onClick={() => {
+              setUpdates({ initial: updateNotice });
+              setUpdateNotice(null);
+            }}
+          >
+            {t("updates.see")}
+          </button>
+          <button
+            type="button"
+            className="btn !px-2 !py-1"
+            onClick={() => setUpdateNotice(null)}
+            aria-label={t("shortcuts.close")}
+          >
+            <X size={13} aria-hidden />
+          </button>
+        </div>
+      )}
       {classic && <ClassicMenu />}
 
       <JourneyBar onStep={onStep} onSummary={() => setSummaryOpen(true)} />
@@ -655,6 +692,7 @@ export default function App() {
         />
       )}
       {aiSettings && <AISettings onClose={() => setAiSettings(false)} />}
+      {updates && <UpdatesDialog initial={updates.initial} onClose={() => setUpdates(null)} />}
       {exportTab && <ExportDialog initialTab={exportTab} onClose={() => setExportTab(null)} />}
       {wizard && <Wizard onDone={() => setWizard(false)} />}
       <Celebration />

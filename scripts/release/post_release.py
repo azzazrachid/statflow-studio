@@ -6,6 +6,7 @@ Assets (§11.3–11.4):
   StatFlow-Studio_<v>_x64_en-US.msi      MSI for managed deployments
   StatFlow-Studio_<v>_x64-portable.zip   no installation (locked-down university PCs)
   SHA256SUMS.txt
+  latest.json                            updater manifest (signature of the setup .exe, ADR 0022)
 
 Usage: uv run python scripts/release/post_release.py --tag v0.2.0 [--publish]
 """
@@ -14,10 +15,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import subprocess
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +99,37 @@ def collect(version: str) -> list[Path]:
     return assets
 
 
+def updater_manifest(version: str, tag: str, signature: str, notes: str, now: datetime) -> dict:
+    """Manifest read by the Tauri updater at releases/latest/download/latest.json."""
+    entry = {
+        "signature": signature.strip(),
+        "url": f"{REPO_URL}/releases/download/{tag}/StatFlow-Studio_{version}_x64-setup.exe",
+    }
+    return {
+        "version": version,
+        "notes": notes,
+        "pub_date": now.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "platforms": {"windows-x86_64-nsis": entry, "windows-x86_64": entry},
+    }
+
+
+def write_manifest(version: str, tag: str, required: bool) -> Path | None:
+    sigs = sorted((BUNDLE / "nsis").glob("*-setup.exe.sig"))
+    if len(sigs) != 1:
+        if required:
+            raise SystemExit(
+                "no signed update artifact (*-setup.exe.sig): set TAURI_SIGNING_PRIVATE_KEY for the build"
+            )
+        print("no *-setup.exe.sig: latest.json not written (local build without the updater key)")
+        return None
+    manifest = updater_manifest(
+        version, tag, sigs[0].read_text(encoding="utf-8"), changelog_section(version), datetime.now(UTC)
+    )
+    out = OUT / "latest.json"
+    out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return out
+
+
 def notes(version: str, tag: str) -> str:
     sums = (OUT / "SHA256SUMS.txt").read_text(encoding="utf-8")
     pre = version.startswith("0.")
@@ -167,6 +201,9 @@ def main() -> None:
     args = ap.parse_args()
     version = args.tag.removeprefix("v")
     assets = collect(version)
+    manifest = write_manifest(version, args.tag, required=args.publish)
+    if manifest:
+        assets.append(manifest)
     (OUT / "RELEASE_NOTES.md").write_text(notes(version, args.tag), encoding="utf-8")
     if args.publish:
         publish(args.tag, version, assets)
