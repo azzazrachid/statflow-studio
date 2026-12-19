@@ -15,9 +15,9 @@ Free, open-source, AI-guided visual data analysis — from raw data to a report 
   <a href="https://azzazrachid.github.io/statflow-studio/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational"></a>
 </p>
 
-> **Status: preview (v0.3.0, Phase 2 of 4).** Data import, preparation, classical and survey statistics
-> validated against R, the Flow Guide (works offline; optional local or cloud AI), Word/HTML/PDF reports and
-> R/Python/Quarto export. Not yet independently usability-tested; see the [roadmap](ROADMAP.md).
+> **Status: preview (v0.4.0, Phase 3 of 4).** Data import, preparation, classical and survey statistics
+> validated against R, the Flow Guide (works offline; optional local or cloud AI), Word/HTML/PDF reports,
+> R/Python/Quarto export, Discoveries, Academy, Story Mode and dashboards, fully in English, French and Arabic. Not yet independently usability-tested; see the [roadmap](ROADMAP.md).
 > Everything listed under "Planned" is not available yet.
 
 ## Why StatFlow?
@@ -49,14 +49,18 @@ Locked-down PC? Use the **portable zip** from the [releases page](https://github
 | Classical statistics: t-tests, ANOVA + post hoc, χ² / Fisher, correlations, non-parametric tests, linear & logistic regression, power | ✅ v0.2 — validated against R ([10/10 Appendix C](docs/benchmarks/reference_validation.md)) |
 | Three-layer results · traffic-light assumption checks · APA tables · Copy for Word | ✅ v0.2 |
 | Bar chart, Box plot, Scatter plot, Histogram (colour-blind-safe) | ✅ v0.2 |
-| English / French / Arabic (RTL) interface | ✅ v0.1 *(result texts and help in English for now)* |
+| English / French / Arabic (RTL) interface, node help and result sentences | ✅ v0.4 *(report headings and table labels still English)* |
 | Flow Guide — ask in your own words → editable plan → approve → answer (AI off, Ollama or Claude key) | ✅ v0.3 *(Preview)* |
 | Method Advisor with traffic lights · Pitfall guardian (causal wording, multiple tests…) | ✅ v0.3 |
 | Survey toolbox: LimeSurvey/Kobo import, reverse items, scale scores, α / ω, factor analysis | ✅ v0.3 — validated against R `psych` |
-| Reports (Word / PDF / HTML, methods section, APA tables, Arabic RTL) | ✅ v0.3 · stories Planned (Phase 3) |
+| Reports (Word / PDF / HTML, methods section, APA tables, Arabic RTL) · APA / Corporate / Minimal themes | ✅ v0.3 · themes v0.4 |
 | Code export (Python, R, Quarto) reproducing the numbers | ✅ v0.3 |
 | Guided journey bar · templates · command palette (Ctrl+K) · time-travel history | ✅ v0.3 |
-| Academy — 5-minute missions | Planned (Phase 3) |
+| Academy — 20 missions checked on your real workflow | ✅ v0.4 |
+| Discoveries (exploratory, false-discovery-rate controlled) · session summary · template gallery | ✅ v0.4 |
+| Story Mode and Dashboard Builder with misleading-chart warnings | ✅ v0.4 *(Preview)* |
+| Copy charts as images and tables for Word/PowerPoint/Excel · classic menus (Data, Analyse…) | ✅ v0.4 |
+| Signed updates from GitHub Releases (you choose when) · WCAG 2.1 AA checks · [performance](docs/benchmarks/performance.md) | ✅ v0.4 |
 
 ## How StatFlow compares
 A factual comparison will be published with v1.0 once the features exist. The ideas we borrow (never the

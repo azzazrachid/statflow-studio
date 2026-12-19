@@ -4,10 +4,11 @@ The master specification is `STATFLOW_MASTER_PROMPT_v2.md` (phases, rules, appen
 working summary: architecture, commands, conventions, decisions. Keep it current.
 
 ## Current state
-Phase 2 (v0.3.0) — Flow Guide (AI off / Ollama / Claude key), Method Advisor + Pitfall guardian, survey
-toolbox, reports (Word/HTML/PDF) and code export, journey bar, home/wizard, palette, history. Phase 1 (v0.2.0)
-data + classical statistics; Phase 0 (v0.1.0) skeleton. See `PROGRESS.md`, `docs/plans/phase-{0,1,2}.md`.
-Next: Phase 3 (v0.4.0).
+Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
+chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
+Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
+skeleton. See `PROGRESS.md`, `docs/plans/phase-{0,1,2,3}.md`.
+Next: Phase 4 (v1.0.0).
 
 ## Architecture
 ```

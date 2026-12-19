@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-19 — Phase 3 "delight, learning, polish" (preview)
+
 ### Added
 - **Discoveries** panel: scans pairs of variables, corrects across all tests (Benjamini–Hochberg), keeps
   effects above a floor, shows at most three, labelled *exploratory*; "Analyse properly" adds the real node
