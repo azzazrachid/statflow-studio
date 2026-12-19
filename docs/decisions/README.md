@@ -26,3 +26,7 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0020](0020-story-and-dashboard.md) | Story Mode and Dashboard Builder quote executed nodes only | Accepted |
 | [0021](0021-node-translations.md) | Node texts and result sentences in French and Arabic | Accepted |
 | [0022](0022-updater-and-signing.md) | Signed updates from GitHub Releases; no Windows code signing yet | Accepted |
+| [0023](0023-parameter-schema-v2.md) | Parameter schema v2 and node migrations | Accepted |
+| [0024](0024-executed-and-equivalent-code.md) | Executed code shown verbatim; tested equivalence levels | Accepted |
+| [0025](0025-validation-change-sets-propagation.md) | One validation engine, change sets, column propagation | Accepted |
+| [0026](0026-providers-and-predict-mode.md) | OpenAI-compatible provider; scikit-learn for Predict mode | Accepted |
