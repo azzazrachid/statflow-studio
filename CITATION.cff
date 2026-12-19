@@ -2,17 +2,31 @@ cff-version: 1.2.0
 message: "If you use StatFlow Studio in your research, please cite it as below."
 title: "StatFlow Studio: AI-guided visual workflows for reproducible data analysis"
 type: software
+
 authors:
+  - family-names: "AZZAZ"
+    given-names: "Rachid"
+    orcid: "https://orcid.org/0000-0003-1468-4741"
+    affiliation: "Higher School of Management and Digital Economy (ESGEN), Tipaza, Algeria"
+  - family-names: "Kabouche"
+    given-names: "Manel"
   - name: "StatFlow Studio contributors"
+
 version: 0.3.0
 date-released: "2026-12-19"
 license: AGPL-3.0-or-later
+
 repository-code: "https://github.com/azzazrachid/statflow-studio"
 url: "https://azzazrachid.github.io/statflow-studio/"
+
 abstract: >-
-  StatFlow Studio is an open-source desktop application for guided, visual and reproducible data analysis.
-  Analyses are workflows of validated nodes executed by a deterministic, content-hash-cached engine.
-  It is the practical contribution of a Master's thesis on agentic visual analytics (ESGEN, Algeria).
+  StatFlow Studio is an open-source desktop application for guided,
+  visual and reproducible data analysis. Analyses are workflows of
+  validated nodes executed by a deterministic, content-hash-cached engine.
+  It is the practical contribution of a Master's thesis on agentic visual
+  analytics (ESGEN, Higher School of Management and Digital Economy,
+  Algeria; https://www.esgen.edu.dz/).
+
 keywords:
   - statistics
   - visual programming
@@ -20,4 +34,14 @@ keywords:
   - data analysis
   - business intelligence
   - education
-  - arabic
+  - Arabic
+  - artificial intelligence
+  - agentic analytics
+  - machine learning
+
+contact:
+  - name: "AZZAZ Rachid"
+    email: ""
+    website: "https://scholar.google.com/citations?user=RqQn2csAAAAJ&hl=en"
+  - name: "LinkedIn"
+    website: "https://www.linkedin.com/in/azzaz-rachid-8712a1120"
