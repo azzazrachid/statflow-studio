@@ -77,6 +77,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "width": "container",
         "height": 280,
         "layer": layers,
+        "usermeta": {"statflow": {"n": len(data)}},
     }
     ctx.extra["interpretation"] = ctx.interpret(n=len(data), slope=slope, r=r, x=x, y=y)
     return {"chart": spec}

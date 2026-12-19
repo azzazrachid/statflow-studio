@@ -1,7 +1,7 @@
 id: viz.box_plot
 name: Box plot
 category: viz
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: square-dashed

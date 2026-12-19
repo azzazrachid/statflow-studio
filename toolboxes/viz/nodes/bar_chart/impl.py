@@ -111,6 +111,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "height": 260,
         "data": {"values": rows},
         "layer": layers,
+        # cases behind the chart, for captions and the dashboard's "missing n" check (ADR 0020)
+        "usermeta": {"statflow": {"n": int(data["_y"].notna().sum()) if y else len(data)}},
     }
     valid = [r for r in rows if r.get("value") is not None]
     top, bottom = max(valid, key=lambda r: r["value"]), min(valid, key=lambda r: r["value"])

@@ -1,7 +1,7 @@
 id: viz.scatter_plot
 name: Scatter plot
 category: viz
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: scatter-chart

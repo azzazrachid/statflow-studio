@@ -76,6 +76,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                 {"field": "count", "title": "Count"},
             ],
         },
+        "usermeta": {"statflow": {"n": int(values.size)}},
     }
     if missing:
         ctx.warn(f"{missing} missing value(s) in '{column}' are not shown.")

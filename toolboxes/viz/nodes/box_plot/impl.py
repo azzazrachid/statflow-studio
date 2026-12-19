@@ -132,6 +132,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "width": "container",
         "height": 280,
         "layer": layers,
+        "usermeta": {"statflow": {"n": int(sum(len(v) for v in groups.values()))}},
     }
     ctx.extra["interpretation"] = ctx.interpret(groups=boxes)
     return {"chart": spec, "table": pd.DataFrame(boxes)}
