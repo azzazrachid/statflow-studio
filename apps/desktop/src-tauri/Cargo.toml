@@ -1,6 +1,6 @@
 [package]
 name = "statflow-studio"
-version = "0.5.0-2"
+version = "0.5.0-3"
 description = "StatFlow Studio desktop shell"
 authors = ["StatFlow Studio contributors"]
 license = "AGPL-3.0-or-later"

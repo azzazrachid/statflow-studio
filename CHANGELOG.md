@@ -5,6 +5,42 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-3] — 2026-12-19 — Next phase, Stage 3 "code transparency" (pre-release)
+
+### Added
+- **Code inspector**: double-click a node or press **</>** on it; opens beside the settings (non-modal), with
+  five views:
+  - *Executed code*: the node's `impl.py` and the StatFlow modules it calls, shown verbatim from the files
+    the engine imports, with the settings it is called with;
+  - *Equivalent code* in Python and R, with a tested equivalence badge;
+  - *Standalone script*: this step and the steps it needs, data read from the script's folder, seed set,
+    package versions printed at the end;
+  - *Dependencies*: packages with installed versions, licences and citations;
+  - *Explanation*: the node's description and every setting in effect, in English, French or Arabic,
+    without AI.
+- Monaco editor (MIT), bundled locally and loaded only when the inspector opens. It has Python and R
+  colouring, line numbers, search, copy and download.
+- **Parameter-to-code highlighting**: pointing at (or focusing) a setting lights up the lines it controls.
+  The code follows setting changes live, debounced.
+- **Declared and tested equivalence**: manifests declare `equivalence` per language (`exact` ≤ 1e-8,
+  `tolerance`, `approximate` with a note), optionally per setting (`when`). Undeclared code shows *Not
+  verified yet*.
+- **Parity suite** `tests/parity/`: 46 cases run the generated Python and R scripts on the sample data and
+  compare them with the engine (report values or whole output tables). A meta-test requires a case for every
+  claim, and a CI job runs it with R, psych and tidyr. Report: docs/benchmarks/parity.md
+  (`scripts/metrics/parity_report.py`).
+- **Edit as custom node** (Expert): copies a node into your StatFlow folder (`custom.*`) and points the step
+  at it. Its code is editable, checked for valid Python with `run()`, and part of the cache key.
+- Code export: `export(upto=node, standalone=True)`; node reference pages list each node's equivalence.
+- Docs: *See the code behind a step*; node contract (equivalence claims, parity cases).
+
+### Changed
+- Histogram code templates return the bin table. The R template uses the same edges as StatFlow for a fixed
+  count or width, with left-closed intervals as in NumPy.
+- The pivot-longer Python template keeps StatFlow's row order (found by the parity suite).
+- The frozen core ships the `statflow_core` sources it was built from (`core_src/`) and scikit-learn
+  metadata: 333 MB uncompressed (was 322 MB).
+
 ## [0.5.0-2] — 2026-12-19 — Next phase, Stage 2 "node redesign" (pre-release)
 
 ### Added

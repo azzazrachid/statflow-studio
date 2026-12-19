@@ -52,7 +52,19 @@ constraints:            # checked by the validation engine, message shown on the
 columns: {rule: passthrough}        # filter/sort: output columns = input columns
 # or {selects: keep, drops: drop}   # select columns: kept/dropped columns named by parameters
 cost: heavy             # optional: under the manual run policy this node waits for ▶ (also any input > 100,000 rows)
+equivalence:            # how closely code_template reproduces impl.py, per language (ADR 0024)
+  python: {level: exact}                       # exact = relative difference ≤ 1e-8
+  r:
+    - {when: {bins_rule: [count, width]}, level: exact}
+    - {level: approximate, note: "R's automatic bins differ from NumPy's."}
 ```
+
+**Equivalence claims.** Levels: `exact`, `tolerance` (give `tolerance`, a relative difference), `approximate`
+(give a `note` saying what differs). The first claim whose `when` matches the settings applies; a language
+without a claim is shown as *not verified yet*. Claim `exact` or `tolerance` only together with a case in
+`tests/parity/cases.yaml` whose settings match the claim's `when`; `test_parity.py` fails otherwise, and
+fails when a script does not reproduce the engine's numbers at the claimed level. `uv run python
+scripts/metrics/parity_report.py` writes the measured differences to docs/benchmarks/parity.md.
 
 Translations can override constraint messages with a `constraints:` list (same order as the manifest).
 
@@ -119,6 +131,11 @@ def render(inputs, params, ctx, computed):  # only look options may change what 
 
 ## Test it
 Add a unit test in `tests/unit/` and, for any statistic, a reference case in `tests/reference/` with the
-expected values and their source (R output, textbook page). Plugins outside the repository are loaded from
+expected values and their source (R output, textbook page). To claim an equivalence level, add a parity
+case: the node, its settings, and per language an expression for each compared value (`{out}` is the node's
+variable in the generated script), or `table: true` to compare the output table.
+
+The code inspector shows `impl.py` verbatim and the `statflow_core` modules it imports; it marks the lines
+that read `params["x"]` or `params.get("x")` as controlled by parameter `x`, so read parameters that way. Plugins outside the repository are loaded from
 folders listed in the `STATFLOW_PLUGIN_PATH` environment variable and may use any licence
 ([plugin exception](https://github.com/azzazrachid/statflow-studio/blob/main/PLUGIN_EXCEPTION.md)).

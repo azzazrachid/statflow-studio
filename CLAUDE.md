@@ -6,7 +6,8 @@ working summary: architecture, commands, conventions, decisions. Keep it current
 ## Current state
 Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phase.md`): Stage 1 done (v0.5.0-1:
 schema v2, validation engine, migrations, column propagation), Stage 2 done (v0.5.0-2: redesigned nodes, run
-policy, look-only re-render, provenance, logistic Predict mode). Next: Stage 3 (code transparency).
+policy, look-only re-render, provenance, logistic Predict mode), Stage 3 done (v0.5.0-3: code inspector,
+tested equivalence, parity suite, custom nodes). Next: Stage 4 (assistant dock and providers).
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -33,11 +34,14 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   graph/propagation.py columns reaching a node without running analyses (manifest `columns` rules + cache)
   stats/predict.py + roc.py  logistic Predict mode (scikit-learn Pipeline, CV, DeLong AUC CI; ADR 0026)
   project/migrations.py + node_migrations.py  per-node-version parameter migrations, idempotent (ADR 0023)
+  codegen/inspect.py   code inspector: verbatim impl + helpers, equivalent/standalone code, deps, explanation,
+                 parameter lines; manifest `equivalence` claims (ADR 0024); nodes/custom.py "Edit as custom node"
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
 toolboxes: io (6 readers) · prep (14) · explore (5) · stats (13) · survey (5) · viz (4) — 47 nodes
 sample_data/    students.csv (Appendix B generator, unchanged, seed 2027), survey.csv
-tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios)
+tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios),
+                parity/ (generated Python/R code vs engine, cases.yaml; R runs when installed)
 apps/web/e2e    Playwright simplicity-contract tests (starts engine :8765 + Vite :5173, reuses running ones)
 scripts/        release/ (PyInstaller sidecar, post-release, licences), sample_data/, docs/
 docs/           MkDocs Material site + plans/, decisions/ (ADRs), research/, design/
@@ -73,6 +77,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
 | Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |
 | Reference report | `uv run python scripts/metrics/reference_report.py` → docs/benchmarks/reference_validation.md |
+| Parity report | `uv run python scripts/metrics/parity_report.py` → docs/benchmarks/parity.md (R + psych + tidyr) |
 | R reference values | `"$LOCALAPPDATA/Programs/R/R-4.6.2/bin/Rscript.exe" scripts/reference/r_reference.R` (base R only) |
 
 Rust is in `%USERPROFILE%\.cargo\bin` (add to PATH in Git Bash: `export PATH="$HOME/.cargo/bin:$PATH"`).
@@ -92,6 +97,8 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
 - Parameters: give new ones `level` (essential/standard/advanced/expert), `impact`, `aliases`, `unit`.
   Look-only options: `affects_cache: false`; add `render(inputs, params, ctx, computed)` to the impl so they
   re-render a cached result (histogram). Heavy nodes: manifest `cost: heavy` (manual run policy waits for ▶).
+  Equivalence: claim `exact`/`tolerance` in `equivalence:` only with a matching case in
+  `tests/parity/cases.yaml` (meta-test); read parameters as `params["x"]` so the inspector maps lines.
   Changing or removing a parameter → bump the node version and add a migration in `project/node_migrations.py`;
   `tests/regression` must stay green (identical results for existing workflows).
 - **Tests first** for statistics; every stats node gets a YAML reference case in `tests/reference/`.
@@ -120,5 +127,5 @@ Quality Score · 0014 knowledge base + rules engine have the final word · 0015 
 number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Phase 2 deps + e2e · 0018 discoveries (FDR) · 0019 Academy ·
 0020 story + dashboard · 0021 node translations (same template variables as English) ·
 0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet ·
-0023 parameter schema v2 + migrations · 0024 executed and equivalent code · 0025 validation engine, change
+0023 parameter schema v2 + migrations · 0024 executed and equivalent code (implemented Stage 3) · 0025 validation engine, change
 sets, column propagation · 0026 providers and Predict mode

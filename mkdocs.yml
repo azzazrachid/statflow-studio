@@ -66,6 +66,7 @@ nav:
       - "Node settings: levels, checks, old projects": how-to/node-settings.md
       - "Nodes on the canvas, run policy": how-to/canvas-nodes.md
       - Predict with logistic regression: how-to/predict.md
+      - See the code behind a step: how-to/code-inspector.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
@@ -75,6 +76,7 @@ nav:
       - Architecture: explanation/architecture.md
   - Benchmarks:
       - Reference validation: benchmarks/reference_validation.md
+      - Code parity: benchmarks/parity.md
       - Performance: benchmarks/performance.md
       - Flow Guide evaluation: benchmarks/guide_eval_2026-12-19_off.md
   - Developers:

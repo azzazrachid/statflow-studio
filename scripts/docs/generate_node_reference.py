@@ -23,6 +23,28 @@ CATEGORY = {
 }
 
 
+LEVELS = {"exact": "Exact (≤ 1e-8)", "tolerance": "Tolerance", "approximate": "Approximate"}
+
+
+def equivalence_text(d: dict, lang: str) -> str:
+    if not (d.get("code_template") or {}).get(lang):
+        return "Not available"
+    raw = (d.get("equivalence") or {}).get(lang)
+    claims = raw if isinstance(raw, list) else ([raw] if raw else [])
+    parts = []
+    for c in claims:
+        text = LEVELS[c["level"]] + (f" {c['tolerance']:g}" if c["level"] == "tolerance" else "")
+        if c.get("when"):
+            text += " when " + ", ".join(f"`{k}` = {v}" for k, v in c["when"].items())
+        if c.get("note"):
+            text += f": {c['note']}"
+        parts.append(text.replace("|", "\\|"))
+    covered = all(c.get("when") for c in claims)
+    if not claims or covered:
+        parts.append("not verified yet" + (" for other settings" if claims else ""))
+    return "; ".join(parts)
+
+
 def page(m) -> str:
     d = m.data
     h = d["help"]
@@ -66,6 +88,10 @@ def page(m) -> str:
             )
     else:
         lines.append("None.")
+    lines.append("")
+    lines += ["## Equivalent code", "", "| Language | Level (tested by `tests/parity`) |", "|---|---|"]
+    for lang, name in (("python", "Python"), ("r", "R")):
+        lines.append(f"| {name} | {equivalence_text(d, lang)} |")
     lines.append("")
     if d.get("citations"):
         lines += ["## References", "", *[f"- {c}" for c in d["citations"]], ""]

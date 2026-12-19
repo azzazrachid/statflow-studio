@@ -1,5 +1,33 @@
 # Progress
 
+## Next phase — Stage 3: code transparency (v0.5.0-3, pre-release)
+Started and completed 2026-12-19, after "continue" on the Stage 2 summary.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Executed code = node `impl.py` + imported StatFlow helpers, verbatim, with bound settings and SHA-256 (also in the frozen build) | ✅ |
+| 2 | Equivalent Python and R code with equivalence badges (exact / tolerance / approximate / not verified / not available) | ✅ |
+| 3 | Standalone script (relative data path, seed, upstream steps, session info) | ✅ |
+| 4 | Dependencies (installed versions, licences, citations) and deterministic explanation (en/fr/ar) | ✅ |
+| 5 | Monaco inspector (lazy chunk), copy, download, parameter-to-code highlighting, live debounced refresh | ✅ |
+| 6 | `tests/parity/` with a meta-test (every claim has a case) and a CI job with R | ✅ |
+| 7 | Edit as custom node (copy in user toolbox, edit, save, recompute) | ✅ |
+| 8 | AI rephrasing of the explanation (optional in the brief) | Not done |
+| 9 | Parity cases for the remaining nodes (describe, dates, join, pivot wider, EFA, readers other than CSV, charts other than the histogram) | Open: shown as *Not verified yet* |
+
+### Measured results (real runs, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 544 passed, 1 skipped (a case with no R comparison); coverage 90 % |
+| Parity | 46 cases, 91 script runs (Python 3.12 + R 4.6.2), every claim met; largest differences: logistic R SE 1.8e-7 / p 7.2e-7 (glm tolerance), power R 2.7e-6 (`power.t.test`), power Python 1.7e-8; all others ≤ 1e-12 |
+| Parity suite run time | 48 s (scripts run in parallel) |
+| Code view response | logistic regression ~100–140 ms after the first request (first ~2 s: imports, warmed at start-up) |
+| Acceptance: change test size | executed settings, equivalent Python/R and standalone code all update (e2e `code.spec.ts`) |
+| Identical results | `tests/regression` green (only templates changed; hashes unaffected) |
+| Web tests | Vitest 51 passed; Playwright e2e 25 passed (incl. axe scans of the inspector in light, dark, Arabic) |
+| Web bundle | main chunk unchanged; Monaco chunk 2.9 MB (733 KB gzip), loaded on demand |
+| Frozen core | 333 MB uncompressed; smoke test OK; code view served by the frozen engine (helpers from `core_src/`) |
+
 ## Next phase — Stage 2: node redesign (v0.5.0-2, pre-release)
 Started and completed 2026-12-19, after "continue" on the Stage 1 summary.
 
@@ -13,7 +41,7 @@ Started and completed 2026-12-19, after "continue" on the Stage 1 summary.
 | 6 | Run policy auto / manual (declared `cost: heavy` or > 100,000 rows), ▶ per node | ✅ |
 | 7 | Cosmetic re-render without recompute (`affects_cache: false` + `render()`, histogram) | ✅ |
 | 8 | Logistic regression Predict mode (scikit-learn pipeline, DeLong CI, leakage test) | ✅ |
-| 9 | `</>` code button on nodes | Stage 3 (code inspector), as planned |
+| 9 | `</>` code button on nodes | Done in Stage 3 |
 | 10 | Canvas tools from brief §5.2 (auto-layout, align, groups, sticky notes, Ctrl+F), cancellable long runs | Not in the Stage 2 plan; open |
 
 ### Measured results (real runs, developer PC)

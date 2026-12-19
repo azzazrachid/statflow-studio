@@ -15,3 +15,22 @@
 
 **Consequences.** Nodes whose impl is not a clean function are refactored when they get their code view
 (Stage 3). The existing R/Python script execution tests become the seed of the parity suite.
+
+**Status (Stage 3, v0.5.0-3).** Implemented.
+- `POST /api/nodes/code` (`codegen/inspect.py`) returns the node's `impl.py` and the `statflow_core` helper
+  modules it imports, read from the files the engine imports (in the frozen build, sources are shipped as
+  `core_src/` next to the bytecode built from them), with SHA-256 and the bound parameters; the equivalent
+  snippets; a standalone script (`export(upto=, standalone=True)`: relative data path, seed, session info);
+  dependencies (versions and licences from the installed distributions, citations); a deterministic
+  explanation; and which lines each parameter controls (lines reading `params["x"]` in the executed code;
+  lines that change when the parameter is perturbed in generated code).
+- Manifests declare `equivalence: {python|r: claim | [claim…]}`, a claim being `{level, tolerance?, note?,
+  when?}`; the first claim whose `when` matches the settings applies; undeclared → "not verified yet".
+- `tests/parity/cases.yaml` (46 cases on the sample data) runs the generated scripts with Python and R and
+  compares report values, or the whole output table, through CSV. A meta-test requires a case for every
+  exact/tolerance claim under its `when`. CI job `parity` installs R with psych and tidyr. The suite found
+  and fixed two template differences (pivot-longer row order; histogram templates now return the bins and,
+  in R, use the same edges and left-closed intervals as NumPy). Report: `scripts/metrics/parity_report.py`
+  → docs/benchmarks/parity.md.
+- Not done: AI rephrasing of the explanation (the brief marks it optional); nodes without a parity case show
+  "not verified yet".
