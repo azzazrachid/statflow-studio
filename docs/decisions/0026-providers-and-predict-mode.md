@@ -25,3 +25,15 @@ probabilities, threshold and coefficients do not move; the Python code export re
 decimals. Size: scikit-learn adds 14 MB to the frozen core (322 MB uncompressed in total, measured with `du`
 on the PyInstaller output); Predict mode was run in the frozen engine. The OpenAI-compatible provider is
 later work (Stage 4).
+
+**Status (Stage 4, 0.5.0-4).** `OpenAICompatibleProvider` implemented with server-sent-event streaming of text and
+tool calls; a 400/422 that mentions tools switches the turn to JSON mode (a schema-constrained answer naming one
+tool), and unreadable JSON falls back to the rules. Capabilities come from the servers themselves: Ollama
+`/api/show` (context length, `tools` capability), llama.cpp `/props` or LM Studio `/api/v0/models/<id>`
+(context), and the Claude Models API (`max_input_tokens`, `structured_outputs`). Keys: one keychain entry per
+provider (`anthropic_api_key`, `openai_compatible_api_key`). Errors carry a code (offline, invalid_key,
+rate_limited, model_missing, timeout, no_tools) and a fix the interface turns into a button. Sharing levels,
+PII masking for anything that leaves the computer, `<data>` wrapping, a token budget and grounded sentence
+streaming are in `guide/privacy.py`, `guide/budget.py` and `guide/agent.py`; tests in
+`tests/unit/test_assistant.py` (a recorder provider checks that no email, phone, name or address from a
+personal CSV reaches a cloud model: 0 leaks).

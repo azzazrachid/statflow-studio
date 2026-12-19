@@ -81,7 +81,9 @@ export function collectIssues(
     for (const v of validation[n.id] ?? [])
       out.push({ node: n.id, kind: "validation", severity: v.severity, message: v.message, param: v.param });
     const r = results[n.id];
-    if (r?.status === "error" && r.error)
+    // a run stopped by a setting already listed above is not shown twice
+    const listed = new Set((validation[n.id] ?? []).map((v) => v.message));
+    if (r?.status === "error" && r.error && !listed.has(r.error.message))
       out.push({
         node: n.id,
         kind: "error",

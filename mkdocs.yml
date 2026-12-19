@@ -67,6 +67,7 @@ nav:
       - "Nodes on the canvas, run policy": how-to/canvas-nodes.md
       - Predict with logistic regression: how-to/predict.md
       - See the code behind a step: how-to/code-inspector.md
+      - The assistant and the bottom panel: how-to/assistant.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md

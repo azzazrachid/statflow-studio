@@ -7,7 +7,8 @@ working summary: architecture, commands, conventions, decisions. Keep it current
 Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phase.md`): Stage 1 done (v0.5.0-1:
 schema v2, validation engine, migrations, column propagation), Stage 2 done (v0.5.0-2: redesigned nodes, run
 policy, look-only re-render, provenance, logistic Predict mode), Stage 3 done (v0.5.0-3: code inspector,
-tested equivalence, parity suite, custom nodes). Next: Stage 4 (assistant dock and providers).
+tested equivalence, parity suite, custom nodes), Stage 4 done (v0.5.0-4: bottom dock, model selector,
+OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, streaming). Next: Stage 5.
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -23,7 +24,10 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   stats/         report (Report/Table/Check, ADR 0010), apa, columns, assumptions, effects, nonparametric,
                  posthoc, models (OLS/logit), contingency, palette (Okabe–Ito)
   advisor/       profile, plan (question → Plan, en/fr/ar), engine (recommend/verify, ADR 0014), pitfalls
-  guide/         tools (GuideSession), agent (deterministic + model loop), grounding, providers, settings (ADR 0015)
+  guide/         tools (GuideSession), agent (deterministic + model loop, history, grounded streaming, cancel),
+                 grounding, providers (Ollama, OpenAI-compatible, Claude: chat/stream/health/capabilities),
+                 modes (tools / JSON / parser), privacy (sharing levels, PII masking, <data> wrapping),
+                 budget (token budget), hardware (RAM/VRAM, Ollama sizes and pull), settings (ADR 0015, 0026)
   reports/       document model, render (docx/html/pdf, Noto fonts, Arabic RTL), interpret (ADR 0016)
   codegen/       workflow → Python/R/Quarto (templates in scripts/codegen/templates_source.py)
   nodes/i18n.py  node translations: <node dir>/i18n/{fr,ar}.yaml merged into manifests; results re-rendered
@@ -115,6 +119,11 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   (`ms-/me-/ps-/pe-/start/end`) so RTL works.
 - `scripts/sample_data/generate_students.py` must stay byte-identical to Appendix B (excluded from ruff).
 - Never copy code from reference repos or proprietary software (§2.1). Never invent numbers (§2.3).
+- Assistant: anything sent to a model goes through `PrivacyGuard` (tool results via `tool_content`, which
+  wraps them in `<data>`); new tools must return metadata only unless the sharing level allows rows.
+  Free text from the workflow (node ids, labels) never goes into the system prompt unsanitised.
+  Web: dock layout lives in `store/dock.ts` (localStorage), the conversation in project `ui.conversation`
+  (saved only with `ui.keepConversation`).
 - Ask before system-level installs or downloads > 200 MB.
 
 ## Decisions (ADRs in docs/decisions/)

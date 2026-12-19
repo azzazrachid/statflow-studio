@@ -184,10 +184,14 @@ function ModelBar(props: {
       <span
         className="flex items-center gap-1"
         data-testid="provider-status"
+        title={status?.detail ?? undefined}
         data-status={status?.status ?? "off"}
       >
         <span className={`h-2 w-2 rounded-full ${DOT[status?.status ?? "off"]}`} aria-hidden />
         {t(`assistant.status.${status?.status ?? "off"}`)}
+        {status?.code === "model_missing" && (
+          <span className="text-muted">· {t("assistant.modelMissing")}</span>
+        )}
       </span>
       {provider !== "off" &&
         (status?.leaves_machine ? (

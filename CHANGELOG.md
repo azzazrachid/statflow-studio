@@ -5,6 +5,57 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-4] — 2026-12-20 — Next phase, Stage 4 "assistant and providers" (pre-release)
+
+### Added
+- **Bottom panel** under the canvas with *Assistant*, *Results*, *Data*, *Issues* and *History* tabs:
+  - resizable (drag or arrow keys), **Ctrl+J** to show or hide, **Ctrl+L** to open the assistant;
+  - size and tab remembered on this computer;
+  - *Beginner*, *Analyst* and *Expert* layouts.
+  - *Data* shows "Preview of N of M rows".
+  - *Issues* lists missing or invalid settings (the inspector's checks, for every node), stopped runs,
+    warnings and nodes changed since their last run, with **Go to node**, **Fix** and **Run again**.
+- **Assistant conversation**:
+  - earlier turns are sent with each question;
+  - answers stream sentence by sentence, each sentence only after its numbers are found in the results;
+  - **Stop** ends a turn without changing the canvas;
+  - node names in answers select and centre the node;
+  - an **About: <node>** chip passes the selected node;
+  - the conversation is saved in the project only with **Keep in project**, and can be exported or deleted.
+- **Model bar**: provider, model, status dot (connected / slow / offline), local or online, context window,
+  tool and structured-output badges, and the active mode (*Using tools*, *JSON mode*, *Rules*).
+- **OpenAI-compatible provider** for llama.cpp, LM Studio and online APIs:
+  - streaming of text and tool calls, optional key in the OS keychain;
+  - automatic switch to JSON mode when a server rejects tools, and to StatFlow's rules when JSON cannot be
+    read.
+- Ollama and Claude now stream too. Capabilities come from the servers: Ollama `/api/show`, llama.cpp
+  `/props`, LM Studio `/api/v0`, and the Claude Models API.
+- Provider errors carry a code and a fix button: *Open AI settings*, *Use a local model* or *Try again*.
+- **Sharing levels** per project:
+  - *Metadata only* (default);
+  - *Metadata + 20 rows* (asked once per session);
+  - *Full data* (asked first, with a warning for online models).
+- **PII guard**: when a message leaves the computer, it is checked first:
+  - emails, phone numbers, long ID numbers and street addresses are masked;
+  - the values of personal-looking columns are hidden;
+  - the answer says what was masked.
+- **Prompt-injection guard**: data reaches the model only inside `<data>` blocks it is told never to obey,
+  escaped so that data cannot close them. Instruction-like data is flagged.
+- **Token budget**: older turns, then older tool results, are shortened to fit the model's context.
+- **Local models for this computer**: memory and NVIDIA graphics memory are detected, with a stated fit
+  rule. The exact download size comes from the Ollama library and is shown before confirming. Downloads
+  show progress and can be stopped.
+- AI settings: OpenAI-compatible server, one key per provider, model settings (temperature for actions 0
+  and explanations 0.3, maximum length, timeout, tool mode).
+- API: `/api/guide/ask/stream` (server-sent events), `/api/guide/cancel`, `/api/guide/provider/status`,
+  `/api/guide/models`, `/api/guide/hardware`, `/api/guide/ollama/size`, `/api/guide/ollama/pull`,
+  `/api/workflow/issues`.
+- Docs: *The assistant and the bottom panel*.
+
+### Changed
+- The Flow Guide moved from a side panel into the *Assistant* tab; **History** opens in the bottom panel.
+- AI settings refuse any setting whose name looks like a key, token, secret or password.
+
 ## [0.5.0-3] — 2026-12-19 — Next phase, Stage 3 "code transparency" (pre-release)
 
 ### Added

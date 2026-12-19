@@ -1,5 +1,35 @@
 # Progress
 
+## Next phase — Stage 4: assistant and providers (v0.5.0-4, pre-release)
+Started 2026-12-19 after "continue" on the Stage 3 summary; completed 2026-12-20.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Bottom dock: Assistant, Results, Data ("preview of N of M rows"), Issues (Go to node / Fix / Run again), History; resizable, Ctrl+J, Ctrl+L, size remembered; Beginner / Analyst / Expert layouts | ✅ |
+| 2 | Report tab in the dock | Waits for Stage 6 (hidden, no mock) |
+| 3 | Model bar: provider, model, status dot, local/online, context window, tools/structured badges, active mode | ✅ |
+| 4 | OpenAI-compatible provider (SSE streaming, tool calls, key per provider in the keychain); Ollama and Claude streaming; capabilities from the servers | ✅ |
+| 5 | Tool / JSON / parser modes with automatic fallback | ✅ |
+| 6 | Errors with codes and fix actions (open settings, use a local model, retry) | ✅ |
+| 7 | Sharing levels per project (metadata / 20 rows asked once per session / full with cloud warning) | ✅ |
+| 8 | PII masking for anything leaving the computer, with a report; prompt-injection guard (`<data>` wrapping, escaping, flagging) | ✅ |
+| 9 | Token budget; conversation history; grounded sentence streaming; Stop; selected-node context; clickable node references | ✅ |
+| 10 | Conversation kept per project on request, exportable, deletable | ✅ |
+| 11 | Hardware detection (RAM, NVIDIA VRAM), model fit hints, exact Ollama download size before a confirmed pull with progress | ✅ |
+| 12 | VRAM on non-NVIDIA graphics cards | Open: reported as "none detected" rather than guessed |
+
+### Measured results (real runs, developer PC: 8 cores, 7.7 GB RAM, no discrete GPU)
+| Metric | Result |
+|---|---|
+| Python tests | 591 passed, 1 skipped; coverage 90 % (47 new tests in `test_assistant.py`) |
+| PII leak test | a personal CSV (names, emails, phones, addresses) sent to a recorded cloud provider at sharing level *sample*, with history: 0 personal values in anything sent |
+| Acceptance: switch provider keeps the conversation; AI-off works | unit (same history sent to both providers, workflow unchanged) and e2e (AI off → unreachable Ollama: both questions kept, rules answer, fix button) |
+| Local model, real run (qwen2.5:3b via Ollama, CPU) | status probe 58–125 ms; context 32,768 and tool support read from `/api/show`; streamed turn through `/api/guide/ask/stream` 45 s; benchmark scenario S001 75.6 s (committed Stage 2 run: 106 s) |
+| Identical results | `tests/regression` green; Guide benchmark with AI off: same outcomes for all 50 scenarios as the committed report |
+| Web tests | Vitest 58 passed; Playwright e2e 31 passed (incl. axe scans of every dock tab in light, dark and Arabic) |
+| Web bundle | main chunk 784 KB (250 KB gzip) |
+| Frozen core | 333 MB uncompressed; smoke test OK (cold start 5.1 s); keychain, hardware, issues and streaming endpoints answered by the frozen engine |
+
 ## Next phase — Stage 3: code transparency (v0.5.0-3, pre-release)
 Started and completed 2026-12-19, after "continue" on the Stage 2 summary.
 

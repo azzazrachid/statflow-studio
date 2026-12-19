@@ -157,7 +157,7 @@ function LocalModels(props: { current: string; onUse: (name: string) => void }) 
                 onClick={() => props.onUse(m.name)}
                 disabled={m.name === props.current}
               >
-                {m.name === props.current ? t("guide.chosen") : t("guide.useThis")}
+                {m.name === props.current ? t("ai.hardware.inUse") : t("guide.useThis")}
               </button>
             ) : (
               <button

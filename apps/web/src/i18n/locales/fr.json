@@ -548,7 +548,8 @@
       },
       "download": "Télécharger",
       "rule": "Estimation : un modèle a besoin de sa taille × {{factor}} plus {{working}} Go, en mémoire graphique ou dans {{share}} % de la mémoire de l'ordinateur.",
-      "confirm": "Télécharger {{name}} ({{size}} Go) avec Ollama ?"
+      "confirm": "Télécharger {{name}} ({{size}} Go) avec Ollama ?",
+      "inUse": "Utilisé"
     }
   },
   "export": {
@@ -986,7 +987,7 @@
       "structured": "Structuré"
     },
     "mode": {
-      "tools": "Outils",
+      "tools": "Avec outils",
       "json": "Mode JSON",
       "parser": "Règles",
       "off": "Règles"
@@ -1045,6 +1046,7 @@
       "draft_story": "Rédaction du récit…",
       "suggest_dashboard": "Proposition d'un tableau de bord…",
       "sample_rows": "Lecture de quelques lignes…"
-    }
+    },
+    "modelMissing": "modèle non téléchargé"
   }
 }
