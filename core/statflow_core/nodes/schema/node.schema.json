@@ -221,6 +221,14 @@
           "description": "{param: suffix}: new columns named <column><suffix> for each column in param."
         }
       }
+    },
+    "cost": {
+      "type": "string",
+      "enum": [
+        "light",
+        "heavy"
+      ],
+      "description": "heavy: waits for ▶ when runs are manual (brief §5.3)."
     }
   },
   "$defs": {

@@ -19,6 +19,9 @@ class WorkflowNode(BaseModel):
     position: Position = Field(default_factory=Position)
     label: str | None = None
     version: str | None = Field(default=None, description="Node version of the params (ADR 0023)")
+    provenance: dict[str, Any] | None = Field(
+        default=None, description="Who set each parameter ({param: {by: user|ai, at}}); never hashed"
+    )
 
 
 class WorkflowEdge(BaseModel):

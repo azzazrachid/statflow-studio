@@ -116,3 +116,37 @@ def test_old_workflow_gives_identical_bins():
     x = pd.read_csv(STUDENTS)["final_grade"].dropna().to_numpy(float)
     assert res["h"].outputs["bins"]["count"].tolist() == np.histogram(x, bins="auto")[0].tolist()
     assert res["k"].outputs["bins"]["count"].tolist() == np.histogram(x, bins=7)[0].tolist()
+
+
+def test_look_only_changes_re_render_without_recomputing(monkeypatch):
+    """affects_cache: false settings stay out of the hash; the cached intervals are redrawn (ADR 0023)."""
+    module = REG.get("viz.histogram").module()
+    calls = []
+    real = module.bin_edges
+    monkeypatch.setattr(module, "bin_edges", lambda v, p: calls.append(1) or real(v, p))
+
+    def wf(params):
+        return Workflow.model_validate(
+            {
+                "nodes": [
+                    {"id": "r", "type": "io.read_csv", "params": {"path": "sample://students.csv"}},
+                    {"id": "h", "type": "viz.histogram", "params": {"column": "final_grade", **params}},
+                ],
+                "edges": [{"source": "r", "source_port": "table", "target": "h", "target_port": "table"}],
+            }
+        )
+
+    ex = Executor(REG, OutputCache())
+    first = ex.run(wf({}))["h"]
+    assert first.status == "done" and len(calls) == 1
+    styled = ex.run(wf({"fill_color": "#d55e00", "title": "Notes", "y_scale": "percent", "mean_line": True}))[
+        "h"
+    ]
+    assert styled.status == "cached" and len(calls) == 1  # nothing recomputed
+    assert styled.hash == first.hash and "rendered_ms" in styled.info
+    spec = styled.outputs["chart"]
+    assert spec["layer"][0]["mark"]["color"] == "#d55e00" and spec["title"]["text"] == "Notes"
+    pd.testing.assert_frame_equal(styled.outputs["bins"], first.outputs["bins"])
+    assert styled.info["interpretation"] == first.info["interpretation"]
+    other = ex.run(wf({"bins_rule": "sturges"}))["h"]  # analytical: recomputed
+    assert other.status == "done" and len(calls) == 2

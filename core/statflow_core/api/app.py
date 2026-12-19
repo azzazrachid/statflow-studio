@@ -35,6 +35,8 @@ class RunRequest(BaseModel):
     workflow: Workflow
     targets: list[str] | None = None
     language: str = "en"  # language of result sentences
+    manual: bool = False  # run policy "manual": heavy nodes wait for an explicit run (brief §5.3)
+    force: list[str] | None = None  # nodes the user ran explicitly (▶)
 
 
 class NodeRequest(BaseModel):
@@ -146,7 +148,9 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     @app.post("/api/workflow/run")
     def run(req: RunRequest) -> dict[str, Any]:
         try:
-            results = executor.run(req.workflow, req.targets, language=req.language)
+            results = executor.run(
+                req.workflow, req.targets, language=req.language, manual=req.manual, force=req.force
+            )
         except (WorkflowError, KeyError) as exc:
             raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
         from statflow_core.project.migrations import migrate_workflow

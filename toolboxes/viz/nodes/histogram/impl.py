@@ -40,9 +40,7 @@ def _pick_column(df: pd.DataFrame, column: str, ctx: NodeContext) -> str:
                 code="unknown_column",
             )
         return column
-    numeric = [
-        str(c) for c in df.columns if ptypes.is_numeric_dtype(df[c]) and not ptypes.is_bool_dtype(df[c])
-    ]
+    numeric = _numeric_columns(df)
     if not numeric:
         raise NodeError(
             "There is no numeric variable to plot.",
@@ -52,6 +50,10 @@ def _pick_column(df: pd.DataFrame, column: str, ctx: NodeContext) -> str:
         )
     ctx.warn(f"No variable chosen; showing '{numeric[0]}'. Pick another in the inspector.")
     return numeric[0]
+
+
+def _numeric_columns(df: pd.DataFrame) -> list[str]:
+    return [str(c) for c in df.columns if ptypes.is_numeric_dtype(df[c]) and not ptypes.is_bool_dtype(df[c])]
 
 
 def bin_edges(values: np.ndarray, params: dict[str, Any]) -> np.ndarray:
@@ -120,6 +122,40 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     counts, edges = np.histogram(values, bins=edges)
     table = pd.DataFrame({"bin_start": edges[:-1], "bin_end": edges[1:], "count": counts.astype(int)})
     peak = int(np.argmax(counts))
+    if group and df.loc[keep, group].isna().any():
+        n_na = int(df.loc[keep, group].isna().sum())
+        ctx.warn(f"{n_na} row(s) with a missing '{group}' are left out of the groups.")
+    if missing:
+        ctx.warn(f"{missing} missing value(s) in '{column}' are not shown.")
+    ctx.extra["interpretation"] = ctx.interpret(
+        column=column,
+        n=int(values.size),
+        n_bins=int(counts.size),
+        lo=float(edges[0]),
+        hi=float(edges[-1]),
+        peak_count=int(counts[peak]),
+        peak_lo=float(edges[peak]),
+        peak_hi=float(edges[peak + 1]),
+        missing=missing,
+    )
+    return render(inputs, params, ctx, {"bins": table})
+
+
+def render(
+    inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext, computed: dict[str, Any]
+) -> dict[str, Any]:
+    """Draw the chart from the computed intervals. Look-only settings (affects_cache: false) end here, so
+    changing them re-renders a cached result without recomputing it (ADR 0023)."""
+    df: pd.DataFrame = inputs["table"]
+    table: pd.DataFrame = computed["bins"]
+    column = params.get("column") or _numeric_columns(df)[0]
+    group = params.get("group") or ""
+    x = pd.to_numeric(df[column], errors="coerce")
+    missing = int(x.isna().sum())
+    keep = x.notna()
+    values = x[keep].to_numpy(dtype=float)
+    edges = np.append(table["bin_start"].to_numpy(float), float(table["bin_end"].iloc[-1]))
+    counts = table["count"].to_numpy()
     y_scale = params.get("y_scale") or "count"
     width = float(edges[1] - edges[0])
     equal_width = bool(np.allclose(np.diff(edges), width))
@@ -138,8 +174,6 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         g = df.loc[keep, group]
         groups = [(str(lv), values[(g == lv).to_numpy()]) for lv in level_order(g.dropna())]
         names = [name for name, _ in groups]
-        if g.isna().any():
-            ctx.warn(f"{int(g.isna().sum())} row(s) with a missing '{group}' are left out of the groups.")
     rows: list[dict[str, Any]] = []
     curves: list[dict[str, Any]] = []
     rules: list[dict[str, Any]] = []
@@ -272,20 +306,6 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         spec["layer"] = layers
     if var_title != column:
         spec["usermeta"]["statflow"]["label"] = var_title
-
-    if missing:
-        ctx.warn(f"{missing} missing value(s) in '{column}' are not shown.")
-    ctx.extra["interpretation"] = ctx.interpret(
-        column=column,
-        n=int(values.size),
-        n_bins=int(counts.size),
-        lo=float(edges[0]),
-        hi=float(edges[-1]),
-        peak_count=int(counts[peak]),
-        peak_lo=float(edges[peak]),
-        peak_hi=float(edges[peak + 1]),
-        missing=missing,
-    )
     return {"chart": spec, "bins": table}
 
 
