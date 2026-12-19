@@ -572,7 +572,8 @@
     "connect": "Connected two nodes",
     "disconnect": "Removed a connection",
     "move": "Moved nodes",
-    "edit": "Edit"
+    "edit": "Edit",
+    "custom": "Used a custom copy: {{name}}"
   },
   "wizard": {
     "title": "Welcome to StatFlow Studio",
@@ -812,7 +813,9 @@
     "yes": "Yes",
     "toChoose": "to choose",
     "rename": "Rename the node",
-    "renameHint": "Double-click to rename"
+    "renameHint": "Double-click to rename",
+    "code": "Show the code",
+    "codeNamed": "Show the code of {{name}}"
   },
   "runPolicy": {
     "label": "When to run",
@@ -832,5 +835,66 @@
     "loop": "That connection would make a loop: results cannot feed back into an earlier step.",
     "sameNode": "A node cannot be connected to itself.",
     "unknown": "This port is not known; try again after the node list has loaded."
+  },
+  "code": {
+    "title": "Code — {{name}}",
+    "close": "Close the code",
+    "tabs": "Code views",
+    "tab": {
+      "executed": "Executed code",
+      "equivalent": "Equivalent code",
+      "standalone": "Standalone script",
+      "dependencies": "Dependencies",
+      "explanation": "Explanation"
+    },
+    "file": "File shown",
+    "nodeFile": "{{path}} (this node)",
+    "helperFile": "{{path}} (StatFlow helper)",
+    "language": "Language",
+    "lang": {
+      "python": "Python",
+      "r": "R"
+    },
+    "updating": "Updating…",
+    "loading": "Loading the code…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "saved": "Saved to {{path}}",
+    "failed": "The code could not be shown: {{message}}",
+    "executedNote": "This is the file StatFlow runs for this step, shown as it is, so it cannot differ from what runs. Point at a setting to see the lines that read it.",
+    "helperNote": "A StatFlow module this step calls, shown as it is.",
+    "callSummary": "Settings it is called with",
+    "standaloneNote": "Runs outside StatFlow: put the data file next to the script. It contains the steps this one needs, sets the random seed, and ends by printing the package versions.",
+    "level": {
+      "exact": "Exact",
+      "tolerance": "Tolerance",
+      "approximate": "Approximate",
+      "unverified": "Not verified yet",
+      "not_available": "Not available"
+    },
+    "levelHint": {
+      "exact": "Tested: gives the same numbers as StatFlow (relative difference at most 1e-8).",
+      "tolerance": "Tested: same method; the numbers agree within a relative difference of {{tolerance}}.",
+      "approximate": "Same analysis with a different algorithm or defaults: the numbers can differ.",
+      "unverified": "Not compared with StatFlow's results yet.",
+      "not_available": "No code in this language yet."
+    },
+    "editorLabel": "Code: {{name}}",
+    "expert": "Expert",
+    "customize": "Edit as custom node",
+    "customizeHint": "Makes your own copy of this node, in your StatFlow folder, with code you can edit. The built-in node does not change.",
+    "customized": "Custom node created in {{path}}. This step now uses it: edit its code under Executed code.",
+    "customHint": "This is your custom node: edit its code under Executed code, then save. Its equivalent code is not verified.",
+    "saveSource": "Save and run",
+    "sourceSaved": "Saved. The step runs with your code.",
+    "package": "Package",
+    "version": "Version",
+    "licence": "Licence",
+    "versionR": "your R version",
+    "cite": "How to cite",
+    "settingsUsed": "Settings used",
+    "default": "default",
+    "explanationNote": "Written from the node's description and its current settings, without AI."
   }
 }

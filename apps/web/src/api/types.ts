@@ -448,3 +448,43 @@ export interface NodeCheck {
   /** Columns reaching each input port (null: unknown until the upstream node works). */
   ports: Record<string, ColumnInfo[] | null>;
 }
+
+/** Code inspector (brief §6, ADR 0024). */
+export type EquivalenceLevel = "exact" | "tolerance" | "approximate" | "unverified" | "not_available";
+export interface EquivalenceClaim {
+  level: EquivalenceLevel;
+  tolerance?: number;
+  note?: string;
+}
+export type ParamLines = Record<string, number[]>;
+export interface CodeFile {
+  path: string;
+  role: "node" | "helper";
+  module?: string;
+  code: string;
+  sha256: string;
+}
+export interface Dependency {
+  language: "python" | "r";
+  package: string;
+  import?: string;
+  version: string;
+  licence: string;
+  citation: string;
+}
+export interface CodeView {
+  node_id: string;
+  type: string;
+  version: string;
+  executed: { language: "python"; call: string; files: CodeFile[]; param_lines: ParamLines };
+  equivalent: { language: "python" | "r"; code: string; claim: EquivalenceClaim; param_lines: ParamLines }[];
+  standalone: Record<"python" | "r", { code: string; param_lines: ParamLines }>;
+  dependencies: Record<"python" | "r", Dependency[]>;
+  explanation: {
+    summary: string;
+    plain: string;
+    settings: { id: string; label: string; value: string; default: boolean; description: string }[];
+    equivalence: Record<"python" | "r", EquivalenceClaim>;
+    citations: string[];
+  };
+}

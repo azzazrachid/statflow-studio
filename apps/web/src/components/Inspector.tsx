@@ -106,6 +106,15 @@ export function ParamField({
 }) {
   const { t } = useTranslation();
   const update = useWorkflow((s) => s.updateParams);
+  const setHover = useWorkflow((s) => s.setHoverParam);
+  // the code inspector highlights the lines this parameter controls while it is pointed at or focused
+  const hover = {
+    onMouseEnter: () => setHover(spec.id),
+    onMouseLeave: () => setHover(null),
+    onFocus: () => setHover(spec.id),
+    onBlur: () => setHover(null),
+    "data-param": spec.id,
+  };
   const check = useNodeCheckContext();
   const ranColumns = useUpstreamColumns(nodeId, spec.from_input);
   const ranLevels = useUpstreamColumns(nodeId, spec.levels_from ? "table" : undefined);
@@ -333,7 +342,7 @@ export function ParamField({
   const mark = !compact && <ProvenanceMark nodeId={nodeId} param={spec.id} />;
   if (spec.type === "boolean") {
     return (
-      <div className={compact ? "space-y-0.5" : "space-y-1"}>
+      <div className={compact ? "space-y-0.5" : "space-y-1"} {...hover}>
         <label
           htmlFor={id}
           className={`flex items-center gap-2 font-medium ${compact ? "text-[11px]" : "text-xs"}`}
@@ -348,7 +357,7 @@ export function ParamField({
     );
   }
   return (
-    <div className={compact ? "space-y-0.5" : "space-y-1"}>
+    <div className={compact ? "space-y-0.5" : "space-y-1"} {...hover}>
       <label
         htmlFor={id}
         id={`${id}-label`}

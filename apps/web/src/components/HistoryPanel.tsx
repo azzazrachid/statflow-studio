@@ -12,6 +12,7 @@ export function describe(label: string, t: TFunction, manifests: Record<string, 
   switch (kind) {
     case "add":
     case "remove":
+    case "custom":
       return t(`history.${kind}`, { name: nodeName(t, manifests[arg], arg) });
     case "params":
       return t("history.params", { id: arg });

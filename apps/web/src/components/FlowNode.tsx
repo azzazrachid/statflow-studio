@@ -1,5 +1,5 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { AlertTriangle, CircleHelp, Play } from "lucide-react";
+import { AlertTriangle, CircleHelp, Code2, Play } from "lucide-react";
 import type { TFunction } from "i18next";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -133,6 +133,7 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
   const check = useWorkflow((s) => (selected && s.selectedId === id ? s.selectedCheck : null)) ?? NO_CHECK;
   const runNode = useWorkflow((s) => s.runNode);
   const select = useWorkflow((s) => s.select);
+  const openCode = useWorkflow((s) => s.openCode);
 
   const params = manifest ? { ...paramDefaults(manifest), ...data.params } : data.params;
   const visible = (manifest?.parameters ?? []).filter((p) => isVisible(p, params));
@@ -216,7 +217,10 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
           ) : (
             <div
               className="truncate font-semibold"
-              onDoubleClick={() => setRenaming(true)}
+              onDoubleClick={(e) => {
+                e.stopPropagation(); // double-clicking the name renames; elsewhere it opens the code
+                setRenaming(true);
+              }}
               title={t("node.renameHint")}
             >
               {data.label ?? typeName}
@@ -333,6 +337,16 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
           aria-label={t("node.help", { name: data.label ?? typeName })}
         >
           <CircleHelp size={13} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="nodrag rounded p-0.5 hover:bg-[var(--surface-2)]"
+          onClick={() => openCode(id)}
+          title={t("node.code")}
+          aria-label={t("node.codeNamed", { name: data.label ?? typeName })}
+          data-testid={`code-${id}`}
+        >
+          <Code2 size={13} aria-hidden />
         </button>
         <button
           type="button"

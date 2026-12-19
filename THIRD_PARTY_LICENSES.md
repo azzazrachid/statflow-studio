@@ -985,7 +985,7 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [uvicorn](https://uvicorn.dev/) | 0.58.0 | BSD-3-Clause |
 | [wrapt](https://github.com/GrahamDumpleton/wrapt) | 2.5.2 | BSD-2-Clause |
 
-## User interface (122 packages)
+## User interface (127 packages)
 
 | Package | Version | Licence |
 |---|---|---|
@@ -1006,6 +1006,8 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [@types/prop-types](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/prop-types) | 15.7.15 | MIT |
 | [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react) | 18.3.33 | MIT |
 | [@types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom) | 18.3.7 | MIT |
+| [@types/trusted-types](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types) | 2.0.7 | MIT |
+| [@vscode/diff](https://github.com/microsoft/vscode-packages/tree/main/vscode-diff) | 0.0.2-145 | MIT |
 | [@xyflow/react](https://reactflow.dev) | 13.1.0 | MIT |
 | [@xyflow/system](https://github.com/xyflow/xyflow#readme) | 1.0.2 | MIT |
 | [ansi-regex](https://github.com/chalk/ansi-regex#readme) | 6.6.0 | MIT |
@@ -1041,6 +1043,7 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [d3-transition](https://d3js.org/d3-transition/) | 3.0.2 | ISC |
 | [d3-zoom](https://d3js.org/d3-zoom/) | 3.0.1 | ISC |
 | [delaunator](https://github.com/mapbox/delaunator#readme) | 5.1.0 | ISC |
+| [dompurify](https://github.com/cure53/DOMPurify) | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | [emoji-regex](https://mths.be/emoji-regex) | 10.6.0 | MIT |
 | [escalade](https://github.com/lukeed/escalade#readme) | 3.2.0 | MIT |
 | [fast-json-patch](https://starcounter-jack.github.io/JSON-Patch/) | 3.2.0 | MIT |
@@ -1054,6 +1057,8 @@ Runtime dependencies only (what is shipped in the Windows installer).
 | [json-stringify-pretty-compact](https://github.com/lydell/json-stringify-pretty-compact#readme) | 4.0.0 | MIT |
 | [loose-envify](https://github.com/zertosh/loose-envify) | 1.4.0 | MIT |
 | [lucide-react](https://lucide.dev) | 1.94.0 | ISC |
+| [marked](https://marked.js.org) | 14.0.0 | MIT |
+| [monaco-editor](https://github.com/microsoft/monaco-editor) | 0.58.0 | MIT |
 | [react](https://reactjs.org/) | 18.3.1 | MIT |
 | [react-compiler-runtime](https://github.com/facebook/react#readme) | 1.0.0 | MIT |
 | [react-dom](https://reactjs.org/) | 18.3.1 | MIT |

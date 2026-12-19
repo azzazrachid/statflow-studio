@@ -82,6 +82,8 @@ export function Canvas({ dark }: { dark: boolean }) {
         isValidConnection={isValidConnection}
         onConnectEnd={onConnectEnd}
         onPaneClick={() => select(null)}
+        onNodeDoubleClick={(_, n) => useWorkflow.getState().openCode(n.id)}
+        zoomOnDoubleClick={false}
         forceColorMode={dark ? "dark" : "light"}
         snapToGrid
         snapGrid={[8, 8]}

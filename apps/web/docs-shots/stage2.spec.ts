@@ -11,7 +11,10 @@ async function sample(page: Page) {
   });
   await page.goto("/");
   await page.getByTestId("home-sample").click();
-  await page.getByText("Data loaded: students.csv").waitFor({ state: "detached", timeout: 10_000 }).catch(() => {});
+  await page
+    .getByText("Data loaded: students.csv")
+    .waitFor({ state: "detached", timeout: 10_000 })
+    .catch(() => {});
 }
 
 async function add(page: Page, query: string, prefix: string) {
@@ -30,7 +33,10 @@ test("redesigned nodes: badge, key number, essentials on the node", async ({ pag
   await hist.click();
   await hist.locator("select").first().selectOption("study_hours");
   await expect(hist.locator('[data-testid^="badge-"]')).toHaveText(/Done|Up to date/);
-  await page.getByRole("button", { name: "Fit View" }).click().catch(() => {});
+  await page
+    .getByRole("button", { name: "Fit View" })
+    .click()
+    .catch(() => {});
   await page.waitForTimeout(600);
   await page.locator(".react-flow").screenshot({ path: `${OUT}/node-redesign.png` });
 });

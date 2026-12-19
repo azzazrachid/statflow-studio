@@ -12,7 +12,8 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: false,
-    chunkSizeWarningLimit: 2500,
+    // the Monaco editor chunk (~2.9 MB) loads only when the code inspector opens
+    chunkSizeWarningLimit: 3000,
   },
   test: {
     environment: "jsdom",

@@ -1,6 +1,7 @@
 import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  CodeView,
   ChartWarning,
   DashboardData,
   DiscoveryResult,
@@ -94,6 +95,28 @@ export const api = {
     request<NodeCheck>("/api/nodes/validate", {
       method: "POST",
       body: JSON.stringify({ workflow, node_id: nodeId }),
+    }),
+  /** Executed, equivalent and standalone code of one node, its packages and a plain explanation. */
+  nodeCode: (workflow: Workflow, nodeId: string) =>
+    request<CodeView>("/api/nodes/code", {
+      method: "POST",
+      body: JSON.stringify({ workflow, node_id: nodeId, language: i18n.language }),
+    }),
+  /** "Edit as custom node": copy a node into the user's own toolbox; the built-in one is untouched. */
+  customizeNode: (type: string) =>
+    request<{ type: string; path: string }>("/api/nodes/customize", {
+      method: "POST",
+      body: JSON.stringify({ type }),
+    }),
+  saveNodeSource: (type: string, code: string) =>
+    request<{ saved: boolean }>("/api/nodes/source", {
+      method: "PUT",
+      body: JSON.stringify({ type, code }),
+    }),
+  saveText: (path: string, content: string) =>
+    request<{ path: string }>("/api/files/save-text", {
+      method: "POST",
+      body: JSON.stringify({ path, content }),
     }),
   sampleData: () => request<SampleFile[]>("/api/sample-data"),
   upload: (file: File) => {

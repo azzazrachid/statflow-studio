@@ -17,8 +17,16 @@ async function sampleWithHistogram(page: Page) {
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-testid^="node-histogram"]')).toBeVisible();
   // the "data loaded" toast would cover part of the inspector
-  await page.getByRole("status").getByRole("button").first().click({ timeout: 2000 }).catch(() => {});
-  await page.getByText("Data loaded: students.csv").waitFor({ state: "detached", timeout: 10_000 }).catch(() => {});
+  await page
+    .getByRole("status")
+    .getByRole("button")
+    .first()
+    .click({ timeout: 2000 })
+    .catch(() => {});
+  await page
+    .getByText("Data loaded: students.csv")
+    .waitFor({ state: "detached", timeout: 10_000 })
+    .catch(() => {});
   return page.getByRole("complementary", { name: "Inspector" });
 }
 

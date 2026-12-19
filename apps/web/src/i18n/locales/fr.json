@@ -572,7 +572,8 @@
     "connect": "Deux nœuds connectés",
     "disconnect": "Connexion supprimée",
     "move": "Nœuds déplacés",
-    "edit": "Modification"
+    "edit": "Modification",
+    "custom": "Copie personnalisée utilisée : {{name}}"
   },
   "wizard": {
     "title": "Bienvenue dans StatFlow Studio",
@@ -812,7 +813,9 @@
     "yes": "Oui",
     "toChoose": "à choisir",
     "rename": "Renommer le nœud",
-    "renameHint": "Double-cliquez pour renommer"
+    "renameHint": "Double-cliquez pour renommer",
+    "code": "Afficher le code",
+    "codeNamed": "Afficher le code de {{name}}"
   },
   "runPolicy": {
     "label": "Quand exécuter",
@@ -832,5 +835,66 @@
     "loop": "Cette connexion créerait une boucle : un résultat ne peut pas revenir vers une étape précédente.",
     "sameNode": "Un nœud ne peut pas être relié à lui-même.",
     "unknown": "Ce port est inconnu ; réessayez une fois la liste des nœuds chargée."
+  },
+  "code": {
+    "title": "Code — {{name}}",
+    "close": "Fermer le code",
+    "tabs": "Vues du code",
+    "tab": {
+      "executed": "Code exécuté",
+      "equivalent": "Code équivalent",
+      "standalone": "Script autonome",
+      "dependencies": "Dépendances",
+      "explanation": "Explication"
+    },
+    "file": "Fichier affiché",
+    "nodeFile": "{{path}} (ce nœud)",
+    "helperFile": "{{path}} (module StatFlow)",
+    "language": "Langage",
+    "lang": {
+      "python": "Python",
+      "r": "R"
+    },
+    "updating": "Mise à jour…",
+    "loading": "Chargement du code…",
+    "copy": "Copier",
+    "copied": "Copié",
+    "download": "Télécharger",
+    "saved": "Enregistré dans {{path}}",
+    "failed": "Impossible d'afficher le code : {{message}}",
+    "executedNote": "Voici le fichier que StatFlow exécute pour cette étape, tel quel : il ne peut pas différer de ce qui s'exécute. Pointez un réglage pour voir les lignes qui le lisent.",
+    "helperNote": "Un module de StatFlow appelé par cette étape, tel quel.",
+    "callSummary": "Réglages avec lesquels il est appelé",
+    "standaloneNote": "S'exécute hors de StatFlow : placez le fichier de données à côté du script. Il contient les étapes nécessaires, fixe la graine aléatoire et affiche à la fin les versions des paquets.",
+    "level": {
+      "exact": "Exact",
+      "tolerance": "Tolérance",
+      "approximate": "Approché",
+      "unverified": "Pas encore vérifié",
+      "not_available": "Non disponible"
+    },
+    "levelHint": {
+      "exact": "Testé : donne les mêmes nombres que StatFlow (écart relatif d'au plus 1e-8).",
+      "tolerance": "Testé : même méthode ; les nombres concordent à un écart relatif de {{tolerance}} près.",
+      "approximate": "Même analyse avec un autre algorithme ou d'autres réglages par défaut : les nombres peuvent différer.",
+      "unverified": "Pas encore comparé aux résultats de StatFlow.",
+      "not_available": "Pas encore de code dans ce langage."
+    },
+    "editorLabel": "Code : {{name}}",
+    "expert": "Expert",
+    "customize": "Modifier comme nœud personnalisé",
+    "customizeHint": "Crée votre propre copie de ce nœud, dans votre dossier StatFlow, dont vous pouvez modifier le code. Le nœud intégré ne change pas.",
+    "customized": "Nœud personnalisé créé dans {{path}}. Cette étape l'utilise désormais : modifiez son code sous Code exécuté.",
+    "customHint": "C'est votre nœud personnalisé : modifiez son code sous Code exécuté, puis enregistrez. Son code équivalent n'est pas vérifié.",
+    "saveSource": "Enregistrer et exécuter",
+    "sourceSaved": "Enregistré. L'étape s'exécute avec votre code.",
+    "package": "Paquet",
+    "version": "Version",
+    "licence": "Licence",
+    "versionR": "votre version de R",
+    "cite": "Comment citer",
+    "settingsUsed": "Réglages utilisés",
+    "default": "par défaut",
+    "explanationNote": "Rédigé à partir de la description du nœud et de ses réglages actuels, sans IA."
   }
 }

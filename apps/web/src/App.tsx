@@ -44,6 +44,7 @@ import { MissionBar } from "./components/MissionBar";
 import { StoryStudio } from "./components/StoryStudio";
 import { Wizard } from "./components/Wizard";
 import { addRecent, saveSession, sessionAsProject } from "./lib/session";
+import { CodeInspector } from "./components/CodeInspector";
 import { Inspector } from "./components/Inspector";
 import { Palette } from "./components/Palette";
 import { LANGUAGES } from "./i18n";
@@ -656,6 +657,7 @@ export default function App() {
           )}
         </section>
         <Inspector dark={dark} />
+        <CodeInspector dark={dark} />
         {guideOpen && (
           <GuidePanel onClose={() => setGuideOpen(false)} onSettings={() => setAiSettings(true)} />
         )}

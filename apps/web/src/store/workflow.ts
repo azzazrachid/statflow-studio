@@ -110,6 +110,14 @@ interface State {
   /** Parameters each node had when its result was computed: a node edited since then is "stale". */
   ranParams: Record<string, string>;
   renameNode: (id: string, label: string) => void;
+  /** Point a node at another node type (e.g. its custom copy), keeping its settings; undoable. */
+  changeNodeType: (id: string, type: string) => void;
+  /** Node whose code is shown in the code inspector (double-click or </>), or null. */
+  codeNodeId: string | null;
+  openCode: (id: string | null) => void;
+  /** Parameter under the pointer (inspector or node): the code inspector highlights the lines it controls. */
+  hoverParam: string | null;
+  setHoverParam: (id: string | null) => void;
   toWorkflow: () => Workflow;
   toProject: () => ProjectFile;
   loadProject: (p: ProjectFile, path?: string | null) => void;
@@ -406,6 +414,20 @@ export const useWorkflow = create<State>((set, get) => {
 
     selectedCheck: null,
     setSelectedCheck: (c) => set({ selectedCheck: c }),
+    changeNodeType: (id, type) => {
+      snapshot(undefined, `custom:${type}`);
+      set({
+        nodes: get().nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, type } } : n)),
+        dirty: true,
+      });
+      get().scheduleRun();
+    },
+    codeNodeId: null,
+    openCode: (id) => set(id ? { codeNodeId: id, selectedId: id } : { codeNodeId: null }),
+    hoverParam: null,
+    setHoverParam: (id) => {
+      if (get().hoverParam !== id) set({ hoverParam: id });
+    },
     ranParams: {},
     renameNode: (id, label) => {
       snapshot(undefined, `rename:${id}`);
@@ -435,6 +457,7 @@ export const useWorkflow = create<State>((set, get) => {
         nodes: nodes.filter((n) => n.id !== id),
         edges: edges.filter((e) => e.source !== id && e.target !== id),
         results: rest,
+        ...(get().codeNodeId === id ? { codeNodeId: null } : {}),
         selectedId: get().selectedId === id ? null : get().selectedId,
       });
       get().toast({ kind: "info", message: "toast.nodeRemoved", undo: true });
@@ -621,6 +644,7 @@ export const useWorkflow = create<State>((set, get) => {
         future: [],
         dirty: false,
         selectedId: null,
+        codeNodeId: null,
         question: "",
         plan: null,
         shared: false,
@@ -641,6 +665,7 @@ export const useWorkflow = create<State>((set, get) => {
         future: [],
         dirty: false,
         selectedId: null,
+        codeNodeId: null,
         ui: {},
         question: "",
         plan: null,
