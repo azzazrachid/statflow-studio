@@ -55,9 +55,9 @@ export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; o
               data-testid={`journey-${k}`}
               className={`flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition ${
                 done[k]
-                  ? "border-[var(--color-ok)] text-[var(--color-ok)]"
+                  ? "border-[var(--color-ok)] text-[var(--color-ok-text)]"
                   : k === current
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent)]"
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-text)]"
                     : "border-base text-muted"
               }`}
             >
@@ -70,7 +70,7 @@ export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; o
       {onSummary && (
         <button
           type="button"
-          className="ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs text-[var(--color-accent)] hover:underline"
+          className="ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs text-[var(--color-accent-text)] hover:underline"
           onClick={onSummary}
           data-testid="summary-open"
         >

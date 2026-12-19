@@ -383,7 +383,7 @@ export default function App() {
         <img src="/logo.svg" alt="" className="h-6 w-6" />
         <h1 className="me-2 whitespace-nowrap font-semibold">
           {t("app.name")}
-          <span className="ms-2 rounded bg-[var(--color-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-accent)]">
+          <span className="ms-2 rounded bg-[var(--color-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-accent-text)]">
             {t("app.preview")}
           </span>
         </h1>
@@ -572,7 +572,7 @@ export default function App() {
           )}
           {dragging && (
             <div className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-[var(--color-accent)] bg-[var(--color-accent-soft)]/70">
-              <Upload size={40} className="text-[var(--color-accent)]" aria-hidden />
+              <Upload size={40} className="text-[var(--color-accent-text)]" aria-hidden />
             </div>
           )}
         </section>
@@ -594,7 +594,7 @@ export default function App() {
             <span>{Math.round(s.lastRunMs)} ms</span>
           </>
         )}
-        {s.runError && <span className="text-[var(--color-err)]">· {s.runError}</span>}
+        {s.runError && <span className="text-[var(--color-err-text)]">· {s.runError}</span>}
       </footer>
 
       <div className="pointer-events-none fixed bottom-10 end-4 z-50 flex flex-col gap-2" aria-live="polite">
@@ -609,7 +609,7 @@ export default function App() {
             {toast.undo && (
               <button
                 type="button"
-                className="font-semibold text-[var(--color-accent)]"
+                className="font-semibold text-[var(--color-accent-text)]"
                 onClick={() => {
                   s.undo();
                   s.dismissToast(toast.id);

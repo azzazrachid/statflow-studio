@@ -26,7 +26,7 @@ export function Celebration() {
       data-testid="celebration"
     >
       <div className="flex items-start gap-3">
-        <PartyPopper size={22} className="shrink-0 text-[var(--color-accent)]" aria-hidden />
+        <PartyPopper size={22} className="shrink-0 text-[var(--color-accent-text)]" aria-hidden />
         <div className="flex-1">
           <p className="font-semibold">{t("celebrate.title")}</p>
           <p className="mt-1 text-sm" dir="auto">

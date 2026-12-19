@@ -384,7 +384,7 @@ export function ReportView({ report, nodeId, dark }: { report: Report; nodeId?: 
       {level < 3 && report.tables.length > 0 && (
         <button
           type="button"
-          className="text-xs text-[var(--color-accent)] underline"
+          className="text-xs text-[var(--color-accent-text)] underline"
           onClick={() => setLevel(3)}
         >
           {t("report.showDetails", { n: report.tables.length })}

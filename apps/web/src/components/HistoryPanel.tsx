@@ -60,7 +60,7 @@ export function HistoryPanel({ onClose }: { onClose: () => void }) {
               {h.actor === "ai" ? (
                 <Bot
                   size={13}
-                  className="mt-0.5 shrink-0 text-[var(--color-accent)]"
+                  className="mt-0.5 shrink-0 text-[var(--color-accent-text)]"
                   aria-label={t("history.byAi")}
                 />
               ) : (

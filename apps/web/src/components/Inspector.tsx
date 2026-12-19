@@ -174,7 +174,7 @@ function ParamField({
                 }}
                 className={`min-h-6 rounded-full border px-2 py-0.5 text-xs ${
                   on
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]"
                     : "border-base"
                 }`}
               >
@@ -249,7 +249,7 @@ function ParamField({
     <div className="space-y-1">
       <label htmlFor={id} id={`${id}-label`} className="block text-xs font-medium">
         {spec.label}
-        {spec.required && <span className="text-[var(--color-err)]"> *</span>}
+        {spec.required && <span className="text-[var(--color-err-text)]"> *</span>}
       </label>
       {control}
       {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
@@ -330,7 +330,7 @@ export function Inspector({ dark }: { dark: boolean }) {
       aria-label={t("inspector.title")}
     >
       <header className="flex items-start gap-2 border-b border-base p-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
           <Icon size={18} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -427,7 +427,7 @@ export function Inspector({ dark }: { dark: boolean }) {
               role="alert"
               className="rounded-lg border border-[var(--color-err)] bg-[color-mix(in_srgb,var(--color-err)_8%,transparent)] p-3 text-xs"
             >
-              <p className="flex items-center gap-1 font-semibold text-[var(--color-err)]">
+              <p className="flex items-center gap-1 font-semibold text-[var(--color-err-text)]">
                 <AlertTriangle size={14} aria-hidden /> {result.error.message}
               </p>
               {result.error.why && (
@@ -453,7 +453,7 @@ export function Inspector({ dark }: { dark: boolean }) {
             </div>
           )}
           {result && result.warnings.length > 0 && (
-            <ul className="space-y-1 text-xs text-[var(--color-warn)]">
+            <ul className="space-y-1 text-xs text-[var(--color-warn-text)]">
               {result.warnings.map((w) => (
                 <li key={w} className="flex gap-1">
                   <AlertTriangle size={13} className="mt-px shrink-0" aria-hidden /> {w}

@@ -1,0 +1,58 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/** WCAG 2.1 A/AA rules from axe-core; serious and critical violations fail the test. */
+async function expectAccessible(page: Page, screen: string) {
+  await page.waitForTimeout(500); // let transitions settle so colours are final
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const serious = result.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${screen}: ${v.id} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(serious).toEqual([]);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("statflow.firstResultShown", "1");
+  });
+});
+
+test("first-launch wizard and home screen", async ({ page }) => {
+  await page.goto("/");
+  await expectAccessible(page, "wizard");
+  await page.getByTestId("wizard-skip").click();
+  await expectAccessible(page, "home");
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`workspace, report, Flow Guide, Academy and Story (${theme})`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+    await page.goto("/");
+    if (theme === "dark") await page.getByLabel("Theme").click();
+    await page.getByTestId("home-template").click();
+    await page.getByTestId("template-questionnaire").click();
+    await page.locator('[data-testid="node-rel_sat"]').click();
+    await expectAccessible(page, "report");
+    await page.getByTestId("guide-toggle").click();
+    await expectAccessible(page, "guide");
+    await page.getByTestId("guide-toggle").click();
+    await page.getByTestId("academy-open").click();
+    await expectAccessible(page, "academy");
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 300);
+    await page.getByTestId("story-open").click();
+    await expectAccessible(page, "story");
+  });
+}
+
+test("workspace in Arabic (right-to-left)", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await page.locator('[data-testid^="node-describe"]').click();
+  await page.getByLabel("Language").selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expectAccessible(page, "workspace-ar");
+});

@@ -113,7 +113,7 @@ export function Home(props: {
               {" · "}
               <button
                 type="button"
-                className="text-[var(--color-accent)] underline"
+                className="text-[var(--color-accent-text)] underline"
                 onClick={props.onAcademy}
                 data-testid="home-academy"
               >
@@ -144,7 +144,7 @@ function HomeCard(props: {
         props.primary ? "border-[var(--color-accent)]" : "border-base"
       }`}
     >
-      <span className="text-[var(--color-accent)]">{props.icon}</span>
+      <span className="text-[var(--color-accent-text)]">{props.icon}</span>
       <span className="text-base font-semibold">{props.title}</span>
       <span className="text-xs text-muted">{props.hint}</span>
     </button>
@@ -200,7 +200,7 @@ function TemplateGallery(props: {
                   {tp.personal && (
                     <button
                       type="button"
-                      className="absolute end-2 top-2 text-muted hover:text-[var(--color-err)]"
+                      className="absolute end-2 top-2 text-muted hover:text-[var(--color-err-text)]"
                       title={t("templates.delete")}
                       aria-label={t("templates.delete")}
                       onClick={() => void api.deleteTemplate(tp.id).then(() => props.onDeleted(tp.id))}

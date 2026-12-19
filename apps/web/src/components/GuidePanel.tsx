@@ -222,9 +222,9 @@ function Option({ o, chosen, onChoose }: { o: MethodOptionView; chosen: boolean;
         />
         <span className="flex-1 font-semibold">{o.name}</span>
         {!onChoose ? null : chosen ? (
-          <span className="text-[var(--color-accent)]">{t("guide.chosen")}</span>
+          <span className="text-[var(--color-accent-text)]">{t("guide.chosen")}</span>
         ) : (
-          <button type="button" className="text-[var(--color-accent)] underline" onClick={onChoose}>
+          <button type="button" className="text-[var(--color-accent-text)] underline" onClick={onChoose}>
             {t("guide.useThis")}
           </button>
         )}
@@ -399,7 +399,7 @@ export function GuidePanel({ onClose, onSettings }: { onClose: () => void; onSet
       data-testid="guide-panel"
     >
       <header className="flex items-center gap-2 border-b border-base px-3 py-2">
-        <Sparkles size={16} className="text-[var(--color-accent)]" aria-hidden />
+        <Sparkles size={16} className="text-[var(--color-accent-text)]" aria-hidden />
         <h2 className="flex-1 text-sm font-semibold">{t("guide.title")}</h2>
         <button
           type="button"
@@ -466,7 +466,7 @@ export function GuidePanel({ onClose, onSettings }: { onClose: () => void; onSet
         {res && (
           <div className="space-y-3">
             <div className="flex gap-2">
-              <Bot size={16} className="mt-0.5 shrink-0 text-[var(--color-accent)]" aria-hidden />
+              <Bot size={16} className="mt-0.5 shrink-0 text-[var(--color-accent-text)]" aria-hidden />
               <div className="space-y-1">
                 <p
                   className="text-sm leading-relaxed whitespace-pre-line"
@@ -520,7 +520,7 @@ export function GuidePanel({ onClose, onSettings }: { onClose: () => void; onSet
                   </ul>
                 )}
                 {unverified.length > 0 && (
-                  <p className="flex items-start gap-1 text-xs text-[var(--color-warn)]" role="note">
+                  <p className="flex items-start gap-1 text-xs text-[var(--color-warn-text)]" role="note">
                     <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden />
                     {t("guide.unverified", {
                       names: unverified

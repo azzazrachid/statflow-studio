@@ -46,11 +46,10 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
           position={Position.Left}
           style={{ top: 28 + i * 22 }}
           title={`${p.label ?? p.id} (${p.type})`}
-          aria-label={`${p.label ?? p.id} input`}
         />
       ))}
       <div className="flex items-center gap-2 px-3 pt-2.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
           <Icon size={16} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -68,7 +67,7 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
         )}
         {data.unverified && (
           <span
-            className="rounded border border-[var(--color-warn)] px-1 text-[10px] font-semibold text-[var(--color-warn)]"
+            className="rounded border border-[var(--color-warn)] px-1 text-[10px] font-semibold text-[var(--color-warn-text)]"
             title={t("guide.unverifiedNode")}
             data-testid="unverified"
           >
@@ -82,7 +81,7 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
       </div>
       <div className="min-h-[1.75rem] px-3 pb-2.5 pt-1 text-xs text-muted">
         {result?.status === "error" ? (
-          <span className="flex items-start gap-1 text-[var(--color-err)]">
+          <span className="flex items-start gap-1 text-[var(--color-err-text)]">
             <AlertTriangle size={13} className="mt-px shrink-0" aria-hidden />
             <span className="line-clamp-2">{result.error?.message}</span>
           </span>
@@ -98,7 +97,6 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
           position={Position.Right}
           style={{ top: 28 + i * 22 }}
           title={`${p.label ?? p.id} (${p.type})`}
-          aria-label={`${p.label ?? p.id} output`}
         />
       ))}
     </div>

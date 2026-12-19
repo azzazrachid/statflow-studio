@@ -129,7 +129,7 @@ export function CommandPalette(props: {
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(c)}
               >
-                {Icon && <Icon size={15} className="text-[var(--color-accent)]" aria-hidden />}
+                {Icon && <Icon size={15} className="text-[var(--color-accent-text)]" aria-hidden />}
                 <span className="flex-1">{c.label}</span>
                 <span className="text-xs text-muted">{c.hint ?? c.group}</span>
               </li>

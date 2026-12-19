@@ -82,7 +82,7 @@ export function DiscoveriesPanel({ onClose }: { onClose: () => void }) {
         </button>
         {!tableNode && <p className="text-xs text-muted">{t("guide.needData")}</p>}
         {error && (
-          <p role="alert" className="text-xs text-[var(--color-err)]">
+          <p role="alert" className="text-xs text-[var(--color-err-text)]">
             {error}
           </p>
         )}

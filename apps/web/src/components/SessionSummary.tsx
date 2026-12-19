@@ -66,7 +66,11 @@ export function SessionSummary(props: {
                     props.onClose();
                   }}
                 >
-                  <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--color-ok)]" aria-hidden />
+                  <CheckCircle2
+                    size={15}
+                    className="mt-0.5 shrink-0 text-[var(--color-ok-text)]"
+                    aria-hidden
+                  />
                   <span>
                     <b className="block text-xs text-muted">{nodeName(t, s.manifests[f.type], f.type)}</b>
                     {f.answer}

@@ -22,7 +22,13 @@ export function TableView({ preview }: { preview: Extract<Preview, { kind: "tabl
         {t("inspector.rows", { rows: preview.n_rows, cols: preview.n_cols })}
         {preview.truncated && <> · {t("inspector.truncated", { n: preview.rows.length })}</>}
       </p>
-      <div className="max-h-72 overflow-auto rounded-lg border border-base" dir="ltr">
+      <div
+        className="max-h-72 overflow-auto rounded-lg border border-base"
+        dir="ltr"
+        tabIndex={0}
+        role="region"
+        aria-label={t("inspector.tableRegion")}
+      >
         <table className="w-full border-collapse text-xs tabular-nums">
           <thead className="surface-3 sticky top-0">
             <tr>

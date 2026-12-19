@@ -77,6 +77,7 @@
     "duration": "{{ms}} ms",
     "rows": "{{rows}} rows × {{cols}} columns",
     "truncated": "Showing the first {{n}} rows.",
+    "tableRegion": "Data preview (scroll with the arrow keys)",
     "whatHappened": "What happened",
     "why": "Why",
     "fix": "How to fix it",

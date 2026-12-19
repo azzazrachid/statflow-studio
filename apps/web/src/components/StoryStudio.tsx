@@ -90,7 +90,7 @@ function TabButton(props: {
       aria-selected={props.active}
       data-testid={props.testid}
       onClick={props.onClick}
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${props.active ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent)]" : "text-muted"}`}
+      className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${props.active ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-text)]" : "text-muted"}`}
     >
       {props.children}
     </button>
@@ -257,7 +257,7 @@ function StoryTab({ onClose }: { onClose: () => void }) {
               .filter((s) => s.sentences.length)
               .map((sec) => (
                 <section key={sec.id} className="mt-5" data-testid={`story-section-${sec.id}`}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
                     {sec.title}
                   </h3>
                   <p
@@ -490,7 +490,11 @@ function DashboardTab() {
                   role="note"
                   data-testid={`warn-${w.id}`}
                 >
-                  <AlertTriangle size={13} className="mt-0.5 shrink-0 text-[var(--color-warn)]" aria-hidden />{" "}
+                  <AlertTriangle
+                    size={13}
+                    className="mt-0.5 shrink-0 text-[var(--color-warn-text)]"
+                    aria-hidden
+                  />{" "}
                   {w.message}
                 </p>
               ))}

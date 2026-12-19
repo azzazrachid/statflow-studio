@@ -77,6 +77,7 @@
     "duration": "{{ms}} ms",
     "rows": "{{rows}} lignes × {{cols}} colonnes",
     "truncated": "Affichage des {{n}} premières lignes.",
+    "tableRegion": "Aperçu des données (défilement avec les flèches)",
     "whatHappened": "Ce qui s'est passé",
     "why": "Pourquoi",
     "fix": "Comment corriger",

@@ -72,7 +72,11 @@ export function Palette() {
                       className="flex min-h-9 w-full items-start gap-2 rounded-lg px-2 py-1.5 text-start leading-snug hover:bg-[var(--surface-3)]"
                       data-testid={`palette-${m.id}`}
                     >
-                      <Icon size={16} className="mt-0.5 shrink-0 text-[var(--color-accent)]" aria-hidden />
+                      <Icon
+                        size={16}
+                        className="mt-0.5 shrink-0 text-[var(--color-accent-text)]"
+                        aria-hidden
+                      />
                       <span className="line-clamp-2">{nodeName(t, m)}</span>
                     </button>
                   </li>

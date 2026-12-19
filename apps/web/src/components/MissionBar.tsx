@@ -30,7 +30,7 @@ export function MissionBar() {
       aria-label={t("academy.title")}
     >
       <div className="flex items-start gap-2">
-        <GraduationCap size={16} className="mt-0.5 shrink-0 text-[var(--color-accent)]" aria-hidden />
+        <GraduationCap size={16} className="mt-0.5 shrink-0 text-[var(--color-accent-text)]" aria-hidden />
         <p className="flex-1 text-sm font-semibold" dir="auto">
           {active.title}
         </p>
@@ -44,7 +44,7 @@ export function MissionBar() {
             {status[i] ? (
               <CheckCircle2
                 size={14}
-                className="shrink-0 text-[var(--color-ok)]"
+                className="shrink-0 text-[var(--color-ok-text)]"
                 aria-label={t("academy.done")}
               />
             ) : (
@@ -57,7 +57,7 @@ export function MissionBar() {
       {done && completed[active.id] && (
         <div className="mt-3 rounded-lg bg-[var(--color-accent-soft)] p-2 text-xs" data-testid="mission-done">
           <p className="flex items-center gap-1 font-semibold">
-            <Award size={14} className="text-[var(--color-warn)]" aria-hidden /> {t("academy.complete")}
+            <Award size={14} className="text-[var(--color-warn-text)]" aria-hidden /> {t("academy.complete")}
           </p>
           <p className="mt-1" dir="auto">
             {active.takeaway}

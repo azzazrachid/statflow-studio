@@ -75,7 +75,7 @@ export function Academy({ onClose }: { onClose: () => void }) {
         data-testid="academy"
       >
         <header className="flex items-center gap-3 border-b border-base px-5 py-3">
-          <GraduationCap size={20} className="text-[var(--color-accent)]" aria-hidden />
+          <GraduationCap size={20} className="text-[var(--color-accent-text)]" aria-hidden />
           <h2 className="text-lg font-semibold">{t("academy.title")}</h2>
           <div className="ms-4 flex gap-1" role="tablist">
             {(["missions", "glossary"] as const).map((k) => (
@@ -83,7 +83,7 @@ export function Academy({ onClose }: { onClose: () => void }) {
                 key={k}
                 role="tab"
                 aria-selected={tab === k}
-                className={`rounded-full px-3 py-1 text-sm ${tab === k ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent)]" : "text-muted"}`}
+                className={`rounded-full px-3 py-1 text-sm ${tab === k ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-text)]" : "text-muted"}`}
                 onClick={() => setTab(k)}
               >
                 {t(`academy.tabs.${k}`)}
@@ -142,7 +142,7 @@ export function Academy({ onClose }: { onClose: () => void }) {
                       {done === total && total > 0 && (
                         <Award
                           size={13}
-                          className="text-[var(--color-warn)]"
+                          className="text-[var(--color-warn-text)]"
                           aria-label={t("academy.badge")}
                         />
                       )}
@@ -165,7 +165,7 @@ export function Academy({ onClose }: { onClose: () => void }) {
                               {completed[x.id] ? (
                                 <CheckCircle2
                                   size={14}
-                                  className="shrink-0 text-[var(--color-ok)]"
+                                  className="shrink-0 text-[var(--color-ok-text)]"
                                   aria-label={t("academy.done")}
                                 />
                               ) : (

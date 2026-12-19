@@ -24,6 +24,11 @@
   --border: #d9dde3;
   --text: #1b1f24;
   --text-muted: #5b6470;
+  /* text versions of the status colours: ≥ 4.5:1 on every surface (WCAG AA) */
+  --color-ok-text: #007a59;
+  --color-warn-text: #8f5d12;
+  --color-err-text: #c0392b;
+  --color-accent-text: #1f6fb2;
   color-scheme: light;
 }
 .dark {
@@ -34,6 +39,10 @@
   --text: #e8eaed;
   --text-muted: #a0a8b3;
   --color-accent-soft: #1c3247;
+  --color-ok-text: #3cc79b;
+  --color-warn-text: #e3a74f;
+  --color-err-text: #f0786a;
+  --color-accent-text: #6cb4f0;
   color-scheme: dark;
 }
 

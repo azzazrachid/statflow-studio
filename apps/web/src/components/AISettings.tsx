@@ -89,7 +89,7 @@ export function AISettings({ onClose }: { onClose: () => void }) {
                   />
                 </label>
                 {models && !models.available ? (
-                  <p className="text-xs text-[var(--color-warn)]">{t("ai.ollamaDown")}</p>
+                  <p className="text-xs text-[var(--color-warn-text)]">{t("ai.ollamaDown")}</p>
                 ) : (
                   <label className="block text-xs">
                     <span className="text-muted">{t("ai.model")}</span>
@@ -143,7 +143,7 @@ export function AISettings({ onClose }: { onClose: () => void }) {
                 {cfg.has_key && (
                   <button
                     type="button"
-                    className="text-xs text-[var(--color-err)] underline"
+                    className="text-xs text-[var(--color-err-text)] underline"
                     onClick={() => void api.deleteKey().then((r) => setCfg({ ...cfg, has_key: r.has_key }))}
                   >
                     {t("ai.removeKey")}
