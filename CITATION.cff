@@ -4,8 +4,8 @@ title: "StatFlow Studio: AI-guided visual workflows for reproducible data analys
 type: software
 authors:
   - name: "StatFlow Studio contributors"
-version: 0.2.0
-date-released: "2026-12-18"
+version: 0.3.0
+date-released: "2026-12-19"
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/azzazrachid/statflow-studio"
 url: "https://azzazrachid.github.io/statflow-studio/"

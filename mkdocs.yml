@@ -54,6 +54,9 @@ nav:
       - 5-minute quick start: getting-started/quick-start.md
       - Interface tour: getting-started/interface.md
   - How-to:
+      - Ask the Flow Guide: how-to/flow-guide.md
+      - Analyse a questionnaire: how-to/questionnaire.md
+      - Reports and code: how-to/reports.md
       - Formulas in Filter and Compute: how-to/formulas.md
   - Reference:
       - Nodes: reference/nodes/index.md
@@ -64,11 +67,13 @@ nav:
       - Architecture: explanation/architecture.md
   - Benchmarks:
       - Reference validation: benchmarks/reference_validation.md
+      - Flow Guide evaluation: benchmarks/guide_eval_2026-12-19_off.md
   - Developers:
       - Development setup: developer/setup.md
       - Writing a node: developer/node-contract.md
       - Design system: design/DESIGN_SYSTEM.md
       - Windows test matrix: testing/windows-matrix.md
+      - Usability gate protocol: usability/questionnaire-gate.md
       - Decisions (ADRs): decisions/README.md
   - Research:
       - Inspiration: research/INSPIRATION.md

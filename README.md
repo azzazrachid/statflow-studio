@@ -15,17 +15,17 @@ Free, open-source, AI-guided visual data analysis — from raw data to a report 
   <a href="https://azzazrachid.github.io/statflow-studio/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational"></a>
 </p>
 
-> **Status: early preview (v0.1.0, Phase 0 of 4).** This release is a *walking skeleton*: a visual canvas
-> with three nodes (Read CSV, Describe, Histogram), live results, projects and a Windows installer.
-> Statistical tests, the Method Advisor and the AI guide arrive in the next phases — see the
-> [roadmap](ROADMAP.md). Everything listed under "Planned" is not available yet.
+> **Status: preview (v0.3.0, Phase 2 of 4).** Data import, preparation, classical and survey statistics
+> validated against R, the Flow Guide (works offline; optional local or cloud AI), Word/HTML/PDF reports and
+> R/Python/Quarto export. Not yet independently usability-tested; see the [roadmap](ROADMAP.md).
+> Everything listed under "Planned" is not available yet.
 
 ## Why StatFlow?
-- **Guided** — a 7-step journey and a Method Advisor tell you which analysis fits your question and check its assumptions. *(Planned — Phase 2)*
+- **Guided** — a 7-step journey and a Method Advisor tell you which analysis fits your question and check its assumptions.
 - **Trustworthy** — every number comes from tested statistical code, validated against reference results; the AI never invents a statistic.
 - **Transparent & reproducible** — every step is a visible node; results are cached by content hash, so re-opening a project gives identical results.
 - **Simple** — drop a file, see a result immediately; interface in English, French and Arabic (right-to-left).
-- **Private** — works fully offline; no account, no telemetry. AI will be optional (local model or your own key).
+- **Private** — works fully offline; no account, no telemetry. AI is optional and off by default (local model or your own key).
 
 ## Quick start (Windows)
 1. Download the installer above and run it (no admin rights needed).
@@ -50,10 +50,12 @@ Locked-down PC? Use the **portable zip** from the [releases page](https://github
 | Three-layer results · traffic-light assumption checks · APA tables · Copy for Word | ✅ v0.2 |
 | Bar chart, Box plot, Scatter plot, Histogram (colour-blind-safe) | ✅ v0.2 |
 | English / French / Arabic (RTL) interface | ✅ v0.1 *(result texts and help in English for now)* |
-| Ask your data — question → editable analysis plan | Planned (Phase 2) |
-| Method Advisor (which test fits my question?) | Planned (Phase 2) |
-| Reports & stories (Word / PDF / HTML, methods section, citations) | Planned (Phase 2–3) |
-| Code round-trip (R, Python, Quarto) | Planned (Phase 2) |
+| Flow Guide — ask in your own words → editable plan → approve → answer (AI off, Ollama or Claude key) | ✅ v0.3 *(Preview)* |
+| Method Advisor with traffic lights · Pitfall guardian (causal wording, multiple tests…) | ✅ v0.3 |
+| Survey toolbox: LimeSurvey/Kobo import, reverse items, scale scores, α / ω, factor analysis | ✅ v0.3 — validated against R `psych` |
+| Reports (Word / PDF / HTML, methods section, APA tables, Arabic RTL) | ✅ v0.3 · stories Planned (Phase 3) |
+| Code export (Python, R, Quarto) reproducing the numbers | ✅ v0.3 |
+| Guided journey bar · templates · command palette (Ctrl+K) · time-travel history | ✅ v0.3 |
 | Academy — 5-minute missions | Planned (Phase 3) |
 
 ## How StatFlow compares

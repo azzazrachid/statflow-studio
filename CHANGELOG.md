@@ -5,6 +5,39 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-19 — Phase 2 "guidance, surveys and reports" (preview)
+
+### Added
+- **Flow Guide** (Preview): ask a question in English, French or Arabic; an editable **plan card** shows
+  what StatFlow understood; the **Method Advisor** recommends a method with green/amber/red assumption
+  checks and alternatives; nothing runs before you approve. Works fully **offline with AI off**
+  (rules + templates). Optional AI: local model through **Ollama**, or **Claude** with your own key stored
+  in the Windows Credential Manager. Models see metadata, not rows; every number they write is checked
+  against executed results (ADR 0015). Methods a model adds outside the rules are marked *unverified*.
+- **"Analyse my questionnaire"**: from a raw file, the Guide finds the scales, reverses negatively worded
+  items, checks reliability per scale, looks for dimensions, computes scale scores.
+- **Pitfall guardian**: causal wording on observational data, many tests without correction (one-click
+  Holm fix), small groups, collinearity.
+- **Survey toolbox**: Read questionnaire (LimeSurvey / KoboToolbox CSV), Reverse items, Scale score,
+  Reliability (Cronbach's α with CI, McDonald's ω), Exploratory factor analysis (KMO, Bartlett, parallel
+  analysis, minres/PA, varimax/oblimin/promax) — validated against R `psych`. **Correct for multiple tests**
+  (Holm, Bonferroni, Benjamini–Hochberg).
+- **Reports** in Word, HTML and PDF (English, French, Arabic right-to-left) with key findings, APA tables,
+  charts, methods section and references; **code export** to Python, R and Quarto that reproduces the numbers.
+- **Guided Journey bar**, new **home screen** (templates, "continue where you left off"), **first-launch
+  wizard** with profiles, **command palette** (Ctrl+K) and quick add (/), **time-travel history** with
+  human/AI actions and restore, glossary tooltips in results, three workflow templates.
+- **Evaluation**: 50-scenario Flow Guide benchmark (`tests/guide_eval/`) and Playwright end-to-end tests
+  in CI (compare groups with the Guide in 5 clicks; questionnaire from raw file to Word in 6 clicks).
+
+### Changed
+- Node connection handles have a 24 × 24 px hit area (WCAG 2.2 target size).
+- Frozen engine bundles the knowledge base, templates and report fonts (≈ 312 MB uncompressed).
+
+### Not included (later)
+- Local opt-in usage log, Story Mode, dashboards (`suggest_dashboard` is Preview), result texts in
+  French/Arabic (the UI is translated; analysis sentences are English) — Phase 3.
+
 ## [0.2.0] — 2026-12-18 — Phase 1 "data and classical statistics" (preview)
 
 ### Added

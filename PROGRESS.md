@@ -1,5 +1,43 @@
 # Progress
 
+## Phase 2 — Guidance, surveys and reports (v0.3.0)
+Started 2026-12-18, completed 2026-12-19 (target: March 2027). Plan: `docs/plans/phase-2.md`.
+
+### Deliverables
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Knowledge base (`knowledge/*.yaml`), deterministic Method Advisor with traffic lights, Pitfall guardian | ✅ |
+| 2 | Planner (AI off) en/fr/ar → editable plan card; questionnaire goal | ✅ |
+| 3 | Flow Guide: tools with schemas, approval, providers off / Ollama / Claude key in keychain, number grounding + interception log | ✅ (Preview) |
+| 4 | Survey toolbox (read survey, reverse, scale score, α/ω, EFA) validated against R `psych`; `stats.adjust_p` | ✅ |
+| 5 | Reports Word/HTML/PDF (Arabic RTL) and code export Python/R/Quarto (scripts executed in tests) | ✅ |
+| 6 | UI: journey bar, home + templates + continue, wizard, palette Ctrl+K and `/`, history, Guide panel, glossary, AI settings, export dialog | ✅ |
+| 7 | Guide benchmark (50 scenarios) + Playwright e2e in CI + usability protocol | ✅ (human sessions pending) |
+| 8 | ADRs 0014–0017, docs (how-tos, privacy, node reference) | ✅ |
+| 9 | Local opt-in telemetry log | ❌ → Phase 3 |
+
+### Measured results (all from real runs on the developer PC)
+| Metric | Result | Target |
+|---|---|---|
+| Reference values | 266 / 266 pass (Appendix C 10 / 10 exact; 27 per-node cases incl. 6 survey cases vs R `psych`) | 100 % |
+| Python tests | 231 passed; coverage 89 % | ≥ 80 % |
+| Web tests | Vitest 28 passed; Playwright e2e 4 passed | — |
+| ≤ 6-click comparison (Playwright) | **5 clicks**; time to first value 2.8–6.4 s (dev build) | ≤ 6 · < 90 s |
+| Questionnaire gate path (Playwright, automated) | raw file → Guide → Word: 6 clicks, 11.6 s | human < 15 min |
+| Flow Guide benchmark, AI off | plan 47/50 (94 %), method 49/50, explanation 49/50, warnings 5/6, 0 ungrounded numbers, mean 78 ms ([report](docs/benchmarks/guide_eval_2026-12-19_off.md)) | — |
+| Flow Guide benchmark, Ollama qwen2.5:3b (CPU) | run in progress — filled in from the report when it finishes | — |
+| Flow Guide benchmark, Claude | not run (no API key on the developer PC) | — |
+| Runtime dependency licences | 58 Python + 120 npm packages, 0 problems | 0 |
+| Frozen core | 312 MB uncompressed; smoke test: 16 Phase 1 nodes + 3 templates + Guide + keychain + docx/html/pdf/code exports OK; cold start to first answer 10.8 s (first run after build) | — |
+
+### Not done / open (carried forward)
+- **Usability gate with real non-experts** (`docs/usability/questionnaire-gate.md`) — protocol ready, the
+  scripted path passes; sessions with 3–5 people are a **user action**.
+- Clean-machine installation test — **user action** (as in Phases 0–1).
+- Local opt-in usage log; analysis sentences in French/Arabic; Story Mode, dashboards → Phase 3.
+- The plan named an OpenAI-compatible cloud provider; StatFlow ships Claude (own key) and Ollama instead.
+
+
 ## Phase 1 — Data and classical statistics core (v0.2.0)
 Started and completed 2026-12-18 (target: February 2027). Plan: `docs/plans/phase-1.md`.
 
