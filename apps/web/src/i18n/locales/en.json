@@ -404,7 +404,8 @@
       "correlation": "Relationship between numeric variables",
       "prediction": "Explain or predict an outcome",
       "reliability": "Reliability of a scale",
-      "structure": "Underlying dimensions of items"
+      "structure": "Underlying dimensions of items",
+      "questionnaire": "Analyse a questionnaire"
     },
     "outcome": "Outcome",
     "group": "Groups",
@@ -443,7 +444,8 @@
       "evidence": "Evidence",
       "implication": "Implication",
       "action": "Next step"
-    }
+    },
+    "scale": "Scale “{{name}}”"
   },
   "ai": {
     "title": "AI settings",

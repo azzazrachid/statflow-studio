@@ -6,7 +6,7 @@ requirements the data do not meet, is returned as "unverified" — whoever propo
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 import pandas as pd
@@ -161,12 +161,74 @@ def _option(method: dict[str, Any], plan: Plan, df: pd.DataFrame) -> MethodOptio
     )
 
 
+def reverse_worded(df: pd.DataFrame, items: list[str]) -> list[str]:
+    """Items that correlate negatively with the sum of the other items of their scale (≥ 3 items).
+
+    A negative corrected item–total correlation is the usual sign of an item worded the other way round.
+    """
+    cols = [c for c in items if c in df.columns]
+    if len(cols) < 3:
+        return []
+    data = df[cols].apply(pd.to_numeric, errors="coerce").dropna()
+    if len(data) < 10:
+        return []
+    out = []
+    for c in cols:
+        rest = data.drop(columns=c).sum(axis=1)
+        r = data[c].corr(rest)
+        if pd.notna(r) and r < 0:
+            out.append(c)
+    return out
+
+
+def _questionnaire(plan: Plan, df: pd.DataFrame, prof: DataProfile) -> Recommendation:
+    """A questionnaire is several analyses: reverse-worded items, reliability per scale, dimensions."""
+    rec = Recommendation(goal="questionnaire")
+    scales = {k: [i for i in v if prof.column(i) is not None] for k, v in plan.scales.items()}
+    scales = {k: v for k, v in scales.items() if len(v) >= 2}
+    if not scales:
+        rec.problems.append(
+            "No questionnaire scale was found: StatFlow looks for rating items with numbered names "
+            "(sat1, sat2, …). Choose the items in the plan card."
+        )
+        return rec
+    reverse = [i for items in scales.values() for i in reverse_worded(df, items)]
+    if reverse:
+        rec.options.append(
+            MethodOption(
+                id="reverse_items",
+                node="survey.reverse_items",
+                name="Reverse negatively worded items",
+                params={"items": reverse, "mode": "replace"},
+                status="amber",
+                checks=[],
+                pros=["Makes every item point the same way before reliability and scores."],
+                cons=["Check the questionnaire wording: reverse only items that are worded negatively."],
+                recommended=True,
+                reason=", ".join(reverse) + " go against the other items of their scale; they look "
+                "negatively worded and are reversed first.",
+            )
+        )
+    for name, items in scales.items():
+        sub = recommend(replace(plan, goal="reliability", items=items, scales={}), df, prof)
+        for o in sub.options[:1]:
+            o.name = f"{o.name} — {name}"
+            rec.options.append(o)
+    all_items = [i for v in scales.values() for i in v]
+    if len(scales) >= 2 and len(all_items) >= 6:
+        sub = recommend(replace(plan, goal="structure", items=all_items, scales={}), df, prof)
+        rec.options += sub.options[:1]
+    return rec
+
+
 def recommend(plan: Plan, df: pd.DataFrame, prof: DataProfile | None = None) -> Recommendation:
     prof = prof or profile(df)
     rec = Recommendation(goal=plan.goal)
     if not plan.goal:
         rec.problems.append("Choose what you want to know first.")
         return rec
+    if plan.goal == "questionnaire":
+        return _questionnaire(plan, df, prof)
     candidates: list[tuple[dict[str, Any], list[str]]] = []
     rejected: list[tuple[dict[str, Any], list[str]]] = []
     for m in knowledge.methods():

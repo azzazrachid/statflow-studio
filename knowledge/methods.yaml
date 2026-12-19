@@ -17,6 +17,7 @@ goals:
   reliability: {label: Reliability of a questionnaire scale}
   structure: {label: Underlying dimensions of questionnaire items}
   planning: {label: Plan the sample size}
+  questionnaire: {label: Analyse a questionnaire (scales, reliability, dimensions, scores)}
 
 methods:
   - id: describe_numeric

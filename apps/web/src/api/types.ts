@@ -198,7 +198,8 @@ export type Goal =
   | "prediction"
   | "reliability"
   | "structure"
-  | "planning";
+  | "planning"
+  | "questionnaire";
 
 export interface Plan {
   question?: string;
@@ -208,6 +209,7 @@ export interface Plan {
   predictors: string[];
   variables: string[];
   items: string[];
+  scales?: Record<string, string[]>;
   first: string;
   second: string;
   mu: number | null;

@@ -8,6 +8,7 @@ import { GlossaryText } from "./Glossary";
 import { nodeName } from "./nodeMeta";
 
 const GOALS = [
+  "questionnaire",
   "describe",
   "compare_groups",
   "compare_paired",
@@ -18,6 +19,7 @@ const GOALS = [
   "reliability",
   "structure",
 ] as const;
+const SURVEY_GOALS = new Set<string>(["reliability", "structure", "questionnaire"]);
 const LIGHT: Record<string, string> = {
   green: "bg-[var(--color-ok)]",
   amber: "bg-[var(--color-warn)]",
@@ -178,7 +180,17 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
           onChange={(v) => set({ items: v })}
         />
       )}
-      {g !== "reliability" && g !== "structure" && g !== "describe" && (
+      {g === "questionnaire" &&
+        Object.entries(plan.scales ?? {}).map(([name, items]) => (
+          <MultiColumns
+            key={name}
+            label={t("guide.scale", { name })}
+            value={items}
+            columns={columns}
+            onChange={(v) => set({ scales: { ...plan.scales, [name]: v } })}
+          />
+        ))}
+      {!SURVEY_GOALS.has(g) && g !== "describe" && (
         <label className="flex items-center gap-2 text-xs">
           <input
             type="checkbox"
@@ -188,7 +200,7 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
           {t("guide.observational")}
         </label>
       )}
-      {plan.observational && g !== "describe" && g !== "reliability" && g !== "structure" && (
+      {plan.observational && g !== "describe" && !SURVEY_GOALS.has(g) && (
         <p className="rounded bg-[var(--color-accent-soft)] p-2 text-xs" data-testid="observational-note">
           {t("guide.observationalNote")}
         </p>
@@ -197,7 +209,7 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
   );
 }
 
-function Option({ o, chosen, onChoose }: { o: MethodOptionView; chosen: boolean; onChoose: () => void }) {
+function Option({ o, chosen, onChoose }: { o: MethodOptionView; chosen: boolean; onChoose?: () => void }) {
   const { t } = useTranslation();
   return (
     <li
@@ -209,7 +221,7 @@ function Option({ o, chosen, onChoose }: { o: MethodOptionView; chosen: boolean;
           aria-label={t(`guide.light.${o.status}`)}
         />
         <span className="flex-1 font-semibold">{o.name}</span>
-        {chosen ? (
+        {!onChoose ? null : chosen ? (
           <span className="text-[var(--color-accent)]">{t("guide.chosen")}</span>
         ) : (
           <button type="button" className="text-[var(--color-accent)] underline" onClick={onChoose}>
@@ -497,8 +509,12 @@ export function GuidePanel({ onClose, onSettings }: { onClose: () => void; onSet
                       <Option
                         key={o.node + o.name}
                         o={o}
-                        chosen={o.node === chosen}
-                        onChoose={() => void ask({ plan: plan, method: o.node })}
+                        chosen={plan.goal === "questionnaire" || o.node === chosen}
+                        onChoose={
+                          plan.goal === "questionnaire"
+                            ? undefined
+                            : () => void ask({ plan: plan, method: o.node })
+                        }
                       />
                     ))}
                   </ul>

@@ -342,8 +342,10 @@ class GuideSession:
         if label:
             node["label"] = label
         out: dict[str, Any] = {"node_id": nid}
+        reports = any(p["type"] == "report_block" for p in manifest.outputs)
         if (
             self._category(type) in ANALYSIS_CATEGORIES - {"explore"}
+            and reports  # data steps (reverse items, scale scores) are not methods to verify
             and self.plan is not None
             and self.source_id
         ):

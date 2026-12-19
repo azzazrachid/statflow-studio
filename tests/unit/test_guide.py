@@ -277,3 +277,39 @@ def test_incompatible_ports_are_a_tool_error(executor):
         {"source": "g_histogram_1", "target": "g_describe_1", "source_port": "chart", "target_port": "table"},
     )
     assert "error" in res and "needs a table" in res["error"]
+
+
+def test_questionnaire_from_raw_file_with_rules_only(executor):
+    wf = {
+        "nodes": [{"id": "read", "type": "survey.read_survey", "params": {"path": "sample://survey.csv"}}],
+        "edges": [],
+    }
+    s = GuideSession(executor.registry, executor, wf, auto_approve=True)
+    out = run_turn(s, "Analyse mon questionnaire", None, "fr").to_dict()
+    assert out["plan"]["goal"] == "questionnaire"
+    assert out["plan"]["scales"] == {
+        "sat": ["sat1", "sat2", "sat3", "sat4"],
+        "wl": ["wl1", "wl2", "wl3", "wl4"],
+    }
+    added = [a["node"] for a in out["actions"] if a["op"] == "add_node"]
+    assert [n["type"] for n in added] == [
+        "survey.reverse_items",
+        "survey.reliability",
+        "survey.reliability",
+        "survey.efa",
+        "survey.scale_score",
+        "survey.scale_score",
+        "explore.describe",
+    ]
+    assert added[0]["params"]["items"] == ["sat3"]  # the negatively worded item, found from the data
+    assert not any(n.get("unverified") for n in added)
+    assert all(r.status in ("done", "cached") for r in s.results.values())
+    assert "sat3" in out["message"] and "α" in out["message"]
+    check = validate(out["message"], allowed_numbers(*(r.outputs for r in s.results.values())))
+    assert check.ungrounded == []
+
+
+def test_question_without_goal_gives_a_friendly_message(executor):
+    out = run_turn(session(executor), "hello there", None, "en").to_dict()
+    assert "Invalid arguments" not in out["message"]
+    assert out["actions"] == []

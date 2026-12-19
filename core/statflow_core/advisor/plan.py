@@ -25,6 +25,7 @@ GOALS = (
     "reliability",
     "structure",
     "planning",
+    "questionnaire",
 )
 
 
@@ -36,7 +37,8 @@ class Plan:
     group: str = ""
     predictors: list[str] = field(default_factory=list)
     variables: list[str] = field(default_factory=list)  # describe: several variables
-    items: list[str] = field(default_factory=list)  # reliability / structure
+    items: list[str] = field(default_factory=list)  # reliability / structure / questionnaire
+    scales: dict[str, list[str]] = field(default_factory=dict)  # questionnaire: scale name -> items
     first: str = ""
     second: str = ""
     mu: float | None = None
@@ -381,6 +383,23 @@ GOAL_PATTERNS: list[tuple[str, list[str]]] = [
             r"توزيع",
         ],
     ),
+    # last: the specific goals above win ("is my questionnaire's scale reliable?" is about reliability)
+    (
+        "questionnaire",
+        [
+            r"questionnaire",
+            r"\bsurvey",
+            r"\bmy scales\b",
+            r"\blikert\b",
+            r"enquete",
+            r"sondage",
+            r"\bechelles?\b",
+            r"استبيان",
+            r"استبانه",
+            r"استماره",
+            r"مقاييس",
+        ],
+    ),
 ]
 
 EXPERIMENT = [
@@ -498,6 +517,19 @@ def _causal_words(question: str) -> list[str]:
     return words
 
 
+def group_scales(items: list[str]) -> dict[str, list[str]]:
+    """Group rating items into scales by their name without the item number (sat1..sat4 -> sat)."""
+    groups: dict[str, list[str]] = {}
+    for name in items:
+        stem = re.sub(r"[_\s.-]*\d+[a-z]?$", "", name, flags=re.IGNORECASE)
+        if stem and stem != name:
+            groups.setdefault(stem, []).append(name)
+    scales = {k: v for k, v in groups.items() if len(v) >= 2}
+    if not scales and len(items) >= 2:
+        scales = {"scale": list(items)}
+    return scales
+
+
 def plan_from_question(question: str, prof: DataProfile) -> Plan:
     plan = Plan(question=question.strip())
     norm_q = " ".join(_tokens(question))
@@ -552,6 +584,18 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
 
     if plan.goal == "planning":
         plan.confidence = "medium"
+        return plan
+
+    if plan.goal == "questionnaire":
+        plan.items = [c.name for c in prof.columns if c.likert and not _is_identifier(c)]
+        plan.scales = group_scales(plan.items)
+        if plan.scales:
+            plan.notes.append(
+                "Scales were recognised from the item names ("
+                + ", ".join(f"{k}: {len(v)} items" for k, v in plan.scales.items())
+                + "); edit them if some items belong elsewhere."
+            )
+        plan.confidence = "high" if any(len(v) >= 3 for v in plan.scales.values()) else "low"
         return plan
 
     # infer the goal from the kinds of columns when no wording matched

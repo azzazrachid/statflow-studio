@@ -1,3 +1,5 @@
+import { copyFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Count every click the user makes (simplicity contract: ≤ 6 clicks for "Compare two groups"). */
@@ -69,4 +71,32 @@ test("questionnaire template runs and the report dialog creates a Word file", as
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.docx$/);
   await expect(page.getByTestId("journey-share")).toBeVisible();
+});
+
+test("usability gate path: raw questionnaire file → Flow Guide → Word report", async ({ page }, info) => {
+  const clicks = await countClicks(page);
+  // a raw export with spaces and accents in its name
+  const raw = info.outputPath("enquête étudiants 2026.csv");
+  copyFileSync(resolve(process.cwd(), "../../sample_data/survey.csv"), raw);
+  const start = Date.now();
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("home-open").click();
+  await (await chooser).setFiles(raw);
+  await page.getByTestId("guide-toggle").click();
+  await page.getByTestId("guide-question").fill("Analyse my questionnaire");
+  await page.getByTestId("guide-ask").click();
+  await expect(page.getByTestId("plan-card")).toBeVisible();
+  await expect(page.getByTestId("guide-message")).toContainText("sat3");
+  await page.getByTestId("guide-approve").click();
+  await expect(page.getByTestId("guide-message")).toContainText("α");
+
+  await page.getByTestId("share").click();
+  const download = page.waitForEvent("download");
+  await page.getByTestId("export-report").click();
+  expect((await download).suggestedFilename()).toMatch(/\.docx$/);
+  const seconds = (Date.now() - start) / 1000;
+  console.log(`questionnaire gate path: clicks=${await clicks()} automated time=${seconds.toFixed(1)}s`);
 });

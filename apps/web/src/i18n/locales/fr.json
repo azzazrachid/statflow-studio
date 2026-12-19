@@ -404,7 +404,8 @@
       "correlation": "Lien entre variables numériques",
       "prediction": "Expliquer ou prédire un résultat",
       "reliability": "Fiabilité d'une échelle",
-      "structure": "Dimensions sous-jacentes des items"
+      "structure": "Dimensions sous-jacentes des items",
+      "questionnaire": "Analyser un questionnaire"
     },
     "outcome": "Variable étudiée",
     "group": "Groupes",
@@ -443,7 +444,8 @@
       "evidence": "Preuve",
       "implication": "Implication",
       "action": "Étape suivante"
-    }
+    },
+    "scale": "Échelle « {{name}} »"
   },
   "ai": {
     "title": "Réglages de l'IA",

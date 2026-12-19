@@ -31,6 +31,11 @@ TEXT = {
         "no_data": "Open a data file or the sample data first; then ask your question again.",
         "observational": "The data look observational: results will show associations, not causes.",
         "ai_failed": "The AI model was not available ({error}); this plan comes from StatFlow's rules.",
+        "questionnaire": "I found these scales: {scales}. I check how reliable each scale is, "
+        "compute one score per scale and describe the scores.",
+        "dimensions": "I also look for the dimensions behind all the items (factor analysis).",
+        "reverse": "Reversed first because they go against the other items of their scale: {items} "
+        "(check the questionnaire wording).",
     },
     "fr": {
         "suggest": "Je propose : {method}. {reason}",
@@ -40,6 +45,11 @@ TEXT = {
         "no_data": "Ouvrez d'abord un fichier ou les données d'exemple, puis reposez votre question.",
         "observational": "Les données semblent observationnelles : les résultats montreront des associations, pas des causes.",
         "ai_failed": "Le modèle d'IA n'était pas disponible ({error}) ; ce plan vient des règles de StatFlow.",
+        "questionnaire": "J'ai trouvé ces échelles : {scales}. Je vérifie la fiabilité de chaque échelle, "
+        "je calcule un score par échelle et je décris les scores.",
+        "dimensions": "Je cherche aussi les dimensions derrière l'ensemble des items (analyse factorielle).",
+        "reverse": "Inversés d'abord car ils vont à l'inverse des autres items de leur échelle : {items} "
+        "(vérifiez la formulation du questionnaire).",
     },
     "ar": {
         "suggest": "أقترح: {method}. {reason}",
@@ -49,6 +59,10 @@ TEXT = {
         "no_data": "افتح ملف بيانات أو البيانات التجريبية أولاً ثم أعد طرح سؤالك.",
         "observational": "تبدو البيانات رصدية: ستُظهر النتائج ارتباطات لا أسباباً.",
         "ai_failed": "لم يكن نموذج الذكاء الاصطناعي متاحاً ({error})؛ هذه الخطة من قواعد StatFlow.",
+        "questionnaire": "وجدت هذه المقاييس: {scales}. أتحقق من ثبات كل مقياس، وأحسب درجة لكل مقياس، "
+        "وأصف الدرجات.",
+        "dimensions": "أبحث أيضاً عن الأبعاد الكامنة وراء جميع البنود (التحليل العاملي).",
+        "reverse": "عُكست أولاً لأنها تسير عكس بقية بنود مقياسها: {items} (تحقق من صياغة الاستبيان).",
     },
 }
 
@@ -120,6 +134,10 @@ def deterministic(
         return _t(lang, "no_data")
     if plan is None:
         plan = session.tool_propose_plan(question)["plan"]
+    if not plan.get("goal"):
+        return _t(lang, "unclear", problems="")
+    if plan.get("goal") == "questionnaire":
+        return _questionnaire(session, plan, lang)
     rec = session.call("recommend_methods", {"plan": plan})
     options = rec.get("options") or []
     if "error" in rec or not options:
@@ -135,6 +153,45 @@ def deterministic(
             parts.append(_t(lang, "chart"))
     if session.plan is not None and session.plan.observational and session.plan.goal not in ("describe",):
         parts.append(_t(lang, "observational"))
+    session.call("run_workflow", {})
+    if not session.ran:
+        parts.append(_t(lang, "approve"))
+    return " ".join(parts)
+
+
+def _questionnaire(session: GuideSession, plan: dict[str, Any], lang: str) -> str:
+    """Raw questionnaire → reversed items → reliability per scale → dimensions → scale scores → description."""
+    rec = session.call("recommend_methods", {"plan": plan})
+    options = rec.get("options") or []
+    if "error" in rec or not options:
+        problems = " ".join(rec.get("problems") or [rec.get("error", "")]).strip()
+        return _t(lang, "unclear", problems=problems)
+    scales = {k: v for k, v in (session.plan.scales if session.plan else {}).items() if len(v) >= 2}
+    parts = [_t(lang, "questionnaire", scales=", ".join(f"{k} ({', '.join(v)})" for k, v in scales.items()))]
+    base = session.source_id
+    for o in options:
+        if o["node"] == "survey.reverse_items":
+            base = session.call("add_node", {"type": o["node"], "params": o["params"]}).get("node_id", base)
+            parts.append(_t(lang, "reverse", items=", ".join(o["params"]["items"])))
+    for o in options:
+        if o["node"] in ("survey.reliability", "survey.efa"):
+            session.call("add_node", {"type": o["node"], "params": o["params"], "connect_from": base})
+            if o["node"] == "survey.efa":
+                parts.append(_t(lang, "dimensions"))
+    chain = base
+    names: list[str] = []
+    for name, items in scales.items():
+        col = f"{name}_score"
+        added = session.call(
+            "add_node",
+            {"type": "survey.scale_score", "params": {"items": items, "name": col}, "connect_from": chain},
+        )
+        if "node_id" in added:
+            chain, names = added["node_id"], [*names, col]
+    if names:
+        session.call(
+            "add_node", {"type": "explore.describe", "params": {"columns": names}, "connect_from": chain}
+        )
     session.call("run_workflow", {})
     if not session.ran:
         parts.append(_t(lang, "approve"))
