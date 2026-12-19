@@ -1,7 +1,8 @@
 """Node translations: ``<node dir>/i18n/<lang>.yaml`` next to ``node.yaml``.
 
 A translation file may hold ``name``, ``help`` (summary, plain, when_to_use, when_not_to_use, example),
-``inputs``/``outputs`` (port id → label), ``parameters`` (id → label, description, option_labels) and
+``inputs``/``outputs`` (port id → label), ``parameters`` (id → label, description, option_labels),
+``constraints`` (messages, in manifest order) and
 ``interpretation_template`` (answer, explanation, technical — or one string). Anything missing falls back
 to English. Translated templates use the same variables as the English ones (checked by the tests).
 """
@@ -60,6 +61,9 @@ def localized_manifest(manifest: NodeManifest, language: str) -> dict[str, Any]:
                 spec[key] = p[key]
         if p.get("option_labels"):
             spec["option_labels"] = {**(spec.get("option_labels") or {}), **p["option_labels"]}
+    for rule, message in zip(data.get("constraints") or [], tr.get("constraints") or [], strict=False):
+        if message:
+            rule["message"] = message  # constraint messages are translated in manifest order
     if tr.get("interpretation_template"):
         data["interpretation_template"] = tr["interpretation_template"]
     return data

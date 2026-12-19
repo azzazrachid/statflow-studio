@@ -1,7 +1,7 @@
 id: stats.logistic_regression
 name: Logistic regression (yes/no outcome)
 category: stats
-version: 1.1.1
+version: 1.2.0
 engine: python
 entrypoint: impl.py
 icon: git-branch
@@ -14,7 +14,23 @@ outputs:
   - {id: report, type: report_block, label: Result}
   - {id: table, type: table, label: Coefficients}
   - {id: data, type: table, label: Data with probabilities}
+constraints:
+  - when: {mode: predict, penalty: [l1, elasticnet]}
+    require: {solver: [auto, saga, newton-cd, newton-cd-gram]}
+    message: L1 and elastic-net penalties need the solver auto, saga, newton-cd or newton-cd-gram.
 parameters:
+- id: mode
+  type: enum
+  label: Goal
+  options: [explain, predict]
+  option_labels:
+    explain: Explain (which factors matter, with p-values)
+    predict: Predict (how well new cases are classified)
+  default: explain
+  level: essential
+  impact: analytical
+  description: Explain fits one model on all rows (classical statistics). Predict tests the model on rows it did not learn from.
+  aliases: [mode, goal, explain, predict, machine learning, classification]
 - id: outcome
   type: column
   label: Outcome (two possible values)
@@ -58,7 +74,182 @@ parameters:
   impact: analytical
   unit: fraction
   step: 0.01
+  visible_if: {threshold_rule: fixed}
   aliases: [threshold, cutoff, cut-off]
+- id: validation
+  type: enum
+  label: How to test the model
+  options: [split, cv, repeated_cv]
+  option_labels:
+    split: Train/test split
+    cv: k-fold cross-validation
+    repeated_cv: Repeated k-fold cross-validation
+  default: split
+  visible_if: {mode: predict}
+  level: standard
+  impact: analytical
+  aliases: [validation, cross-validation, cv, train test split, holdout]
+- id: test_size
+  type: number
+  label: Test share
+  default: 0.2
+  minimum: 0.05
+  maximum: 0.5
+  unit: fraction
+  step: 0.05
+  visible_if: {mode: predict, validation: split}
+  level: standard
+  impact: analytical
+  aliases: [test size, holdout share, test fraction]
+- id: folds
+  type: integer
+  label: Folds
+  default: 5
+  minimum: 2
+  maximum: 20
+  visible_if: {mode: predict, validation: [cv, repeated_cv]}
+  level: standard
+  impact: analytical
+  aliases: [folds, k]
+- id: repeats
+  type: integer
+  label: Repeats
+  default: 5
+  minimum: 2
+  maximum: 50
+  visible_if: {mode: predict, validation: repeated_cv}
+  level: advanced
+  impact: analytical
+  aliases: [repeats, repetitions]
+- id: stratify
+  type: boolean
+  label: Keep the outcome balance in every split
+  default: true
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  aliases: [stratify, stratified]
+- id: seed
+  type: integer
+  label: Random seed
+  default: 42
+  minimum: 0
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  description: The same seed gives the same split, so results can be reproduced.
+  aliases: [seed, random state, random seed]
+- id: standardize
+  type: boolean
+  label: Standardise numeric predictors
+  default: true
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  description: Learned on the training rows only. Needed for a fair penalty across predictors.
+  aliases: [standardize, standardise, scale, z-score]
+- id: missing
+  type: enum
+  label: Missing predictor values
+  options: [drop, impute]
+  option_labels:
+    drop: Leave out the row
+    impute: Fill in (median / most common, learned on training rows)
+  default: drop
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  aliases: [missing, imputation, impute, na]
+- id: penalty
+  type: enum
+  label: Penalty
+  options: [l2, l1, elasticnet, none]
+  option_labels:
+    l2: L2 (ridge)
+    l1: L1 (lasso)
+    elasticnet: Elastic net
+    none: None
+  default: l2
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  aliases: [penalty, regularization, regularisation, ridge, lasso, elastic net]
+- id: c
+  type: number
+  label: C (inverse penalty strength)
+  default: 1.0
+  minimum: 0.0001
+  maximum: 10000
+  visible_if: {mode: predict, penalty: [l2, l1, elasticnet]}
+  level: advanced
+  impact: analytical
+  description: Smaller C means a stronger penalty (scikit-learn alpha = 1 / C).
+  aliases: [c, inverse regularization, alpha]
+- id: l1_ratio
+  type: number
+  label: L1 share of the penalty
+  default: 0.5
+  minimum: 0
+  maximum: 1
+  step: 0.05
+  visible_if: {mode: predict, penalty: elasticnet}
+  level: expert
+  impact: analytical
+  aliases: [l1 ratio, mixing]
+- id: solver
+  type: enum
+  label: Solver
+  options: [auto, lbfgs, newton-cg, newton-cholesky, newton-cd, newton-cd-gram, sag, saga]
+  option_labels:
+    auto: Automatic
+    lbfgs: lbfgs
+    newton-cg: newton-cg
+    newton-cholesky: newton-cholesky
+    newton-cd: newton-cd
+    newton-cd-gram: newton-cd-gram
+    sag: sag
+    saga: saga
+  default: auto
+  visible_if: {mode: predict}
+  level: expert
+  impact: analytical
+  aliases: [solver, optimizer]
+- id: max_iter
+  type: integer
+  label: Max iterations
+  default: 1000
+  minimum: 10
+  maximum: 100000
+  visible_if: {mode: predict}
+  level: expert
+  impact: analytical
+  aliases: [max iter, iterations]
+- id: class_weight
+  type: enum
+  label: Class weight
+  options: [none, balanced]
+  option_labels:
+    none: Equal
+    balanced: Balanced (rare outcome weighs more)
+  default: none
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  aliases: [class weight, balanced, imbalance]
+- id: threshold_rule
+  type: enum
+  label: Choose the threshold
+  options: [fixed, youden, f1]
+  option_labels:
+    fixed: Fixed value
+    youden: Best balance of sensitivity and specificity (Youden)
+    f1: Best F1
+  default: fixed
+  visible_if: {mode: predict}
+  level: advanced
+  impact: analytical
+  description: An optimised threshold is chosen on the training rows only.
+  aliases: [threshold rule, youden, optimal threshold]
 - id: confidence
   type: number
   label: Confidence level
@@ -69,6 +260,7 @@ parameters:
   unit: fraction
   step: 0.01
   impact: analytical
+  visible_if: {mode: explain}
   aliases: [confidence, confidence level, conf level, ci level]
 assumptions: [independence, linearity_logit, multicollinearity, no_separation]
 help:
@@ -83,19 +275,117 @@ help:
   teach_me: logistic_regression
 interpretation_template:
   answer: >-
-    {% if significant %}{{ top.term }} changes the chance of {{ outcome }} = {{ event }}: higher {{ top.term }} makes it
-    {{ 'more' if top.b > 0 else 'less' }} likely (odds ratio {{ top.or | num }}).{% else %}The predictors do not clearly change the chance of {{ outcome }} = {{ event }}.{% endif %}
+    {% if mode == 'predict' %}{% if validation == 'split' %}On {{ n_test }} cases the model did not learn from{% else %}In
+    {{ folds }}-fold cross-validation{% if repeats > 1 %} repeated {{ repeats }} times{% endif %}{% endif %}, it tells {{ event }}
+    apart from the other value with an AUC of {{ auc | num }}{% if auc_low is not none %} (95% CI {{ auc_low | num }} to {{
+    auc_high | num }}){% endif %}; 0.5 is chance and 1 is perfect.
+    {% else %}{% if significant %}{{ top.term }} changes the chance of {{ outcome }} = {{ event }}: higher {{ top.term }} makes it
+    {{ 'more' if top.b > 0 else 'less' }} likely (odds ratio {{ top.or | num }}).{% else %}The predictors do not clearly change the chance of {{ outcome }} = {{ event }}.{% endif %}{% endif %}
   explanation: >-
-    {% for c in coefs %}For {% if c.level is not none %}{{ c.src }} = {{ c.level }} (compared with {{ c.ref }}){% else %}each
+    {% if mode == 'predict' %}With the threshold {{ threshold | num }}, it finds {{ (sensitivity * 100) | num(0) }}% of the {{ event }}
+    cases (sensitivity) and {{ (specificity * 100) | num(0) }}% of the others (specificity): balanced accuracy {{
+    (balanced_accuracy * 100) | num(0) }}%.{% if precision is not none %} When it predicts {{ event }}, it is right {{ (precision
+    * 100) | num(0) }}% of the time (precision){% if f1 is not none %}; F1 = {{ f1 | num }}{% endif %}.{% endif %} {{ event }} is {{
+    (prevalence * 100) | num(0) }}% of the tested cases, so accuracy alone ({{ (accuracy * 100) | num(0) }}%) can look better
+    than the model is. Brier score = {{ brier | num }} (0 is perfect).
+    {% else %}{% for c in coefs %}For {% if c.level is not none %}{{ c.src }} = {{ c.level }} (compared with {{ c.ref }}){% else %}each
     extra unit of {{ c.term }}{% endif %}, the odds of {{ event }} are multiplied by {{ c.or | num }} (p {{ c.p | p }}{{ '' if
     c.p < 0.05 else ', not clear' }}). {% endfor %}The model classifies {{ (accuracy * 100) | num(0) }}% of the cases correctly
     (threshold {{ threshold | num }}); predicting the most common value for everyone would give {{ (baseline * 100) | num(0) }}%.
-    McFadden's pseudo-R² = {{ mcfadden_r2 | apa }}.
+    McFadden's pseudo-R² = {{ mcfadden_r2 | apa }}.{% endif %}
   technical: >-
-    Logistic regression, N = {{ n }} ({{ n_event }} events): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}, p {{ p | p }},
-    AIC = {{ aic | num }}, McFadden R² = {{ mcfadden_r2 | apa }}, Nagelkerke R² = {{ nagelkerke_r2 | apa }}.
+    {% if mode == 'predict' %}Logistic regression in a scikit-learn pipeline (penalty {{ penalty }}{% if penalty != 'none'
+    %}, C = {{ c | num }}{% endif %}; preprocessing learned on training rows only), {% if validation == 'split' %}train/test split
+    {{ n_train }}/{{ n_test }}{% else %}{{ folds }}-fold cross-validation × {{ repeats }}, mean of folds{% endif %}, seed {{ seed }}:
+    AUC = {{ auc | num }}{% if auc_low is not none %} [DeLong 95% CI {{ auc_low | num }}, {{ auc_high | num }}]{% endif %},
+    balanced accuracy = {{ balanced_accuracy | num }}, Brier = {{ brier | num }}.
+    {% else %}Logistic regression, N = {{ n }} ({{ n_event }} events): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}, p {{ p | p }},
+    AIC = {{ aic | num }}, McFadden R² = {{ mcfadden_r2 | apa }}, Nagelkerke R² = {{ nagelkerke_r2 | apa }}.{% endif %}
 code_template:
   python: |-
+    {% if mode == 'predict' %}
+    # Predict mode: the same scikit-learn pipeline as StatFlow (same seed, so the same split and numbers)
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.model_selection import KFold, RepeatedKFold, RepeatedStratifiedKFold, StratifiedKFold, train_test_split
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    _preds = {{ predictors | py }}
+    _d = {{ inp }}[[{{ outcome | py }}] + _preds]
+    {% if missing == 'impute' %}
+    _d = _d[_d[{{ outcome | py }}].notna()]
+    {% else %}
+    _d = _d.dropna()
+    {% endif %}
+    _levels = sorted(_d[{{ outcome | py }}].dropna().unique())
+    _event = {{ event | py }} or str(_levels[1])
+    _y = (_d[{{ outcome | py }}].astype(str) == _event).astype(int).to_numpy()
+    _cat = [c for c in _preds if c in {{ categorical | py }} or not pd.api.types.is_numeric_dtype(_d[c])]
+    _num = [c for c in _preds if c not in _cat]
+    _X = _d[_preds].astype({c: str for c in _cat})
+    {% if missing == 'impute' %}
+    _X = _X.where(_d[_preds].notna(), np.nan)
+    {% endif %}
+
+    def _pipeline():
+        _ns = [{% if missing == 'impute' %}("impute", SimpleImputer(strategy="median")), {% endif %}{% if standardize %}("scale", StandardScaler()){% endif %}]
+        _cs = [{% if missing == 'impute' %}("impute", SimpleImputer(strategy="most_frequent")), {% endif %}("onehot", OneHotEncoder(drop="first", handle_unknown="ignore", sparse_output=False))]
+        _parts = ([("num", Pipeline(_ns) if _ns else "passthrough", _num)] if _num else []) + ([("cat", Pipeline(_cs), _cat)] if _cat else [])
+        return Pipeline([
+            ("prep", ColumnTransformer(_parts, verbose_feature_names_out=False)),
+            ("model", LogisticRegression(alpha={{ 0.0 if penalty == 'none' else 1.0 / c }}, l1_ratio={{ {'none': 0.0, 'l2': 0.0, 'l1': 1.0}.get(penalty, l1_ratio) }}, solver={{ solver | py }}, max_iter={{ max_iter }}, tol=1e-8, class_weight={{ 'None' if class_weight == 'none' else '"balanced"' }})),
+        ])
+
+    def _threshold(y, p):
+        {% if threshold_rule == 'fixed' %}
+        return {{ threshold }}
+        {% else %}
+        _best, _value = 0.5, -np.inf
+        for _t in np.unique(p):
+            _pred = p >= _t
+            _tp, _fp = np.sum(_pred & (y == 1)), np.sum(_pred & (y == 0))
+            _fn, _tn = np.sum(~_pred & (y == 1)), np.sum(~_pred & (y == 0))
+            {% if threshold_rule == 'youden' %}
+            _v = _tp / max(_tp + _fn, 1) - _fp / max(_fp + _tn, 1)
+            {% else %}
+            _v = 2 * _tp / (2 * _tp + _fp + _fn)
+            {% endif %}
+            if _v > _value:
+                _best, _value = float(_t), _v
+        return _best
+        {% endif %}
+
+    def _metrics(y, p, t):
+        _pred = p >= t
+        _tp, _tn = np.sum(_pred & (y == 1)), np.sum(~_pred & (y == 0))
+        _sens, _spec = _tp / max(np.sum(y == 1), 1), _tn / max(np.sum(y == 0), 1)
+        return {"auc": roc_auc_score(y, p), "balanced_accuracy": (_sens + _spec) / 2, "sensitivity": _sens, "specificity": _spec, "brier": np.mean((p - y) ** 2)}
+
+    {% if validation == 'split' %}
+    _tr, _te = train_test_split(np.arange(len(_y)), test_size={{ test_size }}, random_state={{ seed }}, stratify={{ '_y' if stratify else 'None' }})
+    {{ out }} = _pipeline().fit(_X.iloc[_tr], _y[_tr])
+    _t = _threshold(_y[_tr], {{ out }}.predict_proba(_X.iloc[_tr])[:, 1])
+    {{ out }}_metrics = _metrics(_y[_te], {{ out }}.predict_proba(_X.iloc[_te])[:, 1], _t)
+    print(f"Test set: {len(_te)} cases, threshold {_t:.3f}")
+    {% else %}
+    {% if validation == 'repeated_cv' %}
+    _splitter = {{ 'RepeatedStratifiedKFold' if stratify else 'RepeatedKFold' }}(n_splits={{ folds }}, n_repeats={{ repeats }}, random_state={{ seed }})
+    {% else %}
+    _splitter = {{ 'StratifiedKFold' if stratify else 'KFold' }}(n_splits={{ folds }}, shuffle=True, random_state={{ seed }})
+    {% endif %}
+    _folds = []
+    for _tr, _te in _splitter.split(_X, _y):
+        _m = _pipeline().fit(_X.iloc[_tr], _y[_tr])
+        _folds.append(_metrics(_y[_te], _m.predict_proba(_X.iloc[_te])[:, 1], _threshold(_y[_tr], _m.predict_proba(_X.iloc[_tr])[:, 1])))
+    {{ out }}_metrics = {k: np.mean([f[k] for f in _folds]) for k in _folds[0]}
+    {{ out }} = _pipeline().fit(_X, _y)
+    print(f"Mean over {len(_folds)} folds")
+    {% endif %}
+    for _k, _v in {{ out }}_metrics.items():
+        print(f"{_k} = {_v:.4f}")
+    {% else %}
     import statsmodels.formula.api as smf
     _d = {{ inp }}[{{ ([outcome] + predictors) | py }}].dropna()
     _event = {{ event | py }} or sorted(_d[{{ outcome | py }}].astype(str).unique())[1]
@@ -104,7 +394,24 @@ code_template:
     print({{ out }}.summary())
     print("Odds ratios:"); print(np.exp({{ out }}.params))
     {{ out }}_p = {{ out }}.llr_pvalue
+    {% endif %}
   r: |-
+    {% if mode == 'predict' %}
+    # Predict mode uses a scikit-learn pipeline in StatFlow (use the Python export for identical numbers).
+    # Base R approximation of the same idea: a stratified hold-out, an unpenalised glm fitted on training
+    # rows, and the AUC on the test rows. R's random numbers differ from Python's: the split and numbers differ.
+    .d <- na.omit({{ inp }}[c({{ ([outcome] + predictors) | r }})])
+    .event <- {% if event %}{{ event | r }}{% else %}sort(unique(as.character(.d[[{{ outcome | r }}]])))[2]{% endif %}
+
+    .d$.event <- as.integer(as.character(.d[[{{ outcome | r }}]]) == .event)
+    set.seed({{ seed }})
+    .test <- unlist(lapply(split(seq_len(nrow(.d)), .d$.event), function(i) i[sample.int(length(i), round(length(i) * {{ test_size }}))]))
+    {{ out }} <- glm(.event ~ {{ r_rhs }}, family = binomial, data = .d[-.test, ])
+    .p <- predict({{ out }}, newdata = .d[.test, ], type = "response")
+    .y <- .d$.event[.test]
+    .auc <- mean(outer(.p[.y == 1], .p[.y == 0], ">") + 0.5 * outer(.p[.y == 1], .p[.y == 0], "=="))
+    cat(sprintf("Hold-out AUC = %.4f (test n = %d)\n", .auc, length(.test)))
+    {% else %}
     .d <- na.omit({{ inp }}[c({{ ([outcome] + predictors) | r }})])
     .event <- {% if event %}{{ event | r }}{% else %}sort(unique(as.character(.d[[{{ outcome | r }}]])))[2]{% endif %}
 
@@ -113,6 +420,7 @@ code_template:
     print(summary({{ out }}))
     print(exp(cbind(OR = coef({{ out }}), confint.default({{ out }}, level = {{ confidence }}))))
     {{ out }}_p <- pchisq({{ out }}$null.deviance - {{ out }}$deviance, {{ out }}$df.null - {{ out }}$df.residual, lower.tail = FALSE)
+    {% endif %}
 citations:
   - "Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). Applied logistic regression (3rd ed.). Wiley."
   - "Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. Biometrika, 78(3), 691–692."

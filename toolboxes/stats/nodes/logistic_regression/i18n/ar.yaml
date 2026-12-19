@@ -5,7 +5,70 @@ outputs:
   report: النتيجة
   table: المعاملات
   data: البيانات مع الاحتمالات
+constraints:
+  - تتطلب عقوبتا L1 وelastic net الخوارزمية auto أو saga أو newton-cd أو newton-cd-gram.
 parameters:
+  mode:
+    label: الهدف
+    description: «التفسير» يطابق نموذجاً واحداً على كل الصفوف (إحصاء كلاسيكي). «التنبؤ» يختبر النموذج على صفوف لم يتعلّم منها.
+    option_labels:
+      explain: التفسير (أي العوامل مهمة، مع قيم p)
+      predict: التنبؤ (مدى جودة تصنيف حالات جديدة)
+  validation:
+    label: طريقة اختبار النموذج
+    option_labels:
+      split: تقسيم تدريب/اختبار
+      cv: تحقق متقاطع بـ k طيّات
+      repeated_cv: تحقق متقاطع بـ k طيّات مكرر
+  test_size:
+    label: حصة الاختبار
+  folds:
+    label: الطيّات
+  repeats:
+    label: التكرارات
+  stratify:
+    label: الحفاظ على توازن النتيجة في كل جزء
+  seed:
+    label: البذرة العشوائية
+    description: البذرة نفسها تعطي التقسيم نفسه، فتُعاد النتائج كما هي.
+  standardize:
+    label: توحيد مقياس المتنبئات الرقمية
+    description: يُتعلَّم من صفوف التدريب فقط. ضروري لعقوبة عادلة بين المتنبئات.
+  missing:
+    label: القيم المفقودة في المتنبئات
+    option_labels:
+      drop: استبعاد الصف
+      impute: التعويض (الوسيط / القيمة الأكثر شيوعاً، من صفوف التدريب)
+  penalty:
+    label: العقوبة
+    option_labels:
+      l2: L2 (ridge)
+      l1: L1 (lasso)
+      elasticnet: Elastic net
+      none: بلا عقوبة
+  c:
+    label: C (مقلوب قوة العقوبة)
+    description: C أصغر يعني عقوبة أقوى (alpha في scikit-learn = 1 / C).
+  l1_ratio:
+    label: حصة L1 من العقوبة
+  solver:
+    label: الخوارزمية
+    option_labels:
+      auto: تلقائي
+  max_iter:
+    label: الحد الأقصى للتكرارات
+  class_weight:
+    label: وزن الفئات
+    option_labels:
+      none: متساوٍ
+      balanced: متوازن (النتيجة النادرة تزن أكثر)
+  threshold_rule:
+    label: اختيار العتبة
+    description: تُختار العتبة المحسّنة من صفوف التدريب فقط.
+    option_labels:
+      fixed: قيمة ثابتة
+      youden: أفضل توازن بين الحساسية والنوعية (Youden)
+      f1: أفضل F1
   outcome:
     label: المتغير التابع (قيمتان ممكنتان)
   event:
@@ -29,16 +92,31 @@ help:
   example: am ~ wt في mtcars (ناقل الحركة اليدوي حسب وزن السيارة).
 interpretation_template:
   answer: >-
-    {% if significant %}يغيّر {{ top.term }} احتمال {{ outcome }} = {{ event }}: ارتفاع {{ top.term }} يجعله {{
+    {% if mode == 'predict' %}{% if validation == 'split' %}على {{ n_test }} حالة لم يتعلّم منها النموذج{% else %}في تحقق
+    متقاطع بـ {{ folds }} طيّات{% if repeats > 1 %} مكرر {{ repeats }} مرات{% endif %}{% endif %}، يميّز النموذج {{ event }}
+    عن القيمة الأخرى بمساحة AUC قدرها {{ auc | num }}{% if auc_low is not none %} (فترة ثقة 95% من {{ auc_low | num }} إلى
+    {{ auc_high | num }}){% endif %}؛ 0.5 تعني الصدفة و1 تعني الكمال.
+    {% else %}{% if significant %}يغيّر {{ top.term }} احتمال {{ outcome }} = {{ event }}: ارتفاع {{ top.term }} يجعله {{
     'أكثر' if top.b > 0 else 'أقل' }} احتمالاً (نسبة الأرجحية {{ top.or | num }}).{% else %}لا تغيّر المتنبئات احتمال
-    {{ outcome }} = {{ event }} بوضوح.{% endif %}
+    {{ outcome }} = {{ event }} بوضوح.{% endif %}{% endif %}
   explanation: >-
-    {% for c in coefs %}بالنسبة إلى {% if c.level is not none %}{{ c.src }} = {{ c.level }} (مقارنة بـ {{ c.ref
+    {% if mode == 'predict' %}بالعتبة {{ threshold | num }}، يكتشف {{ (sensitivity * 100) | num(0) }}% من حالات {{ event
+    }} (الحساسية) و{{ (specificity * 100) | num(0) }}% من الحالات الأخرى (النوعية): الدقة المتوازنة {{ (balanced_accuracy *
+    100) | num(0) }}%.{% if precision is not none %} عندما يتنبأ بـ {{ event }} يصيب في {{ (precision * 100) | num(0) }}% من
+    المرات (الضبط){% if f1 is not none %}؛ F1 = {{ f1 | num }}{% endif %}.{% endif %} تمثّل {{ event }} نسبة {{ (prevalence *
+    100) | num(0) }}% من الحالات المختبرة، لذا قد تبدو الدقة وحدها ({{ (accuracy * 100) | num(0) }}%) أفضل من النموذج.
+    درجة Brier = {{ brier | num }} (0 هو الكمال).
+    {% else %}{% for c in coefs %}بالنسبة إلى {% if c.level is not none %}{{ c.src }} = {{ c.level }} (مقارنة بـ {{ c.ref
     }}){% else %}كل وحدة إضافية من {{ c.term }}{% endif %}، تُضرب أرجحية {{ event }} في {{ c.or | num }} (p {{ c.p
     | p }}{{ '' if c.p < 0.05 else '، غير واضح' }}). {% endfor %}يصنّف النموذج {{ (accuracy * 100) | num(0) }}%
     من الحالات تصنيفاً صحيحاً (العتبة {{ threshold | num }})؛ وتوقّع القيمة الأكثر شيوعاً للجميع يعطي {{ (baseline
-    * 100) | num(0) }}%. R² الزائف لماكفادن = {{ mcfadden_r2 | apa }}.
+    * 100) | num(0) }}%. R² الزائف لماكفادن = {{ mcfadden_r2 | apa }}.{% endif %}
   technical: >-
-    الانحدار اللوجستي، N = {{ n }} ({{ n_event }} حدثاً): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}، p {{ p
+    {% if mode == 'predict' %}انحدار لوجستي ضمن خط معالجة scikit-learn (العقوبة {{ penalty }}{% if penalty != 'none'
+    %}، C = {{ c | num }}{% endif %}؛ المعالجة المسبقة من صفوف التدريب فقط)، {% if validation == 'split' %}تقسيم تدريب/اختبار
+    {{ n_train }}/{{ n_test }}{% else %}تحقق متقاطع بـ {{ folds }} طيّات × {{ repeats }}، متوسط الطيّات{% endif %}، البذرة
+    {{ seed }}: AUC = {{ auc | num }}{% if auc_low is not none %} [فترة ثقة DeLong 95% {{ auc_low | num }}، {{ auc_high |
+    num }}]{% endif %}، الدقة المتوازنة = {{ balanced_accuracy | num }}، Brier = {{ brier | num }}.
+    {% else %}الانحدار اللوجستي، N = {{ n }} ({{ n_event }} حدثاً): χ²({{ df_model | df }}) = {{ lr_chi2 | num }}، p {{ p
     | p }}، AIC = {{ aic | num }}، R² لماكفادن = {{ mcfadden_r2 | apa }}، R² لناغلكيرك = {{ nagelkerke_r2 | apa
-    }}.
+    }}.{% endif %}

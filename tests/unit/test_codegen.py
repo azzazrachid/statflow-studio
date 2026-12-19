@@ -102,6 +102,30 @@ STUDENTS = wf(
             "type": "stats.logistic_regression",
             "params": {"outcome": "tutoring", "predictors": ["math_score"]},
         },
+        {
+            "id": "pred",
+            "type": "stats.logistic_regression",
+            "params": {
+                "outcome": "tutoring",
+                "predictors": ["math_score", "study_hours", "track"],
+                "mode": "predict",
+            },
+        },
+        {
+            "id": "pred2",
+            "type": "stats.logistic_regression",
+            "params": {
+                "outcome": "tutoring",
+                "predictors": ["math_score", "attendance"],
+                "mode": "predict",
+                "validation": "cv",
+                "folds": 4,
+                "penalty": "l1",
+                "solver": "saga",
+                "threshold_rule": "youden",
+                "missing": "impute",
+            },
+        },
         {"id": "adj", "type": "stats.adjust_p", "params": {"method": "holm"}},
         {"id": "pw", "type": "stats.power", "params": {"test": "t_two", "solve_for": "n", "effect": 0.5}},
         {"id": "hist", "type": "viz.histogram", "params": {"column": "final_grade"}},
@@ -159,6 +183,8 @@ STUDENTS = wf(
                 "wil",
                 "lm",
                 "glm",
+                "pred",
+                "pred2",
                 "hist",
                 "hist2",
                 "hist3",
@@ -209,6 +235,10 @@ def test_python_export_runs_and_reproduces_statflow(tmp_path, results):
     assert f"t({v['pair']['n'] - 1}) = {v['pair']['statistic']:.4f}" in out
     prep = results["conv"].outputs["table"]
     assert f"{len(prep)} of " in out  # the filter kept as many rows as StatFlow
+    # Predict mode: the exported scikit-learn pipeline gives StatFlow's test-set numbers
+    for key in ("pred", "pred2"):
+        for metric in ("auc", "balanced_accuracy", "brier"):
+            assert f"{metric} = {v[key][metric]:.4f}" in out, (key, metric)
 
 
 def test_r_and_quarto_exports_are_complete(results):

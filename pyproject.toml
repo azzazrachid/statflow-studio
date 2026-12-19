@@ -1,6 +1,6 @@
 [project]
 name = "statflow-core"
-version = "0.5.0a1"
+version = "0.5.0a2"
 description = "StatFlow Studio core engine: node contract, DAG executor, statistics, API."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -26,6 +26,7 @@ dependencies = [
   "uharfbuzz>=0.57.0",
   "anthropic>=2.23.0",
   "keyring>=25.7.0",
+  "scikit-learn>=1.6",
 ]
 
 [project.scripts]

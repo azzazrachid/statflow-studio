@@ -1,4 +1,8 @@
-"""stats.logistic_regression — binomial GLM (logit), Wald odds-ratio CIs, pseudo-R², classification table."""
+"""stats.logistic_regression.
+
+Explain: binomial GLM (logit), Wald odds-ratio CIs, pseudo-R², classification table.
+Predict: a leakage-safe scikit-learn pipeline tested on rows it did not learn from (stats.predict).
+"""
 
 from __future__ import annotations
 
@@ -30,6 +34,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         )
     for p in predictors:
         require(df, p, "predictor")
+    if params.get("mode") == "predict":
+        return _predict(df, outcome, predictors, params, ctx)
     data = complete(df, [outcome, *predictors], ctx)
     levels = [str(v) for v in level_order(data[outcome])]
     if len(levels) != 2:
@@ -155,6 +161,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
             "coefs": coefs,
             "top": top,
             "threshold": params["threshold"],
+            "mode": "explain",
         },
         tables=[
             Table(
@@ -190,3 +197,96 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         checks=checks,
     )
     return {"report": report, "table": pd.DataFrame(coef_rows), "data": out}
+
+
+def _predict(
+    df: pd.DataFrame, outcome: str, predictors: list[str], params: dict[str, Any], ctx: NodeContext
+) -> dict[str, Any]:
+    from statflow_core.stats.predict import run_predict
+
+    r = run_predict(df, outcome, predictors, params, ctx)
+    v, event, other = r["values"], r["event"], r["other"]
+    cv = r["validation"] != "split"
+    rows = []
+    for key, label in (
+        ("auc", "AUC"),
+        ("balanced_accuracy", "Balanced accuracy"),
+        ("sensitivity", "Sensitivity (recall)"),
+        ("specificity", "Specificity"),
+        ("precision", "Precision"),
+        ("f1", "F1"),
+        ("brier", "Brier score"),
+        ("accuracy", "Accuracy"),
+    ):
+        row: dict[str, Any] = {"metric": label, "value": v[key]}
+        if cv:
+            row["sd"] = v.get(f"{key}_sd")
+        elif key == "auc":
+            row["low"], row["high"] = v["auc_low"], v["auc_high"]
+        rows.append(row)
+    columns = [("metric", "Metric", "text"), ("value", "Value", "num3")]
+    columns += (
+        [("sd", "SD across folds", "num3")]
+        if cv
+        else [("low", "CI low", "num3"), ("high", "CI high", "num3")]
+    )
+    where = (
+        f"Mean over {v['folds']}-fold cross-validation × {v['repeats']} (n = {v['n']})."
+        if cv
+        else f"Test set: {v['n_test']} of {v['n_test'] + v['n_train']} cases (seed {r['seed']}). "
+        "AUC 95% CI: DeLong."
+    )
+    report = ctx.report(
+        title=f"Predict {outcome} = {event} from {' + '.join(predictors)}",
+        method="Logistic regression (Predict)",
+        values=v,
+        template_values={
+            "mode": "predict",
+            "outcome": outcome,
+            "event": event,
+            "validation": r["validation"],
+            "threshold": r["threshold"],
+            "penalty": params.get("penalty") or "l2",
+            "c": float(params.get("c") or 1.0),
+            "seed": r["seed"],
+            "folds": v.get("folds"),
+            "repeats": v.get("repeats", 1),
+        },
+        tables=[
+            Table("Performance on unseen cases", columns, rows, note=where),
+            Table(
+                "Confusion matrix",
+                [
+                    ("actual", "Actual", "text"),
+                    ("pred_event", f"Predicted {event}", "int"),
+                    ("pred_other", f"Predicted {other}", "int"),
+                ],
+                [
+                    {"actual": event, "pred_event": v["tp"], "pred_other": v["fn"]},
+                    {"actual": other, "pred_event": v["fp"], "pred_other": v["tn"]},
+                ],
+                note=f"Threshold {r['threshold']:.3g}"
+                + (" (out-of-fold probabilities, all cases)." if cv else " (test set)."),
+            ),
+            Table(
+                "Coefficients",
+                [
+                    ("term", "Term", "text"),
+                    ("coefficient", "Coefficient", "num3"),
+                    ("odds_ratio", "Odds ratio", "num3"),
+                ],
+                r["coef_rows"],
+                note="Fitted on "
+                + ("all rows" if cv else "the training rows")
+                + (
+                    ", per standard deviation of numeric predictors"
+                    if params.get("standardize", True)
+                    else ""
+                )
+                + ". In Predict mode there are no p-values: use Explain to test effects.",
+            ),
+        ],
+        checks=r["checks"],
+        charts=r["charts"],
+    )
+    return {"report": report, "table": pd.DataFrame(r["coef_rows"]), "data": r["data"]}

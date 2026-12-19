@@ -53,6 +53,20 @@ HIDDEN_IMPORTS = [
     "keyring.backends.macOS",
     "keyring.backends.SecretService",
     "jsonschema",
+    # next phase Stage 2: logistic regression Predict mode (scikit-learn pipeline, ADR 0026)
+    "statflow_core.stats.predict",
+    "statflow_core.stats.roc",
+    "sklearn.compose",
+    "sklearn.impute",
+    "sklearn.linear_model",
+    "sklearn.model_selection",
+    "sklearn.pipeline",
+    "sklearn.preprocessing",
+    "sklearn.utils._typedefs",
+    "sklearn.utils._heap",
+    "sklearn.utils._sorting",
+    "sklearn.utils._vector_sentinel",
+    "sklearn.neighbors._partition_nodes",
 ]
 
 # Packages whose installed metadata is read at run time (versions quoted in reports, keyring entry points).

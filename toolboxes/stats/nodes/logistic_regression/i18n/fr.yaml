@@ -5,7 +5,70 @@ outputs:
   report: Résultat
   table: Coefficients
   data: Données avec probabilités
+constraints:
+  - Les pénalités L1 et elastic net demandent le solveur auto, saga, newton-cd ou newton-cd-gram.
 parameters:
+  mode:
+    label: Objectif
+    description: Expliquer ajuste un modèle sur toutes les lignes (statistique classique). Prédire teste le modèle sur des lignes qu'il n'a pas apprises.
+    option_labels:
+      explain: Expliquer (quels facteurs comptent, avec valeurs p)
+      predict: Prédire (qualité du classement de nouveaux cas)
+  validation:
+    label: Comment tester le modèle
+    option_labels:
+      split: Séparation apprentissage/test
+      cv: Validation croisée à k plis
+      repeated_cv: Validation croisée à k plis répétée
+  test_size:
+    label: Part de test
+  folds:
+    label: Plis
+  repeats:
+    label: Répétitions
+  stratify:
+    label: Garder l'équilibre du résultat dans chaque partie
+  seed:
+    label: Graine aléatoire
+    description: La même graine donne la même séparation, pour des résultats reproductibles.
+  standardize:
+    label: Standardiser les prédicteurs numériques
+    description: Appris sur les lignes d'apprentissage seulement. Nécessaire pour une pénalité équitable.
+  missing:
+    label: Valeurs manquantes des prédicteurs
+    option_labels:
+      drop: Écarter la ligne
+      impute: Compléter (médiane / valeur la plus fréquente, apprises sur l'apprentissage)
+  penalty:
+    label: Pénalité
+    option_labels:
+      l2: L2 (ridge)
+      l1: L1 (lasso)
+      elasticnet: Elastic net
+      none: Aucune
+  c:
+    label: C (inverse de la force de pénalité)
+    description: Un C plus petit signifie une pénalité plus forte (alpha de scikit-learn = 1 / C).
+  l1_ratio:
+    label: Part L1 de la pénalité
+  solver:
+    label: Solveur
+    option_labels:
+      auto: Automatique
+  max_iter:
+    label: Itérations maximales
+  class_weight:
+    label: Poids des classes
+    option_labels:
+      none: Égaux
+      balanced: Équilibrés (le résultat rare pèse plus)
+  threshold_rule:
+    label: Choisir le seuil
+    description: Un seuil optimisé est choisi sur les lignes d'apprentissage seulement.
+    option_labels:
+      fixed: Valeur fixe
+      youden: Meilleur équilibre sensibilité/spécificité (Youden)
+      f1: Meilleur F1
   outcome:
     label: Résultat (deux valeurs possibles)
   event:
@@ -31,16 +94,32 @@ help:
   example: am ~ wt dans mtcars (boîte manuelle selon le poids de la voiture).
 interpretation_template:
   answer: >-
-    {% if significant %}{{ top.term }} change la probabilité de {{ outcome }} = {{ event }} : un {{ top.term }}
+    {% if mode == 'predict' %}{% if validation == 'split' %}Sur {{ n_test }} cas que le modèle n'a pas appris{% else %}En
+    validation croisée à {{ folds }} plis{% if repeats > 1 %} répétée {{ repeats }} fois{% endif %}{% endif %}, le modèle distingue {{
+    event }} de l'autre valeur avec une AUC de {{ auc | num }}{% if auc_low is not none %} (IC à 95 % {{ auc_low | num }} à {{
+    auc_high | num }}){% endif %} ; 0,5 correspond au hasard et 1 à la perfection.
+    {% else %}{% if significant %}{{ top.term }} change la probabilité de {{ outcome }} = {{ event }} : un {{ top.term }}
     plus élevé la rend {{ 'plus' if top.b > 0 else 'moins' }} probable (rapport de cotes {{ top.or | num }}).{%
-    else %}Les prédicteurs ne changent pas nettement la probabilité de {{ outcome }} = {{ event }}.{% endif %}
+    else %}Les prédicteurs ne changent pas nettement la probabilité de {{ outcome }} = {{ event }}.{% endif %}{% endif %}
   explanation: >-
-    {% for c in coefs %}Pour {% if c.level is not none %}{{ c.src }} = {{ c.level }} (par rapport à {{ c.ref }}){%
+    {% if mode == 'predict' %}Avec le seuil {{ threshold | num }}, il retrouve {{ (sensitivity * 100) | num(0) }} % des cas {{
+    event }} (sensibilité) et {{ (specificity * 100) | num(0) }} % des autres (spécificité) : exactitude équilibrée {{
+    (balanced_accuracy * 100) | num(0) }} %.{% if precision is not none %} Quand il prédit {{ event }}, il a raison {{ (precision
+    * 100) | num(0) }} % du temps (précision){% if f1 is not none %} ; F1 = {{ f1 | num }}{% endif %}.{% endif %} {{ event }}
+    représente {{ (prevalence * 100) | num(0) }} % des cas testés : l'exactitude seule ({{ (accuracy * 100) | num(0) }} %) peut
+    sembler meilleure que le modèle. Score de Brier = {{ brier | num }} (0 est parfait).
+    {% else %}{% for c in coefs %}Pour {% if c.level is not none %}{{ c.src }} = {{ c.level }} (par rapport à {{ c.ref }}){%
     else %}chaque unité de {{ c.term }} en plus{% endif %}, la cote de {{ event }} est multipliée par {{ c.or |
     num }} (p {{ c.p | p }}{{ '' if c.p < 0.05 else ', pas net' }}). {% endfor %}Le modèle classe correctement {{
     (accuracy * 100) | num(0) }} % des cas (seuil {{ threshold | num }}) ; prédire la valeur la plus fréquente pour
-    tout le monde donnerait {{ (baseline * 100) | num(0) }} %. Pseudo-R² de McFadden = {{ mcfadden_r2 | apa }}.
+    tout le monde donnerait {{ (baseline * 100) | num(0) }} %. Pseudo-R² de McFadden = {{ mcfadden_r2 | apa }}.{% endif %}
   technical: >-
-    Régression logistique, N = {{ n }} ({{ n_event }} événements) : χ²({{ df_model | df }}) = {{ lr_chi2 | num }},
+    {% if mode == 'predict' %}Régression logistique dans un pipeline scikit-learn (pénalité {{ penalty }}{% if penalty !=
+    'none' %}, C = {{ c | num }}{% endif %} ; prétraitement appris sur l'apprentissage seulement), {% if validation == 'split'
+    %}séparation apprentissage/test {{ n_train }}/{{ n_test }}{% else %}validation croisée à {{ folds }} plis × {{ repeats }},
+    moyenne des plis{% endif %}, graine {{ seed }} : AUC = {{ auc | num }}{% if auc_low is not none %} [IC DeLong à 95 % {{
+    auc_low | num }}, {{ auc_high | num }}]{% endif %}, exactitude équilibrée = {{ balanced_accuracy | num }}, Brier = {{ brier
+    | num }}.
+    {% else %}Régression logistique, N = {{ n }} ({{ n_event }} événements) : χ²({{ df_model | df }}) = {{ lr_chi2 | num }},
     p {{ p | p }}, AIC = {{ aic | num }}, R² de McFadden = {{ mcfadden_r2 | apa }}, R² de Nagelkerke = {{ nagelkerke_r2
-    | apa }}.
+    | apa }}.{% endif %}

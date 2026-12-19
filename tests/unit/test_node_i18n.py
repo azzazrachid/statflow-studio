@@ -20,7 +20,7 @@ from statflow_core.reports.interpret import _env as ENV  # same filters as real 
 from statflow_core.stats.report import Report
 
 HELP_KEYS = {"summary", "plain", "when_to_use", "when_not_to_use", "example"}
-TOP_KEYS = {"name", "inputs", "outputs", "parameters", "help", "interpretation_template"}
+TOP_KEYS = {"name", "inputs", "outputs", "parameters", "help", "interpretation_template", "constraints"}
 MANIFESTS = get_registry().all()
 
 
@@ -51,6 +51,8 @@ def test_translation_is_complete_and_valid(manifest, language):
     assert {pid for pid, s in specs.items() if s.get("label")} <= {
         pid for pid, p in (tr.get("parameters") or {}).items() if p.get("label")
     }
+    # one translated message per constraint, in manifest order
+    assert len(tr.get("constraints") or []) in (0, len(manifest.data.get("constraints") or []))
     english = layers(manifest.data.get("interpretation_template"))
     translated = layers(tr.get("interpretation_template"))
     assert set(translated) == set(english), f"{manifest.id}: template layers differ"
