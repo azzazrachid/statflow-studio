@@ -538,7 +538,18 @@
     "engine": "Moteur",
     "codeHint": "Un script qui refait ce flux et donne les mêmes nombres.",
     "createCode": "Exporter le code",
-    "done": "Enregistré : {{name}}"
+    "done": "Enregistré : {{name}}",
+    "theme": "Apparence",
+    "themes": {
+      "apa": "APA",
+      "corporate": "Entreprise",
+      "minimal": "Épuré"
+    },
+    "themeHints": {
+      "apa": "Times, noir, tableaux APA",
+      "corporate": "Titres bleus, tableaux ombrés",
+      "minimal": "Gris, traits légers"
+    }
   },
   "history": {
     "title": "Historique",

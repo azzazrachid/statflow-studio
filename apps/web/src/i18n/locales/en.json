@@ -538,7 +538,18 @@
     "engine": "Engine",
     "codeHint": "A script that repeats this workflow and gives the same numbers.",
     "createCode": "Export code",
-    "done": "Saved: {{name}}"
+    "done": "Saved: {{name}}",
+    "theme": "Look",
+    "themes": {
+      "apa": "APA",
+      "corporate": "Corporate",
+      "minimal": "Minimal"
+    },
+    "themeHints": {
+      "apa": "Times, black, APA tables",
+      "corporate": "Blue headings, shaded tables",
+      "minimal": "Grey, light lines"
+    }
   },
   "history": {
     "title": "History",

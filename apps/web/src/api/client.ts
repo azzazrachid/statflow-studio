@@ -197,6 +197,7 @@ export const api = {
     author: string;
     language: string;
     level: string;
+    theme: string;
     charts: Record<string, string[]>;
     path?: string;
   }) => request<ExportResult>("/api/export/report", { method: "POST", body: JSON.stringify(body) }),

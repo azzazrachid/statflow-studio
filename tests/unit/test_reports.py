@@ -118,3 +118,37 @@ def test_export_api_returns_files_and_writes_paths(odd_dir):
     code = c.post("/api/export/code", json={"workflow": WF, "language": "r", "title": "Analyse"}).json()
     assert code["filename"] == "Analyse.R" and "t.test(" in code["content"]
     assert c.post("/api/export/report", json={"workflow": WF, "format": "odt"}).status_code == 422
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+@pytest.mark.parametrize("theme", ["apa", "corporate", "minimal"])
+def test_themes_change_the_look_not_the_content(results, theme, lang):
+    from docx import Document
+
+    doc = build_document(WF, results, title="Rapport é تقرير", language=lang, charts={"box": [_png()]})
+    word = Document(io.BytesIO(render(doc, "docx", theme)))
+    base = Document(io.BytesIO(render(doc, "docx", "apa")))
+    # same paragraphs and table cells in every theme
+    assert [p.text for p in word.paragraphs] == [p.text for p in base.paragraphs]
+    cells = [[c.text for c in r.cells] for t in word.tables for r in t.rows]
+    assert cells == [[c.text for c in r.cells] for t in base.tables for r in t.rows]
+    expected_font = {"apa": "Times New Roman", "corporate": "Calibri", "minimal": "Calibri"}[theme]
+    assert word.styles["Normal"].font.name == expected_font
+    shaded = "w:shd" in word.tables[0].rows[0].cells[0]._tc.xml
+    assert shaded == (theme == "corporate")
+    page = render(doc, "html", theme).decode("utf-8")
+    assert ("Times New Roman" in page.split("</style>")[0].split("body{font-family:")[-1]) == (theme == "apa")
+    assert render(doc, "pdf", theme).startswith(b"%PDF-")
+
+
+def test_unknown_theme_is_refused(results):
+    doc = build_document(WF, results)
+    with pytest.raises(ValueError, match="theme"):
+        render(doc, "html", "neon")
+    c = TestClient(create_app(token=""))
+    assert (
+        c.post("/api/export/report", json={"workflow": WF, "format": "html", "theme": "neon"}).status_code
+        == 422
+    )
+    ok = c.post("/api/export/report", json={"workflow": WF, "format": "html", "theme": "corporate"})
+    assert ok.status_code == 200

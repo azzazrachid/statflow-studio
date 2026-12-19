@@ -14,6 +14,7 @@ from statflow_core import codegen
 from statflow_core.graph import Executor, Workflow, WorkflowError
 from statflow_core.reports.document import build_document
 from statflow_core.reports.render import FORMATS, render
+from statflow_core.reports.themes import THEMES
 
 router = APIRouter(prefix="/api/export")
 
@@ -24,6 +25,7 @@ class ReportRequest(BaseModel):
     title: str = "Analysis report"
     author: str = ""
     language: str = "en"
+    theme: str = "apa"  # apa · corporate · minimal (looks only; same content)
     level: str = "standard"
     charts: dict[str, list[str]] = Field(
         default_factory=dict
@@ -56,6 +58,8 @@ def _write(path: str, data: bytes) -> str:
 def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
     if req.format not in FORMATS:
         raise HTTPException(status_code=422, detail=f"Unknown format '{req.format}'.")
+    if req.theme not in THEMES:
+        raise HTTPException(status_code=422, detail=f"Unknown theme '{req.theme}'.")
     executor: Executor = request.app.state.executor
     try:
         results = executor.run(req.workflow, language=req.language)
@@ -70,7 +74,7 @@ def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
         level=req.level,
         charts=req.charts,
     )
-    data = render(doc, req.format)
+    data = render(doc, req.format, req.theme)
     name = _safe_name(req.title, req.format)
     if req.path:
         return {"path": _write(req.path, data), "filename": name, "bytes": len(data)}

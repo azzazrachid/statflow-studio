@@ -11,6 +11,7 @@ import { useWorkflow } from "../store/workflow";
 const EXT: Record<ReportFormat, string> = { docx: "docx", html: "html", pdf: "pdf" };
 const CODE_EXT: Record<CodeLanguage, string> = { python: "py", r: "R", quarto: "qmd" };
 const LEVELS = ["beginner", "standard", "expert"];
+const THEMES = ["apa", "corporate", "minimal"] as const;
 
 /** Share step of the journey: Word / HTML / PDF report, or the workflow as R / Python / Quarto code. */
 export function ExportDialog({
@@ -30,6 +31,10 @@ export function ExportDialog({
   const [level, setLevel] = useState(
     LEVELS[(Number(localStorage.getItem("statflow.explanationLevel") ?? 2) || 2) - 1],
   );
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem("statflow.reportTheme");
+    return THEMES.find((x) => x === saved) ?? "apa";
+  });
   const [lang, setLang] = useState<CodeLanguage>("python");
   const [engine, setEngine] = useState("python");
   const [busy, setBusy] = useState(false);
@@ -39,6 +44,7 @@ export function ExportDialog({
     setBusy(true);
     setMsg(null);
     localStorage.setItem("statflow.author", author);
+    localStorage.setItem("statflow.reportTheme", theme);
     try {
       const ext = EXT[format];
       const path = isTauri()
@@ -53,6 +59,7 @@ export function ExportDialog({
         author,
         language,
         level,
+        theme,
         charts,
         ...(path ? { path } : {}),
       });
@@ -186,6 +193,32 @@ export function ExportDialog({
                   </select>
                 </label>
               </div>
+              <fieldset className="text-xs">
+                <legend className="text-muted">{t("export.theme")}</legend>
+                <div className="mt-0.5 grid grid-cols-3 gap-2" data-testid="export-theme">
+                  {THEMES.map((th) => (
+                    <label
+                      key={th}
+                      className={`cursor-pointer rounded-lg border p-2 ${
+                        theme === th
+                          ? "border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]"
+                          : "border-base"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="report-theme"
+                        value={th}
+                        checked={theme === th}
+                        onChange={() => setTheme(th)}
+                        className="sr-only"
+                      />
+                      <span className="block font-medium">{t(`export.themes.${th}`)}</span>
+                      <span className="block text-muted">{t(`export.themeHints.${th}`)}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <p className="text-xs text-muted">{t("export.reportHint")}</p>
               <button
                 type="button"

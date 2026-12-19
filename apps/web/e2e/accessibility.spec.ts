@@ -44,6 +44,10 @@ for (const theme of ["light", "dark"] as const) {
     await page.mouse.click(5, 300);
     await page.getByTestId("story-open").click();
     await expectAccessible(page, "story");
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 300);
+    await page.getByTestId("share").click();
+    await expectAccessible(page, "export");
   });
 }
 

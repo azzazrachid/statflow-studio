@@ -252,3 +252,26 @@ test("charts and tables copy to the clipboard for Word and PowerPoint", async ({
   const types = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types));
   expect(types).toContain("image/png");
 });
+
+test("the report keeps its content in every look; the chosen look is remembered", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-template").click();
+  await page.getByTestId("template-questionnaire").click();
+  await expect(page.locator('[data-testid="node-rel_sat"]')).toBeVisible();
+  await page.getByTestId("share").click();
+  await page.getByTestId("export-format").selectOption("html");
+  await page.getByTestId("export-theme").getByText("Corporate").click();
+  const download = page.waitForEvent("download");
+  await page.getByTestId("export-report").click();
+  const file = await (await download).path();
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(file, "utf-8");
+  expect(html).toContain("thead th{background:#1f6fb2");
+  expect(html).toContain("Key findings");
+  expect(html).toContain("Cronbach");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(5, 300);
+  await page.getByTestId("share").click();
+  await expect(page.getByTestId("export-theme").getByRole("radio", { name: /Corporate/ })).toBeChecked();
+});

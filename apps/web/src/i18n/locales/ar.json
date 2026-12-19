@@ -538,7 +538,18 @@
     "engine": "المحرك",
     "codeHint": "سكربت يكرر هذا التدفق ويعطي الأرقام نفسها.",
     "createCode": "صدّر الشيفرة",
-    "done": "حُفظ: {{name}}"
+    "done": "حُفظ: {{name}}",
+    "theme": "المظهر",
+    "themes": {
+      "apa": "APA",
+      "corporate": "مؤسسي",
+      "minimal": "بسيط"
+    },
+    "themeHints": {
+      "apa": "خط Times، أسود، جداول APA",
+      "corporate": "عناوين زرقاء، جداول مظلّلة",
+      "minimal": "رمادي، خطوط خفيفة"
+    }
   },
   "history": {
     "title": "السجل",
