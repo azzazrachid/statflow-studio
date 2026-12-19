@@ -290,6 +290,9 @@ export interface TemplateInfo {
   title: string;
   description: string;
   nodes: number;
+  personal: boolean;
+  category: string;
+  available: boolean;
 }
 
 export interface GlossaryTerm {

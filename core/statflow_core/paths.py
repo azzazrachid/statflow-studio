@@ -50,6 +50,11 @@ def templates_dir() -> Path:
     return resource_root() / "templates"
 
 
+def personal_templates_dir() -> Path:
+    """Templates the user saved ("Save as template"); writable, per user."""
+    return user_data_dir() / "templates"
+
+
 def user_data_dir() -> Path:
     """Per-user writable directory (uploads, cache).
 

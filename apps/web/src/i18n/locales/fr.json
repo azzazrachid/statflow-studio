@@ -15,7 +15,7 @@
     "sample": "Essayer avec des données d'exemple",
     "sampleHint": "300 étudiants fictifs — prêt en un clic",
     "template": "Partir d'un modèle",
-    "templateHint": "Questionnaire, comparaison de groupes, relations",
+    "templateHint": "Questionnaires, recherche, entreprise — ou les vôtres",
     "drop": "…ou déposez un fichier de données n'importe où dans cette fenêtre",
     "continue": "Reprendre là où vous vous êtes arrêté",
     "lastSession": "{{title}} — {{count}} étapes"
@@ -362,6 +362,42 @@
     "relationships": {
       "title": "Relations entre variables",
       "description": "Corrélations, nuage de points et modèle de régression."
+    },
+    "categories": {
+      "survey": "Questionnaires",
+      "research": "Recherche",
+      "business": "Entreprise",
+      "personal": "Mes modèles"
+    },
+    "later": "Plus tard",
+    "delete": "Supprimer ce modèle",
+    "save": "Enregistrer comme modèle",
+    "saveHint": "Le flux (pas vos données) est enregistré dans vos modèles et apparaît sur l'écran d'accueil.",
+    "description": "À quoi sert-il ?",
+    "saved": "Modèle enregistré : {{title}}",
+    "ab_test": {
+      "title": "Test A/B",
+      "description": "La page B convertit-elle mieux que la page A ? Taux de conversion avec un test du khi-deux, un graphique en barres, et le temps passé comparé par un test t."
+    },
+    "customer_churn": {
+      "title": "Attrition des clients",
+      "description": "Qui part ? Qualité des données, attrition par type de contrat et régression logistique avec rapports de cotes."
+    },
+    "thesis_chapter4": {
+      "title": "Résultats du chapitre 4 de thèse",
+      "description": "Qualité des données, descriptifs, fréquences, une comparaison de groupes, une ANOVA, des corrélations et une régression — sortie APA pour chacun."
+    },
+    "satisfaction_dashboard": {
+      "title": "Tableau de bord d'une enquête de satisfaction",
+      "description": "Scores d'échelle, satisfaction par faculté et part de ceux qui recommanderaient le cours."
+    },
+    "sales_forecast": {
+      "title": "Prévision des ventes",
+      "description": "Nécessite la boîte à outils séries temporelles, prévue après la v1.0."
+    },
+    "inventory_optimisation": {
+      "title": "Optimisation des stocks",
+      "description": "Nécessite la boîte à outils de décision (RO), prévue après la v1.0."
     }
   },
   "journey": {

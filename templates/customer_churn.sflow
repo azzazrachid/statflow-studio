@@ -1,0 +1,113 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Customer churn",
+  "description": "Who leaves? Check data quality, compare churn by contract type and model the chance of leaving with a logistic regression (odds ratios).",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://churn.csv"
+        },
+        "position": {
+          "x": 80,
+          "y": 60
+        }
+      },
+      {
+        "id": "quality",
+        "type": "explore.data_quality",
+        "params": {},
+        "position": {
+          "x": 380,
+          "y": 60
+        }
+      },
+      {
+        "id": "xtab",
+        "type": "explore.crosstab",
+        "params": {
+          "row": "contract",
+          "column": "churned",
+          "percent": "row"
+        },
+        "position": {
+          "x": 380,
+          "y": 200
+        }
+      },
+      {
+        "id": "model",
+        "type": "stats.logistic_regression",
+        "params": {
+          "outcome": "churned",
+          "event": "Yes",
+          "predictors": [
+            "tenure_months",
+            "monthly_charges",
+            "support_calls",
+            "contract"
+          ],
+          "categorical": [
+            "contract"
+          ]
+        },
+        "position": {
+          "x": 380,
+          "y": 340
+        }
+      },
+      {
+        "id": "bar",
+        "type": "viz.bar_chart",
+        "params": {
+          "x": "contract",
+          "group": "churned",
+          "statistic": "percent"
+        },
+        "position": {
+          "x": 380,
+          "y": 480
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_quality",
+        "source": "read",
+        "source_port": "table",
+        "target": "quality",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_xtab",
+        "source": "read",
+        "source_port": "table",
+        "target": "xtab",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_model",
+        "source": "read",
+        "source_port": "table",
+        "target": "model",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_bar",
+        "source": "read",
+        "source_port": "table",
+        "target": "bar",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "customer_churn",
+    "category": "business",
+    "available": true
+  }
+}

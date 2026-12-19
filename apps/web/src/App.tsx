@@ -26,6 +26,7 @@ import { Canvas } from "./components/Canvas";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { Celebration } from "./components/Celebration";
 import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
+import { SaveTemplateDialog } from "./components/SaveTemplateDialog";
 import { SessionSummary } from "./components/SessionSummary";
 import { ExportDialog } from "./components/ExportDialog";
 import { GuidePanel } from "./components/GuidePanel";
@@ -79,6 +80,7 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [saveTemplate, setSaveTemplate] = useState(false);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
@@ -221,6 +223,7 @@ export default function App() {
     { id: "project", label: t("toolbar.openProject"), group: "file", run: () => void openProject() },
     { id: "save", label: t("toolbar.save"), hint: "Ctrl+S", group: "file", run: () => void saveProject() },
     { id: "new", label: t("toolbar.new"), group: "file", run: () => s.newProject() },
+    { id: "saveTemplate", label: t("templates.save"), group: "file", run: () => setSaveTemplate(true) },
     { id: "run", label: t("toolbar.run"), hint: "Space", group: "run", run: () => void s.run() },
     { id: "guide", label: t("guide.title"), group: "guide", run: () => setGuideOpen(true) },
     { id: "ai", label: t("ai.title"), group: "guide", run: () => setAiSettings(true) },
@@ -591,6 +594,7 @@ export default function App() {
       {exportTab && <ExportDialog initialTab={exportTab} onClose={() => setExportTab(null)} />}
       {wizard && <Wizard onDone={() => setWizard(false)} />}
       <Celebration />
+      {saveTemplate && <SaveTemplateDialog onClose={() => setSaveTemplate(false)} />}
       {summaryOpen && (
         <SessionSummary
           onClose={() => setSummaryOpen(false)}

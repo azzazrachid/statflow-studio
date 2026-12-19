@@ -1,0 +1,801 @@
+customer_id,contract,tenure_months,monthly_charges,support_calls,churned
+C0001,Monthly,34,63.43,0,No
+C0002,Monthly,47,74.36,2,No
+C0003,Monthly,6,65.76,4,No
+C0004,Monthly,28,62.86,2,No
+C0005,Monthly,3,71.3,1,Yes
+C0006,One year,12,88.7,1,No
+C0007,Monthly,23,66.81,1,No
+C0008,One year,47,95.35,2,No
+C0009,One year,12,59.09,0,No
+C0010,Monthly,32,50.45,2,Yes
+C0011,Monthly,13,56.9,3,Yes
+C0012,Monthly,40,73.6,0,No
+C0013,Two years,9,37.68,2,No
+C0014,Monthly,24,47.6,0,No
+C0015,Two years,44,61.03,1,No
+C0016,One year,34,74.15,0,No
+C0017,One year,18,20.69,1,No
+C0018,Monthly,13,80.52,2,Yes
+C0019,One year,31,38.43,5,No
+C0020,One year,12,105.72,0,Yes
+C0021,Two years,23,57.97,2,No
+C0022,Monthly,15,98.68,1,No
+C0023,Monthly,8,68.63,0,Yes
+C0024,Two years,4,68.42,0,Yes
+C0025,One year,12,84.41,1,No
+C0026,Monthly,5,72.94,2,Yes
+C0027,Monthly,12,47.24,4,Yes
+C0028,One year,17,62.32,2,Yes
+C0029,Two years,23,59.81,1,No
+C0030,Monthly,6,38.26,0,No
+C0031,One year,8,31.64,1,No
+C0032,Monthly,26,72.0,4,Yes
+C0033,One year,1,58.39,2,No
+C0034,Monthly,5,89.79,1,No
+C0035,Two years,57,60.69,1,No
+C0036,Monthly,8,41.91,2,No
+C0037,Monthly,9,67.86,2,No
+C0038,One year,55,83.56,2,No
+C0039,One year,45,59.03,1,No
+C0040,Monthly,12,72.08,1,No
+C0041,Monthly,14,85.11,2,Yes
+C0042,Monthly,22,48.74,1,No
+C0043,Monthly,72,49.56,0,No
+C0044,One year,7,56.83,1,No
+C0045,Monthly,7,59.07,2,No
+C0046,One year,20,92.31,3,No
+C0047,Two years,28,62.37,0,No
+C0048,One year,50,84.49,4,No
+C0049,Monthly,42,66.33,1,No
+C0050,One year,23,55.09,1,No
+C0051,Two years,23,68.78,1,No
+C0052,Monthly,11,51.48,2,No
+C0053,One year,2,93.51,0,No
+C0054,Monthly,10,66.73,0,Yes
+C0055,One year,3,50.08,4,No
+C0056,Monthly,8,82.56,2,No
+C0057,One year,14,61.31,3,No
+C0058,Two years,9,71.23,3,No
+C0059,One year,13,61.47,2,No
+C0060,Monthly,10,70.74,1,Yes
+C0061,Monthly,48,74.7,2,No
+C0062,Two years,18,20.0,2,No
+C0063,One year,19,29.08,0,No
+C0064,Monthly,20,54.19,0,No
+C0065,Two years,3,55.0,0,No
+C0066,One year,53,51.56,1,No
+C0067,Monthly,16,89.74,1,Yes
+C0068,Two years,22,58.37,2,No
+C0069,Monthly,7,71.77,1,No
+C0070,One year,35,60.69,1,No
+C0071,Monthly,14,67.82,1,No
+C0072,Monthly,28,57.7,1,No
+C0073,Monthly,1,74.65,2,No
+C0074,One year,15,43.33,2,Yes
+C0075,Monthly,38,87.74,1,Yes
+C0076,One year,7,46.09,2,No
+C0077,One year,41,75.66,1,No
+C0078,One year,14,73.97,6,No
+C0079,Monthly,34,97.03,0,No
+C0080,Monthly,15,59.88,0,No
+C0081,One year,59,64.97,4,No
+C0082,One year,52,34.7,1,No
+C0083,Monthly,4,89.11,1,No
+C0084,One year,29,68.49,2,Yes
+C0085,Monthly,12,72.94,2,No
+C0086,Two years,23,55.39,2,No
+C0087,Monthly,22,77.8,2,No
+C0088,Monthly,1,73.61,1,No
+C0089,Monthly,16,57.23,5,Yes
+C0090,Monthly,5,78.62,1,Yes
+C0091,One year,9,106.63,2,No
+C0092,One year,13,20.0,1,No
+C0093,Monthly,19,60.7,1,No
+C0094,One year,16,89.87,2,No
+C0095,One year,26,50.55,1,No
+C0096,One year,31,66.63,2,No
+C0097,Two years,31,87.84,2,No
+C0098,One year,19,88.86,2,Yes
+C0099,One year,32,83.82,1,No
+C0100,Monthly,21,48.34,1,No
+C0101,Monthly,51,53.98,2,No
+C0102,Monthly,9,86.1,0,No
+C0103,Monthly,19,62.39,3,Yes
+C0104,Monthly,33,54.8,0,Yes
+C0105,One year,4,53.75,0,No
+C0106,Monthly,6,51.37,1,No
+C0107,Monthly,6,26.26,1,No
+C0108,Monthly,26,59.59,2,No
+C0109,Two years,42,73.15,1,No
+C0110,Monthly,47,98.51,1,No
+C0111,Monthly,33,52.35,0,No
+C0112,Monthly,24,43.02,1,No
+C0113,Monthly,15,50.99,2,No
+C0114,Monthly,72,51.0,1,No
+C0115,Monthly,7,49.95,3,Yes
+C0116,Two years,18,20.0,3,Yes
+C0117,One year,14,72.42,1,No
+C0118,Monthly,42,93.32,3,No
+C0119,Monthly,40,57.42,3,No
+C0120,Monthly,26,72.56,1,No
+C0121,Two years,9,120.0,2,No
+C0122,Monthly,40,61.71,3,No
+C0123,Two years,33,37.54,2,No
+C0124,One year,48,88.2,3,No
+C0125,Two years,27,55.17,1,No
+C0126,Monthly,17,74.28,7,Yes
+C0127,Monthly,18,94.3,1,No
+C0128,Monthly,4,89.81,2,Yes
+C0129,Monthly,16,40.43,3,No
+C0130,Monthly,59,39.43,2,No
+C0131,Two years,14,74.46,0,Yes
+C0132,Two years,23,88.22,0,No
+C0133,Monthly,23,48.94,1,No
+C0134,One year,10,31.13,1,No
+C0135,Monthly,35,82.1,1,No
+C0136,Two years,57,64.02,1,No
+C0137,Monthly,36,57.15,1,No
+C0138,One year,17,96.24,1,No
+C0139,Monthly,6,71.99,2,Yes
+C0140,Monthly,19,65.93,0,No
+C0141,Two years,6,77.72,2,No
+C0142,Monthly,15,75.13,4,No
+C0143,Monthly,8,86.52,2,Yes
+C0144,One year,11,70.13,2,No
+C0145,Monthly,48,66.25,1,No
+C0146,Monthly,45,59.01,4,Yes
+C0147,Two years,26,83.38,1,No
+C0148,Two years,51,90.88,2,No
+C0149,Monthly,29,62.1,3,No
+C0150,One year,7,47.56,4,Yes
+C0151,One year,5,94.57,3,No
+C0152,Two years,15,41.29,0,No
+C0153,Monthly,43,20.67,5,No
+C0154,Monthly,15,29.56,1,No
+C0155,Monthly,45,44.43,3,No
+C0156,One year,45,72.2,1,No
+C0157,Monthly,10,91.27,1,No
+C0158,Monthly,11,58.93,2,No
+C0159,Monthly,25,58.37,4,No
+C0160,One year,10,71.34,3,Yes
+C0161,Monthly,24,83.3,2,No
+C0162,One year,54,73.9,1,No
+C0163,One year,19,32.73,2,No
+C0164,One year,4,44.83,0,No
+C0165,Monthly,26,98.69,2,No
+C0166,Monthly,16,45.22,1,Yes
+C0167,Two years,36,47.98,2,No
+C0168,Monthly,2,97.41,0,Yes
+C0169,Two years,65,58.03,2,No
+C0170,Monthly,9,80.42,0,No
+C0171,Monthly,12,87.61,1,Yes
+C0172,Two years,21,76.83,3,No
+C0173,One year,24,73.9,1,No
+C0174,Monthly,10,28.28,0,No
+C0175,Monthly,8,45.9,2,No
+C0176,Monthly,8,53.04,3,No
+C0177,Monthly,18,87.99,0,No
+C0178,Monthly,8,83.09,1,No
+C0179,Monthly,9,32.81,0,No
+C0180,Two years,19,80.35,0,No
+C0181,Two years,12,84.22,2,No
+C0182,One year,23,78.95,3,No
+C0183,Monthly,28,36.68,3,No
+C0184,Monthly,21,78.51,2,No
+C0185,Monthly,39,95.83,4,Yes
+C0186,Two years,16,64.37,0,No
+C0187,Monthly,14,102.41,0,No
+C0188,One year,7,77.31,2,Yes
+C0189,Monthly,11,73.24,4,No
+C0190,Two years,10,105.77,0,No
+C0191,Two years,16,70.88,2,Yes
+C0192,Two years,72,55.83,1,No
+C0193,Monthly,46,69.35,2,No
+C0194,Monthly,48,66.26,0,No
+C0195,One year,28,70.75,3,No
+C0196,Two years,29,51.07,1,No
+C0197,Monthly,3,71.46,2,No
+C0198,Monthly,10,62.58,1,No
+C0199,One year,10,111.39,0,No
+C0200,Monthly,23,88.54,0,No
+C0201,One year,36,86.8,1,No
+C0202,Monthly,3,56.78,3,No
+C0203,One year,5,69.15,1,No
+C0204,Monthly,21,74.25,0,No
+C0205,Two years,22,33.86,2,No
+C0206,Monthly,72,74.48,1,No
+C0207,Monthly,26,70.48,2,Yes
+C0208,Monthly,32,50.73,2,No
+C0209,One year,9,60.46,3,Yes
+C0210,Monthly,45,59.29,1,No
+C0211,Two years,9,41.08,1,No
+C0212,Monthly,22,60.64,2,No
+C0213,One year,7,73.02,2,Yes
+C0214,One year,29,58.7,1,No
+C0215,Monthly,9,80.92,2,Yes
+C0216,One year,62,36.32,2,No
+C0217,One year,23,78.92,1,No
+C0218,Monthly,35,37.75,2,No
+C0219,Two years,6,55.84,2,No
+C0220,One year,20,84.78,2,No
+C0221,One year,23,69.96,4,No
+C0222,Two years,29,83.25,0,No
+C0223,Monthly,9,65.88,1,No
+C0224,One year,8,73.78,0,No
+C0225,Monthly,49,56.46,1,No
+C0226,Monthly,32,90.58,3,No
+C0227,Monthly,32,72.69,2,No
+C0228,One year,55,85.48,2,No
+C0229,Monthly,13,58.6,0,No
+C0230,Two years,16,36.8,2,No
+C0231,Two years,11,46.99,0,No
+C0232,Two years,58,52.09,1,No
+C0233,Monthly,35,54.69,1,No
+C0234,Monthly,9,83.43,4,No
+C0235,One year,21,25.92,1,No
+C0236,One year,32,67.22,1,No
+C0237,One year,5,67.9,1,No
+C0238,Monthly,36,100.34,0,No
+C0239,Monthly,37,106.89,4,No
+C0240,Monthly,23,58.88,2,No
+C0241,Monthly,39,64.4,4,No
+C0242,One year,33,55.79,1,No
+C0243,Two years,10,60.5,1,No
+C0244,Two years,12,49.42,1,No
+C0245,Monthly,39,75.67,1,Yes
+C0246,Monthly,16,50.37,1,No
+C0247,Two years,15,94.89,0,No
+C0248,Monthly,38,40.17,1,No
+C0249,Monthly,16,67.8,0,No
+C0250,Monthly,12,68.07,3,No
+C0251,Monthly,40,27.73,2,No
+C0252,Monthly,22,64.13,3,Yes
+C0253,One year,13,70.93,3,No
+C0254,One year,39,61.78,0,No
+C0255,Two years,28,61.99,1,No
+C0256,Monthly,31,60.1,0,No
+C0257,Two years,24,31.06,1,No
+C0258,Monthly,13,48.04,3,Yes
+C0259,Monthly,41,65.93,2,No
+C0260,Monthly,11,76.72,0,No
+C0261,Two years,36,81.52,1,No
+C0262,Monthly,37,36.27,1,No
+C0263,Monthly,35,86.21,1,No
+C0264,One year,38,48.67,0,No
+C0265,Two years,17,55.71,1,No
+C0266,One year,24,66.74,1,No
+C0267,Monthly,14,43.45,0,No
+C0268,One year,11,73.86,3,Yes
+C0269,Two years,16,88.11,1,No
+C0270,One year,11,66.92,0,No
+C0271,Two years,27,32.12,2,No
+C0272,One year,35,76.79,1,No
+C0273,Monthly,7,85.93,1,Yes
+C0274,Monthly,50,58.36,2,No
+C0275,Two years,38,71.05,2,No
+C0276,Two years,20,60.27,2,No
+C0277,Monthly,10,68.95,1,Yes
+C0278,Monthly,16,65.67,2,Yes
+C0279,Monthly,32,63.19,3,No
+C0280,Monthly,16,73.79,2,No
+C0281,Monthly,36,79.3,2,No
+C0282,One year,65,38.76,3,No
+C0283,Monthly,24,54.98,1,No
+C0284,One year,8,70.51,3,No
+C0285,Monthly,9,91.84,0,No
+C0286,One year,27,20.0,1,No
+C0287,Monthly,4,64.6,4,No
+C0288,Monthly,59,55.61,1,No
+C0289,One year,13,55.96,2,No
+C0290,Monthly,34,93.88,1,No
+C0291,Monthly,36,72.43,0,No
+C0292,One year,24,68.3,2,No
+C0293,Two years,10,43.41,1,No
+C0294,Monthly,13,66.33,0,Yes
+C0295,One year,35,57.26,1,No
+C0296,Two years,33,73.2,3,No
+C0297,Monthly,23,55.32,0,No
+C0298,Two years,39,81.29,3,No
+C0299,Two years,15,62.73,1,No
+C0300,Monthly,2,95.89,2,Yes
+C0301,One year,14,72.42,3,No
+C0302,One year,20,48.78,3,No
+C0303,Two years,7,109.88,2,Yes
+C0304,Monthly,8,69.28,0,Yes
+C0305,Monthly,15,97.75,0,No
+C0306,One year,22,51.88,0,No
+C0307,Two years,3,54.1,2,No
+C0308,Monthly,17,41.69,2,No
+C0309,Monthly,19,102.88,1,No
+C0310,Monthly,19,51.63,3,Yes
+C0311,Monthly,19,61.24,1,No
+C0312,One year,11,68.39,0,No
+C0313,One year,30,71.72,1,Yes
+C0314,Two years,9,50.26,1,No
+C0315,One year,19,68.85,1,No
+C0316,One year,72,60.25,2,No
+C0317,Two years,39,78.5,2,No
+C0318,Monthly,53,90.82,2,No
+C0319,Two years,45,85.1,2,No
+C0320,Monthly,6,76.4,2,Yes
+C0321,Monthly,18,109.07,0,No
+C0322,Monthly,3,57.66,1,No
+C0323,One year,46,66.81,1,No
+C0324,One year,35,39.88,2,No
+C0325,Two years,13,73.55,0,No
+C0326,Two years,21,67.27,1,No
+C0327,Two years,19,36.68,4,Yes
+C0328,Two years,50,58.03,0,No
+C0329,Two years,10,77.25,1,No
+C0330,Monthly,41,50.01,1,No
+C0331,Two years,72,58.52,0,No
+C0332,Two years,27,87.99,1,Yes
+C0333,Monthly,3,70.79,2,Yes
+C0334,One year,35,70.76,0,No
+C0335,Two years,16,87.34,2,No
+C0336,Monthly,50,91.4,3,No
+C0337,Monthly,29,99.86,3,No
+C0338,Two years,6,51.88,1,No
+C0339,Monthly,28,91.08,4,Yes
+C0340,Two years,9,95.37,1,No
+C0341,One year,47,75.47,4,No
+C0342,One year,12,65.48,0,No
+C0343,One year,72,73.47,2,No
+C0344,Monthly,29,34.66,2,No
+C0345,Monthly,44,82.45,1,No
+C0346,Monthly,36,45.7,1,No
+C0347,Monthly,34,89.79,0,No
+C0348,Monthly,8,20.28,1,No
+C0349,One year,16,22.7,0,No
+C0350,Two years,19,74.88,2,No
+C0351,Monthly,15,35.02,0,No
+C0352,Monthly,23,74.22,0,No
+C0353,One year,15,61.71,0,No
+C0354,Two years,22,57.32,0,No
+C0355,Monthly,12,75.91,0,No
+C0356,One year,19,30.01,2,No
+C0357,Monthly,7,78.36,1,No
+C0358,Two years,36,53.52,1,No
+C0359,Monthly,34,47.85,1,No
+C0360,One year,23,50.72,2,No
+C0361,Two years,42,61.07,1,No
+C0362,One year,51,75.26,0,No
+C0363,One year,58,57.17,2,No
+C0364,One year,27,58.45,2,No
+C0365,Monthly,72,65.03,1,No
+C0366,One year,19,65.96,1,No
+C0367,Monthly,16,45.1,2,No
+C0368,Monthly,11,74.3,1,Yes
+C0369,One year,22,75.29,1,No
+C0370,Monthly,11,101.2,1,No
+C0371,Monthly,21,47.87,2,No
+C0372,Monthly,24,95.18,1,No
+C0373,Monthly,23,56.02,3,No
+C0374,Monthly,14,85.46,4,No
+C0375,Two years,11,68.8,2,No
+C0376,Monthly,19,65.14,1,No
+C0377,Monthly,49,50.44,3,Yes
+C0378,Monthly,18,78.45,3,No
+C0379,Two years,32,56.95,3,No
+C0380,Two years,10,73.12,1,No
+C0381,Monthly,56,58.14,3,No
+C0382,One year,33,45.73,1,No
+C0383,Monthly,33,74.28,0,No
+C0384,One year,35,78.9,1,No
+C0385,Monthly,13,69.54,1,No
+C0386,Monthly,20,53.25,0,No
+C0387,Monthly,10,93.08,1,No
+C0388,One year,10,46.01,2,Yes
+C0389,Monthly,16,69.55,1,No
+C0390,Two years,19,91.6,1,No
+C0391,Monthly,28,74.81,3,No
+C0392,One year,39,77.12,1,No
+C0393,Monthly,19,23.82,0,No
+C0394,Monthly,29,40.63,1,Yes
+C0395,Monthly,24,65.93,2,No
+C0396,Monthly,23,26.06,2,No
+C0397,One year,18,95.43,6,Yes
+C0398,One year,6,86.16,2,No
+C0399,Monthly,50,100.29,1,No
+C0400,One year,42,108.93,2,No
+C0401,Monthly,12,60.78,3,No
+C0402,Monthly,4,75.63,1,No
+C0403,Monthly,29,88.8,1,No
+C0404,Two years,53,80.74,1,No
+C0405,Monthly,8,93.0,0,No
+C0406,Monthly,20,20.0,4,Yes
+C0407,Monthly,18,75.85,1,No
+C0408,Monthly,36,57.11,2,No
+C0409,Monthly,17,77.1,1,Yes
+C0410,One year,5,20.0,1,No
+C0411,Monthly,7,85.92,3,Yes
+C0412,Two years,2,89.34,1,Yes
+C0413,Two years,17,72.8,0,No
+C0414,Monthly,32,56.38,2,No
+C0415,Monthly,4,46.36,2,No
+C0416,Monthly,14,91.13,2,Yes
+C0417,Monthly,23,79.66,3,Yes
+C0418,One year,34,78.39,0,No
+C0419,Two years,34,44.08,2,No
+C0420,Monthly,20,30.25,1,No
+C0421,Monthly,15,61.88,1,No
+C0422,Monthly,17,60.6,1,Yes
+C0423,Two years,8,36.21,1,No
+C0424,Monthly,8,60.55,2,No
+C0425,Monthly,17,24.33,2,Yes
+C0426,Monthly,72,92.79,0,No
+C0427,One year,31,68.02,0,No
+C0428,Two years,12,51.64,1,No
+C0429,Monthly,25,26.96,3,No
+C0430,Monthly,27,43.48,1,No
+C0431,One year,58,59.25,2,No
+C0432,One year,12,62.43,1,No
+C0433,Monthly,7,75.15,3,Yes
+C0434,Monthly,38,90.8,1,Yes
+C0435,Two years,16,65.6,0,No
+C0436,Monthly,23,65.06,0,No
+C0437,One year,3,80.73,0,Yes
+C0438,Monthly,18,48.75,2,No
+C0439,Two years,6,62.56,1,No
+C0440,Monthly,12,66.19,2,No
+C0441,One year,18,32.13,3,No
+C0442,Monthly,4,59.39,0,Yes
+C0443,Monthly,26,62.67,1,No
+C0444,One year,21,57.98,1,No
+C0445,Monthly,13,62.78,3,Yes
+C0446,Two years,25,79.15,0,No
+C0447,One year,14,75.23,3,No
+C0448,Monthly,34,66.78,2,Yes
+C0449,One year,30,87.98,3,No
+C0450,Monthly,7,54.07,1,No
+C0451,Monthly,14,104.72,4,No
+C0452,Monthly,13,34.6,2,No
+C0453,Monthly,33,49.14,3,Yes
+C0454,Monthly,11,86.62,2,No
+C0455,Two years,2,95.73,0,No
+C0456,Monthly,16,110.84,0,No
+C0457,Monthly,16,93.7,1,Yes
+C0458,Monthly,22,65.11,1,No
+C0459,Monthly,15,52.26,3,No
+C0460,Monthly,30,64.75,4,Yes
+C0461,Monthly,7,66.6,2,Yes
+C0462,Monthly,14,83.5,2,No
+C0463,Monthly,31,61.74,4,Yes
+C0464,Monthly,25,81.58,0,No
+C0465,One year,15,34.26,0,Yes
+C0466,Monthly,21,120.0,1,No
+C0467,Two years,24,84.06,0,No
+C0468,Monthly,59,43.42,0,No
+C0469,Monthly,12,98.35,5,Yes
+C0470,Two years,63,83.65,3,No
+C0471,Two years,3,46.65,1,No
+C0472,Monthly,14,98.94,3,No
+C0473,Monthly,23,54.28,2,No
+C0474,Monthly,6,63.62,3,Yes
+C0475,Monthly,39,68.82,1,No
+C0476,Monthly,41,62.8,3,No
+C0477,One year,12,106.38,3,No
+C0478,Two years,8,66.24,2,No
+C0479,Monthly,21,47.5,3,Yes
+C0480,One year,41,75.56,1,No
+C0481,Two years,37,50.74,0,No
+C0482,One year,28,70.07,2,No
+C0483,Monthly,43,111.01,2,Yes
+C0484,Two years,6,52.92,2,No
+C0485,Two years,10,77.46,2,Yes
+C0486,Monthly,52,46.16,0,No
+C0487,Monthly,20,108.2,3,No
+C0488,Monthly,24,34.63,1,No
+C0489,Monthly,13,40.5,0,No
+C0490,Two years,34,57.9,0,No
+C0491,Two years,9,92.0,1,No
+C0492,Monthly,32,90.79,0,No
+C0493,One year,33,71.81,1,No
+C0494,Monthly,17,84.6,2,Yes
+C0495,Monthly,29,32.54,0,No
+C0496,Two years,36,61.74,1,No
+C0497,One year,16,53.61,1,No
+C0498,Monthly,44,78.26,0,No
+C0499,Monthly,17,48.96,1,No
+C0500,Two years,17,79.38,0,No
+C0501,Two years,11,70.45,1,No
+C0502,One year,29,69.67,4,No
+C0503,Monthly,8,41.72,2,Yes
+C0504,Monthly,48,83.56,2,No
+C0505,Monthly,16,74.91,2,Yes
+C0506,Monthly,27,66.09,0,No
+C0507,One year,32,62.87,2,No
+C0508,Monthly,25,44.88,4,Yes
+C0509,Monthly,8,41.64,3,No
+C0510,Two years,9,68.46,3,No
+C0511,Monthly,46,68.77,1,No
+C0512,Monthly,29,45.85,1,No
+C0513,Two years,11,53.57,2,No
+C0514,Monthly,21,90.99,4,Yes
+C0515,Monthly,11,57.59,0,No
+C0516,One year,5,65.12,0,No
+C0517,One year,7,83.13,3,No
+C0518,One year,19,87.0,0,No
+C0519,One year,42,54.1,1,No
+C0520,One year,3,45.26,2,No
+C0521,Two years,68,80.16,4,No
+C0522,One year,34,77.31,0,No
+C0523,Monthly,14,71.41,1,No
+C0524,Monthly,13,43.11,0,No
+C0525,Monthly,49,74.37,0,No
+C0526,Monthly,10,71.44,3,No
+C0527,Monthly,38,85.08,0,No
+C0528,Two years,48,51.61,2,No
+C0529,One year,20,63.46,1,No
+C0530,Monthly,14,69.87,4,No
+C0531,One year,10,84.55,2,No
+C0532,One year,42,54.18,1,No
+C0533,Two years,34,57.46,2,No
+C0534,Two years,12,57.32,2,No
+C0535,Monthly,25,51.32,0,No
+C0536,One year,2,48.25,3,No
+C0537,Two years,6,88.73,1,No
+C0538,Monthly,10,47.9,0,No
+C0539,Monthly,19,49.03,1,No
+C0540,Monthly,1,38.3,3,No
+C0541,Two years,7,56.13,4,No
+C0542,Monthly,29,55.6,3,Yes
+C0543,Monthly,16,66.08,2,Yes
+C0544,Monthly,17,97.58,2,No
+C0545,Monthly,5,46.08,3,Yes
+C0546,One year,15,69.91,1,Yes
+C0547,Monthly,19,45.46,4,No
+C0548,One year,15,71.47,4,No
+C0549,Two years,46,72.17,3,No
+C0550,Two years,25,81.19,0,No
+C0551,Two years,6,29.88,0,No
+C0552,Monthly,7,76.48,0,No
+C0553,One year,32,66.55,0,No
+C0554,Monthly,5,59.66,0,No
+C0555,Two years,12,76.34,0,No
+C0556,One year,43,64.63,4,No
+C0557,Monthly,19,48.12,2,No
+C0558,Monthly,12,73.37,0,No
+C0559,Monthly,8,55.29,0,No
+C0560,One year,23,20.0,4,No
+C0561,Monthly,39,64.54,0,No
+C0562,Monthly,5,64.78,3,No
+C0563,Monthly,17,82.53,3,Yes
+C0564,Two years,9,50.06,0,No
+C0565,Monthly,11,60.65,0,No
+C0566,Monthly,18,49.91,2,No
+C0567,Monthly,26,35.56,3,No
+C0568,Monthly,31,43.88,0,No
+C0569,Monthly,20,69.02,1,No
+C0570,Two years,18,31.61,1,No
+C0571,Monthly,9,86.25,1,Yes
+C0572,Monthly,30,22.53,1,No
+C0573,Two years,16,83.63,1,No
+C0574,Monthly,20,65.32,0,No
+C0575,Monthly,15,77.1,0,No
+C0576,Monthly,23,64.07,2,No
+C0577,Monthly,43,53.69,3,Yes
+C0578,One year,13,69.86,0,No
+C0579,Monthly,8,72.48,0,No
+C0580,Monthly,5,56.71,2,Yes
+C0581,Monthly,23,84.03,1,Yes
+C0582,One year,9,57.57,0,No
+C0583,Monthly,30,56.36,3,No
+C0584,One year,18,104.98,3,No
+C0585,One year,6,38.22,0,No
+C0586,One year,17,63.83,2,No
+C0587,Two years,19,82.27,1,No
+C0588,Monthly,13,22.49,4,No
+C0589,Monthly,1,79.17,2,Yes
+C0590,One year,21,45.44,3,No
+C0591,Monthly,7,45.83,1,No
+C0592,Monthly,22,87.36,2,No
+C0593,Monthly,32,51.76,1,No
+C0594,Monthly,72,58.21,2,No
+C0595,Two years,19,48.35,0,No
+C0596,One year,17,66.03,1,Yes
+C0597,Monthly,24,103.13,3,Yes
+C0598,Monthly,18,73.03,2,No
+C0599,Monthly,5,50.63,1,No
+C0600,Monthly,32,70.06,0,No
+C0601,Two years,15,69.64,1,No
+C0602,Two years,13,96.17,4,No
+C0603,Monthly,48,83.25,3,Yes
+C0604,One year,14,33.02,1,No
+C0605,One year,7,73.64,3,No
+C0606,Monthly,26,80.79,1,Yes
+C0607,Monthly,18,93.2,1,No
+C0608,Two years,53,72.93,1,No
+C0609,One year,47,78.3,2,No
+C0610,Monthly,48,66.11,1,No
+C0611,Monthly,6,32.35,0,No
+C0612,One year,22,68.56,3,No
+C0613,Two years,16,88.92,0,No
+C0614,Monthly,32,71.61,1,No
+C0615,Monthly,31,73.98,1,No
+C0616,One year,25,69.71,3,No
+C0617,One year,13,79.93,0,No
+C0618,Two years,15,44.61,1,No
+C0619,Monthly,33,43.9,1,No
+C0620,Monthly,5,58.93,0,Yes
+C0621,Monthly,17,54.44,3,Yes
+C0622,Monthly,1,42.39,0,No
+C0623,Monthly,67,63.0,1,No
+C0624,Two years,41,43.8,2,No
+C0625,Monthly,30,52.91,3,Yes
+C0626,Monthly,28,69.0,1,No
+C0627,Monthly,47,69.74,1,No
+C0628,One year,13,84.64,1,No
+C0629,Monthly,11,67.73,0,No
+C0630,Monthly,30,56.21,1,No
+C0631,Monthly,40,72.3,2,No
+C0632,Two years,16,73.14,1,No
+C0633,Monthly,20,72.92,5,No
+C0634,Monthly,3,81.78,2,Yes
+C0635,Monthly,47,47.93,1,No
+C0636,Monthly,37,30.4,1,Yes
+C0637,Monthly,8,63.02,1,No
+C0638,Monthly,22,56.96,0,No
+C0639,Monthly,27,87.59,1,Yes
+C0640,One year,12,60.56,2,No
+C0641,Monthly,32,62.12,0,No
+C0642,Monthly,4,61.54,0,Yes
+C0643,Two years,65,46.11,1,No
+C0644,Monthly,21,82.38,1,No
+C0645,Two years,16,32.95,4,No
+C0646,One year,26,64.36,0,Yes
+C0647,Monthly,3,86.31,2,No
+C0648,Monthly,12,61.33,1,No
+C0649,One year,25,59.01,3,Yes
+C0650,One year,42,47.24,0,No
+C0651,One year,10,77.76,1,No
+C0652,Two years,27,56.43,2,No
+C0653,One year,33,68.91,0,No
+C0654,One year,16,109.95,3,Yes
+C0655,Monthly,55,51.6,1,No
+C0656,Monthly,7,92.29,1,Yes
+C0657,Monthly,17,102.64,2,Yes
+C0658,Monthly,7,94.29,5,Yes
+C0659,One year,17,97.36,2,No
+C0660,Monthly,5,83.47,2,No
+C0661,Monthly,17,46.43,2,No
+C0662,Two years,27,62.64,1,No
+C0663,Monthly,72,67.83,0,No
+C0664,One year,32,65.2,1,No
+C0665,One year,11,22.25,3,No
+C0666,Monthly,17,56.21,0,No
+C0667,One year,10,34.81,3,No
+C0668,One year,23,60.51,4,No
+C0669,Monthly,28,106.43,0,Yes
+C0670,One year,19,71.12,1,No
+C0671,Monthly,14,75.34,2,No
+C0672,One year,42,94.35,1,No
+C0673,Monthly,72,75.09,4,No
+C0674,One year,18,97.03,1,No
+C0675,Monthly,27,58.73,2,No
+C0676,Monthly,19,74.11,2,No
+C0677,One year,4,49.35,1,No
+C0678,Two years,15,83.95,1,No
+C0679,Two years,9,63.3,3,No
+C0680,One year,5,59.54,3,Yes
+C0681,Two years,43,92.38,2,No
+C0682,Monthly,18,52.99,1,No
+C0683,Monthly,40,75.44,0,No
+C0684,Two years,32,55.01,0,No
+C0685,Monthly,19,51.15,2,Yes
+C0686,One year,10,81.16,0,No
+C0687,Monthly,43,45.91,0,No
+C0688,Monthly,8,97.49,1,No
+C0689,Monthly,5,87.0,0,No
+C0690,One year,2,66.78,1,Yes
+C0691,Two years,9,34.42,3,No
+C0692,Monthly,11,119.47,1,Yes
+C0693,Monthly,14,82.42,0,No
+C0694,Monthly,13,72.19,3,No
+C0695,Monthly,28,67.06,0,No
+C0696,Monthly,15,55.52,1,Yes
+C0697,Monthly,15,90.97,1,Yes
+C0698,Monthly,35,60.69,1,No
+C0699,Monthly,19,64.54,2,Yes
+C0700,Monthly,27,67.89,2,No
+C0701,Monthly,12,47.01,0,No
+C0702,One year,24,51.01,4,Yes
+C0703,Monthly,2,73.99,2,Yes
+C0704,Monthly,36,77.15,0,No
+C0705,Monthly,28,59.57,2,Yes
+C0706,Monthly,5,44.8,1,No
+C0707,Monthly,18,26.66,1,No
+C0708,Monthly,16,61.81,1,Yes
+C0709,One year,11,94.52,2,No
+C0710,Monthly,56,72.99,2,No
+C0711,One year,34,36.36,0,No
+C0712,One year,6,72.39,1,No
+C0713,One year,28,24.05,2,Yes
+C0714,Two years,14,80.69,0,No
+C0715,Two years,16,81.43,2,No
+C0716,Two years,3,52.18,3,Yes
+C0717,Two years,16,28.64,1,No
+C0718,Monthly,26,37.48,2,No
+C0719,One year,25,37.51,0,No
+C0720,One year,14,80.33,1,Yes
+C0721,One year,43,73.14,2,No
+C0722,Monthly,5,32.93,0,No
+C0723,One year,21,73.68,0,No
+C0724,Monthly,19,84.1,2,No
+C0725,Monthly,41,70.46,0,No
+C0726,Two years,8,38.81,1,No
+C0727,Monthly,43,57.68,2,No
+C0728,One year,36,78.11,1,No
+C0729,One year,24,85.04,1,Yes
+C0730,Two years,35,57.32,3,No
+C0731,Monthly,20,64.3,2,No
+C0732,Two years,24,78.66,2,No
+C0733,Monthly,24,53.25,0,No
+C0734,Monthly,25,49.91,2,No
+C0735,Two years,24,53.5,1,No
+C0736,Monthly,32,83.6,1,No
+C0737,Two years,2,41.73,1,No
+C0738,Monthly,14,82.5,2,No
+C0739,One year,5,73.18,2,Yes
+C0740,Monthly,43,73.07,1,No
+C0741,One year,13,35.94,2,No
+C0742,Monthly,10,79.25,3,No
+C0743,Two years,40,82.47,2,Yes
+C0744,Monthly,20,70.97,3,No
+C0745,One year,24,72.8,1,No
+C0746,One year,30,61.73,0,No
+C0747,Monthly,5,113.02,0,No
+C0748,One year,8,69.62,2,Yes
+C0749,Monthly,24,71.37,2,No
+C0750,Two years,46,85.94,1,No
+C0751,One year,29,73.88,1,No
+C0752,Monthly,44,68.02,2,Yes
+C0753,Monthly,15,80.02,2,No
+C0754,One year,6,77.45,3,No
+C0755,Two years,21,72.16,5,No
+C0756,Monthly,25,75.45,3,Yes
+C0757,Monthly,17,62.55,2,No
+C0758,Monthly,11,88.2,2,Yes
+C0759,Two years,17,54.85,1,No
+C0760,Monthly,53,22.88,1,No
+C0761,Monthly,10,73.07,1,No
+C0762,Monthly,43,33.47,2,Yes
+C0763,Monthly,15,58.39,1,Yes
+C0764,Monthly,38,52.49,1,Yes
+C0765,One year,42,72.61,2,No
+C0766,Two years,15,60.88,1,No
+C0767,Monthly,7,40.13,1,No
+C0768,Monthly,16,58.94,2,Yes
+C0769,Two years,19,107.0,2,No
+C0770,Monthly,20,80.27,1,Yes
+C0771,Two years,48,54.69,2,No
+C0772,Monthly,3,61.32,3,Yes
+C0773,One year,18,71.1,2,No
+C0774,Monthly,24,64.79,3,Yes
+C0775,Monthly,32,55.73,1,No
+C0776,Monthly,49,54.74,2,No
+C0777,Monthly,25,40.94,3,No
+C0778,Two years,16,23.14,0,No
+C0779,Two years,59,67.25,4,No
+C0780,Monthly,25,74.29,2,No
+C0781,Two years,10,82.26,0,No
+C0782,Two years,7,81.37,0,No
+C0783,Two years,21,71.02,1,No
+C0784,One year,42,120.0,1,No
+C0785,Monthly,25,80.27,2,No
+C0786,Two years,26,57.81,0,No
+C0787,Monthly,40,66.75,1,No
+C0788,Monthly,13,93.01,1,No
+C0789,Monthly,72,67.49,1,No
+C0790,Monthly,13,59.09,1,Yes
+C0791,One year,4,67.64,1,No
+C0792,Monthly,21,93.53,3,Yes
+C0793,Two years,36,111.65,1,Yes
+C0794,One year,14,49.39,2,Yes
+C0795,One year,2,44.26,2,No
+C0796,Two years,20,79.46,3,No
+C0797,Monthly,47,75.2,2,No
+C0798,One year,30,95.45,2,No
+C0799,Monthly,30,75.0,4,Yes
+C0800,One year,43,31.23,2,No

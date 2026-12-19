@@ -1,4 +1,4 @@
-import { Clock, Database, FolderOpen, LayoutTemplate, Loader2, Sparkles } from "lucide-react";
+import { Clock, Database, FolderOpen, LayoutTemplate, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
@@ -59,25 +59,11 @@ export function Home(props: {
         </div>
 
         {showTemplates && (
-          <div className="mt-4 grid gap-2 text-start sm:grid-cols-3" data-testid="template-list">
-            {!templates && <Loader2 className="animate-spin" aria-hidden />}
-            {templates?.map((tp) => (
-              <button
-                key={tp.id}
-                type="button"
-                className="surface rounded-xl border border-base p-3 text-start transition hover:border-[var(--color-accent)]"
-                onClick={() => props.onTemplate(tp.id)}
-                data-testid={`template-${tp.id}`}
-              >
-                <span className="block text-sm font-semibold">
-                  {t(`templates.${tp.id}.title`, { defaultValue: tp.title })}
-                </span>
-                <span className="mt-1 block text-xs text-muted">
-                  {t(`templates.${tp.id}.description`, { defaultValue: tp.description })}
-                </span>
-              </button>
-            ))}
-          </div>
+          <TemplateGallery
+            templates={templates}
+            onOpen={props.onTemplate}
+            onDeleted={(id) => setTemplates((ts) => ts?.filter((x) => x.id !== id) ?? null)}
+          />
         )}
 
         {(session || recent.length > 0) && (
@@ -146,5 +132,72 @@ function HomeCard(props: {
       <span className="text-base font-semibold">{props.title}</span>
       <span className="text-xs text-muted">{props.hint}</span>
     </button>
+  );
+}
+
+const CATEGORIES = ["survey", "research", "business", "personal"] as const;
+
+function TemplateGallery(props: {
+  templates: TemplateInfo[] | null;
+  onOpen: (id: string) => void;
+  onDeleted: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  if (!props.templates) return <Loader2 className="mx-auto mt-4 animate-spin" aria-hidden />;
+  return (
+    <div className="mt-4 space-y-3 text-start" data-testid="template-list">
+      {CATEGORIES.map((cat) => {
+        const items = props.templates!.filter((tp) => (tp.personal ? "personal" : tp.category) === cat);
+        if (!items.length) return null;
+        return (
+          <section key={cat}>
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              {t(`templates.categories.${cat}`)}
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {items.map((tp) => (
+                <div
+                  key={tp.id}
+                  className={`surface relative rounded-xl border border-base p-3 ${tp.available ? "transition hover:border-[var(--color-accent)]" : "opacity-60"}`}
+                >
+                  <button
+                    type="button"
+                    className="block w-full text-start disabled:cursor-not-allowed"
+                    onClick={() => props.onOpen(tp.id)}
+                    disabled={!tp.available}
+                    data-testid={`template-${tp.id}`}
+                  >
+                    <span className="block pe-5 text-sm font-semibold" dir="auto">
+                      {tp.personal ? tp.title : t(`templates.${tp.id}.title`, { defaultValue: tp.title })}
+                    </span>
+                    <span className="mt-1 block text-xs text-muted" dir="auto">
+                      {tp.personal
+                        ? tp.description
+                        : t(`templates.${tp.id}.description`, { defaultValue: tp.description })}
+                    </span>
+                    {!tp.available && (
+                      <span className="mt-1 inline-block rounded bg-[var(--surface-3)] px-1.5 text-[10px] font-semibold">
+                        {t("templates.later")}
+                      </span>
+                    )}
+                  </button>
+                  {tp.personal && (
+                    <button
+                      type="button"
+                      className="absolute end-2 top-2 text-muted hover:text-[var(--color-err)]"
+                      title={t("templates.delete")}
+                      aria-label={t("templates.delete")}
+                      onClick={() => void api.deleteTemplate(tp.id).then(() => props.onDeleted(tp.id))}
+                    >
+                      <Trash2 size={13} aria-hidden />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }

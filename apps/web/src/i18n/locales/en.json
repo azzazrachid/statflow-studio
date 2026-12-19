@@ -15,7 +15,7 @@
     "sample": "Try with sample data",
     "sampleHint": "300 synthetic students — ready in one click",
     "template": "Start from a template",
-    "templateHint": "Questionnaire, group comparison, relationships",
+    "templateHint": "Questionnaires, research, business — or your own",
     "drop": "…or drop a data file anywhere on this window",
     "continue": "Continue where you left off",
     "lastSession": "{{title}} — {{count}} steps"
@@ -362,6 +362,42 @@
     "relationships": {
       "title": "Relationships between variables",
       "description": "Correlations, a scatter plot and a regression model."
+    },
+    "categories": {
+      "survey": "Questionnaires",
+      "research": "Research",
+      "business": "Business",
+      "personal": "My templates"
+    },
+    "later": "Coming later",
+    "delete": "Delete this template",
+    "save": "Save as template",
+    "saveHint": "The workflow (not your data) is saved in your own templates and appears on the home screen.",
+    "description": "What is it for?",
+    "saved": "Template saved: {{title}}",
+    "ab_test": {
+      "title": "A/B test",
+      "description": "Did page B convert better than page A? Conversion rates with a chi-square test, a bar chart, and time on page compared with a t-test."
+    },
+    "customer_churn": {
+      "title": "Customer churn",
+      "description": "Who leaves? Data quality, churn by contract type and a logistic regression with odds ratios."
+    },
+    "thesis_chapter4": {
+      "title": "Thesis chapter 4 results",
+      "description": "Data quality, descriptives, frequencies, a group comparison, an ANOVA, correlations and a regression — APA output for each."
+    },
+    "satisfaction_dashboard": {
+      "title": "Satisfaction survey dashboard",
+      "description": "Scale scores, satisfaction by faculty and the share who would recommend the course."
+    },
+    "sales_forecast": {
+      "title": "Sales forecast",
+      "description": "Needs the time-series toolbox, planned after v1.0."
+    },
+    "inventory_optimisation": {
+      "title": "Inventory optimisation",
+      "description": "Needs the decision (OR) toolbox, planned after v1.0."
     }
   },
   "journey": {

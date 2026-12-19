@@ -1,0 +1,133 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Satisfaction survey dashboard",
+  "description": "Scale scores from a satisfaction questionnaire, satisfaction by faculty and the share who would recommend the course — the pieces of a dashboard.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "survey.read_survey",
+        "params": {
+          "path": "sample://survey.csv"
+        },
+        "position": {
+          "x": 80,
+          "y": 60
+        }
+      },
+      {
+        "id": "rev",
+        "type": "survey.reverse_items",
+        "params": {
+          "items": [
+            "sat3"
+          ],
+          "mode": "replace"
+        },
+        "position": {
+          "x": 380,
+          "y": 60
+        }
+      },
+      {
+        "id": "score",
+        "type": "survey.scale_score",
+        "params": {
+          "items": [
+            "sat1",
+            "sat2",
+            "sat3",
+            "sat4"
+          ],
+          "name": "satisfaction"
+        },
+        "position": {
+          "x": 680,
+          "y": 60
+        }
+      },
+      {
+        "id": "by_faculty",
+        "type": "viz.bar_chart",
+        "params": {
+          "x": "faculty",
+          "statistic": "mean",
+          "y": "satisfaction"
+        },
+        "position": {
+          "x": 980,
+          "y": 60
+        }
+      },
+      {
+        "id": "recommend",
+        "type": "viz.bar_chart",
+        "params": {
+          "x": "recommend",
+          "statistic": "percent"
+        },
+        "position": {
+          "x": 980,
+          "y": 200
+        }
+      },
+      {
+        "id": "desc",
+        "type": "explore.describe",
+        "params": {
+          "columns": [
+            "satisfaction"
+          ]
+        },
+        "position": {
+          "x": 980,
+          "y": 340
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_rev",
+        "source": "read",
+        "source_port": "table",
+        "target": "rev",
+        "target_port": "table"
+      },
+      {
+        "id": "e_rev_score",
+        "source": "rev",
+        "source_port": "table",
+        "target": "score",
+        "target_port": "table"
+      },
+      {
+        "id": "e_score_by_faculty",
+        "source": "score",
+        "source_port": "table",
+        "target": "by_faculty",
+        "target_port": "table"
+      },
+      {
+        "id": "e_score_recommend",
+        "source": "score",
+        "source_port": "table",
+        "target": "recommend",
+        "target_port": "table"
+      },
+      {
+        "id": "e_score_desc",
+        "source": "score",
+        "source_port": "table",
+        "target": "desc",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "satisfaction_dashboard",
+    "category": "survey",
+    "available": true
+  }
+}

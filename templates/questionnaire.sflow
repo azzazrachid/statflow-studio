@@ -191,6 +191,8 @@
   },
   "result_hashes": {},
   "ui": {
-    "template": "questionnaire"
+    "template": "questionnaire",
+    "category": "survey",
+    "available": true
   }
 }

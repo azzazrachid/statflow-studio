@@ -76,6 +76,8 @@
   },
   "result_hashes": {},
   "ui": {
-    "template": "compare_groups"
+    "template": "compare_groups",
+    "category": "research",
+    "available": true
   }
 }

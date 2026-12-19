@@ -1,0 +1,16 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Sales forecast",
+  "description": "Forecast future sales from past months. Needs the time-series toolbox, planned after v1.0 — not available yet.",
+  "workflow": {
+    "nodes": [],
+    "edges": []
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "sales_forecast",
+    "category": "business",
+    "available": false
+  }
+}

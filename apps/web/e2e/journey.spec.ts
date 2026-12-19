@@ -136,3 +136,25 @@ test("first result is celebrated once, and the session summary lists findings", 
   await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
   await expect(page.getByTestId("celebration")).toHaveCount(0);
 });
+
+test("save a workflow as a personal template and start from it", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("statflow.wizardDone", "1");
+    localStorage.setItem("statflow.firstResultShown", "1");
+  });
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
+  await page.locator("body").press("Control+k");
+  await page.getByTestId("command-palette").locator("input").fill("Save as template");
+  await page.keyboard.press("Enter");
+  const dialog = page.getByTestId("save-template");
+  await dialog.locator("input").fill("Étude pilote — été");
+  await page.getByTestId("save-template-ok").click();
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await page.getByTestId("home-template").click();
+  await expect(page.getByTestId("template-list")).toContainText("Étude pilote — été");
+  await expect(page.getByTestId("template-sales_forecast")).toBeDisabled();
+  await page.getByTestId("template-list").getByText("Étude pilote — été").click();
+  await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
+});

@@ -96,6 +96,10 @@ export const api = {
     request<ProjectFile>("/api/project/load", { method: "POST", body: JSON.stringify({ path }) }),
   templates: () => request<TemplateInfo[]>("/api/templates"),
   template: (id: string) => request<ProjectFile>(`/api/templates/${encodeURIComponent(id)}`),
+  saveTemplate: (body: { title: string; description: string; workflow: Workflow }) =>
+    request<TemplateInfo>("/api/templates", { method: "POST", body: JSON.stringify(body) }),
+  deleteTemplate: (id: string) =>
+    request<{ deleted: boolean }>(`/api/templates/${encodeURIComponent(id)}`, { method: "DELETE" }),
   glossary: (lang: string) =>
     request<{ language: string; terms: Record<string, GlossaryTerm> }>(
       `/api/knowledge/glossary?lang=${encodeURIComponent(lang)}`,

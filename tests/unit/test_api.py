@@ -93,3 +93,23 @@ def test_templates_list_and_load():
     run = c.post("/api/workflow/run", json={"workflow": proj["workflow"]}).json()
     assert all(r["status"] in ("done", "cached") for r in run["results"].values())
     assert c.get("/api/templates/..%2Fsecret").status_code == 404
+
+
+def test_personal_templates_save_list_load_delete():
+    c = client()
+    wf = {
+        "nodes": [{"id": "r", "type": "io.read_csv", "params": {"path": "sample://students.csv"}}],
+        "edges": [],
+    }
+    saved = c.post(
+        "/api/templates", json={"title": "Mon modèle — été", "description": "d", "workflow": wf}
+    ).json()
+    assert saved["id"] == "my_mon_modele_ete" and saved["personal"] is True
+    again = c.post("/api/templates", json={"title": "Mon modèle — été", "workflow": wf}).json()
+    assert again["id"] == "my_mon_modele_ete_2"
+    ids = {t["id"]: t for t in c.get("/api/templates").json()}
+    assert ids["my_mon_modele_ete"]["description"] == "d" and not ids["questionnaire"]["personal"]
+    assert c.get("/api/templates/my_mon_modele_ete").json()["workflow"]["nodes"][0]["id"] == "r"
+    assert c.delete("/api/templates/questionnaire").status_code == 403
+    assert c.delete("/api/templates/my_mon_modele_ete").json() == {"deleted": True}
+    assert c.get("/api/templates/my_mon_modele_ete").status_code == 404

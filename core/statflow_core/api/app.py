@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import re
 import secrets
@@ -18,7 +17,7 @@ from pydantic import BaseModel
 from statflow_core import __version__
 from statflow_core.graph import Executor, OutputCache, Workflow, WorkflowError
 from statflow_core.nodes.registry import NodeRegistry, get_registry
-from statflow_core.paths import sample_data_dir, templates_dir, user_data_dir
+from statflow_core.paths import sample_data_dir, user_data_dir
 from statflow_core.project.sflow import ProjectFile, ProjectFormatError, load_project, save_project
 
 TOKEN_HEADER = "X-StatFlow-Token"
@@ -153,38 +152,13 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     from statflow_core.api.guidance import router as guidance_router
     from statflow_core.api.guide import router as guide_router
     from statflow_core.api.insights import router as insights_router
+    from statflow_core.api.templates import router as templates_router
 
     app.include_router(guidance_router)
     app.include_router(export_router)
     app.include_router(guide_router)
     app.include_router(insights_router)
-
-    @app.get("/api/templates")
-    def templates() -> list[dict[str, Any]]:
-        """Ready-made workflows for the home screen."""
-        out = []
-        for p in sorted(templates_dir().glob("*.sflow")):
-            try:
-                proj = load_project(p)
-            except ProjectFormatError:
-                continue
-            raw = json.loads(p.read_text(encoding="utf-8"))
-            out.append(
-                {
-                    "id": p.stem,
-                    "title": proj.title,
-                    "description": raw.get("description", ""),
-                    "nodes": len(proj.workflow.nodes),
-                }
-            )
-        return out
-
-    @app.get("/api/templates/{template_id}")
-    def template(template_id: str) -> dict[str, Any]:
-        path = templates_dir() / f"{template_id}.sflow"
-        if not template_id.replace("_", "").isalnum() or not path.is_file():
-            raise HTTPException(status_code=404, detail="Unknown template.")
-        return load_project(path).model_dump()
+    app.include_router(templates_router)
 
     @app.post("/api/project/load")
     def project_load(req: LoadRequest) -> dict[str, Any]:

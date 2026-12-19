@@ -1,0 +1,166 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Thesis chapter 4 results",
+  "description": "A typical results chapter: data quality, descriptive statistics, frequencies, a group comparison, an ANOVA, correlations and a regression — each with APA output for the report.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        },
+        "position": {
+          "x": 80,
+          "y": 60
+        }
+      },
+      {
+        "id": "quality",
+        "type": "explore.data_quality",
+        "params": {},
+        "position": {
+          "x": 380,
+          "y": 60
+        }
+      },
+      {
+        "id": "desc",
+        "type": "explore.describe",
+        "params": {
+          "columns": []
+        },
+        "position": {
+          "x": 380,
+          "y": 200
+        }
+      },
+      {
+        "id": "freq",
+        "type": "explore.frequencies",
+        "params": {
+          "columns": [
+            "track",
+            "tutoring"
+          ]
+        },
+        "position": {
+          "x": 380,
+          "y": 340
+        }
+      },
+      {
+        "id": "ttest",
+        "type": "stats.t_test_independent",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring"
+        },
+        "position": {
+          "x": 380,
+          "y": 480
+        }
+      },
+      {
+        "id": "anova",
+        "type": "stats.anova_oneway",
+        "params": {
+          "outcome": "final_grade",
+          "group": "track"
+        },
+        "position": {
+          "x": 380,
+          "y": 620
+        }
+      },
+      {
+        "id": "cor",
+        "type": "stats.correlation",
+        "params": {
+          "columns": [
+            "study_hours",
+            "math_score",
+            "final_grade"
+          ]
+        },
+        "position": {
+          "x": 380,
+          "y": 760
+        }
+      },
+      {
+        "id": "reg",
+        "type": "stats.linear_regression",
+        "params": {
+          "outcome": "final_grade",
+          "predictors": [
+            "study_hours",
+            "math_score"
+          ]
+        },
+        "position": {
+          "x": 380,
+          "y": 900
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_quality",
+        "source": "read",
+        "source_port": "table",
+        "target": "quality",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_desc",
+        "source": "read",
+        "source_port": "table",
+        "target": "desc",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_freq",
+        "source": "read",
+        "source_port": "table",
+        "target": "freq",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_ttest",
+        "source": "read",
+        "source_port": "table",
+        "target": "ttest",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_anova",
+        "source": "read",
+        "source_port": "table",
+        "target": "anova",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_cor",
+        "source": "read",
+        "source_port": "table",
+        "target": "cor",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_reg",
+        "source": "read",
+        "source_port": "table",
+        "target": "reg",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "thesis_chapter4",
+    "category": "research",
+    "available": true
+  }
+}

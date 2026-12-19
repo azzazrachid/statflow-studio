@@ -1,0 +1,87 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "A/B test",
+  "description": "Did page B convert better than page A? Conversion rates with a chi-square test and Cramér's V, a bar chart of percentages, and time on page compared with a t-test.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://ab_test.csv"
+        },
+        "position": {
+          "x": 80,
+          "y": 60
+        }
+      },
+      {
+        "id": "conv",
+        "type": "stats.chi_square",
+        "params": {
+          "row": "variant",
+          "column": "converted"
+        },
+        "position": {
+          "x": 380,
+          "y": 60
+        }
+      },
+      {
+        "id": "bar",
+        "type": "viz.bar_chart",
+        "params": {
+          "x": "variant",
+          "group": "converted",
+          "statistic": "percent"
+        },
+        "position": {
+          "x": 380,
+          "y": 200
+        }
+      },
+      {
+        "id": "time",
+        "type": "stats.t_test_independent",
+        "params": {
+          "outcome": "time_on_page",
+          "group": "variant"
+        },
+        "position": {
+          "x": 380,
+          "y": 340
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_conv",
+        "source": "read",
+        "source_port": "table",
+        "target": "conv",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_bar",
+        "source": "read",
+        "source_port": "table",
+        "target": "bar",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_time",
+        "source": "read",
+        "source_port": "table",
+        "target": "time",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "ab_test",
+    "category": "business",
+    "available": true
+  }
+}

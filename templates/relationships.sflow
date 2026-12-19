@@ -87,6 +87,8 @@
   },
   "result_hashes": {},
   "ui": {
-    "template": "relationships"
+    "template": "relationships",
+    "category": "research",
+    "available": true
   }
 }

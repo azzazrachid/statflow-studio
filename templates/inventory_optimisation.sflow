@@ -1,0 +1,16 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Inventory optimisation",
+  "description": "Choose order quantities that balance stock-outs and storage costs. Needs the decision (OR) toolbox, planned after v1.0 — not available yet.",
+  "workflow": {
+    "nodes": [],
+    "edges": []
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "inventory_optimisation",
+    "category": "business",
+    "available": false
+  }
+}
