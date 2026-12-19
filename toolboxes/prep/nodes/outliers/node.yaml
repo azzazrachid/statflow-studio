@@ -93,3 +93,17 @@ code_template:
     cat(sum(.any), "value(s) outside the limits\n")
 citations:
   - "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      method: iqr
+      action:
+      - flag
+      - remove
+    level: exact
+  - when:
+      method: zscore
+      action: missing
+    level: exact
+  r: *id001

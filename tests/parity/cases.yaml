@@ -1,0 +1,262 @@
+# Parity cases (ADR 0024). Each case runs `node` on `data` (default: sample students.csv) with `params`, then
+# compares engine values (report `values` keys) with expressions evaluated after the generated code; `{out}`
+# is the node's variable in the script. `table: true` also compares the node's output table.
+# Every exact/tolerance claim in a manifest's `equivalence` needs at least one case here (test_parity.py).
+cases:
+  - id: t_test_welch
+    node: stats.t_test_independent
+    params: {outcome: final_grade, group: tutoring}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      df: {python: "{out}.df", r: "{out}$parameter"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      ci_low: {python: "_ci.low", r: "{out}$conf.int[1]"}
+      ci_high: {python: "_ci.high", r: "{out}$conf.int[2]"}
+  - id: t_test_student_less
+    node: stats.t_test_independent
+    params: {outcome: math_score, group: on_campus, variant: student, alternative: less, confidence: 0.9}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      df: {python: "{out}.df", r: "{out}$parameter"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      ci_high: {python: "_ci.high", r: "{out}$conf.int[2]"}
+  - id: t_test_one_sample
+    node: stats.t_test_one_sample
+    params: {column: final_grade, mu: 12}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      df: {python: "{out}.df", r: "{out}$parameter"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      ci_low: {python: "_ci.low", r: "{out}$conf.int[1]"}
+      ci_high: {python: "_ci.high", r: "{out}$conf.int[2]"}
+  - id: t_test_paired
+    node: stats.t_test_paired
+    params: {first: math_score, second: attendance}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      df: {python: "{out}.df", r: "{out}$parameter"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      ci_low: {python: "_ci.low", r: "{out}$conf.int[1]"}
+      ci_high: {python: "_ci.high", r: "{out}$conf.int[2]"}
+  - id: anova_auto
+    node: stats.anova_oneway
+    params: {outcome: final_grade, group: track}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: anova_welch
+    node: stats.anova_oneway
+    params: {outcome: study_hours, group: track, variant: welch}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: chi_square
+    node: stats.chi_square
+    params: {row: track, column: tutoring}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      df: {python: "{out}.dof", r: "{out}$parameter"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      cramers_v: {python: "_v", r: "sqrt(unname({out}$statistic) / (sum(.tab) * (min(dim(.tab)) - 1)))"}
+  - id: chi_square_yates
+    node: stats.chi_square
+    params: {row: on_campus, column: tutoring, correction: true}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: correlation_pearson
+    node: stats.correlation
+    params: {columns: [math_score, final_grade]}
+    compare:
+      r: {python: "{out}.statistic", r: "{out}$estimate"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+      ci_low: {python: "{out}.confidence_interval(0.95).low", r: "{out}$conf.int[1]"}
+      ci_high: {python: "{out}.confidence_interval(0.95).high", r: "{out}$conf.int[2]"}
+  - id: correlation_spearman
+    node: stats.correlation
+    params: {columns: [study_hours, final_grade], method: spearman}
+    compare:
+      r: {python: "{out}.statistic", r: "{out}$estimate"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: mann_whitney
+    node: stats.mann_whitney
+    params: {outcome: final_grade, group: tutoring}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: wilcoxon
+    node: stats.wilcoxon
+    params: {first: math_score, second: attendance}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: kruskal_wallis
+    node: stats.kruskal_wallis
+    params: {outcome: final_grade, group: track}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: linear_regression
+    node: stats.linear_regression
+    params: {outcome: final_grade, predictors: [study_hours, math_score]}
+    compare:
+      coef.study_hours.b: {python: "{out}.params['Q(\"study_hours\")']", r: "coef({out})[['study_hours']]"}
+      coef.study_hours.se: {python: "{out}.bse['Q(\"study_hours\")']", r: "coef(summary({out}))['study_hours', 2]"}
+      coef.study_hours.p: {python: "{out}.pvalues['Q(\"study_hours\")']", r: "coef(summary({out}))['study_hours', 4]"}
+      coef.math_score.ci_low: {python: "{out}.conf_int(alpha=0.05).loc['Q(\"math_score\")', 0]", r: "confint({out})['math_score', 1]"}
+      coef.(Intercept).b: {python: "{out}.params['Intercept']", r: "coef({out})[['(Intercept)']]"}
+  - id: logistic_explain
+    node: stats.logistic_regression
+    params: {outcome: tutoring, predictors: [math_score, study_hours]}
+    compare:
+      coef.math_score.b: {python: "{out}.params['Q(\"math_score\")']", r: "coef({out})[['math_score']]"}
+      coef.math_score.se: {python: "{out}.bse['Q(\"math_score\")']", r: "coef(summary({out}))['math_score', 2]"}
+      coef.math_score.p: {python: "{out}.pvalues['Q(\"math_score\")']", r: "coef(summary({out}))['math_score', 4]"}
+      coef.study_hours.or: {python: "np.exp({out}.params['Q(\"study_hours\")'])", r: "exp(coef({out})[['study_hours']])"}
+  - id: logistic_predict
+    node: stats.logistic_regression
+    params: {outcome: tutoring, predictors: [math_score, study_hours, track], mode: predict}
+    compare:
+      auc: {python: "{out}_metrics['auc']"}
+      balanced_accuracy: {python: "{out}_metrics['balanced_accuracy']"}
+      brier: {python: "{out}_metrics['brier']"}
+  - id: power_t
+    node: stats.power
+    params: {}
+    compare:
+      n_exact: {python: "{out}", r: "{out}$n"}
+  - id: frequencies
+    node: explore.frequencies
+    params: {columns: [track]}
+    compare:
+      track.Day.count: {python: "{out}['Day']", r: "{out}[['Day']]"}
+      track.Online.count: {python: "{out}['Online']", r: "{out}[['Online']]"}
+  - id: crosstab
+    node: explore.crosstab
+    params: {row: track, column: tutoring}
+    compare:
+      count.Day.No: {python: "{out}.loc['Day', 'No']", r: "{out}['Day', 'No']"}
+      count.Online.Yes: {python: "{out}.loc['Online', 'Yes']", r: "{out}['Online', 'Yes']"}
+  - id: filter
+    node: prep.filter
+    params: {condition: 'age >= 21 and track == "Day"'}
+    table: true
+  - id: sort
+    node: prep.sort
+    params: {by: [final_grade], descending: true}
+    table: true
+  - id: select_columns
+    node: prep.select_columns
+    params: {keep: [student_id, track, final_grade]}
+    table: true
+  - id: compute
+    node: prep.compute
+    params: {name: total, formula: "math_score / 10 + study_hours"}
+    table: true
+  - id: recode
+    node: prep.recode
+    params: {column: track, rules: "Day = on site\nEvening = on site\nOnline = remote", new_name: mode2}
+    table: true
+  - id: missing_drop
+    node: prep.missing_values
+    params: {strategy: drop_rows}
+    table: true
+  - id: missing_median
+    node: prep.missing_values
+    params: {columns: [final_grade, math_score], strategy: median}
+    table: true
+  - id: remove_duplicates
+    node: prep.remove_duplicates
+    params: {columns: [track, tutoring]}
+    table: true
+  - id: outliers_flag
+    node: prep.outliers
+    params: {columns: [study_hours], action: flag}
+    table: true
+  - id: outliers_remove
+    node: prep.outliers
+    params: {columns: [study_hours], action: remove}
+    table: true
+  - id: clean_text
+    node: prep.clean_text
+    params: {columns: [track], case: lower}
+    table: true
+  - id: pivot_longer
+    node: prep.pivot_longer
+    params: {columns: [math_score, final_grade]}
+    table: true
+  - id: histogram_auto
+    node: viz.histogram
+    params: {column: study_hours}
+    table: true
+    port: bins
+  - id: histogram_count
+    node: viz.histogram
+    params: {column: math_score, bins_rule: count, bins: 12}
+    table: true
+    port: bins
+  - id: histogram_width
+    node: viz.histogram
+    params: {column: final_grade, bins_rule: width, bin_width: 0.7}
+    table: true
+    port: bins
+  - id: reliability
+    node: survey.reliability
+    data: sample://survey.csv
+    params: {items: [sat1, sat2, sat3, sat4]}
+    compare:
+      alpha: {python: "{out}", r: "{out}$total$raw_alpha"}
+  - id: scale_score
+    node: survey.scale_score
+    data: sample://survey.csv
+    params: {items: [sat1, sat2, sat3, sat4], name: satisfaction}
+    table: true
+  - id: reverse_items
+    node: survey.reverse_items
+    data: sample://survey.csv
+    params: {items: [sat2], scale_min: 1, scale_max: 5}
+    table: true
+  - id: convert_number
+    node: prep.convert_types
+    params: {columns: [age], to: number}
+    table: true
+  - id: power_t_power
+    node: stats.power
+    params: {solve_for: power, "n": 40, effect: 0.6}
+    compare:
+      power: {python: "{out}", r: "{out}$power"}
+  - id: power_paired
+    node: stats.power
+    params: {test: t_paired, effect: 0.4}
+    compare:
+      n_exact: {python: "{out}", r: "{out}$n"}
+  - id: read_csv
+    node: io.read_csv
+    params: {path: "sample://students.csv"}
+    table: true
+  - id: anova_classic
+    node: stats.anova_oneway
+    params: {outcome: math_score, group: track, variant: classic}
+    compare:
+      statistic: {python: "{out}.statistic", r: "{out}$statistic"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: correlation_kendall
+    node: stats.correlation
+    params: {columns: [study_hours, final_grade], method: kendall}
+    compare:
+      r: {python: "{out}.statistic", r: "{out}$estimate"}
+      p: {python: "{out}.pvalue", r: "{out}$p.value"}
+  - id: regression_categorical
+    node: stats.linear_regression
+    params: {outcome: final_grade, predictors: [study_hours, track]}
+    compare:
+      coef.study_hours.b: {python: "{out}.params['Q(\"study_hours\")']", r: "coef({out})[['study_hours']]"}
+      coef.study_hours.p: {python: "{out}.pvalues['Q(\"study_hours\")']", r: "coef(summary({out}))['study_hours', 4]"}
+  - id: missing_mean
+    node: prep.missing_values
+    params: {columns: [final_grade], strategy: mean}
+    table: true
+  - id: outliers_zscore_missing
+    node: prep.outliers
+    params: {columns: [study_hours], method: zscore, action: missing}
+    table: true

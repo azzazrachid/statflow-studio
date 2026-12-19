@@ -37,3 +37,10 @@ code_template:
     cat(nrow({{ inp }}) - nrow({{ out }}), "duplicate row(s) removed\n")
 citations: []
 columns: {rule: passthrough}
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      keep: first
+    level: exact
+  r: *id001

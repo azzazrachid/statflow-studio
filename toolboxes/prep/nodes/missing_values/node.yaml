@@ -97,3 +97,13 @@ code_template:
     {% endif %}
 citations:
   - "Little, R. J. A., & Rubin, D. B. (2019). Statistical analysis with missing data (3rd ed.). Wiley."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      strategy:
+      - drop_rows
+      - mean
+      - median
+    level: exact
+  r: *id001

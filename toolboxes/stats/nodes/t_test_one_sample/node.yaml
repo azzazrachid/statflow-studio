@@ -58,3 +58,8 @@ code_template:
     {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

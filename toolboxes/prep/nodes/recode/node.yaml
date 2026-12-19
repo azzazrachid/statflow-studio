@@ -75,3 +75,10 @@ code_template:
     {{ out }} <- {{ inp }}
     {{ out }}[[{{ (new_name or column) | r }}]] <- {% if ordered %}factor(.new, levels = unique({{ rules | map(attribute='target') | map('string') | list | r }}), ordered = TRUE){% else %}type.convert(.new, as.is = TRUE){% endif %}
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      other: keep
+    level: exact
+  r: *id001

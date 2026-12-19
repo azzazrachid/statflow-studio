@@ -29,8 +29,12 @@ help:
 interpretation_template: "{{ rows }} rows after stacking {{ n }} columns."
 code_template:
   python: |-
-    {{ out }} = {{ inp }}.melt(id_vars=[c for c in {{ inp }}.columns if c not in {{ columns | py }}], value_vars={{ columns | py }},
-        var_name={{ names_to | py }}, value_name={{ values_to | py }})
+    _cols = {{ columns | py }}
+    {{ out }} = {{ inp }}.reset_index(names="_row").melt(id_vars=["_row", *[c for c in {{ inp }}.columns if c not in _cols]],
+        value_vars=_cols, var_name={{ names_to | py }}, value_name={{ values_to | py }})
+    # one row after another, each with its values in the order of the stacked columns (as tidyr does)
+    {{ out }}[{{ names_to | py }}] = pd.Categorical({{ out }}[{{ names_to | py }}], categories=_cols)
+    {{ out }} = {{ out }}.sort_values(["_row", {{ names_to | py }}], kind="stable").drop(columns="_row").reset_index(drop=True)
     {% if drop_missing %}
     {{ out }} = {{ out }}.dropna(subset=[{{ values_to | py }}]).reset_index(drop=True)
     {% endif %}
@@ -38,3 +42,10 @@ code_template:
     {{ out }} <- as.data.frame(tidyr::pivot_longer({{ inp }}, cols = tidyr::all_of({{ columns | r }}), names_to = {{ names_to | r }},
       values_to = {{ values_to | r }}, values_drop_na = {{ drop_missing | r }}))
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      drop_missing: false
+    level: exact
+  r: *id001

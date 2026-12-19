@@ -37,3 +37,8 @@ code_template:
     {% endif %}
 citations: []
 columns: {selects: keep, drops: drop}
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

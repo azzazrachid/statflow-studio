@@ -30,3 +30,8 @@ code_template:
     {{ out }} <- {{ inp }}[order({% for b in by %}{{ inp }}[[{{ b | r }}]], {% endfor %}decreasing = {{ descending | r }}), , drop = FALSE]
 citations: []
 columns: {rule: passthrough}
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

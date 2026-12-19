@@ -68,3 +68,8 @@ citations:
   - "Pearson, K. (1896). Mathematical contributions to the theory of evolution III. Philosophical Transactions A, 187, 253–318."
   - "Spearman, C. (1904). The proof and measurement of association between two things. American Journal of Psychology, 15(1), 72–101."
   - "Kendall, M. G. (1938). A new measure of rank correlation. Biometrika, 30(1–2), 81–93."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

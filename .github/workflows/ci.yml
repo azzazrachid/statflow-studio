@@ -57,6 +57,30 @@ jobs:
       - run: pnpm --filter web test
       - run: pnpm --filter web build
 
+  parity:
+    name: Code parity (Python and R)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: R packages used by generated code
+        run: Rscript -e 'install.packages(c("psych", "tidyr"))'
+      - run: uv sync --locked
+      - name: Generated code reproduces StatFlow's numbers at the declared level
+        env:
+          STATFLOW_REQUIRE_R: "1"
+        run: uv run python scripts/metrics/parity_report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-report
+          path: docs/benchmarks/parity.md
+
   e2e:
     name: End-to-end (simplicity contract)
     runs-on: ubuntu-latest

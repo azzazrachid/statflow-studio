@@ -191,17 +191,49 @@ code_template:
     _col = {% if column %}{{ column | py }}{% else %}{{ inp }}.select_dtypes("number").columns[0]{% endif %}
 
     _x = pd.to_numeric({{ inp }}[_col], errors="coerce").dropna()
-    {% if bins_rule == "count" %}_bins = {{ bins | py }}{% elif bins_rule == "width" %}_bins = _x.min() + {{ bin_width | py }} * np.arange(max(1, int(np.ceil((_x.max() - _x.min()) / {{ bin_width | py }}))) + 1){% else %}_bins = {{ bins_rule | py }}{% endif %}
-
+    {% if bins_rule == "count" %}
+    _bins = {{ bins | py }}
+    {% elif bins_rule == "width" %}
+    _bins = _x.min() + {{ bin_width | py }} * np.arange(max(1, int(np.ceil((_x.max() - _x.min()) / {{ bin_width | py }}))) + 1)
+    if _bins[-1] < _x.max():  # the last bar must include the largest value
+        _bins = np.append(_bins, _bins[-1] + {{ bin_width | py }})
+    {% else %}
+    _bins = {{ bins_rule | py }}
+    {% endif %}
     plt.figure()
-    plt.hist(_x, bins=_bins, color={{ fill_color | py }}, edgecolor={{ border_color | py }}, alpha={{ opacity | py }})
+    _counts, _edges, _ = plt.hist(_x, bins=_bins, color={{ fill_color | py }}, edgecolor={{ border_color | py }}, alpha={{ opacity | py }})
     plt.title({{ (title or "Distribution of ") | py }}{% if not title %} + _col{% endif %})
     plt.xlabel({% if x_label %}{{ x_label | py }}{% else %}_col{% endif %}); plt.ylabel({{ (y_label or "Count") | py }})
     plt.show()
+    {{ out }} = pd.DataFrame({"bin_start": _edges[:-1], "bin_end": _edges[1:], "count": _counts.astype(int)})
   r: |-
     .col <- {% if column %}{{ column | r }}{% else %}names({{ inp }})[vapply({{ inp }}, is.numeric, logical(1))][1]{% endif %}
 
-    hist({{ inp }}[[.col]], breaks = {% if bins_rule == "count" %}{{ bins }}{% elif bins_rule == "width" %}seq(min({{ inp }}[[.col]], na.rm = TRUE), max({{ inp }}[[.col]], na.rm = TRUE) + {{ bin_width | r }}, by = {{ bin_width | r }}){% elif bins_rule == "fd" %}"FD"{% elif bins_rule == "scott" %}"Scott"{% else %}"Sturges"{% endif %}, col = {{ fill_color | r }}, border = {{ border_color | r }}, main = {% if title %}{{ title | r }}{% else %}paste("Distribution of", .col){% endif %}, xlab = {% if x_label %}{{ x_label | r }}{% else %}.col{% endif %})
+    .x <- suppressWarnings(as.numeric({{ inp }}[[.col]])); .x <- .x[!is.na(.x)]
+    {% if bins_rule == "count" %}
+    .breaks <- seq(min(.x), max(.x), length.out = {{ bins }} + 1)
+    {% elif bins_rule == "width" %}
+    .breaks <- min(.x) + {{ bin_width | r }} * 0:max(1, ceiling((max(.x) - min(.x)) / {{ bin_width | r }}))
+    if (max(.breaks) < max(.x)) .breaks <- c(.breaks, max(.breaks) + {{ bin_width | r }})
+    {% else %}
+    .breaks <- {% if bins_rule == "fd" %}"FD"{% elif bins_rule == "scott" %}"Scott"{% else %}"Sturges"{% endif %}  # R's rule; StatFlow uses NumPy's
+    {% endif %}
+    .h <- hist(.x, breaks = .breaks, right = FALSE, include.lowest = TRUE, col = {{ fill_color | r }}, border = {{ border_color | r }},
+      main = {% if title %}{{ title | r }}{% else %}paste("Distribution of", .col){% endif %}, xlab = {% if x_label %}{{ x_label | r }}{% else %}.col{% endif %})
+    {{ out }} <- data.frame(bin_start = head(.h$breaks, -1), bin_end = tail(.h$breaks, -1), count = .h$counts)
 citations:
   - "Freedman, D., & Diaconis, P. (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie, 57(4), 453–476."
   - "Sturges, H. A. (1926). The choice of a class interval. Journal of the American Statistical Association, 21(153), 65–66."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python:
+    level: exact
+  r:
+  - when:
+      bins_rule:
+      - count
+      - width
+    level: exact
+  - level: approximate
+    note: The automatic rules use R's own hist() bins (Sturges, Freedman–Diaconis, Scott), which can differ from
+      NumPy's. Choose a number of bars or a bar width for identical bins.

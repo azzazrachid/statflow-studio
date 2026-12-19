@@ -34,3 +34,8 @@ code_template:
     {{ out }} <- {{ inp }}
     {{ out }}[[{{ name | r }}]] <- {{ formula | rexpr(out) }}
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

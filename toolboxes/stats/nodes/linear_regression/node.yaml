@@ -65,3 +65,8 @@ citations:
   - "Fox, J. (2016). Applied regression analysis and generalized linear models (3rd ed.). Sage."
   - "Cook, R. D. (1977). Detection of influential observation in linear regression. Technometrics, 19(1), 15–18."
   - "Breusch, T. S., & Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. Econometrica, 47(5), 1287–1294."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

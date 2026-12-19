@@ -81,3 +81,8 @@ code_template:
       check.names = FALSE, na.strings = c("", "NA"{% for c in missing_codes.split(",") | map("trim") | reject("equalto", "") %}, {{ c | r }}{% endfor %}){% if skip_rows %}, skip = {{ skip_rows }}{% endif %})
     print(dim({{ out }}))
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

@@ -96,3 +96,8 @@ code_template:
     {{ out }}_p <- {{ out }}$p.value
 citations:
   - "Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80–83."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

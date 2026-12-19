@@ -78,3 +78,10 @@ code_template:
       {{ out }}[[.c]] <- .s
     }
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      case: lower
+    level: exact
+  r: *id001

@@ -94,3 +94,8 @@ code_template:
 citations:
   - "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25."
   - "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science. Frontiers in Psychology, 4, 863."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+    level: exact
+  r: *id001

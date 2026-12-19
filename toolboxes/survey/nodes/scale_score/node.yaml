@@ -49,3 +49,10 @@ code_template:
     {{ out }}[[{{ name | r }}]] <- ifelse(rowSums(!is.na(.items)) >= {{ need }}, rowMeans(.items, na.rm = TRUE){% if method == 'sum' %} * {{ items | length }}{% endif %}, NA)
     print(summary({{ out }}[[{{ name | r }}]]))
 citations: []
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python: &id001
+  - when:
+      method: mean
+    level: exact
+  r: *id001

@@ -424,3 +424,18 @@ code_template:
 citations:
   - "Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). Applied logistic regression (3rd ed.). Wiley."
   - "Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. Biometrika, 78(3), 691–692."
+# measured by tests/parity (ADR 0024); widen a claim only together with a parity case
+equivalence:
+  python:
+    level: exact
+  r:
+  - when:
+      mode: explain
+    level: tolerance
+    tolerance: 1.0e-06
+    note: glm() stops at its own convergence tolerance, so standard errors and p-values agree to about 6 digits.
+  - when:
+      mode: predict
+    level: approximate
+    note: 'A simpler hold-out split in base R (no scaling, penalty or cross-validation): use the Python code to
+      reproduce Predict mode.'
