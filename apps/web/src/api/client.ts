@@ -1,5 +1,21 @@
 import { backendInfo, type BackendInfo } from "../lib/platform";
-import type { NodeManifest, ProjectFile, RunResponse, SampleFile, Workflow } from "./types";
+import type {
+  CodeLanguage,
+  ExportResult,
+  GlossaryTerm,
+  GuideResponse,
+  GuideSettings,
+  NodeManifest,
+  Pitfall,
+  Plan,
+  ProjectFile,
+  ReportFormat,
+  RunResponse,
+  SampleFile,
+  StoryPart,
+  TemplateInfo,
+  Workflow,
+} from "./types";
 
 let infoPromise: Promise<BackendInfo> | null = null;
 
@@ -77,4 +93,56 @@ export const api = {
     }),
   loadProject: (path: string) =>
     request<ProjectFile>("/api/project/load", { method: "POST", body: JSON.stringify({ path }) }),
+  templates: () => request<TemplateInfo[]>("/api/templates"),
+  template: (id: string) => request<ProjectFile>(`/api/templates/${encodeURIComponent(id)}`),
+  glossary: (lang: string) =>
+    request<{ language: string; terms: Record<string, GlossaryTerm> }>(
+      `/api/knowledge/glossary?lang=${encodeURIComponent(lang)}`,
+    ),
+  pitfalls: (workflow: Workflow, question = "", plan: Plan | null = null) =>
+    request<{ pitfalls: Pitfall[] }>("/api/advisor/pitfalls", {
+      method: "POST",
+      body: JSON.stringify({ workflow, question, plan }),
+    }),
+  guideAsk: (body: {
+    workflow: Workflow;
+    question: string;
+    language: string;
+    level?: string;
+    provider?: string;
+    plan?: Plan | null;
+    method?: string | null;
+  }) => request<GuideResponse>("/api/guide/ask", { method: "POST", body: JSON.stringify(body) }),
+  guideExplain: (body: { workflow: Workflow; question: string; plan: Plan | null; level?: string }) =>
+    request<{ message: string; story: StoryPart[]; pitfalls: Pitfall[] }>("/api/guide/explain", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  guideSettings: () => request<GuideSettings>("/api/guide/settings"),
+  saveGuideSettings: (changes: Partial<GuideSettings>) =>
+    request<GuideSettings>("/api/guide/settings", { method: "PUT", body: JSON.stringify(changes) }),
+  saveKey: (key: string) =>
+    request<{ has_key: boolean }>("/api/guide/key", { method: "PUT", body: JSON.stringify({ key }) }),
+  deleteKey: () => request<{ has_key: boolean }>("/api/guide/key", { method: "DELETE" }),
+  ollamaModels: (url?: string) =>
+    request<{ available: boolean; models: string[]; detail?: string }>(
+      `/api/guide/ollama/models${url ? `?url=${encodeURIComponent(url)}` : ""}`,
+    ),
+  exportReport: (body: {
+    workflow: Workflow;
+    format: ReportFormat;
+    title: string;
+    author: string;
+    language: string;
+    level: string;
+    charts: Record<string, string[]>;
+    path?: string;
+  }) => request<ExportResult>("/api/export/report", { method: "POST", body: JSON.stringify(body) }),
+  exportCode: (body: {
+    workflow: Workflow;
+    language: CodeLanguage;
+    title: string;
+    quarto_engine?: string;
+    path?: string;
+  }) => request<ExportResult>("/api/export/code", { method: "POST", body: JSON.stringify(body) }),
 };

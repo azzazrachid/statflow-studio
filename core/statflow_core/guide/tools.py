@@ -19,7 +19,7 @@ from statflow_core.advisor.engine import recommend, verify
 from statflow_core.advisor.pitfalls import check_workflow
 from statflow_core.advisor.plan import Plan, plan_from_question
 from statflow_core.advisor.profile import DataProfile, profile
-from statflow_core.graph import Executor, Workflow
+from statflow_core.graph import Executor, Workflow, WorkflowError
 from statflow_core.nodes import NodeError
 from statflow_core.nodes.registry import NodeRegistry
 from statflow_core.stats.report import Report
@@ -255,6 +255,12 @@ class GuideSession:
             sp = match["id"]
         elif sp not in s_man.output_ids():
             raise ToolError(f"'{source}' has no output '{sp}'. Outputs: {sorted(s_man.output_ids())}.")
+        out_type = next(p["type"] for p in s_man.outputs if p["id"] == sp)
+        if out_type != tp_spec["type"]:
+            raise ToolError(
+                f"Output '{sp}' of '{source}' is a {out_type}; "
+                f"input '{tp}' of '{target}' needs a {tp_spec['type']}."
+            )
         return sp, tp
 
     def _report(self, node_id: str) -> Report:
@@ -280,7 +286,7 @@ class GuideSession:
             except jsonschema.ValidationError as exc:
                 raise ToolError(f"Invalid arguments for {name}: {exc.message}") from exc
             result = getattr(self, f"tool_{name}")(**args)
-        except (ToolError, NodeError, KeyError) as exc:
+        except (ToolError, NodeError, KeyError, WorkflowError) as exc:
             result = {"error": str(exc).strip("'\"")}
         self.trace.append({"tool": name, "args": args, "ok": "error" not in result})
         return result

@@ -1,15 +1,15 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import {
-  Database,
   FilePlus2,
   FolderOpen,
+  History,
   Keyboard,
-  LayoutTemplate,
   Loader2,
   Moon,
   Play,
   Redo2,
   Save,
+  Share2,
   Sparkles,
   Sun,
   Undo2,
@@ -20,7 +20,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, waitForEngine } from "./api/client";
 import type { ProjectFile } from "./api/types";
+import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
+import { CommandPalette, type Command } from "./components/CommandPalette";
+import { ExportDialog } from "./components/ExportDialog";
+import { GuidePanel } from "./components/GuidePanel";
+import { HistoryPanel } from "./components/HistoryPanel";
+import { Home } from "./components/Home";
+import { JourneyBar, type Step } from "./components/JourneyBar";
+import { Wizard } from "./components/Wizard";
+import { addRecent, saveSession, sessionAsProject } from "./lib/session";
 import { Inspector } from "./components/Inspector";
 import { Palette } from "./components/Palette";
 import { LANGUAGES } from "./i18n";
@@ -61,7 +70,27 @@ export default function App() {
   const [engine, setEngine] = useState<EngineState>({ kind: "starting" });
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [aiSettings, setAiSettings] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
+  const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
+  const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
   const s = useWorkflow();
+
+  // "Continue where you left off": keep the current canvas in local storage (never sent anywhere)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsub = useWorkflow.subscribe((st, prev) => {
+      if (st.nodes === prev.nodes && st.edges === prev.edges && st.title === prev.title) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => saveSession(st.title, st.toWorkflow()), 800);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
+  }, []);
 
   const connect = useCallback(async () => {
     setEngine({ kind: "starting" });
@@ -92,7 +121,9 @@ export default function App() {
   const openProjectFile = useCallback(
     async (path: string) => {
       try {
-        useWorkflow.getState().loadProject(await api.loadProject(path), path);
+        const p = await api.loadProject(path);
+        useWorkflow.getState().loadProject(p, path);
+        addRecent(p.title, path);
         useWorkflow.getState().toast({ kind: "success", message: t("toast.loaded") });
       } catch (e) {
         useWorkflow.getState().toast({ kind: "error", message: String((e as Error).message ?? e) });
@@ -125,6 +156,7 @@ export default function App() {
       if (!path) return;
       const res = await api.saveProject(path, project);
       st.markSaved(res.path);
+      addRecent(project.title, res.path);
     } else {
       downloadText(`${st.title}.sflow`, JSON.stringify(project, null, 2));
       st.markSaved(null);
@@ -148,6 +180,62 @@ export default function App() {
       useWorkflow.getState().toast({ kind: "error", message: t("toast.invalidProject") });
     }
   }, [openProjectFile, t]);
+
+  const openTemplate = useCallback(
+    async (id: string) => {
+      try {
+        const p = await api.template(id);
+        useWorkflow
+          .getState()
+          .loadProject({ ...p, title: t(`templates.${id}.title`, { defaultValue: p.title }) }, null);
+      } catch (e) {
+        useWorkflow.getState().toast({ kind: "error", message: String((e as Error).message ?? e) });
+      }
+    },
+    [t],
+  );
+
+  const onStep = (step: Step) => {
+    const st = useWorkflow.getState();
+    if (step === "ask") setGuideOpen(true);
+    else if (step === "connect") void openData();
+    else if (step === "prepare") setPalette({ mode: "add", query: t("categories.prep") });
+    else if (step === "explore") setPalette({ mode: "add", query: t("categories.explore") });
+    else if (step === "analyse") setGuideOpen(true);
+    else if (step === "interpret") {
+      const n = st.nodes.find((x) => ["stats", "survey"].includes(st.manifests[x.data.type]?.category ?? ""));
+      if (n) st.select(n.id);
+      else setGuideOpen(true);
+    } else if (step === "share") setExportTab("report");
+  };
+
+  const commands: Command[] = [
+    { id: "open", label: t("toolbar.openData"), hint: "Ctrl+O", group: "file", run: () => void openData() },
+    { id: "sample", label: t("home.sample"), group: "file", run: trySample },
+    { id: "project", label: t("toolbar.openProject"), group: "file", run: () => void openProject() },
+    { id: "save", label: t("toolbar.save"), hint: "Ctrl+S", group: "file", run: () => void saveProject() },
+    { id: "new", label: t("toolbar.new"), group: "file", run: () => s.newProject() },
+    { id: "run", label: t("toolbar.run"), hint: "Space", group: "run", run: () => void s.run() },
+    { id: "guide", label: t("guide.title"), group: "guide", run: () => setGuideOpen(true) },
+    { id: "ai", label: t("ai.title"), group: "guide", run: () => setAiSettings(true) },
+    { id: "report", label: t("export.createReport"), group: "share", run: () => setExportTab("report") },
+    { id: "code", label: t("export.createCode"), group: "share", run: () => setExportTab("code") },
+    { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
+    { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
+    {
+      id: "shortcuts",
+      label: t("toolbar.shortcuts"),
+      hint: "?",
+      group: "view",
+      run: () => setShowShortcuts(true),
+    },
+    ...LANGUAGES.map((l) => ({
+      id: `lang:${l.code}`,
+      label: `${t("toolbar.language")}: ${l.label}`,
+      group: "view",
+      run: () => void i18n.changeLanguage(l.code),
+    })),
+  ];
 
   // ---- desktop integration: file association and drag & drop with real paths ---------------------
   useEffect(() => {
@@ -205,10 +293,17 @@ export default function App() {
       } else if (e.key === " " && !typing && !el.closest("button")) {
         e.preventDefault();
         void st.run();
+      } else if (mod && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette({ mode: "all" });
+      } else if (e.key === "/" && !typing) {
+        e.preventDefault();
+        setPalette({ mode: "add" });
       } else if (e.key === "?" && !typing) {
         setShowShortcuts((v) => !v);
       } else if (e.key === "Escape") {
         setShowShortcuts(false);
+        setPalette(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -345,6 +440,36 @@ export default function App() {
         </select>
         <button
           type="button"
+          className={`btn ${guideOpen ? "btn-primary" : ""}`}
+          onClick={() => setGuideOpen((v) => !v)}
+          aria-pressed={guideOpen}
+          data-testid="guide-toggle"
+        >
+          <Sparkles size={15} aria-hidden />
+          <span className="hidden lg:inline">{t("guide.title")}</span>
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setExportTab("report")}
+          disabled={!s.nodes.length}
+          data-testid="share"
+        >
+          <Share2 size={15} aria-hidden />
+          <span className="hidden lg:inline">{t("export.share")}</span>
+        </button>
+        <button
+          type="button"
+          className={`btn !px-2 ${historyOpen ? "btn-primary" : ""}`}
+          onClick={() => setHistoryOpen((v) => !v)}
+          title={t("history.title")}
+          aria-label={t("history.title")}
+          aria-pressed={historyOpen}
+        >
+          <History size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
           className="btn !px-2"
           onClick={toggleTheme}
           title={t("toolbar.theme")}
@@ -363,6 +488,8 @@ export default function App() {
         </button>
       </header>
 
+      <JourneyBar onStep={onStep} />
+
       <main className="flex min-h-0 flex-1">
         <Palette />
         <section className="relative min-w-0 flex-1">
@@ -370,37 +497,13 @@ export default function App() {
             <Canvas dark={dark} />
           </ReactFlowProvider>
           {showHome && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--surface-2)]/95 p-6">
-              <div className="w-full max-w-3xl text-center">
-                <p className="mb-1 text-sm text-muted">{t("app.tagline")}</p>
-                <h2 className="mb-6 text-2xl font-semibold">{t("home.title")}</h2>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <HomeCard
-                    icon={<Database size={28} />}
-                    title={t("home.open")}
-                    hint={t("home.openHint")}
-                    onClick={() => void openData()}
-                    testid="home-open"
-                  />
-                  <HomeCard
-                    icon={<Sparkles size={28} />}
-                    title={t("home.sample")}
-                    hint={t("home.sampleHint")}
-                    onClick={trySample}
-                    primary
-                    testid="home-sample"
-                  />
-                  <HomeCard
-                    icon={<LayoutTemplate size={28} />}
-                    title={t("home.template")}
-                    hint={t("home.templateHint")}
-                    disabled
-                    testid="home-template"
-                  />
-                </div>
-                <p className="mt-6 text-xs text-muted">{t("home.drop")}</p>
-              </div>
-            </div>
+            <Home
+              onOpen={() => void openData()}
+              onSample={trySample}
+              onTemplate={(id) => void openTemplate(id)}
+              onContinue={(saved) => useWorkflow.getState().loadProject(sessionAsProject(saved), null)}
+              onRecent={(r) => void openProjectFile(r.path)}
+            />
           )}
           {dragging && (
             <div className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-[var(--color-accent)] bg-[var(--color-accent-soft)]/70">
@@ -409,6 +512,10 @@ export default function App() {
           )}
         </section>
         <Inspector dark={dark} />
+        {guideOpen && (
+          <GuidePanel onClose={() => setGuideOpen(false)} onSettings={() => setAiSettings(true)} />
+        )}
+        {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
       </main>
 
       <footer className="surface flex h-7 shrink-0 items-center gap-3 border-t border-base px-3 text-[11px] text-muted">
@@ -452,6 +559,18 @@ export default function App() {
         ))}
       </div>
 
+      {palette && (
+        <CommandPalette
+          mode={palette.mode}
+          initialQuery={palette.query}
+          commands={commands}
+          onClose={() => setPalette(null)}
+        />
+      )}
+      {aiSettings && <AISettings onClose={() => setAiSettings(false)} />}
+      {exportTab && <ExportDialog initialTab={exportTab} onClose={() => setExportTab(null)} />}
+      {wizard && <Wizard onDone={() => setWizard(false)} />}
+
       {showShortcuts && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
@@ -467,6 +586,8 @@ export default function App() {
             <h2 className="mb-3 font-semibold">{t("shortcuts.title")}</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               {[
+                ["Ctrl+K", "shortcuts.palette"],
+                ["/", "shortcuts.addNode"],
                 ["Space", "shortcuts.run"],
                 ["Ctrl+Z", "shortcuts.undo"],
                 ["Ctrl+Y", "shortcuts.redo"],
@@ -494,31 +615,5 @@ export default function App() {
         </div>
       )}
     </div>
-  );
-}
-
-function HomeCard(props: {
-  icon: React.ReactNode;
-  title: string;
-  hint: string;
-  onClick?: () => void;
-  primary?: boolean;
-  disabled?: boolean;
-  testid: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      disabled={props.disabled}
-      data-testid={props.testid}
-      className={`surface flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
-        props.primary ? "border-[var(--color-accent)]" : "border-base"
-      }`}
-    >
-      <span className="text-[var(--color-accent)]">{props.icon}</span>
-      <span className="text-base font-semibold">{props.title}</span>
-      <span className="text-xs text-muted">{props.hint}</span>
-    </button>
   );
 }

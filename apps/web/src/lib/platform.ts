@@ -56,6 +56,17 @@ export async function pickSavePath(defaultName: string): Promise<string | null> 
   });
 }
 
+/** Desktop "Save as" for exports (reports, code). Returns null in the browser. */
+export async function pickSaveAs(
+  defaultName: string,
+  label: string,
+  extensions: string[],
+): Promise<string | null> {
+  if (!isTauri()) return null;
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  return await save({ defaultPath: defaultName, filters: [{ name: label, extensions }] });
+}
+
 /** Browser fallback: let the user choose a file with a hidden <input type=file>. */
 export function chooseBrowserFile(accept: string): Promise<File | null> {
   return new Promise((resolve) => {

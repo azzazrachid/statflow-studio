@@ -15,8 +15,10 @@
     "sample": "Try with sample data",
     "sampleHint": "300 synthetic students — ready in one click",
     "template": "Start from a template",
-    "templateHint": "Coming in a later version",
-    "drop": "…or drop a data file anywhere on this window"
+    "templateHint": "Questionnaire, group comparison, relationships",
+    "drop": "…or drop a data file anywhere on this window",
+    "continue": "Continue where you left off",
+    "lastSession": "{{title}} — {{count}} steps"
   },
   "toolbar": {
     "new": "New",
@@ -35,7 +37,12 @@
     "title": "Nodes",
     "search": "Search nodes…",
     "hint": "Click to add (connected to the selected node) or drag onto the canvas.",
-    "noMatch": "No node matches “{{q}}”."
+    "noMatch": "No node matches “{{q}}”.",
+    "addNode": "Add a node",
+    "commandTitle": "Command palette",
+    "commandPlaceholder": "Type a command or a node name…",
+    "addPlaceholder": "Add a node: type its name…",
+    "noCommand": "Nothing matches."
   },
   "categories": {
     "io": "Data",
@@ -107,7 +114,9 @@
     "open": "Open data",
     "delete": "Remove selected node",
     "help": "Show this help",
-    "close": "Close"
+    "close": "Close",
+    "palette": "Command palette",
+    "addNode": "Add a node"
   },
   "nodes": {
     "explore": {
@@ -264,6 +273,10 @@
       "wilcoxon": {
         "name": "Before and after (Wilcoxon signed-rank)",
         "summary": "Did the same people change, without assuming normal differences? Uses the ranks of the differences."
+      },
+      "adjust_p": {
+        "name": "Correct for multiple tests",
+        "summary": "Holm, Bonferroni or Benjamini–Hochberg correction of several p-values."
       }
     },
     "viz": {
@@ -282,6 +295,28 @@
       "scatter_plot": {
         "name": "Scatter plot",
         "summary": "Show how two numeric variables relate — each dot is one case."
+      }
+    },
+    "survey": {
+      "read_survey": {
+        "name": "Read questionnaire (LimeSurvey / Kobo)",
+        "summary": "Import a LimeSurvey or KoboToolbox CSV export: drops metadata, keeps question texts as labels, converts Likert answers."
+      },
+      "reverse_items": {
+        "name": "Reverse items",
+        "summary": "Reverse negatively worded Likert items (1↔5) so that all items point the same way."
+      },
+      "scale_score": {
+        "name": "Scale score",
+        "summary": "Average (or prorated sum) of a scale's items for each respondent."
+      },
+      "reliability": {
+        "name": "Reliability (α, ω)",
+        "summary": "Cronbach's alpha with confidence interval, McDonald's omega and item statistics."
+      },
+      "efa": {
+        "name": "Exploratory factor analysis",
+        "summary": "Find the dimensions behind items: KMO, Bartlett, parallel analysis, rotated loadings."
       }
     }
   },
@@ -314,5 +349,193 @@
       "red": "Problem",
       "grey": "—"
     }
+  },
+  "templates": {
+    "questionnaire": {
+      "title": "Analyse my questionnaire",
+      "description": "Reverse negatively worded items, check reliability (α, ω), compute scale scores and explore the dimensions."
+    },
+    "compare_groups": {
+      "title": "Compare groups",
+      "description": "Compare an average between two groups, with effect size and a box plot."
+    },
+    "relationships": {
+      "title": "Relationships between variables",
+      "description": "Correlations, a scatter plot and a regression model."
+    }
+  },
+  "journey": {
+    "label": "Guided journey",
+    "progress": "{{count}} of {{total}}",
+    "steps": {
+      "ask": "Ask",
+      "connect": "Connect",
+      "prepare": "Prepare",
+      "explore": "Explore",
+      "analyse": "Analyse",
+      "interpret": "Interpret",
+      "share": "Share"
+    },
+    "hint": {
+      "ask": "Say what you want to know; the Flow Guide proposes a plan.",
+      "connect": "Open a data file or the sample data.",
+      "prepare": "Clean, filter, recode or compute variables.",
+      "explore": "Look at the data: descriptions, frequencies, charts.",
+      "analyse": "Run the test or model that answers your question.",
+      "interpret": "Read the one-sentence answer, the checks and the effect size.",
+      "share": "Create a Word, HTML or PDF report, or export the code."
+    }
+  },
+  "guide": {
+    "title": "Flow Guide",
+    "settings": "AI settings",
+    "ask": "What do you want to know?",
+    "placeholder": "e.g. Do students who attended tutoring get better grades?",
+    "askButton": "Propose a plan",
+    "needData": "Open a data file first.",
+    "plan": "Analysis plan",
+    "goal": "What you want to know",
+    "goals": {
+      "describe": "Describe variables",
+      "compare_groups": "Compare groups",
+      "compare_paired": "Compare two measurements of the same people",
+      "compare_to_value": "Compare an average with a value",
+      "association": "Relationship between two categorical variables",
+      "correlation": "Relationship between numeric variables",
+      "prediction": "Explain or predict an outcome",
+      "reliability": "Reliability of a scale",
+      "structure": "Underlying dimensions of items"
+    },
+    "outcome": "Outcome",
+    "group": "Groups",
+    "first": "First measurement",
+    "second": "Second measurement",
+    "mu": "Value to compare with",
+    "predictors": "Explanatory variables",
+    "items": "Items",
+    "observational": "Observational data (nothing was assigned at random)",
+    "observationalNote": "With observational data the result shows an association, not a cause.",
+    "updatePlan": "Update the recommendation",
+    "light": {
+      "green": "checks passed",
+      "amber": "look at the checks",
+      "red": "a check failed"
+    },
+    "chosen": "Proposed",
+    "useThis": "Use this",
+    "unverified": "Not recommended by StatFlow's rules for this plan: {{names}}.",
+    "unverifiedNode": "Added by the AI but not recommended by StatFlow's rules",
+    "unverifiedShort": "unverified",
+    "approve": "Approve and run",
+    "dismiss": "Dismiss",
+    "rulesOnly": "From StatFlow's rules (AI off)",
+    "grounded": {
+      "ok": "Every number was checked against the results",
+      "fixed": "{{count}} number(s) not found in the results were removed"
+    },
+    "pitfalls": "Watch out",
+    "fix": "Fix",
+    "story": "Draft story",
+    "storyParts": {
+      "context": "Context",
+      "question": "Question",
+      "key_finding": "Key finding",
+      "evidence": "Evidence",
+      "implication": "Implication",
+      "action": "Next step"
+    }
+  },
+  "ai": {
+    "title": "AI settings",
+    "provider": "Who answers in the Flow Guide",
+    "off": "AI off (default)",
+    "offHint": "StatFlow's rules and templates only. Works offline.",
+    "ollama": "Local model (Ollama)",
+    "ollamaHint": "Runs on this computer; nothing leaves it.",
+    "anthropic": "Claude (your own API key)",
+    "anthropicHint": "Cloud model. Your key is kept in the Windows Credential Manager.",
+    "ollamaUrl": "Ollama address",
+    "ollamaDown": "Ollama is not running. Install it from ollama.com and start it.",
+    "model": "Model",
+    "keyStored": "A key is stored in the OS keychain.",
+    "noKey": "No key stored yet.",
+    "keyPlaceholder": "Paste your Anthropic API key",
+    "saveKey": "Store",
+    "removeKey": "Remove the stored key",
+    "keySaved": "The key was stored in the OS keychain.",
+    "keyWhere": "The key goes straight to the OS keychain; StatFlow never writes it to a file.",
+    "autoApprove": "Run plans without asking me first",
+    "privacy": "The model only sees column names, labels and summaries — never your rows. Every number it writes is checked against the results."
+  },
+  "export": {
+    "title": "Share",
+    "share": "Share",
+    "report": "Report",
+    "code": "Code",
+    "defaultTitle": "Analysis report",
+    "docTitle": "Title",
+    "author": "Author",
+    "format": "Format",
+    "language": "Language",
+    "level": "Detail",
+    "formats": {
+      "docx": "Word",
+      "html": "Web page (HTML)",
+      "pdf": "PDF"
+    },
+    "reportHint": "Key findings, data, results with APA tables and charts, methods section and references.",
+    "createReport": "Create report",
+    "codeLanguage": "Language",
+    "languages": {
+      "python": "Python script",
+      "r": "R script",
+      "quarto": "Quarto document"
+    },
+    "engine": "Engine",
+    "codeHint": "A script that repeats this workflow and gives the same numbers.",
+    "createCode": "Export code",
+    "done": "Saved: {{name}}"
+  },
+  "history": {
+    "title": "History",
+    "now": "Now",
+    "empty": "Nothing yet.",
+    "restore": "Restored an earlier state",
+    "byAi": "Flow Guide",
+    "byYou": "You",
+    "add": "Added {{name}}",
+    "remove": "Removed {{name}}",
+    "params": "Changed settings of {{id}}",
+    "ai": "Flow Guide: {{question}}",
+    "fix": "Applied a fix",
+    "template": "Template {{name}}",
+    "connect": "Connected two nodes",
+    "disconnect": "Removed a connection",
+    "move": "Moved nodes",
+    "edit": "Edit"
+  },
+  "wizard": {
+    "title": "Welcome to StatFlow Studio",
+    "intro": "Two quick choices. You can change both later.",
+    "language": "Language",
+    "profile": "Which describes you best?",
+    "profiles": {
+      "student": "Student",
+      "researcher": "Researcher",
+      "business": "Business analyst",
+      "data_scientist": "Data scientist",
+      "survey": "Survey researcher",
+      "admin": "Administrator"
+    },
+    "profileHints": {
+      "student": "Plain explanations first",
+      "researcher": "Standard detail, APA output",
+      "business": "Short answers and charts",
+      "data_scientist": "Full technical detail",
+      "survey": "Scales, reliability, questionnaires",
+      "admin": "Settings and deployment"
+    },
+    "skip": "Skip",
+    "start": "Start"
   }
 }

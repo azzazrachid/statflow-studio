@@ -136,6 +136,13 @@ body {
   height: 14px;
   border: 2px solid var(--surface);
 }
+/* WCAG 2.2 target size: a 24 × 24 px hit area around the 14 px dot */
+.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+}
 .react-flow__edge-path {
   stroke-width: 2;
 }

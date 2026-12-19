@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Check, Copy, Download, Wrench } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { GlossaryText } from "./Glossary";
 import type { AssumptionCheck, CellFormat, Report, ReportTable } from "../api/types";
 import { downloadText } from "../lib/platform";
 import { useWorkflow } from "../store/workflow";
@@ -280,7 +281,7 @@ export function ReportView({ report, nodeId, dark }: { report: Report; nodeId?: 
         </p>
         {level >= 2 && report.explanation && (
           <p className="mt-2 text-sm leading-relaxed whitespace-pre-line" data-testid="report-explanation">
-            {report.explanation}
+            <GlossaryText text={report.explanation} />
           </p>
         )}
       </div>

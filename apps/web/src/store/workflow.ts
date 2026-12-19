@@ -8,18 +8,30 @@ import {
 } from "@xyflow/react";
 import { create } from "zustand";
 import { api, ApiError } from "../api/client";
-import type { NodeManifest, NodeResult, ProjectFile, Workflow } from "../api/types";
+import type { NodeManifest, NodeResult, Plan, ProjectFile, Workflow } from "../api/types";
 import { producesData } from "../components/nodeMeta";
 
 export interface NodeData extends Record<string, unknown> {
   type: string;
   params: Record<string, unknown>;
+  /** Added by the Flow Guide but not recommended by the rules engine (§9). */
+  unverified?: boolean;
 }
 export type FlowNode = Node<NodeData, "statflow">;
 
-interface Snapshot {
+/** State *before* an action; ``label`` names the action that followed (time-travel history). */
+export interface Snapshot {
   nodes: FlowNode[];
   edges: Edge[];
+  label: string;
+  actor: "user" | "ai";
+  at: number;
+}
+
+export interface Recent {
+  title: string;
+  path: string | null;
+  at: number;
 }
 
 export interface Toast {
@@ -44,6 +56,10 @@ interface State {
   future: Snapshot[];
   toasts: Toast[];
   lastRunMs: number | null;
+  /** Guided Journey: the question asked, the approved plan, and whether something was shared. */
+  question: string;
+  plan: Plan | null;
+  shared: boolean;
 
   setManifests: (list: NodeManifest[]) => void;
   addNode: (
@@ -70,6 +86,13 @@ interface State {
   markSaved: (path: string | null) => void;
   toast: (t: Omit<Toast, "id">) => void;
   dismissToast: (id: number) => void;
+  /** Replace the canvas with a workflow proposed by the Flow Guide, as one undoable AI step. */
+  applyGuide: (workflow: Workflow, label: string) => void;
+  /** Incremented when the canvas should re-fit its view (project loaded, Guide applied a plan). */
+  fitTick: number;
+  /** Go back to the state before history entry ``index`` (itself an undoable step). */
+  restore: (index: number) => void;
+  setJourney: (patch: Partial<Pick<State, "question" | "plan" | "shared">>) => void;
 }
 
 const MAX_HISTORY = 100;
@@ -87,6 +110,7 @@ const READERS = [
   "io.read_stata",
   "io.read_parquet",
   "io.read_sqlite",
+  "survey.read_survey",
 ];
 const AFTER_DATA = ["explore.data_quality", "explore.describe", "explore.data_dictionary"];
 
@@ -111,6 +135,11 @@ export const SUGGESTED_NEXT: Record<string, string[]> = {
   "stats.chi_square": ["viz.bar_chart"],
   "stats.linear_regression": ["viz.scatter_plot"],
   "stats.logistic_regression": ["explore.crosstab"],
+  "survey.read_survey": ["survey.reverse_items", "survey.reliability", "explore.describe"],
+  "survey.reverse_items": ["survey.reliability", "survey.scale_score", "survey.efa"],
+  "survey.reliability": ["survey.scale_score", "survey.efa"],
+  "survey.scale_score": ["explore.describe", "stats.t_test_independent", "stats.correlation"],
+  "survey.efa": ["survey.reliability", "survey.scale_score"],
 };
 
 /**
@@ -171,7 +200,7 @@ function inputType(state: State, nodeId: string, port: string | null | undefined
 }
 
 export const useWorkflow = create<State>((set, get) => {
-  const snapshot = (coalesceKey?: string) => {
+  const snapshot = (coalesceKey?: string, label = "edit", actor: "user" | "ai" = "user") => {
     const now = Date.now();
     if (coalesceKey && coalesceKey === lastCoalesceKey && now - lastCoalesceAt < 1500) {
       lastCoalesceAt = now;
@@ -180,7 +209,11 @@ export const useWorkflow = create<State>((set, get) => {
     lastCoalesceKey = coalesceKey ?? "";
     lastCoalesceAt = now;
     const { nodes, edges, past } = get();
-    set({ past: [...past.slice(-MAX_HISTORY + 1), { nodes, edges }], future: [], dirty: true });
+    set({
+      past: [...past.slice(-MAX_HISTORY + 1), { nodes, edges, label, actor, at: now }],
+      future: [],
+      dirty: true,
+    });
   };
 
   return {
@@ -198,6 +231,10 @@ export const useWorkflow = create<State>((set, get) => {
     future: [],
     toasts: [],
     lastRunMs: null,
+    question: "",
+    plan: null,
+    shared: false,
+    fitTick: 0,
 
     setManifests: (list) => set({ manifests: Object.fromEntries(list.map((m) => [m.id, m])) }),
 
@@ -205,7 +242,7 @@ export const useWorkflow = create<State>((set, get) => {
       const state = get();
       const m = state.manifests[type];
       if (!m) return null;
-      snapshot();
+      snapshot(undefined, `add:${type}`);
       const id = newId(type, state.nodes);
       let position = opts.position;
       const from = dataSource(
@@ -258,7 +295,7 @@ export const useWorkflow = create<State>((set, get) => {
     },
 
     updateParams: (id, patch) => {
-      snapshot(`params:${id}:${Object.keys(patch).join(",")}`);
+      snapshot(`params:${id}:${Object.keys(patch).join(",")}`, `params:${id}`);
       set({
         nodes: get().nodes.map((n) =>
           n.id === id ? { ...n, data: { ...n.data, params: { ...n.data.params, ...patch } } } : n,
@@ -271,8 +308,8 @@ export const useWorkflow = create<State>((set, get) => {
       const changes = changeset.toArray();
       const structural = changes.some((c) => c.type === "remove" || c.type === "add");
       const moved = changes.some((c) => c.type === "position" && !c.dragging);
-      if (structural) snapshot();
-      else if (moved) snapshot("move");
+      if (structural) snapshot(undefined, "remove");
+      else if (moved) snapshot("move", "move");
       const nodes = changeset.applyTo(get().nodes);
       const selected = nodes.find((n) => n.selected);
       const removed = new Set(changes.filter((c) => c.type === "remove").map((c) => c.id));
@@ -288,7 +325,7 @@ export const useWorkflow = create<State>((set, get) => {
 
     onEdgesChange: (changeset) => {
       const changes = changeset.toArray();
-      if (changes.some((c) => c.type === "remove")) snapshot();
+      if (changes.some((c) => c.type === "remove")) snapshot(undefined, "disconnect");
       set({ edges: changeset.applyTo(get().edges) });
       if (changes.some((c) => c.type === "remove")) get().scheduleRun();
     },
@@ -303,7 +340,7 @@ export const useWorkflow = create<State>((set, get) => {
 
     onConnect: (c) => {
       if (!get().isValidConnection(c)) return;
-      snapshot();
+      snapshot(undefined, "connect");
       // an input accepts one connection: replace an existing one
       const edges = get().edges.filter((e) => !(e.target === c.target && e.targetHandle === c.targetHandle));
       set({ edges: addEdge({ ...c, id: `e_${c.source}_${c.target}_${c.targetHandle}` }, edges) });
@@ -311,7 +348,7 @@ export const useWorkflow = create<State>((set, get) => {
     },
 
     removeNode: (id) => {
-      snapshot();
+      snapshot(undefined, `remove:${get().nodes.find((n) => n.id === id)?.data.type ?? ""}`);
       const { nodes, edges, results } = get();
       const rest = { ...results };
       delete rest[id];
@@ -333,7 +370,7 @@ export const useWorkflow = create<State>((set, get) => {
       if (!m || !src || !m.inputs[0] || !m.outputs[0]) return null;
       const srcOut = state.manifests[src.data.type]?.outputs.find((o) => o.type === "table")?.id;
       if (!srcOut) return null;
-      snapshot();
+      snapshot(undefined, `add:${type}`);
       const id = newId(type, state.nodes);
       const node: FlowNode = {
         id,
@@ -369,7 +406,7 @@ export const useWorkflow = create<State>((set, get) => {
       lastCoalesceKey = "";
       set({
         past: past.slice(0, -1),
-        future: [{ nodes, edges }, ...future],
+        future: [{ ...prev, nodes, edges }, ...future],
         nodes: prev.nodes,
         edges: prev.edges,
       });
@@ -383,7 +420,7 @@ export const useWorkflow = create<State>((set, get) => {
       lastCoalesceKey = "";
       set({
         future: future.slice(1),
-        past: [...past, { nodes, edges }],
+        past: [...past, { ...next, nodes, edges }],
         nodes: next.nodes,
         edges: next.edges,
       });
@@ -470,6 +507,10 @@ export const useWorkflow = create<State>((set, get) => {
         future: [],
         dirty: false,
         selectedId: null,
+        question: "",
+        plan: null,
+        shared: false,
+        fitTick: get().fitTick + 1,
       });
       void get().run();
     },
@@ -485,6 +526,9 @@ export const useWorkflow = create<State>((set, get) => {
         future: [],
         dirty: false,
         selectedId: null,
+        question: "",
+        plan: null,
+        shared: false,
       }),
 
     markSaved: (path) => set({ projectPath: path, dirty: false }),
@@ -495,5 +539,39 @@ export const useWorkflow = create<State>((set, get) => {
       setTimeout(() => get().dismissToast(id), 6000);
     },
     dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+
+    applyGuide: (workflow, label) => {
+      snapshot(undefined, label, "ai");
+      const old = new Map(get().nodes.map((n) => [n.id, n]));
+      const nodes: FlowNode[] = workflow.nodes.map((n) => {
+        const prev = old.get(n.id);
+        const unverified = (n as { unverified?: boolean }).unverified;
+        return {
+          id: n.id,
+          type: "statflow",
+          position: prev?.position ?? n.position,
+          data: { type: n.type, params: n.params ?? {}, ...(unverified ? { unverified: true } : {}) },
+        };
+      });
+      const edges: Edge[] = workflow.edges.map((e, i) => ({
+        id: e.id ?? `e_${e.source}_${e.target}_${i}`,
+        source: e.source,
+        sourceHandle: e.source_port,
+        target: e.target,
+        targetHandle: e.target_port,
+      }));
+      set({ nodes, edges, fitTick: get().fitTick + 1 });
+      void get().run();
+    },
+
+    restore: (index) => {
+      const target = get().past[index];
+      if (!target) return;
+      snapshot(undefined, "restore");
+      set({ nodes: target.nodes, edges: target.edges });
+      get().scheduleRun();
+    },
+
+    setJourney: (patch) => set(patch),
   };
 });

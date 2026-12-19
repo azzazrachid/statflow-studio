@@ -50,3 +50,5 @@ desktop.ini
 
 # R graphics device output from exported-script tests
 Rplots.pdf
+apps/web/test-results/
+apps/web/playwright-report/

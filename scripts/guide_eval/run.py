@@ -215,7 +215,25 @@ def main(argv: list[str] | None = None) -> int:
     for s in load_scenarios():
         if args.only and s["id"] not in args.only:
             continue
-        r = evaluate(s, provider, registry, executor)
+        try:
+            r = evaluate(s, provider, registry, executor)
+        except Exception as exc:
+            r = {
+                "id": s["id"],
+                "category": s["category"],
+                "language": s.get("language", "en"),
+                "plan_ok": False,
+                "method_ok": False,
+                "explanation_ok": False,
+                "warn_ok": False if s["must_warn"] else None,
+                "method": "",
+                "ungrounded_before": 0,
+                "ungrounded_after": 0,
+                "fallback": False,
+                "latency_ms": 0,
+                "provider_used": args.provider,
+                "details": f"crash: {type(exc).__name__}: {exc}",
+            }
         rows.append(r)
         flag = (
             "ok "

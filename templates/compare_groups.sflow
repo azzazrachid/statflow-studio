@@ -1,0 +1,81 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Compare groups",
+  "description": "Compare an average between two groups (t-test with effect size) and look at it with a box plot.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "quality",
+        "type": "explore.data_quality",
+        "params": {},
+        "position": {
+          "x": 300,
+          "y": -160
+        }
+      },
+      {
+        "id": "ttest",
+        "type": "stats.t_test_independent",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring"
+        },
+        "position": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      {
+        "id": "box",
+        "type": "viz.box_plot",
+        "params": {
+          "column": "final_grade",
+          "group": "tutoring"
+        },
+        "position": {
+          "x": 300,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_quality",
+        "source": "read",
+        "source_port": "table",
+        "target": "quality",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_ttest",
+        "source": "read",
+        "source_port": "table",
+        "target": "ttest",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_box",
+        "source": "read",
+        "source_port": "table",
+        "target": "box",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "compare_groups"
+  }
+}

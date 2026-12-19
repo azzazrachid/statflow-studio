@@ -1,6 +1,6 @@
 import { Background, Controls, MiniMap, ReactFlow, useReactFlow, type NodeTypes } from "@xyflow/react";
 import { Workflow as WorkflowIcon } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkflow } from "../store/workflow";
 import { FlowNode } from "./FlowNode";
@@ -10,7 +10,14 @@ const nodeTypes: NodeTypes = { statflow: FlowNode };
 
 export function Canvas({ dark }: { dark: boolean }) {
   const { t } = useTranslation();
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
+  const fitTick = useWorkflow((s) => s.fitTick);
+  useEffect(() => {
+    if (!fitTick) return;
+    // wait one frame so React Flow has measured the new nodes
+    const id = requestAnimationFrame(() => void fitView({ maxZoom: 1, padding: 0.2, duration: 300 }));
+    return () => cancelAnimationFrame(id);
+  }, [fitTick, fitView]);
   const nodes = useWorkflow((s) => s.nodes);
   const edges = useWorkflow((s) => s.edges);
   const onNodesChange = useWorkflow((s) => s.onNodesChange);

@@ -186,3 +186,121 @@ export interface SampleFile {
   uri: string;
   size: number;
 }
+
+// ---- Phase 2: guidance, Flow Guide, export ------------------------------------------------------
+export type Goal =
+  | "describe"
+  | "compare_groups"
+  | "compare_paired"
+  | "compare_to_value"
+  | "association"
+  | "correlation"
+  | "prediction"
+  | "reliability"
+  | "structure"
+  | "planning";
+
+export interface Plan {
+  question?: string;
+  goal: Goal | "";
+  outcome: string;
+  group: string;
+  predictors: string[];
+  variables: string[];
+  items: string[];
+  first: string;
+  second: string;
+  mu: number | null;
+  design: string;
+  observational: boolean;
+  confidence?: string;
+  notes?: string[];
+}
+
+export interface MethodOptionView {
+  node: string;
+  name: string;
+  params: Record<string, unknown>;
+  status: "green" | "amber" | "red";
+  recommended: boolean;
+  reason: string;
+  checks: { label: string; status: "green" | "amber" | "red"; detail: string }[];
+  chart?: { node: string; params: Record<string, unknown> } | null;
+}
+
+export interface GuideAction {
+  op: "add_node" | "connect" | "set_parameters" | "run";
+  node?: WorkflowNode & { unverified?: boolean };
+  edge?: WorkflowEdge;
+  node_id?: string;
+  params?: Record<string, unknown>;
+}
+
+export interface Pitfall {
+  id: string;
+  label: string;
+  severity: "amber" | "red";
+  explain: string;
+  nodes: string[];
+  fix?: Record<string, unknown>;
+}
+
+export interface GuideResponse {
+  provider: string;
+  model: string;
+  message: string;
+  note: string;
+  plan: Plan | null;
+  recommendation: { goal: string; options: MethodOptionView[]; problems: string[] } | null;
+  actions: GuideAction[];
+  workflow: Workflow;
+  needs_approval: boolean;
+  ran: boolean;
+  grounding: {
+    checked: number;
+    ungrounded_before: string[];
+    ungrounded_after: string[];
+    regenerated: boolean;
+    fallback: boolean;
+  };
+  pitfalls: Pitfall[];
+  latency_ms: number;
+}
+
+export interface StoryPart {
+  part: "context" | "question" | "key_finding" | "evidence" | "implication" | "action";
+  text: string;
+  node: string | null;
+}
+
+export interface GuideSettings {
+  provider: "off" | "ollama" | "anthropic";
+  ollama_url: string;
+  ollama_model: string;
+  anthropic_model: string;
+  auto_approve: boolean;
+  allow_rows: boolean;
+  has_key: boolean;
+}
+
+export interface TemplateInfo {
+  id: string;
+  title: string;
+  description: string;
+  nodes: number;
+}
+
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+
+export type ReportFormat = "html" | "docx" | "pdf";
+export type CodeLanguage = "python" | "r" | "quarto";
+export interface ExportResult {
+  filename: string;
+  path?: string;
+  bytes?: number;
+  mime?: string;
+  content_base64?: string;
+}

@@ -66,6 +66,15 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
             {t(`report.statusShort.${light}`)}
           </span>
         )}
+        {data.unverified && (
+          <span
+            className="rounded border border-[var(--color-warn)] px-1 text-[10px] font-semibold text-[var(--color-warn)]"
+            title={t("guide.unverifiedNode")}
+            data-testid="unverified"
+          >
+            {t("guide.unverifiedShort")}
+          </span>
+        )}
         <span className="flex items-center gap-1 text-[11px] text-muted" title={t(`status.${status}`)}>
           <span className={`inline-block h-2.5 w-2.5 rounded-full ${style.dot}`} aria-hidden />
           <span className="sr-only">{t(`status.${status}`)}</span>

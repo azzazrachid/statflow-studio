@@ -1,0 +1,92 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Relationships between variables",
+  "description": "Correlations between numeric variables, a scatter plot and a regression model.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "corr",
+        "type": "stats.correlation",
+        "params": {
+          "columns": [
+            "study_hours",
+            "attendance",
+            "math_score",
+            "final_grade"
+          ]
+        },
+        "position": {
+          "x": 300,
+          "y": -160
+        }
+      },
+      {
+        "id": "scatter",
+        "type": "viz.scatter_plot",
+        "params": {
+          "x": "study_hours",
+          "y": "final_grade"
+        },
+        "position": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      {
+        "id": "reg",
+        "type": "stats.linear_regression",
+        "params": {
+          "outcome": "final_grade",
+          "predictors": [
+            "study_hours",
+            "attendance",
+            "tutoring"
+          ]
+        },
+        "position": {
+          "x": 300,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_corr",
+        "source": "read",
+        "source_port": "table",
+        "target": "corr",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_scatter",
+        "source": "read",
+        "source_port": "table",
+        "target": "scatter",
+        "target_port": "table"
+      },
+      {
+        "id": "e_read_reg",
+        "source": "read",
+        "source_port": "table",
+        "target": "reg",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "relationships"
+  }
+}

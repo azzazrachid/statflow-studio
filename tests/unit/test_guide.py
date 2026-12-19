@@ -255,3 +255,25 @@ def test_api_settings_never_store_keys(monkeypatch):
     saved = (paths.user_data_dir() / "guide" / "settings.json").read_text(encoding="utf-8")
     assert "sk-ant" not in saved
     assert c.delete("/api/guide/key").json()["has_key"] is False
+
+
+def test_edited_plan_and_chosen_method_are_rebuilt_by_rules(executor):
+    plan = {"goal": "compare_groups", "outcome": "math_score", "group": "gender", "design": "independent"}
+    out = run_turn(
+        session(executor), "anything", Scripted([]), plan=plan, method="stats.mann_whitney"
+    ).to_dict()
+    node = next(a["node"] for a in out["actions"] if a["op"] == "add_node")
+    assert node["type"] == "stats.mann_whitney"
+    assert node["params"] == {"outcome": "math_score", "group": "gender"}
+    assert out["provider"] == "off"
+
+
+def test_incompatible_ports_are_a_tool_error(executor):
+    s = session(executor)
+    s.call("add_node", {"type": "viz.histogram", "params": {"column": "age"}})
+    s.call("add_node", {"type": "explore.describe", "params": {}, "connect_from": "read"})
+    res = s.call(
+        "connect_nodes",
+        {"source": "g_histogram_1", "target": "g_describe_1", "source_port": "chart", "target_port": "table"},
+    )
+    assert "error" in res and "needs a table" in res["error"]

@@ -15,8 +15,10 @@
     "sample": "Essayer avec des données d'exemple",
     "sampleHint": "300 étudiants fictifs — prêt en un clic",
     "template": "Partir d'un modèle",
-    "templateHint": "Disponible dans une prochaine version",
-    "drop": "…ou déposez un fichier de données n'importe où dans cette fenêtre"
+    "templateHint": "Questionnaire, comparaison de groupes, relations",
+    "drop": "…ou déposez un fichier de données n'importe où dans cette fenêtre",
+    "continue": "Reprendre là où vous vous êtes arrêté",
+    "lastSession": "{{title}} — {{count}} étapes"
   },
   "toolbar": {
     "new": "Nouveau",
@@ -35,7 +37,12 @@
     "title": "Nœuds",
     "search": "Rechercher un nœud…",
     "hint": "Cliquez pour ajouter (relié au nœud sélectionné) ou glissez sur le canevas.",
-    "noMatch": "Aucun nœud ne correspond à « {{q}} »."
+    "noMatch": "Aucun nœud ne correspond à « {{q}} ».",
+    "addNode": "Ajouter un nœud",
+    "commandTitle": "Palette de commandes",
+    "commandPlaceholder": "Tapez une commande ou un nom de nœud…",
+    "addPlaceholder": "Ajouter un nœud : tapez son nom…",
+    "noCommand": "Aucun résultat."
   },
   "categories": {
     "io": "Données",
@@ -107,7 +114,9 @@
     "open": "Ouvrir des données",
     "delete": "Supprimer le nœud sélectionné",
     "help": "Afficher cette aide",
-    "close": "Fermer"
+    "close": "Fermer",
+    "palette": "Palette de commandes",
+    "addNode": "Ajouter un nœud"
   },
   "nodes": {
     "io": {
@@ -264,6 +273,10 @@
       "power": {
         "name": "Taille d'échantillon et puissance",
         "summary": "Combien de participants me faut-il ? Planifier une étude avant la collecte."
+      },
+      "adjust_p": {
+        "name": "Corriger pour tests multiples",
+        "summary": "Correction de Holm, Bonferroni ou Benjamini–Hochberg de plusieurs valeurs p."
       }
     },
     "viz": {
@@ -282,6 +295,28 @@
       "scatter_plot": {
         "name": "Nuage de points",
         "summary": "Montrer la relation entre deux variables numériques — chaque point est un cas."
+      }
+    },
+    "survey": {
+      "read_survey": {
+        "name": "Lire un questionnaire (LimeSurvey / Kobo)",
+        "summary": "Importer un export CSV LimeSurvey ou KoboToolbox : retire les métadonnées, garde les questions comme étiquettes, convertit les réponses Likert."
+      },
+      "reverse_items": {
+        "name": "Inverser des items",
+        "summary": "Inverser les items Likert formulés négativement (1↔5) pour que tous aillent dans le même sens."
+      },
+      "scale_score": {
+        "name": "Score d'échelle",
+        "summary": "Moyenne (ou somme proratisée) des items d'une échelle pour chaque répondant."
+      },
+      "reliability": {
+        "name": "Fiabilité (α, ω)",
+        "summary": "Alpha de Cronbach avec intervalle de confiance, oméga de McDonald et statistiques par item."
+      },
+      "efa": {
+        "name": "Analyse factorielle exploratoire",
+        "summary": "Trouver les dimensions derrière les items : KMO, Bartlett, analyse parallèle, saturations après rotation."
       }
     }
   },
@@ -314,5 +349,193 @@
       "red": "Problème",
       "grey": "—"
     }
+  },
+  "templates": {
+    "questionnaire": {
+      "title": "Analyser mon questionnaire",
+      "description": "Inverser les items formulés négativement, vérifier la fiabilité (α, ω), calculer les scores d'échelle et explorer les dimensions."
+    },
+    "compare_groups": {
+      "title": "Comparer des groupes",
+      "description": "Comparer une moyenne entre deux groupes, avec la taille d'effet et une boîte à moustaches."
+    },
+    "relationships": {
+      "title": "Relations entre variables",
+      "description": "Corrélations, nuage de points et modèle de régression."
+    }
+  },
+  "journey": {
+    "label": "Parcours guidé",
+    "progress": "{{count}} sur {{total}}",
+    "steps": {
+      "ask": "Demander",
+      "connect": "Connecter",
+      "prepare": "Préparer",
+      "explore": "Explorer",
+      "analyse": "Analyser",
+      "interpret": "Interpréter",
+      "share": "Partager"
+    },
+    "hint": {
+      "ask": "Dites ce que vous voulez savoir ; le Flow Guide propose un plan.",
+      "connect": "Ouvrez un fichier de données ou les données d'exemple.",
+      "prepare": "Nettoyer, filtrer, recoder ou calculer des variables.",
+      "explore": "Regardez les données : descriptions, fréquences, graphiques.",
+      "analyse": "Lancez le test ou le modèle qui répond à votre question.",
+      "interpret": "Lisez la réponse en une phrase, les vérifications et la taille d'effet.",
+      "share": "Créez un rapport Word, HTML ou PDF, ou exportez le code."
+    }
+  },
+  "guide": {
+    "title": "Flow Guide",
+    "settings": "Réglages de l'IA",
+    "ask": "Que voulez-vous savoir ?",
+    "placeholder": "ex. Les étudiants qui ont suivi le tutorat ont-ils de meilleures notes ?",
+    "askButton": "Proposer un plan",
+    "needData": "Ouvrez d'abord un fichier de données.",
+    "plan": "Plan d'analyse",
+    "goal": "Ce que vous voulez savoir",
+    "goals": {
+      "describe": "Décrire des variables",
+      "compare_groups": "Comparer des groupes",
+      "compare_paired": "Comparer deux mesures des mêmes personnes",
+      "compare_to_value": "Comparer une moyenne à une valeur",
+      "association": "Lien entre deux variables catégorielles",
+      "correlation": "Lien entre variables numériques",
+      "prediction": "Expliquer ou prédire un résultat",
+      "reliability": "Fiabilité d'une échelle",
+      "structure": "Dimensions sous-jacentes des items"
+    },
+    "outcome": "Variable étudiée",
+    "group": "Groupes",
+    "first": "Première mesure",
+    "second": "Seconde mesure",
+    "mu": "Valeur de comparaison",
+    "predictors": "Variables explicatives",
+    "items": "Items",
+    "observational": "Données d'observation (rien n'a été attribué au hasard)",
+    "observationalNote": "Avec des données d'observation, le résultat montre une association, pas une cause.",
+    "updatePlan": "Mettre à jour la recommandation",
+    "light": {
+      "green": "vérifications réussies",
+      "amber": "regardez les vérifications",
+      "red": "une vérification a échoué"
+    },
+    "chosen": "Proposé",
+    "useThis": "Utiliser",
+    "unverified": "Non recommandé par les règles de StatFlow pour ce plan : {{names}}.",
+    "unverifiedNode": "Ajouté par l'IA mais non recommandé par les règles de StatFlow",
+    "unverifiedShort": "non vérifié",
+    "approve": "Approuver et exécuter",
+    "dismiss": "Ignorer",
+    "rulesOnly": "Issu des règles de StatFlow (IA désactivée)",
+    "grounded": {
+      "ok": "Chaque nombre a été vérifié dans les résultats",
+      "fixed": "{{count}} nombre(s) absents des résultats ont été retirés"
+    },
+    "pitfalls": "Attention",
+    "fix": "Corriger",
+    "story": "Ébauche de récit",
+    "storyParts": {
+      "context": "Contexte",
+      "question": "Question",
+      "key_finding": "Résultat clé",
+      "evidence": "Preuve",
+      "implication": "Implication",
+      "action": "Étape suivante"
+    }
+  },
+  "ai": {
+    "title": "Réglages de l'IA",
+    "provider": "Qui répond dans le Flow Guide",
+    "off": "IA désactivée (par défaut)",
+    "offHint": "Uniquement les règles et modèles de StatFlow. Fonctionne hors ligne.",
+    "ollama": "Modèle local (Ollama)",
+    "ollamaHint": "Tourne sur cet ordinateur ; rien n'en sort.",
+    "anthropic": "Claude (votre propre clé API)",
+    "anthropicHint": "Modèle en ligne. Votre clé est gardée dans le Gestionnaire d'identification Windows.",
+    "ollamaUrl": "Adresse d'Ollama",
+    "ollamaDown": "Ollama ne tourne pas. Installez-le depuis ollama.com et lancez-le.",
+    "model": "Modèle",
+    "keyStored": "Une clé est enregistrée dans le trousseau du système.",
+    "noKey": "Aucune clé enregistrée.",
+    "keyPlaceholder": "Collez votre clé API Anthropic",
+    "saveKey": "Enregistrer",
+    "removeKey": "Supprimer la clé enregistrée",
+    "keySaved": "La clé a été enregistrée dans le trousseau du système.",
+    "keyWhere": "La clé va directement dans le trousseau du système ; StatFlow ne l'écrit jamais dans un fichier.",
+    "autoApprove": "Exécuter les plans sans me demander",
+    "privacy": "Le modèle ne voit que les noms de colonnes, les étiquettes et des résumés — jamais vos lignes. Chaque nombre qu'il écrit est vérifié dans les résultats."
+  },
+  "export": {
+    "title": "Partager",
+    "share": "Partager",
+    "report": "Rapport",
+    "code": "Code",
+    "defaultTitle": "Rapport d'analyse",
+    "docTitle": "Titre",
+    "author": "Auteur",
+    "format": "Format",
+    "language": "Langue",
+    "level": "Niveau de détail",
+    "formats": {
+      "docx": "Word",
+      "html": "Page web (HTML)",
+      "pdf": "PDF"
+    },
+    "reportHint": "Résultats clés, données, résultats avec tableaux APA et graphiques, section méthodes et références.",
+    "createReport": "Créer le rapport",
+    "codeLanguage": "Langage",
+    "languages": {
+      "python": "Script Python",
+      "r": "Script R",
+      "quarto": "Document Quarto"
+    },
+    "engine": "Moteur",
+    "codeHint": "Un script qui refait ce flux et donne les mêmes nombres.",
+    "createCode": "Exporter le code",
+    "done": "Enregistré : {{name}}"
+  },
+  "history": {
+    "title": "Historique",
+    "now": "Maintenant",
+    "empty": "Rien pour l'instant.",
+    "restore": "État antérieur restauré",
+    "byAi": "Flow Guide",
+    "byYou": "Vous",
+    "add": "Ajout : {{name}}",
+    "remove": "Suppression : {{name}}",
+    "params": "Réglages modifiés : {{id}}",
+    "ai": "Flow Guide : {{question}}",
+    "fix": "Correction appliquée",
+    "template": "Modèle {{name}}",
+    "connect": "Deux nœuds connectés",
+    "disconnect": "Connexion supprimée",
+    "move": "Nœuds déplacés",
+    "edit": "Modification"
+  },
+  "wizard": {
+    "title": "Bienvenue dans StatFlow Studio",
+    "intro": "Deux choix rapides. Vous pourrez les modifier plus tard.",
+    "language": "Langue",
+    "profile": "Qu'est-ce qui vous décrit le mieux ?",
+    "profiles": {
+      "student": "Étudiant·e",
+      "researcher": "Chercheur·se",
+      "business": "Analyste métier",
+      "data_scientist": "Data scientist",
+      "survey": "Chargé·e d'enquêtes",
+      "admin": "Administrateur·rice"
+    },
+    "profileHints": {
+      "student": "Des explications simples d'abord",
+      "researcher": "Détail standard, sortie APA",
+      "business": "Réponses courtes et graphiques",
+      "data_scientist": "Tout le détail technique",
+      "survey": "Échelles, fiabilité, questionnaires",
+      "admin": "Réglages et déploiement"
+    },
+    "skip": "Passer",
+    "start": "Commencer"
   }
 }

@@ -1,0 +1,196 @@
+{
+  "format": "statflow-project",
+  "format_version": 1,
+  "title": "Analyse my questionnaire",
+  "description": "Import a questionnaire, reverse negatively worded items, check reliability (α, ω), compute scale scores and explore the underlying dimensions.",
+  "workflow": {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "survey.read_survey",
+        "params": {
+          "path": "sample://survey.csv"
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "rev",
+        "type": "survey.reverse_items",
+        "params": {
+          "items": [
+            "sat3"
+          ],
+          "scale_min": 1,
+          "scale_max": 5,
+          "mode": "replace"
+        },
+        "position": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      {
+        "id": "rel_sat",
+        "type": "survey.reliability",
+        "params": {
+          "items": [
+            "sat1",
+            "sat2",
+            "sat3",
+            "sat4"
+          ],
+          "scale_min": 1,
+          "scale_max": 5
+        },
+        "position": {
+          "x": 600,
+          "y": -160
+        }
+      },
+      {
+        "id": "rel_wl",
+        "type": "survey.reliability",
+        "params": {
+          "items": [
+            "wl1",
+            "wl2",
+            "wl3",
+            "wl4"
+          ],
+          "scale_min": 1,
+          "scale_max": 5
+        },
+        "position": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      {
+        "id": "efa",
+        "type": "survey.efa",
+        "params": {
+          "items": [
+            "sat1",
+            "sat2",
+            "sat3",
+            "sat4",
+            "wl1",
+            "wl2",
+            "wl3",
+            "wl4"
+          ]
+        },
+        "position": {
+          "x": 600,
+          "y": 160
+        }
+      },
+      {
+        "id": "score_sat",
+        "type": "survey.scale_score",
+        "params": {
+          "items": [
+            "sat1",
+            "sat2",
+            "sat3",
+            "sat4"
+          ],
+          "name": "satisfaction"
+        },
+        "position": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      {
+        "id": "score_wl",
+        "type": "survey.scale_score",
+        "params": {
+          "items": [
+            "wl1",
+            "wl2",
+            "wl3",
+            "wl4"
+          ],
+          "name": "workload"
+        },
+        "position": {
+          "x": 1200,
+          "y": 0
+        }
+      },
+      {
+        "id": "desc",
+        "type": "explore.describe",
+        "params": {
+          "columns": [
+            "satisfaction",
+            "workload"
+          ]
+        },
+        "position": {
+          "x": 1500,
+          "y": 0
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_read_rev",
+        "source": "read",
+        "source_port": "table",
+        "target": "rev",
+        "target_port": "table"
+      },
+      {
+        "id": "e_rev_rel_sat",
+        "source": "rev",
+        "source_port": "table",
+        "target": "rel_sat",
+        "target_port": "table"
+      },
+      {
+        "id": "e_rev_rel_wl",
+        "source": "rev",
+        "source_port": "table",
+        "target": "rel_wl",
+        "target_port": "table"
+      },
+      {
+        "id": "e_rev_efa",
+        "source": "rev",
+        "source_port": "table",
+        "target": "efa",
+        "target_port": "table"
+      },
+      {
+        "id": "e_rev_score_sat",
+        "source": "rev",
+        "source_port": "table",
+        "target": "score_sat",
+        "target_port": "table"
+      },
+      {
+        "id": "e_score_sat_score_wl",
+        "source": "score_sat",
+        "source_port": "table",
+        "target": "score_wl",
+        "target_port": "table"
+      },
+      {
+        "id": "e_score_wl_desc",
+        "source": "score_wl",
+        "source_port": "table",
+        "target": "desc",
+        "target_port": "table"
+      }
+    ]
+  },
+  "result_hashes": {},
+  "ui": {
+    "template": "questionnaire"
+  }
+}

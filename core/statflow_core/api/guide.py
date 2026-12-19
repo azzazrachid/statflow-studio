@@ -24,6 +24,8 @@ class AskRequest(BaseModel):
     language: str = "en"
     level: str = "standard"
     provider: str | None = None  # override the saved provider for this call ("off" for the rules only)
+    plan: dict[str, Any] | None = None  # a plan edited on the plan card
+    method: str | None = None  # a method (node type) chosen among the options
 
 
 class ExplainRequest(BaseModel):
@@ -54,7 +56,7 @@ def ask(req: AskRequest, request: Request) -> dict[str, Any]:
     except ProviderError as exc:
         provider, note = None, str(exc)
     session = _session(request, req.workflow, req.source_id, bool(cfg["auto_approve"]))
-    outcome = run_turn(session, req.question, provider, req.language, req.level)
+    outcome = run_turn(session, req.question, provider, req.language, req.level, req.plan, req.method)
     out = outcome.to_dict()
     if note and not out["note"]:
         out["note"] = note

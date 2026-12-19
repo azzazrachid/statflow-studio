@@ -80,3 +80,16 @@ def test_project_save_load_roundtrip(tmp_path):
     assert loaded["environment"]["statflow_core"]
     (tmp_path / "x.sflow").write_text('{"format": "other"}', encoding="utf-8")
     assert c.post("/api/project/load", json={"path": str(tmp_path / "x.sflow")}).status_code == 400
+
+
+def test_templates_list_and_load():
+    c = client()
+    items = c.get("/api/templates").json()
+    ids = {t["id"] for t in items}
+    assert {"questionnaire", "compare_groups", "relationships"} <= ids
+    assert all(t["title"] and t["description"] for t in items)
+    proj = c.get("/api/templates/questionnaire").json()
+    assert proj["format"] == "statflow-project" and proj["workflow"]["nodes"]
+    run = c.post("/api/workflow/run", json={"workflow": proj["workflow"]}).json()
+    assert all(r["status"] in ("done", "cached") for r in run["results"].values())
+    assert c.get("/api/templates/..%2Fsecret").status_code == 404

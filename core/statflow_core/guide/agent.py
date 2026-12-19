@@ -101,20 +101,31 @@ def _t(lang: str, key: str, **kw: Any) -> str:
 
 
 # ----------------------------------------------------------------------------- deterministic path
-def deterministic(session: GuideSession, question: str, lang: str = "en") -> str:
-    """AI off: rules-engine plan → recommended method (+ chart) → plan card. Returns the message."""
+def deterministic(
+    session: GuideSession,
+    question: str,
+    lang: str = "en",
+    plan: dict[str, Any] | None = None,
+    method: str | None = None,
+) -> str:
+    """AI off: rules-engine plan → recommended method (+ chart) → plan card. Returns the message.
+
+    ``plan`` is a plan the user edited on the plan card; ``method`` a node type they picked among the
+    options. Both still go through the rules engine.
+    """
     session.question = question
     try:
         session.tool_profile_data()
     except ToolError:
         return _t(lang, "no_data")
-    plan = session.tool_propose_plan(question)["plan"]
+    if plan is None:
+        plan = session.tool_propose_plan(question)["plan"]
     rec = session.call("recommend_methods", {"plan": plan})
     options = rec.get("options") or []
     if "error" in rec or not options:
         problems = " ".join(rec.get("problems") or [rec.get("error", "")]).strip()
         return _t(lang, "unclear", problems=problems)
-    best = options[0]
+    best = next((o for o in options if o["node"] == method), options[0])
     session.call("add_node", {"type": best["node"], "params": best["params"]})
     parts = [_t(lang, "suggest", method=best["name"], reason=best["reason"])]
     chart = best.get("chart")
@@ -175,10 +186,13 @@ def run_turn(
     provider: Provider | None,
     lang: str = "en",
     level: str = "standard",
+    plan: dict[str, Any] | None = None,
+    method: str | None = None,
 ) -> GuideOutcome:
     start = time.perf_counter()
-    if provider is None:
-        message = deterministic(session, question, lang)
+    if provider is None or plan is not None or method is not None:
+        # an edited plan card is rebuilt by the rules engine, never re-interpreted by a model
+        message = deterministic(session, question, lang, plan, method)
         if session.ran:
             message = (message + "\n\n" + explain_deterministic(session, level)).strip()
         return GuideOutcome(
