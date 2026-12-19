@@ -1,7 +1,7 @@
 id: stats.logistic_regression
 name: Logistic regression (yes/no outcome)
 category: stats
-version: 1.1.0
+version: 1.1.1
 engine: python
 entrypoint: impl.py
 icon: git-branch
@@ -15,12 +15,61 @@ outputs:
   - {id: table, type: table, label: Coefficients}
   - {id: data, type: table, label: Data with probabilities}
 parameters:
-  - {id: outcome, type: column, label: Outcome (two possible values), column_kind: categorical, from_input: table, required: true}
-  - {id: event, type: level, label: "Which value is the event?", levels_from: outcome, default: "", description: "E.g. 'yes', 'pass' or 1. Default: the second value."}
-  - {id: predictors, type: columns, label: Predictors, column_kind: any, from_input: table, default: []}
-  - {id: categorical, type: columns, label: Treat as categories, column_kind: any, from_input: table, default: [], level: expert}
-  - {id: threshold, type: number, label: Classification threshold, default: 0.5, minimum: 0.01, maximum: 0.99, level: expert}
-  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+- id: outcome
+  type: column
+  label: Outcome (two possible values)
+  column_kind: categorical
+  from_input: table
+  required: true
+  level: essential
+  aliases: [outcome, target, dependent variable, y]
+- id: event
+  type: level
+  label: Which value is the event?
+  levels_from: outcome
+  default: ''
+  description: 'E.g. ''yes'', ''pass'' or 1. Default: the second value.'
+  level: standard
+  aliases: [event, positive class, success]
+- id: predictors
+  type: columns
+  label: Predictors
+  column_kind: any
+  from_input: table
+  default: []
+  level: essential
+  aliases: [predictors, features, independent variables, x]
+- id: categorical
+  type: columns
+  label: Treat as categories
+  column_kind: any
+  from_input: table
+  default: []
+  level: advanced
+  impact: analytical
+  aliases: [categorical, factors, dummy]
+- id: threshold
+  type: number
+  label: Classification threshold
+  default: 0.5
+  minimum: 0.01
+  maximum: 0.99
+  level: advanced
+  impact: analytical
+  unit: fraction
+  step: 0.01
+  aliases: [threshold, cutoff, cut-off]
+- id: confidence
+  type: number
+  label: Confidence level
+  default: 0.95
+  minimum: 0.5
+  maximum: 0.999
+  level: standard
+  unit: fraction
+  step: 0.01
+  impact: analytical
+  aliases: [confidence, confidence level, conf level, ci level]
 assumptions: [independence, linearity_logit, multicollinearity, no_separation]
 help:
   summary: What makes a yes/no outcome more likely? E.g. which factors predict passing the exam?

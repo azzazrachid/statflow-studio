@@ -7,25 +7,29 @@ parameters:
     description: Fichier CSV ou texte à lire. Utilisez « sample://students.csv » pour l'exemple fourni.
   delimiter:
     label: Séparateur
-    description: >-
-      Caractère entre les colonnes. « auto » détecte virgule, point-virgule, tabulation ou barre verticale.
+    description: Caractère entre les colonnes. « auto » détecte virgule, point-virgule, tabulation ou barre verticale.
   decimal:
     label: Séparateur décimal
     description: Utilisez « , » pour les fichiers issus d'Excel en français ou en arabe (p. ex. 12,5).
   encoding:
     label: Encodage du texte
     description: auto essaie d'abord UTF-8, puis Windows-1252 (français) et Windows-1256 (arabe).
+  missing_codes:
+    label: Codes signifiant « manquant »
+    description: Valeurs séparées par des virgules lues comme manquantes, p. ex. -99, 999, n/a (les cellules vides
+      et NA le sont toujours).
+  skip_rows:
+    label: Lignes à ignorer en haut
+    description: Pour les fichiers avec un titre ou des notes au-dessus des noms de colonnes.
 help:
   summary: Lire un fichier CSV (valeurs séparées par des virgules) dans un tableau de données.
-  plain: >-
-    Un fichier CSV est un tableur enregistré en texte brut : une ligne par observation, des colonnes séparées par
-    une virgule ou un point-virgule. Ce nœud ouvre le fichier, détecte le séparateur et devine le type de chaque
-    colonne.
-  when_to_use: >-
-    Vos données ont été exportées d'Excel, de Google Sheets, d'un outil d'enquête ou d'une base de données au format
-    .csv.
-  when_not_to_use: >-
-    Le fichier est un classeur Excel (.xlsx) ou un fichier SPSS (.sav) — utilisez le lecteur correspondant.
+  plain: 'Un fichier CSV est un tableur enregistré en texte brut : une ligne par observation, des colonnes séparées
+    par une virgule ou un point-virgule. Ce nœud ouvre le fichier, détecte le séparateur et devine le type de chaque
+    colonne.'
+  when_to_use: Vos données ont été exportées d'Excel, de Google Sheets, d'un outil d'enquête ou d'une base de données
+    au format .csv.
+  when_not_to_use: Le fichier est un classeur Excel (.xlsx) ou un fichier SPSS (.sav) — utilisez le lecteur correspondant.
   example: Lire sample://students.csv pour explorer 300 étudiants fictifs.
 interpretation_template:
-  answer: Le fichier contient {{ n_rows }} lignes (observations) et {{ n_cols }} colonnes (variables).
+  answer: Le fichier contient {{ n_rows }} lignes (observations) et {{ n_cols }} colonnes (variables).{% if n_coded
+    %} {{ n_coded }} valeurs égales aux codes de valeurs manquantes ont été mises à manquant.{% endif %}

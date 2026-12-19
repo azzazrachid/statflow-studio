@@ -139,7 +139,7 @@ def test_histogram_counts_sum_to_n(registry):
 
 def test_histogram_fixed_bins_and_default_column(registry):
     df = pd.DataFrame({"t": ["a", "b", "c", "d"], "v": [0.0, 1.0, 2.0, 3.0]})
-    out, ctx = _run(registry, "viz.histogram", {"table": df}, {"bins": 3})
+    out, ctx = _run(registry, "viz.histogram", {"table": df}, {"bins_rule": "count", "bins": 3})
     assert out["bins"]["count"].tolist() == [1, 1, 2]  # last bin is closed on the right
     assert any("showing 'v'" in w for w in ctx.warnings)
 

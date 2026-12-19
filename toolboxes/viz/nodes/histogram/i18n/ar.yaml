@@ -8,9 +8,58 @@ parameters:
   column:
     label: المتغير
     description: المتغير الرقمي المراد رسمه. اتركه فارغاً لاستخدام أول متغير رقمي.
+  group:
+    label: التجميع حسب
+    description: مدرج تكراري صغير لكل مجموعة، بالفئات نفسها للجميع.
+  bins_rule:
+    label: قاعدة الفئات
+    description: طريقة اختيار الفئات. التلقائي يأخذ الأكبر بين قاعدتي ستيرجس وفريدمان-دياكونيس.
+    option_labels:
+      auto: تلقائي
+      fd: فريدمان-دياكونيس
+      sturges: ستيرجس
+      scott: سكوت
+      count: عدد أعمدة ثابت
+      width: عرض عمود ثابت
   bins:
     label: عدد الأعمدة
-    description: 0 يختار تلقائياً (الأكبر بين قاعدتي ستيرجس وفريدمان-دياكونيس).
+  bin_width:
+    label: عرض الأعمدة
+    description: عرض كل فئة، بوحدة المتغير.
+  y_scale:
+    label: المحور العمودي
+    option_labels:
+      count: عدد المشاهدات
+      percent: النسبة المئوية
+      density: الكثافة
+  density_curve:
+    label: منحنى ممهّد (كثافة النواة)
+  normal_curve:
+    label: المنحنى الطبيعي (المتوسط والانحراف المعياري نفسهما)
+    description: يساعد على الحكم إن كان الشكل قريباً من التوزيع الطبيعي.
+  fill_color:
+    label: لون الأعمدة
+  border_color:
+    label: لون الحدود
+  opacity:
+    label: العتامة
+  title:
+    label: العنوان
+    description: اتركه فارغاً لعنوان «Distribution of» متبوعاً باسم المتغير.
+  x_label:
+    label: عنوان المحور الأفقي
+    description: اتركه فارغاً لاستخدام اسم المتغير.
+  y_label:
+    label: عنوان المحور العمودي
+  show_grid:
+    label: خطوط الشبكة
+  mean_line:
+    label: خط عند المتوسط
+  median_line:
+    label: خط عند الوسيط
+  caption:
+    label: ملاحظة تحت العنوان
+    description: تظهر تحت العنوان؛ وتبقى الملاحظة التلقائية (العدد، القيم المفقودة، القاعدة) في تفاصيل المخطط.
 help:
   summary: عرض كيفية توزع قيم متغير رقمي واحد.
   plain: >-

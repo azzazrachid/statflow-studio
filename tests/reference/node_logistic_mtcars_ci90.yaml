@@ -1,0 +1,13 @@
+# Reference values from R 4.6.2 (Wald intervals, as StatFlow reports them).
+id: node_logistic_mtcars_ci90
+title: "Logistic regression, mtcars: vs ~ mpg + am, 90% odds-ratio intervals"
+node: stats.logistic_regression
+dataset: datasets/mtcars.csv
+parameters: {outcome: vs, predictors: [mpg, am], event: '1', confidence: 0.90}
+source: "R 4.6.2: f <- glm(vs ~ mpg + am, family = binomial, control = glm.control(epsilon = 1e-14)); exp(confint.default(f, level = 0.90))"
+tolerance: {relative: 1.0e-6}
+expected:
+  "coef.mpg.or_ci_low": 1.30446129086373
+  "coef.mpg.or_ci_high": 2.99232568773395
+  "coef.am.or_ci_low": 0.00355923121970484
+  "coef.am.or_ci_high": 0.686370984676976

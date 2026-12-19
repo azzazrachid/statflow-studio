@@ -99,6 +99,15 @@ def coerce(spec: dict[str, Any], value: Any) -> Any:
     if ptype == "number":
         if isinstance(value, bool):
             raise ValueError
+        if (
+            isinstance(value, str)
+            and value.strip().endswith("%")
+            and spec.get("unit") in ("fraction", "percent")
+        ):
+            number = float(value.strip()[:-1].replace(",", ".").strip())
+            return number / 100.0 if spec["unit"] == "fraction" else number  # "25%" → 0.25 or 25
+        if isinstance(value, str):
+            value = value.strip().replace(",", ".") if value.count(",") == 1 and "." not in value else value
         return float(value)
     if ptype == "boolean":
         if isinstance(value, str):

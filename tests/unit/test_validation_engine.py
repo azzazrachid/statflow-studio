@@ -74,7 +74,7 @@ def test_executor_reports_a_wrong_column_before_running():
     assert res.status == "error" and res.error["code"] == "invalid_parameter"
     assert "gender" in res.error["message"] and "numeric" in res.error["message"]
     with pytest.raises(NodeError) as exc:
-        REG.get("viz.histogram").resolve_params({"bins": -1})
+        REG.get("viz.histogram").resolve_params({"bins_rule": "count", "bins": -1})
     assert exc.value.code == "invalid_parameter"
 
 
@@ -140,3 +140,11 @@ def test_validate_and_columns_endpoints(odd_dir):
     levels = {p["level"] for n in nodes for p in n.get("parameters", [])}
     assert levels <= {"essential", "standard", "advanced", "expert"}
     assert ColumnInfo("a", "numeric").n_unique == 0
+
+
+def test_units_and_decimal_commas():
+    m = REG.get("stats.t_test_independent")
+    assert m.resolve_params({"outcome": "a", "group": "b", "confidence": "90%"})["confidence"] == 0.9
+    assert m.resolve_params({"outcome": "a", "group": "b", "confidence": "0,9"})["confidence"] == 0.9
+    issues = validate_params(m, {"outcome": "a", "group": "b", "confidence": "95"})
+    assert [(i.param, i.code) for i in issues] == [("confidence", "maximum")]

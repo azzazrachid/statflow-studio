@@ -1,0 +1,33 @@
+"""Existing workflows reproduce identical results after the next-phase changes (brief rule; ADR 0023)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from .snapshot import snapshot
+
+BASELINE = json.loads((Path(__file__).parent / "baseline.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def current():
+    return snapshot()
+
+
+def test_same_workflows(current):
+    assert sorted(current) == sorted(BASELINE)
+
+
+@pytest.mark.parametrize("name", sorted(BASELINE))
+def test_identical_numbers_tables_and_sentences(current, name):
+    before, now = BASELINE[name], current[name]
+    assert sorted(now) == sorted(before), "nodes changed"
+    for node_id, old in before.items():
+        new = now[node_id]
+        assert new["status"] == old["status"], node_id
+        for port, value in old["outputs"].items():
+            assert new["outputs"].get(port) == value, f"{name}/{node_id}.{port} differs"
+        assert new["interpretation"] == old["interpretation"], f"{name}/{node_id} sentence differs"

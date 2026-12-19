@@ -61,6 +61,16 @@ STUDENTS = wf(
             "params": {"columns": ["satisfaction"], "to": "ordered", "order": "Low, Medium, High"},
         },
         {"id": "desc", "type": "explore.describe", "params": {"columns": ["final_grade", "math_score"]}},
+        {
+            "id": "desc2",
+            "type": "explore.describe",
+            "params": {"columns": ["final_grade"], "show_ci": True, "confidence": 0.9, "decimals": "2"},
+        },
+        {
+            "id": "read2",
+            "type": "io.read_csv",
+            "params": {"path": "sample://students.csv", "missing_codes": "-99, 999", "skip_rows": 0},
+        },
         {"id": "freq", "type": "explore.frequencies", "params": {"columns": ["track"]}},
         {"id": "xt", "type": "explore.crosstab", "params": {"row": "track", "column": "tutoring"}},
         {"id": "dd", "type": "explore.data_dictionary"},
@@ -95,6 +105,22 @@ STUDENTS = wf(
         {"id": "adj", "type": "stats.adjust_p", "params": {"method": "holm"}},
         {"id": "pw", "type": "stats.power", "params": {"test": "t_two", "solve_for": "n", "effect": 0.5}},
         {"id": "hist", "type": "viz.histogram", "params": {"column": "final_grade"}},
+        {
+            "id": "hist2",
+            "type": "viz.histogram",
+            "params": {"column": "study_hours", "bins_rule": "count", "bins": 8, "fill_color": "#E69F00"},
+        },
+        {
+            "id": "hist3",
+            "type": "viz.histogram",
+            "params": {
+                "column": "math_score",
+                "bins_rule": "width",
+                "bin_width": 5,
+                "title": "Maths : notes",
+            },
+        },
+        {"id": "hist4", "type": "viz.histogram", "params": {"column": "age", "bins": 0}},  # v1 parameters
         {"id": "box", "type": "viz.box_plot", "params": {"column": "final_grade", "group": "track"}},
         {
             "id": "bar",
@@ -117,6 +143,7 @@ STUDENTS = wf(
             ("read", "table", n, "table")
             for n in (
                 "desc",
+                "desc2",
                 "freq",
                 "xt",
                 "dd",
@@ -133,6 +160,9 @@ STUDENTS = wf(
                 "lm",
                 "glm",
                 "hist",
+                "hist2",
+                "hist3",
+                "hist4",
                 "box",
                 "bar",
                 "sc",

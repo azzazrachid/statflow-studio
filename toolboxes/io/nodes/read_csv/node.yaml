@@ -1,7 +1,7 @@
 id: io.read_csv
 name: Read CSV
 category: io
-version: 1.1.0
+version: 1.2.0
 engine: python
 entrypoint: impl.py
 icon: file-text
@@ -17,8 +17,9 @@ parameters:
     label: File
     description: CSV or text file to read. Use "sample://students.csv" for the bundled sample.
     required: true
-    level: beginner
+    level: essential
     file_types: [csv, txt, tsv]
+    aliases: [file, path, csv]
   - id: delimiter
     type: enum
     label: Separator
@@ -40,6 +41,25 @@ parameters:
     default: auto
     options: [auto, utf-8, cp1252, cp1256, latin-1]
     level: expert
+  - id: missing_codes
+    type: string
+    label: Codes that mean 'missing'
+    description: "Comma-separated values read as missing, e.g. -99, 999, n/a (empty cells and NA always are)."
+    default: ""
+    placeholder: "-99, 999, n/a"
+    level: standard
+    impact: data
+    aliases: [missing codes, missing values, na values, user missing]
+  - id: skip_rows
+    type: integer
+    label: Lines to skip at the top
+    description: For files with a title or notes above the column names.
+    default: 0
+    minimum: 0
+    maximum: 1000
+    level: advanced
+    impact: data
+    aliases: [skip, skip rows, skip lines, header rows]
 help:
   summary: Read a CSV (comma-separated values) file into a data table.
   plain: >-
@@ -50,13 +70,14 @@ help:
   example: Read sample://students.csv to explore 300 synthetic students.
   glossary: [csv, variable, observation]
 interpretation_template: >-
-  The file contains {{ n_rows }} rows (observations) and {{ n_cols }} columns (variables).
+  The file contains {{ n_rows }} rows (observations) and {{ n_cols }} columns (variables).{% if n_coded %}
+  {{ n_coded }} values matching the missing codes were set to missing.{% endif %}
 code_template:
   python: |-
-    {{ out }} = pd.read_csv({{ path | py }}, sep={{ csv_sep | py }}, decimal={{ decimal | py }}, encoding={{ csv_encoding | py }})
+    {{ out }} = pd.read_csv({{ path | py }}, sep={{ csv_sep | py }}, decimal={{ decimal | py }}, encoding={{ csv_encoding | py }}{% if skip_rows %}, skiprows={{ skip_rows }}{% endif %}{% if missing_codes %}, na_values={{ missing_codes.split(",") | map("trim") | reject("equalto", "") | list | py }}{% endif %})
     print({{ out }}.shape)
   r: |-
     {{ out }} <- read.csv({{ path | r }}, sep = {{ csv_sep | r }}, dec = {{ decimal | r }}, fileEncoding = {{ csv_encoding_r | r }},
-      check.names = FALSE, na.strings = c("", "NA"))
+      check.names = FALSE, na.strings = c("", "NA"{% for c in missing_codes.split(",") | map("trim") | reject("equalto", "") %}, {{ c | r }}{% endfor %}){% if skip_rows %}, skip = {{ skip_rows }}{% endif %})
     print(dim({{ out }}))
 citations: []

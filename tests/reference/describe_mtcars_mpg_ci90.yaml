@@ -1,0 +1,12 @@
+# Reference values from R 4.6.2: t.test(mtcars$mpg, conf.level = 0.90)$conf.int
+# Dataset: Henderson & Velleman (1981), bundled with R (datasets::mtcars), column mpg only.
+id: describe_mtcars_mpg_ci90
+node: explore.describe
+dataset: datasets/mtcars_mpg.csv
+parameters: {columns: [mpg], show_ci: true, confidence: 0.90}
+source: "R: t.test(mtcars$mpg, conf.level = 0.90)$conf.int"
+tolerance: {relative: 1.0e-6}
+expected:
+  mean: 20.090625
+  ci_lower: 18.2841786655
+  ci_upper: 21.8970713345

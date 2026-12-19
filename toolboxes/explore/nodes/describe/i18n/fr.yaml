@@ -8,20 +8,29 @@ parameters:
   columns:
     label: Variables
     description: Variables numériques à décrire. Laissez vide pour décrire toutes les variables numériques.
+  show_ci:
+    label: Intervalle de confiance de la moyenne
+    description: Ajoute les bornes inférieure et supérieure (loi de Student, comme t.test dans R).
+  confidence:
+    label: Niveau de confiance
+  decimals:
+    label: Décimales
+    description: Arrondit les nombres du tableau (y compris ceux transmis aux nœuds suivants). Automatique garde
+      toute la précision.
+    option_labels:
+      auto: Automatique
 help:
   summary: Résumer les variables numériques — effectif, moyenne, écart-type, quartiles, forme.
-  plain: >-
-    Avant de tester quoi que ce soit, regardez vos nombres. La moyenne est la valeur moyenne, l'écart-type dit à
-    quel point les valeurs sont dispersées et la médiane est la valeur du milieu. L'asymétrie indique si les valeurs
-    penchent d'un côté ; l'aplatissement s'il y a beaucoup de valeurs extrêmes.
+  plain: Avant de tester quoi que ce soit, regardez vos nombres. La moyenne est la valeur moyenne, l'écart-type
+    dit à quel point les valeurs sont dispersées et la médiane est la valeur du milieu. L'asymétrie indique si les
+    valeurs penchent d'un côté ; l'aplatissement s'il y a beaucoup de valeurs extrêmes.
   when_to_use: Toujours, comme premier regard sur les variables numériques.
   when_not_to_use: Pour des catégories (p. ex. genre, filière), utilisez Fréquences.
   example: Décrire study_hours et final_grade dans students.csv.
 interpretation_template:
-  answer: >-
-    {% for r in rows %}
+  answer: '{% for r in rows %}
 
     {{ r.variable }} : moyenne {{ r.mean | fmt }} (é.-t. {{ r.sd | fmt }}), médiane {{ r.median | fmt }}, n = {{
     r.n }}{% if r.missing %}, {{ r.missing }} manquantes{% endif %}.
 
-    {% endfor %}
+    {% endfor %}'

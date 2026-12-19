@@ -1,7 +1,7 @@
 id: explore.describe
 name: Describe
 category: explore
-version: 1.0.0
+version: 1.1.0
 engine: python
 entrypoint: impl.py
 icon: sigma
@@ -25,7 +25,38 @@ parameters:
     default: []
     column_kind: numeric
     from_input: table
-    level: beginner
+    level: essential
+    aliases: [variables, columns]
+  - id: show_ci
+    type: boolean
+    label: Confidence interval of the mean
+    description: Adds the lower and upper limits (t distribution, as in R's t.test).
+    default: false
+    level: standard
+    impact: analytical
+    aliases: [ci, confidence interval, interval]
+  - id: confidence
+    type: number
+    label: Confidence level
+    default: 0.95
+    minimum: 0.5
+    maximum: 0.999
+    step: 0.01
+    unit: fraction
+    visible_if: {show_ci: true}
+    level: standard
+    impact: analytical
+    aliases: [confidence level, conf level, level]
+  - id: decimals
+    type: enum
+    label: Decimals
+    description: Rounds the numbers in the table (also those passed to the next nodes). Automatic keeps full precision.
+    default: auto
+    options: [auto, "0", "1", "2", "3", "4", "5", "6"]
+    option_labels: {auto: Automatic}
+    level: advanced
+    impact: cosmetic
+    aliases: [decimals, decimal places, digits, rounding, round]
 help:
   summary: Summarise numeric variables — count, mean, standard deviation, quartiles, shape.
   plain: >-
@@ -44,10 +75,19 @@ interpretation_template: |-
 code_template:
   python: |-
     {{ out }} = {{ inp }}[{% if columns %}{{ columns | py }}{% else %}list({{ inp }}.columns){% endif %}].describe(include="all").T
-    print({{ out }})
+    {% if show_ci %}
+    from scipy import stats as _st
+    _t = _st.t.ppf((1 + {{ confidence | py }}) / 2, {{ out }}["count"] - 1)
+    {{ out }}["ci_lower"] = {{ out }}["mean"] - _t * {{ out }}["std"] / np.sqrt({{ out }}["count"])
+    {{ out }}["ci_upper"] = {{ out }}["mean"] + _t * {{ out }}["std"] / np.sqrt({{ out }}["count"])
+    {% endif %}
+    print({{ out }}{% if decimals != "auto" %}.round({{ decimals }}){% endif %})
   r: |-
     {{ out }} <- summary({{ inp }}[{% if columns %}{{ columns | r }}{% else %}names({{ inp }}){% endif %}])
     print({{ out }})
+    {% if show_ci %}
+    for (.v in {% if columns %}{{ columns | r }}{% else %}names({{ inp }})[vapply({{ inp }}, is.numeric, logical(1))]{% endif %}) print(t.test({{ inp }}[[.v]], conf.level = {{ confidence | r }})$conf.int)
+    {% endif %}
 citations:
   - "Joanes, D. N., & Gill, C. A. (1998). Comparing measures of sample skewness and kurtosis. The Statistician, 47(1), 183–189."
   - "Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361–365."

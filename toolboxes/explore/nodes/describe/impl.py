@@ -6,6 +6,7 @@ Definitions (documented so results can be checked by hand):
 - quartiles: linear interpolation, Hyndman & Fan type 7 (default in R and Excel's QUARTILE.INC)
 - skewness: adjusted Fisher–Pearson G1 (same as SPSS, Excel SKEW)
 - kurtosis: excess kurtosis G2 (same as SPSS, Excel KURT)
+- confidence interval of the mean (optional): mean ± t(1 − α/2, n − 1) · se (R: t.test(x)$conf.int)
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from pandas.api import types as ptypes
+from scipy import stats
 
 from statflow_core.nodes.types import NodeContext, NodeError
 
@@ -95,7 +97,26 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     for r in rows:
         if r["n"] and r["n"] < 3:
             ctx.warn(f"'{r['variable']}' has fewer than 3 values; shape statistics are not available.")
-    summary = pd.DataFrame(rows, columns=COLUMNS)
+    columns = list(COLUMNS)
+    if params.get("show_ci"):
+        level = float(params.get("confidence") or 0.95)
+        for r in rows:
+            r["ci_lower"], r["ci_upper"] = mean_ci(r, level)
+        columns += ["ci_lower", "ci_upper"]
+        ctx.extra["confidence"] = level
+    summary = pd.DataFrame(rows, columns=columns)
+    decimals = params.get("decimals") or "auto"
+    if decimals != "auto":
+        numeric = [c for c in columns if c not in ("variable", "n", "missing")]
+        summary[numeric] = summary[numeric].astype(float).round(int(decimals))
     text = ctx.interpret(rows=rows)
     ctx.extra["interpretation"] = text
     return {"table": summary, "text": text}
+
+
+def mean_ci(row: dict[str, Any], level: float) -> tuple[float | None, float | None]:
+    n, mean, se = row["n"], row.get("mean"), row.get("se")
+    if n < 2 or mean is None or se is None:
+        return None, None
+    half = float(stats.t.ppf((1 + level) / 2, n - 1)) * se
+    return mean - half, mean + half

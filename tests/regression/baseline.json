@@ -1,0 +1,3004 @@
+{
+ "ab_test": {
+  "bar": {
+   "interpretation": "Highest: A / No (91.07); lowest: A / Yes (8.93).",
+   "outputs": {
+    "table": {
+     "shape": [
+      4,
+      3
+     ],
+     "table": "b534201ea824516c"
+    }
+   },
+   "status": "done"
+  },
+  "conv": {
+   "interpretation": "No clear relationship between variant and converted.",
+   "outputs": {
+    "report": {
+     "answer": "No clear relationship between variant and converted.",
+     "tables": [
+      [
+       {
+        "No": 897.0,
+        "No (expected)": 885.0225,
+        "Yes": 88.0,
+        "Yes (expected)": 99.9775,
+        "total": 985.0,
+        "variant": "A"
+       },
+       {
+        "No": 900.0,
+        "No (expected)": 911.9775,
+        "Yes": 115.0,
+        "Yes (expected)": 103.0225,
+        "total": 1015.0,
+        "variant": "B"
+       }
+      ],
+      [
+       {
+        "cramers_v": 0.0396664177,
+        "df": 1.0,
+        "fisher_p": null,
+        "n": 2000.0,
+        "odds_ratio": null,
+        "p": 0.0760737156,
+        "statistic": 3.14684939
+       }
+      ]
+     ],
+     "values": {
+      "cramers_v": 0.0396664177,
+      "df": 1.0,
+      "fisher_p": null,
+      "n": 2000.0,
+      "odds_ratio": null,
+      "p": 0.0760737156,
+      "statistic": 3.14684939
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      3
+     ],
+     "table": "1814c14c5ec135b8"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 2000 rows (observations) and 5 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      2000,
+      5
+     ],
+     "table": "4f77eceaef07aba7"
+    }
+   },
+   "status": "done"
+  },
+  "time": {
+   "interpretation": "Yes — time_on_page is lower in A (61.00) than in B (67.98).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — time_on_page is lower in A (61.00) than in B (67.98).",
+     "tables": [
+      [
+       {
+        "group": "A",
+        "mean": 60.9952284,
+        "median": 52.7,
+        "n": 985,
+        "sd": 34.9923698,
+        "se": 1.11494961
+       },
+       {
+        "group": "B",
+        "mean": 67.9783251,
+        "median": 57.1,
+        "n": 1015,
+        "sd": 41.921152,
+        "se": 1.31583122
+       }
+      ],
+      [
+       {
+        "ci_high": -3.60068953,
+        "ci_low": -10.3655039,
+        "cohen_d": -0.180608549,
+        "df": 1954.51332,
+        "hedges_g": -0.180540745,
+        "mean_a": 60.9952284,
+        "mean_b": 67.9783251,
+        "mean_diff": -6.9830967,
+        "n_a": 985,
+        "n_b": 1015,
+        "p": 5.34620175e-05,
+        "statistic": -4.04892083
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": -3.60068953,
+      "ci_low": -10.3655039,
+      "cohen_d": -0.180608549,
+      "df": 1954.51332,
+      "hedges_g": -0.180540745,
+      "mean_a": 60.9952284,
+      "mean_b": 67.9783251,
+      "mean_diff": -6.9830967,
+      "n_a": 985,
+      "n_b": 1015,
+      "p": 5.34620175e-05,
+      "statistic": -4.04892083
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      6
+     ],
+     "table": "5fc8fab6d1e49191"
+    }
+   },
+   "status": "done"
+  }
+ },
+ "compare_groups": {
+  "box": {
+   "interpretation": "No: median 11.57, middle half from 10.34 to 13.22, 2 unusual value(s). Yes: median 12.98, middle half from 11.23 to 14.37, 1 unusual value(s).",
+   "outputs": {
+    "table": {
+     "shape": [
+      2,
+      11
+     ],
+     "table": "a64ac5db07b25b3f"
+    }
+   },
+   "status": "done"
+  },
+  "quality": {
+   "interpretation": "Data Quality Score: 99/100 (excellent). 3 thing(s) to check, starting with 6 missing value(s) in final_grade (2.0%).",
+   "outputs": {
+    "report": {
+     "answer": "Data Quality Score: 99/100 (excellent). 3 thing(s) to check, starting with 6 missing value(s) in final_grade (2.0%).",
+     "tables": [
+      [
+       {
+        "component": "completeness",
+        "value": 0.998333333,
+        "weight": 30
+       },
+       {
+        "component": "uniqueness",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "validity",
+        "value": 1.0,
+        "weight": 20
+       },
+       {
+        "component": "consistency",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "plausibility",
+        "value": 0.979919679,
+        "weight": 10
+       },
+       {
+        "component": "structure",
+        "value": 1.0,
+        "weight": 10
+       }
+      ],
+      [
+       {
+        "column": "final_grade",
+        "problem": "6 missing value(s) in final_grade (2.0%).",
+        "severity": "amber"
+       },
+       {
+        "column": "study_hours",
+        "problem": "3 extreme value(s) in study_hours (beyond 3 × IQR; min 1.6, max 70).",
+        "severity": "amber"
+       },
+       {
+        "column": "satisfaction",
+        "problem": "satisfaction looks like an ordered scale (Low < Medium < High) but is treated as unordered categories.",
+        "severity": "amber"
+       }
+      ]
+     ],
+     "values": {
+      "completeness": 0.998333333,
+      "consistency": 1.0,
+      "n_issues": 3,
+      "plausibility": 0.979919679,
+      "score": 99,
+      "structure": 1.0,
+      "uniqueness": 1.0,
+      "validity": 1.0
+     }
+    },
+    "table": {
+     "shape": [
+      3,
+      5
+     ],
+     "table": "98968a558bb88027"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "4a1b4d1bcf965405"
+    }
+   },
+   "status": "done"
+  },
+  "ttest": {
+   "interpretation": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+     "tables": [
+      [
+       {
+        "group": "No",
+        "mean": 11.7249718,
+        "median": 11.57,
+        "n": 177,
+        "sd": 2.20846721,
+        "se": 0.165998561
+       },
+       {
+        "group": "Yes",
+        "mean": 12.9240171,
+        "median": 12.98,
+        "n": 117,
+        "sd": 2.35078896,
+        "se": 0.217330516
+       }
+      ],
+      [
+       {
+        "ci_high": -0.660301152,
+        "ci_low": -1.73778953,
+        "cohen_d": -0.529128387,
+        "df": 237.543285,
+        "hedges_g": -0.52776816,
+        "mean_a": 11.7249718,
+        "mean_b": 12.9240171,
+        "mean_diff": -1.19904534,
+        "n_a": 177,
+        "n_b": 117,
+        "p": 1.74707105e-05,
+        "statistic": -4.38449348
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": -0.660301152,
+      "ci_low": -1.73778953,
+      "cohen_d": -0.529128387,
+      "df": 237.543285,
+      "hedges_g": -0.52776816,
+      "mean_a": 11.7249718,
+      "mean_b": 12.9240171,
+      "mean_diff": -1.19904534,
+      "n_a": 177,
+      "n_b": 117,
+      "p": 1.74707105e-05,
+      "statistic": -4.38449348
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      6
+     ],
+     "table": "950429bf0ffa59e2"
+    }
+   },
+   "status": "done"
+  }
+ },
+ "customer_churn": {
+  "bar": {
+   "interpretation": "Highest: Two years / No (92.50); lowest: Two years / Yes (7.50).",
+   "outputs": {
+    "table": {
+     "shape": [
+      6,
+      3
+     ],
+     "table": "f0957e65df21df6f"
+    }
+   },
+   "status": "done"
+  },
+  "model": {
+   "interpretation": "support_calls changes the chance of churned = Yes: higher support_calls makes it more likely (odds ratio 1.58).",
+   "outputs": {
+    "data": {
+     "shape": [
+      800,
+      8
+     ],
+     "table": "e44fd7822531930d"
+    },
+    "report": {
+     "answer": "support_calls changes the chance of churned = Yes: higher support_calls makes it more likely (odds ratio 1.58).",
+     "tables": [
+      [
+       {
+        "b": -1.90956344,
+        "or": 0.148145046,
+        "or_ci_high": 0.333434391,
+        "or_ci_low": 0.0658209091,
+        "p": 3.96052476e-06,
+        "se": 0.413912851,
+        "term": "(Intercept)",
+        "z": -4.61344323
+       },
+       {
+        "b": -0.0402925694,
+        "or": 0.960508383,
+        "or_ci_high": 0.975264529,
+        "or_ci_low": 0.945975503,
+        "p": 2.22079669e-07,
+        "se": 0.00777873282,
+        "term": "tenure_months",
+        "z": -5.17983717
+       },
+       {
+        "b": 0.0141664031,
+        "or": 1.01426722,
+        "or_ci_high": 1.02410965,
+        "or_ci_low": 1.00451939,
+        "p": 0.00403868899,
+        "se": 0.00492723211,
+        "term": "monthly_charges",
+        "z": 2.87512396
+       },
+       {
+        "b": 0.455687495,
+        "or": 1.57725737,
+        "or_ci_high": 1.83708173,
+        "or_ci_low": 1.3541808,
+        "p": 4.71443208e-09,
+        "se": 0.0778028575,
+        "term": "support_calls",
+        "z": 5.85695063
+       },
+       {
+        "b": -0.835227322,
+        "or": 0.433775864,
+        "or_ci_high": 0.692540864,
+        "or_ci_low": 0.271697324,
+        "p": 0.000466835154,
+        "se": 0.238697901,
+        "term": "contract[One year]",
+        "z": -3.49909789
+       },
+       {
+        "b": -1.45644375,
+        "or": 0.233063634,
+        "or_ci_high": 0.443653375,
+        "or_ci_low": 0.122434902,
+        "p": 9.23211297e-06,
+        "se": 0.328440753,
+        "term": "contract[Two years]",
+        "z": -4.43441851
+       }
+      ],
+      [
+       {
+        "actual": "Yes",
+        "pred_event": 16,
+        "pred_other": 141
+       },
+       {
+        "actual": "No",
+        "pred_event": 18,
+        "pred_other": 625
+       }
+      ]
+     ],
+     "values": {
+      "accuracy": 0.80125,
+      "aic": 694.488438,
+      "baseline": 0.80375,
+      "coef.(Intercept).b": -1.90956344,
+      "coef.(Intercept).or": 0.148145046,
+      "coef.(Intercept).or_ci_high": 0.333434391,
+      "coef.(Intercept).or_ci_low": 0.0658209091,
+      "coef.(Intercept).p": 3.96052476e-06,
+      "coef.(Intercept).se": 0.413912851,
+      "coef.(Intercept).z": -4.61344323,
+      "coef.contract[One year].b": -0.835227322,
+      "coef.contract[One year].or": 0.433775864,
+      "coef.contract[One year].or_ci_high": 0.692540864,
+      "coef.contract[One year].or_ci_low": 0.271697324,
+      "coef.contract[One year].p": 0.000466835154,
+      "coef.contract[One year].se": 0.238697901,
+      "coef.contract[One year].z": -3.49909789,
+      "coef.contract[Two years].b": -1.45644375,
+      "coef.contract[Two years].or": 0.233063634,
+      "coef.contract[Two years].or_ci_high": 0.443653375,
+      "coef.contract[Two years].or_ci_low": 0.122434902,
+      "coef.contract[Two years].p": 9.23211297e-06,
+      "coef.contract[Two years].se": 0.328440753,
+      "coef.contract[Two years].z": -4.43441851,
+      "coef.monthly_charges.b": 0.0141664031,
+      "coef.monthly_charges.or": 1.01426722,
+      "coef.monthly_charges.or_ci_high": 1.02410965,
+      "coef.monthly_charges.or_ci_low": 1.00451939,
+      "coef.monthly_charges.p": 0.00403868899,
+      "coef.monthly_charges.se": 0.00492723211,
+      "coef.monthly_charges.z": 2.87512396,
+      "coef.support_calls.b": 0.455687495,
+      "coef.support_calls.or": 1.57725737,
+      "coef.support_calls.or_ci_high": 1.83708173,
+      "coef.support_calls.or_ci_low": 1.3541808,
+      "coef.support_calls.p": 4.71443208e-09,
+      "coef.support_calls.se": 0.0778028575,
+      "coef.support_calls.z": 5.85695063,
+      "coef.tenure_months.b": -0.0402925694,
+      "coef.tenure_months.or": 0.960508383,
+      "coef.tenure_months.or_ci_high": 0.975264529,
+      "coef.tenure_months.or_ci_low": 0.945975503,
+      "coef.tenure_months.p": 2.22079669e-07,
+      "coef.tenure_months.se": 0.00777873282,
+      "coef.tenure_months.z": -5.17983717,
+      "deviance": 682.488438,
+      "df_model": 5,
+      "lr_chi2": 109.767028,
+      "mcfadden_r2": 0.138550042,
+      "n": 800,
+      "n_event": 157,
+      "nagelkerke_r2": 0.2039829,
+      "null_deviance": 792.255466,
+      "p": 4.58916834e-22,
+      "sensitivity": 0.101910828,
+      "specificity": 0.972006221
+     }
+    },
+    "table": {
+     "shape": [
+      6,
+      8
+     ],
+     "table": "badcafb871c42ae9"
+    }
+   },
+   "status": "done"
+  },
+  "quality": {
+   "interpretation": "Data Quality Score: 99/100 (excellent). 1 thing(s) to check, starting with 3 extreme value(s) in support_calls (beyond 3 × IQR; min 0, max 7).",
+   "outputs": {
+    "report": {
+     "answer": "Data Quality Score: 99/100 (excellent). 1 thing(s) to check, starting with 3 extreme value(s) in support_calls (beyond 3 × IQR; min 0, max 7).",
+     "tables": [
+      [
+       {
+        "component": "completeness",
+        "value": 1.0,
+        "weight": 30
+       },
+       {
+        "component": "uniqueness",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "validity",
+        "value": 1.0,
+        "weight": 20
+       },
+       {
+        "component": "consistency",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "plausibility",
+        "value": 0.9875,
+        "weight": 10
+       },
+       {
+        "component": "structure",
+        "value": 1.0,
+        "weight": 10
+       }
+      ],
+      [
+       {
+        "column": "support_calls",
+        "problem": "3 extreme value(s) in support_calls (beyond 3 × IQR; min 0, max 7).",
+        "severity": "amber"
+       }
+      ]
+     ],
+     "values": {
+      "completeness": 1.0,
+      "consistency": 1.0,
+      "n_issues": 1,
+      "plausibility": 0.9875,
+      "score": 99,
+      "structure": 1.0,
+      "uniqueness": 1.0,
+      "validity": 1.0
+     }
+    },
+    "table": {
+     "shape": [
+      1,
+      5
+     ],
+     "table": "fd2bb9bbde593653"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 800 rows (observations) and 6 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      800,
+      6
+     ],
+     "table": "871eb3bc7fed025a"
+    }
+   },
+   "status": "done"
+  },
+  "xtab": {
+   "interpretation": "contract × churned: 800 cases in 3 × 2 cells. The most common combination is Monthly × No (320 cases).",
+   "outputs": {
+    "report": {
+     "answer": "contract × churned: 800 cases in 3 × 2 cells. The most common combination is Monthly × No (320 cases).",
+     "tables": [
+      [
+       {
+        "No": 320.0,
+        "No %": 73.5632184,
+        "Total": 435.0,
+        "Yes": 115.0,
+        "Yes %": 26.4367816,
+        "contract": "Monthly"
+       },
+       {
+        "No": 175.0,
+        "No %": 85.3658537,
+        "Total": 205.0,
+        "Yes": 30.0,
+        "Yes %": 14.6341463,
+        "contract": "One year"
+       },
+       {
+        "No": 148.0,
+        "No %": 92.5,
+        "Total": 160.0,
+        "Yes": 12.0,
+        "Yes %": 7.5,
+        "contract": "Two years"
+       },
+       {
+        "No": 643.0,
+        "Total": 800.0,
+        "Yes": 157.0,
+        "contract": "Total"
+       }
+      ]
+     ],
+     "values": {
+      "col_pct.Monthly.No": 49.7667185,
+      "col_pct.Monthly.Yes": 73.2484076,
+      "col_pct.One year.No": 27.2161742,
+      "col_pct.One year.Yes": 19.1082803,
+      "col_pct.Two years.No": 23.0171073,
+      "col_pct.Two years.Yes": 7.6433121,
+      "count.Monthly.No": 320.0,
+      "count.Monthly.Yes": 115.0,
+      "count.One year.No": 175.0,
+      "count.One year.Yes": 30.0,
+      "count.Two years.No": 148.0,
+      "count.Two years.Yes": 12.0,
+      "n": 800.0,
+      "row_pct.Monthly.No": 73.5632184,
+      "row_pct.Monthly.Yes": 26.4367816,
+      "row_pct.One year.No": 85.3658537,
+      "row_pct.One year.Yes": 14.6341463,
+      "row_pct.Two years.No": 92.5,
+      "row_pct.Two years.Yes": 7.5,
+      "total_pct.Monthly.No": 40.0,
+      "total_pct.Monthly.Yes": 14.375,
+      "total_pct.One year.No": 21.875,
+      "total_pct.One year.Yes": 3.75,
+      "total_pct.Two years.No": 18.5,
+      "total_pct.Two years.Yes": 1.5
+     }
+    },
+    "table": {
+     "shape": [
+      4,
+      6
+     ],
+     "table": "68afd4332e7641e7"
+    }
+   },
+   "status": "done"
+  }
+ },
+ "i18n_0": {
+  "adj": {
+   "interpretation": "1 of 2 test(s) remain significant after Holm correction.",
+   "outputs": {
+    "report": {
+     "answer": "1 of 2 test(s) remain significant after Holm correction.",
+     "tables": [
+      [
+       {
+        "p": 1.74707105e-05,
+        "p_adj": 3.49414209e-05,
+        "significant": "yes",
+        "test": "1. final_grade by tutoring: No vs Yes"
+       },
+       {
+        "p": 0.0660482446,
+        "p_adj": 0.0660482446,
+        "significant": "no",
+        "test": "2. study_hours by tutoring: No vs Yes"
+       }
+      ]
+     ],
+     "values": {
+      "alpha": 0.05,
+      "n": 2,
+      "n_lost": 0,
+      "n_significant": 1,
+      "p.1": 1.74707105e-05,
+      "p.2": 0.0660482446,
+      "p_adj.1": 3.49414209e-05,
+      "p_adj.2": 0.0660482446
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      4
+     ],
+     "table": "3f6a4790ecd010aa"
+    }
+   },
+   "status": "done"
+  },
+  "clean": {
+   "interpretation": "2100 value(s) changed in 7 variable(s).",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "10f6f942572b3b1c"
+    }
+   },
+   "status": "done"
+  },
+  "comp": {
+   "interpretation": "Created score10.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      13
+     ],
+     "table": "148367a0bab79a79"
+    }
+   },
+   "status": "done"
+  },
+  "conv": {
+   "interpretation": "1 variable(s) converted to text.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "93fb61e8a07d0808"
+    }
+   },
+   "status": "done"
+  },
+  "dict": {
+   "interpretation": "12 variables and 300 rows: 5 numeric (scale), 0 ordinal, 7 nominal.",
+   "outputs": {
+    "report": {
+     "answer": "12 variables and 300 rows: 5 numeric (scale), 0 ordinal, 7 nominal.",
+     "tables": [
+      [
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 300,
+        "values": "S001, S002, S003, S004, S005, S006, … (300 values)",
+        "variable": "student_id"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 2,
+        "values": "Male, Female",
+        "variable": "gender"
+       },
+       {
+        "label": "",
+        "measure": "scale",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "number",
+        "unique": 13,
+        "values": "18 to 30",
+        "variable": "age"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 3,
+        "values": "Day, Online, Evening",
+        "variable": "track"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 2,
+        "values": "No, Yes",
+        "variable": "on_campus"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 2,
+        "values": "No, Yes",
+        "variable": "tutoring"
+       },
+       {
+        "label": "",
+        "measure": "scale",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "number",
+        "unique": 144,
+        "values": "1.6 to 70",
+        "variable": "study_hours"
+       },
+       {
+        "label": "",
+        "measure": "scale",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "number",
+        "unique": 42,
+        "values": "58 to 100",
+        "variable": "attendance"
+       },
+       {
+        "label": "",
+        "measure": "scale",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "number",
+        "unique": 46,
+        "values": "44 to 96",
+        "variable": "math_score"
+       },
+       {
+        "label": "",
+        "measure": "scale",
+        "missing": 6,
+        "missing_pct": 2.0,
+        "n": 294,
+        "type": "number",
+        "unique": 245,
+        "values": "5.63 to 19.85",
+        "variable": "final_grade"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 3,
+        "values": "Medium, High, Low",
+        "variable": "satisfaction"
+       },
+       {
+        "label": "",
+        "measure": "nominal",
+        "missing": 0,
+        "missing_pct": 0.0,
+        "n": 300,
+        "type": "text/category",
+        "unique": 2,
+        "values": "Alone, Group",
+        "variable": "study_mode"
+       }
+      ]
+     ],
+     "values": {
+      "n_cols": 12,
+      "n_rows": 300
+     }
+    },
+    "table": {
+     "shape": [
+      12,
+      9
+     ],
+     "table": "0542acc1343372d1"
+    }
+   },
+   "status": "done"
+  },
+  "drop": {
+   "interpretation": "6 of 300 rows removed.",
+   "outputs": {
+    "table": {
+     "shape": [
+      294,
+      12
+     ],
+     "table": "5b269b9d1f8c511f"
+    }
+   },
+   "status": "done"
+  },
+  "dup": {
+   "interpretation": "297 duplicate row(s) removed; 3 rows left.",
+   "outputs": {
+    "table": {
+     "shape": [
+      3,
+      12
+     ],
+     "table": "99fc181d9138555f"
+    }
+   },
+   "status": "done"
+  },
+  "filt": {
+   "interpretation": "Kept 250 of 300 rows (50 removed).",
+   "outputs": {
+    "table": {
+     "shape": [
+      250,
+      12
+     ],
+     "table": "74ace392242ee299"
+    }
+   },
+   "status": "done"
+  },
+  "hist": {
+   "interpretation": "study_hours: 300 values in 35 intervals from 1.60 to 70.00; the tallest bar (58 values) covers 11.37 to 13.33.",
+   "outputs": {
+    "bins": {
+     "shape": [
+      35,
+      3
+     ],
+     "table": "6c14d68c94ebc8c8"
+    }
+   },
+   "status": "done"
+  },
+  "kw": {
+   "interpretation": "No clear difference in final_grade between the 3 groups of track.",
+   "outputs": {
+    "report": {
+     "answer": "No clear difference in final_grade between the 3 groups of track.",
+     "tables": [
+      [
+       {
+        "group": "Day",
+        "mean_rank": 155.714286,
+        "median": 12.49,
+        "n": 161
+       },
+       {
+        "group": "Evening",
+        "mean_rank": 130.873134,
+        "median": 11.63,
+        "n": 67
+       },
+       {
+        "group": "Online",
+        "mean_rank": 144.340909,
+        "median": 11.705,
+        "n": 66
+       }
+      ],
+      [
+       {
+        "df": 2.0,
+        "epsilon_sq": 0.0141877604,
+        "k": 3,
+        "n": 294,
+        "p": 0.125116884,
+        "posthoc.Evening-Day.p_adj": 0.133341176,
+        "posthoc.Evening-Day.z": -2.00985008,
+        "posthoc.Online-Day.p_adj": 0.720052917,
+        "posthoc.Online-Day.z": -0.915314672,
+        "posthoc.Online-Evening.p_adj": 0.720052917,
+        "posthoc.Online-Evening.z": 0.913457654,
+        "statistic": 4.15701381
+       }
+      ],
+      [
+       {
+        "a": "Day",
+        "b": "Evening",
+        "comparison": "Evening-Day",
+        "mean_rank_diff": -24.8411514,
+        "p": 0.0444470586,
+        "p_adj": 0.133341176,
+        "z": -2.00985008
+       },
+       {
+        "a": "Day",
+        "b": "Online",
+        "comparison": "Online-Day",
+        "mean_rank_diff": -11.3733766,
+        "p": 0.360026459,
+        "p_adj": 0.720052917,
+        "z": -0.915314672
+       },
+       {
+        "a": "Evening",
+        "b": "Online",
+        "comparison": "Online-Evening",
+        "mean_rank_diff": 13.4677748,
+        "p": 0.361001895,
+        "p_adj": 0.720052917,
+        "z": 0.913457654
+       }
+      ]
+     ],
+     "values": {
+      "df": 2.0,
+      "epsilon_sq": 0.0141877604,
+      "k": 3,
+      "n": 294,
+      "p": 0.125116884,
+      "posthoc.Evening-Day.p_adj": 0.133341176,
+      "posthoc.Evening-Day.z": -2.00985008,
+      "posthoc.Online-Day.p_adj": 0.720052917,
+      "posthoc.Online-Day.z": -0.915314672,
+      "posthoc.Online-Evening.p_adj": 0.720052917,
+      "posthoc.Online-Evening.z": 0.913457654,
+      "statistic": 4.15701381
+     }
+    }
+   },
+   "status": "done"
+  },
+  "long": {
+   "interpretation": "600 rows after stacking 2 columns.",
+   "outputs": {
+    "table": {
+     "shape": [
+      600,
+      12
+     ],
+     "table": "2a6f04fc31f1ac5b"
+    }
+   },
+   "status": "done"
+  },
+  "miss": {
+   "interpretation": "0 missing values filled with the median.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "4a1b4d1bcf965405"
+    }
+   },
+   "status": "done"
+  },
+  "mw": {
+   "interpretation": "Yes — final_grade tends to be lower in No than in Yes (medians 11.57 and 12.98).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — final_grade tends to be lower in No than in Yes (medians 11.57 and 12.98).",
+     "tables": [
+      [
+       {
+        "group": "No",
+        "median": 11.57,
+        "n": 177
+       },
+       {
+        "group": "Yes",
+        "median": 12.98,
+        "n": 117
+       }
+      ],
+      [
+       {
+        "median_a": 11.57,
+        "median_b": 12.98,
+        "n_a": 177,
+        "n_b": 117,
+        "p": 1.47669338e-05,
+        "prob_superiority": 0.35071708,
+        "rank_biserial": -0.298565841,
+        "statistic": 7263.0,
+        "z": -4.3321365
+       }
+      ]
+     ],
+     "values": {
+      "median_a": 11.57,
+      "median_b": 12.98,
+      "n_a": 177,
+      "n_b": 117,
+      "p": 1.47669338e-05,
+      "prob_superiority": 0.35071708,
+      "rank_biserial": -0.298565841,
+      "statistic": 7263.0,
+      "z": -4.3321365
+     }
+    }
+   },
+   "status": "done"
+  },
+  "one": {
+   "interpretation": "No clear difference — the average final_grade (12.20) is close to 12.00.",
+   "outputs": {
+    "report": {
+     "answer": "No clear difference — the average final_grade (12.20) is close to 12.00.",
+     "tables": [
+      [
+       {
+        "ci_high": 12.4704276,
+        "ci_low": 11.9338581,
+        "cohen_d": 0.0864837429,
+        "df": 293.0,
+        "mean": 12.2021429,
+        "mu": 12.0,
+        "n": 294,
+        "p": 0.139179148,
+        "sd": 2.33735093,
+        "statistic": 1.48288729
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": 12.4704276,
+      "ci_low": 11.9338581,
+      "cohen_d": 0.0864837429,
+      "df": 293.0,
+      "mean": 12.2021429,
+      "mu": 12.0,
+      "n": 294,
+      "p": 0.139179148,
+      "sd": 2.33735093,
+      "statistic": 1.48288729
+     }
+    }
+   },
+   "status": "done"
+  },
+  "outl": {
+   "interpretation": "3 outlier value(s) found in 1 variable(s); action: flag.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      13
+     ],
+     "table": "cb5832358a72ffd7"
+    }
+   },
+   "status": "done"
+  },
+  "pair": {
+   "interpretation": "Yes — the measurement changed: on average math_score is 9.66 lower than attendance.",
+   "outputs": {
+    "report": {
+     "answer": "Yes — the measurement changed: on average math_score is 9.66 lower than attendance.",
+     "tables": [
+      [
+       {
+        "m": "math_score",
+        "mean": 70.2166667,
+        "n": 300,
+        "sd": 9.71240573
+       },
+       {
+        "m": "attendance",
+        "mean": 79.8733333,
+        "n": 300,
+        "sd": 9.26878219
+       },
+       {
+        "m": "math_score − attendance",
+        "mean": -9.65666667,
+        "n": 300,
+        "sd": 12.3168369
+       }
+      ],
+      [
+       {
+        "ci_high": -8.25724648,
+        "ci_low": -11.0560869,
+        "cohen_dz": -0.784021642,
+        "df": 299.0,
+        "mean_a": 70.2166667,
+        "mean_b": 79.8733333,
+        "mean_diff": -9.65666667,
+        "n": 300,
+        "p": 4.77267263e-33,
+        "sd_diff": 12.3168369,
+        "statistic": -13.5796532
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": -8.25724648,
+      "ci_low": -11.0560869,
+      "cohen_dz": -0.784021642,
+      "df": 299.0,
+      "mean_a": 70.2166667,
+      "mean_b": 79.8733333,
+      "mean_diff": -9.65666667,
+      "n": 300,
+      "p": 4.77267263e-33,
+      "sd_diff": 12.3168369,
+      "statistic": -13.5796532
+     }
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "4a1b4d1bcf965405"
+    }
+   },
+   "status": "done"
+  },
+  "rec": {
+   "interpretation": "300 values of satisfaction changed, saved as sat_num.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      13
+     ],
+     "table": "531f3740582bdbd4"
+    }
+   },
+   "status": "done"
+  },
+  "sel": {
+   "interpretation": "2 columns kept, 1 renamed.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      2
+     ],
+     "table": "2235531fff5003a2"
+    }
+   },
+   "status": "done"
+  },
+  "sort": {
+   "interpretation": "Sorted by age.",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "c4a4faa4b6608536"
+    }
+   },
+   "status": "done"
+  },
+  "t1": {
+   "interpretation": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+     "tables": [
+      [
+       {
+        "group": "No",
+        "mean": 11.7249718,
+        "median": 11.57,
+        "n": 177,
+        "sd": 2.20846721,
+        "se": 0.165998561
+       },
+       {
+        "group": "Yes",
+        "mean": 12.9240171,
+        "median": 12.98,
+        "n": 117,
+        "sd": 2.35078896,
+        "se": 0.217330516
+       }
+      ],
+      [
+       {
+        "ci_high": -0.660301152,
+        "ci_low": -1.73778953,
+        "cohen_d": -0.529128387,
+        "df": 237.543285,
+        "hedges_g": -0.52776816,
+        "mean_a": 11.7249718,
+        "mean_b": 12.9240171,
+        "mean_diff": -1.19904534,
+        "n_a": 177,
+        "n_b": 117,
+        "p": 1.74707105e-05,
+        "statistic": -4.38449348
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": -0.660301152,
+      "ci_low": -1.73778953,
+      "cohen_d": -0.529128387,
+      "df": 237.543285,
+      "hedges_g": -0.52776816,
+      "mean_a": 11.7249718,
+      "mean_b": 12.9240171,
+      "mean_diff": -1.19904534,
+      "n_a": 177,
+      "n_b": 117,
+      "p": 1.74707105e-05,
+      "statistic": -4.38449348
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      6
+     ],
+     "table": "950429bf0ffa59e2"
+    }
+   },
+   "status": "done"
+  },
+  "t2": {
+   "interpretation": "No clear difference — study_hours is similar in No (12.44) and Yes (13.80).",
+   "outputs": {
+    "report": {
+     "answer": "No clear difference — study_hours is similar in No (12.44) and Yes (13.80).",
+     "tables": [
+      [
+       {
+        "group": "No",
+        "mean": 12.438674,
+        "median": 12.3,
+        "n": 181,
+        "sd": 6.89621043,
+        "se": 0.512591284
+       },
+       {
+        "group": "Yes",
+        "mean": 13.7966387,
+        "median": 13.7,
+        "n": 119,
+        "sd": 5.76017792,
+        "se": 0.528034644
+       }
+      ],
+      [
+       {
+        "ci_high": 0.0906323723,
+        "ci_low": -2.80656162,
+        "cohen_d": -0.209877594,
+        "df": 281.378514,
+        "hedges_g": -0.209348935,
+        "mean_a": 12.438674,
+        "mean_b": 13.7966387,
+        "mean_diff": -1.35796462,
+        "n_a": 181,
+        "n_b": 119,
+        "p": 0.0660482446,
+        "statistic": -1.84527455
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": 0.0906323723,
+      "ci_low": -2.80656162,
+      "cohen_d": -0.209877594,
+      "df": 281.378514,
+      "hedges_g": -0.209348935,
+      "mean_a": 12.438674,
+      "mean_b": 13.7966387,
+      "mean_diff": -1.35796462,
+      "n_a": 181,
+      "n_b": 119,
+      "p": 0.0660482446,
+      "statistic": -1.84527455
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      6
+     ],
+     "table": "cacd78719e758e76"
+    }
+   },
+   "status": "done"
+  },
+  "wide": {
+   "interpretation": "1 rows × 3 new columns from track.",
+   "outputs": {
+    "table": {
+     "shape": [
+      1,
+      3
+     ],
+     "table": "d8590a18e3b31400"
+    }
+   },
+   "status": "done"
+  },
+  "wil": {
+   "interpretation": "Yes — values changed: math_score tends to be lower than attendance (median difference -9.00).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — values changed: math_score tends to be lower than attendance (median difference -9.00).",
+     "tables": [
+      [
+       {
+        "median_diff": -9.0,
+        "n": 300,
+        "n_neg": 239,
+        "n_pos": 53,
+        "n_used": 292,
+        "n_zero": 8,
+        "p": 1.29122974e-28,
+        "rank_biserial": -0.749100005,
+        "statistic": 5366.5,
+        "z": -11.0974161
+       }
+      ]
+     ],
+     "values": {
+      "median_diff": -9.0,
+      "n": 300,
+      "n_neg": 239,
+      "n_pos": 53,
+      "n_used": 292,
+      "n_zero": 8,
+      "p": 1.29122974e-28,
+      "rank_biserial": -0.749100005,
+      "statistic": 5366.5,
+      "z": -11.0974161
+     }
+    }
+   },
+   "status": "done"
+  }
+ },
+ "i18n_1": {
+  "pw": {
+   "interpretation": "You need 64 participants per group to detect an effect of d = 0.5 with 80% power.",
+   "outputs": {
+    "report": {
+     "answer": "You need 64 participants per group to detect an effect of d = 0.5 with 80% power.",
+     "tables": [
+      [
+       {
+        "alpha": 0.05,
+        "effect": 0.5,
+        "n": 64,
+        "n_exact": 63.7656102,
+        "n_total": 128,
+        "power": 0.8
+       }
+      ]
+     ],
+     "values": {
+      "alpha": 0.05,
+      "effect": 0.5,
+      "n": 64,
+      "n_exact": 63.7656102,
+      "n_total": 128,
+      "power": 0.8
+     }
+    }
+   },
+   "status": "done"
+  },
+  "pw2": {
+   "interpretation": "With 30 participants per group, the study has 54% power to detect an effect of f = 0.25.",
+   "outputs": {
+    "report": {
+     "answer": "With 30 participants per group, the study has 54% power to detect an effect of f = 0.25.",
+     "tables": [
+      [
+       {
+        "alpha": 0.05,
+        "effect": 0.25,
+        "n": 30,
+        "n_exact": 30.0,
+        "n_total": 90,
+        "power": 0.539613342
+       }
+      ]
+     ],
+     "values": {
+      "alpha": 0.05,
+      "effect": 0.25,
+      "n": 30,
+      "n_exact": 30.0,
+      "n_total": 90,
+      "power": 0.539613342
+     }
+    }
+   },
+   "status": "done"
+  }
+ },
+ "i18n_2": {
+  "dates": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "skipped"
+  },
+  "dta": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "error"
+  },
+  "join": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "skipped"
+  },
+  "pq": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "error"
+  },
+  "sav": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "error"
+  },
+  "sql": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "error"
+  },
+  "xl": {
+   "interpretation": null,
+   "outputs": {},
+   "status": "error"
+  }
+ },
+ "inventory_optimisation": {},
+ "questionnaire": {
+  "desc": {
+   "interpretation": "satisfaction: mean 3.01 (SD 0.89), median 3.00, n = 221, 19 missing.\nworkload: mean 3.12 (SD 0.89), median 3.00, n = 221, 19 missing.",
+   "outputs": {
+    "table": {
+     "shape": [
+      2,
+      13
+     ],
+     "table": "194bcea60b2faff4"
+    }
+   },
+   "status": "done"
+  },
+  "efa": {
+   "interpretation": "The 8 items group into 2 factors: F1 (wl1, wl3, wl2, wl4); F2 (sat1, sat2, sat3, sat4).",
+   "outputs": {
+    "report": {
+     "answer": "The 8 items group into 2 factors: F1 (wl1, wl3, wl2, wl4); F2 (sat1, sat2, sat3, sat4).",
+     "tables": [
+      [
+       {
+        "F1": 0.795116858,
+        "F2": null,
+        "h2": 0.632931328,
+        "item": "wl1"
+       },
+       {
+        "F1": 0.784335271,
+        "F2": null,
+        "h2": 0.606820451,
+        "item": "wl3"
+       },
+       {
+        "F1": 0.685599714,
+        "F2": null,
+        "h2": 0.478886197,
+        "item": "wl2"
+       },
+       {
+        "F1": 0.515224447,
+        "F2": null,
+        "h2": 0.270509477,
+        "item": "wl4"
+       },
+       {
+        "F1": null,
+        "F2": 0.716438611,
+        "h2": 0.526121418,
+        "item": "sat1"
+       },
+       {
+        "F1": null,
+        "F2": 0.708804496,
+        "h2": 0.508439316,
+        "item": "sat2"
+       },
+       {
+        "F1": null,
+        "F2": 0.652343657,
+        "h2": 0.410832123,
+        "item": "sat3"
+       },
+       {
+        "F1": null,
+        "F2": 0.648652914,
+        "h2": 0.416600472,
+        "item": "sat4"
+       }
+      ],
+      [
+       {
+        "factor": "F1",
+        "pct": 24.8368313,
+        "ss": 1.9869465
+       },
+       {
+        "factor": "F2",
+        "pct": 23.3024285,
+        "ss": 1.86419428
+       }
+      ],
+      [
+       {
+        "factor": 1,
+        "observed": 3.00825613,
+        "random": 1.40687298
+       },
+       {
+        "factor": 2,
+        "observed": 1.84366668,
+        "random": 1.25290654
+       },
+       {
+        "factor": 3,
+        "observed": 0.719469723,
+        "random": 1.15002976
+       },
+       {
+        "factor": 4,
+        "observed": 0.59203286,
+        "random": 1.06236375
+       },
+       {
+        "factor": 5,
+        "observed": 0.584332541,
+        "random": 1.00809945
+       },
+       {
+        "factor": 6,
+        "observed": 0.451739739,
+        "random": 0.938899701
+       },
+       {
+        "factor": 7,
+        "observed": 0.433825172,
+        "random": 0.863860119
+       },
+       {
+        "factor": 8,
+        "observed": 0.36667715,
+        "random": 0.795079376
+       }
+      ],
+      [
+       {
+        "F1": 1.0,
+        "F2": -0.301245462,
+        "factor": "F1"
+       },
+       {
+        "F1": -0.301245462,
+        "F2": 1.0,
+        "factor": "F2"
+       }
+      ]
+     ],
+     "values": {
+      "bartlett_chi2": 458.661711,
+      "bartlett_df": 28,
+      "bartlett_p": 2.08848593e-79,
+      "eigen.1": 3.00825613,
+      "eigen.2": 1.84366668,
+      "eigen.3": 0.719469723,
+      "eigen.4": 0.59203286,
+      "eigen.5": 0.584332541,
+      "eigen.6": 0.451739739,
+      "eigen.7": 0.433825172,
+      "eigen.8": 0.36667715,
+      "h2.sat1": 0.526121418,
+      "h2.sat2": 0.508439316,
+      "h2.sat3": 0.410832123,
+      "h2.sat4": 0.416600472,
+      "h2.wl1": 0.632931328,
+      "h2.wl2": 0.478886197,
+      "h2.wl3": 0.606820451,
+      "h2.wl4": 0.270509477,
+      "k": 8,
+      "kaiser": 2,
+      "kmo": 0.788036141,
+      "loadings.sat1.F1": -0.0279323126,
+      "loadings.sat1.F2": 0.716438611,
+      "loadings.sat2.F1": -0.013693951,
+      "loadings.sat2.F2": 0.708804496,
+      "loadings.sat3.F1": 0.0419249969,
+      "loadings.sat3.F2": 0.652343657,
+      "loadings.sat4.F1": 0.0109247676,
+      "loadings.sat4.F2": 0.648652914,
+      "loadings.wl1.F1": 0.795116858,
+      "loadings.wl1.F2": -0.00149934527,
+      "loadings.wl2.F1": 0.685599714,
+      "loadings.wl2.F2": -0.0203922663,
+      "loadings.wl3.F1": 0.784335271,
+      "loadings.wl3.F2": 0.018411281,
+      "loadings.wl4.F1": 0.515224447,
+      "loadings.wl4.F2": -0.0155044415,
+      "msa.sat1": 0.786967123,
+      "msa.sat2": 0.780874512,
+      "msa.sat3": 0.809028905,
+      "msa.sat4": 0.800160634,
+      "msa.wl1": 0.764744282,
+      "msa.wl2": 0.805885572,
+      "msa.wl3": 0.760673648,
+      "msa.wl4": 0.829526161,
+      "n": 203,
+      "n_factors": 2,
+      "phi.F1~F2": -0.301245462,
+      "ss.F1": 1.9869465,
+      "ss.F2": 1.86419428,
+      "suggested": 2,
+      "variance_pct": 48.1392598
+     }
+    },
+    "table": {
+     "shape": [
+      8,
+      4
+     ],
+     "table": "af5959d2d211f017"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "Read 240 responses and 13 questions from a survey export.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      13
+     ],
+     "table": "8f19ee0e13dbc50a"
+    }
+   },
+   "status": "done"
+  },
+  "rel_sat": {
+   "interpretation": "The scale's reliability is acceptable (Cronbach's α = .78, McDonald's ω = .78).",
+   "outputs": {
+    "report": {
+     "answer": "The scale's reliability is acceptable (Cronbach's α = .78, McDonald's ω = .78).",
+     "tables": [
+      [
+       {
+        "alpha": 0.776335409,
+        "alpha_std": 0.777140557,
+        "ci_high": 0.820889327,
+        "ci_low": 0.723984916,
+        "items.sat1.alpha_if_deleted": 0.701113855,
+        "items.sat1.loading": 0.743442252,
+        "items.sat1.r_drop": 0.621502709,
+        "items.sat2.alpha_if_deleted": 0.723411149,
+        "items.sat2.loading": 0.681837664,
+        "items.sat2.r_drop": 0.578241144,
+        "items.sat3.alpha_if_deleted": 0.731435335,
+        "items.sat3.loading": 0.656363359,
+        "items.sat3.r_drop": 0.562218154,
+        "items.sat4.alpha_if_deleted": 0.733493066,
+        "items.sat4.loading": 0.649424002,
+        "items.sat4.r_drop": 0.559422478,
+        "k": 4,
+        "mean_r": 0.465750119,
+        "n": 221,
+        "omega": 0.777878252
+       }
+      ],
+      [
+       {
+        "alpha_if_deleted": 0.701113855,
+        "item": "sat1",
+        "loading": 0.743442252,
+        "mean": 3.00452489,
+        "r_drop": 0.621502709,
+        "sd": 1.11395176
+       },
+       {
+        "alpha_if_deleted": 0.723411149,
+        "item": "sat2",
+        "loading": 0.681837664,
+        "mean": 3.05429864,
+        "r_drop": 0.578241144,
+        "sd": 1.18580317
+       },
+       {
+        "alpha_if_deleted": 0.731435335,
+        "item": "sat3",
+        "loading": 0.656363359,
+        "mean": 3.0,
+        "r_drop": 0.562218154,
+        "sd": 1.09544512
+       },
+       {
+        "alpha_if_deleted": 0.733493066,
+        "item": "sat4",
+        "loading": 0.649424002,
+        "mean": 2.98642534,
+        "r_drop": 0.559422478,
+        "sd": 1.18505711
+       }
+      ]
+     ],
+     "values": {
+      "alpha": 0.776335409,
+      "alpha_std": 0.777140557,
+      "ci_high": 0.820889327,
+      "ci_low": 0.723984916,
+      "items.sat1.alpha_if_deleted": 0.701113855,
+      "items.sat1.loading": 0.743442252,
+      "items.sat1.r_drop": 0.621502709,
+      "items.sat2.alpha_if_deleted": 0.723411149,
+      "items.sat2.loading": 0.681837664,
+      "items.sat2.r_drop": 0.578241144,
+      "items.sat3.alpha_if_deleted": 0.731435335,
+      "items.sat3.loading": 0.656363359,
+      "items.sat3.r_drop": 0.562218154,
+      "items.sat4.alpha_if_deleted": 0.733493066,
+      "items.sat4.loading": 0.649424002,
+      "items.sat4.r_drop": 0.559422478,
+      "k": 4,
+      "mean_r": 0.465750119,
+      "n": 221,
+      "omega": 0.777878252
+     }
+    },
+    "table": {
+     "shape": [
+      4,
+      6
+     ],
+     "table": "025b18790223cdda"
+    }
+   },
+   "status": "done"
+  },
+  "rel_wl": {
+   "interpretation": "The scale's reliability is acceptable (Cronbach's α = .77, McDonald's ω = .78).",
+   "outputs": {
+    "report": {
+     "answer": "The scale's reliability is acceptable (Cronbach's α = .77, McDonald's ω = .78).",
+     "tables": [
+      [
+       {
+        "alpha": 0.772370514,
+        "alpha_std": 0.772348352,
+        "ci_high": 0.817714238,
+        "ci_low": 0.719092005,
+        "items.wl1.alpha_if_deleted": 0.677558773,
+        "items.wl1.loading": 0.777720908,
+        "items.wl1.r_drop": 0.655805395,
+        "items.wl2.alpha_if_deleted": 0.715529388,
+        "items.wl2.loading": 0.681084231,
+        "items.wl2.r_drop": 0.580297249,
+        "items.wl3.alpha_if_deleted": 0.680230456,
+        "items.wl3.loading": 0.771797254,
+        "items.wl3.r_drop": 0.642009326,
+        "items.wl4.alpha_if_deleted": 0.78597786,
+        "items.wl4.loading": 0.492746889,
+        "items.wl4.r_drop": 0.432701134,
+        "k": 4,
+        "mean_r": 0.458923963,
+        "n": 221,
+        "omega": 0.779923423
+       }
+      ],
+      [
+       {
+        "alpha_if_deleted": 0.677558773,
+        "item": "wl1",
+        "loading": 0.777720908,
+        "mean": 3.15837104,
+        "r_drop": 0.655805395,
+        "sd": 1.0901564
+       },
+       {
+        "alpha_if_deleted": 0.715529388,
+        "item": "wl2",
+        "loading": 0.681084231,
+        "mean": 3.1040724,
+        "r_drop": 0.580297249,
+        "sd": 1.2332631
+       },
+       {
+        "alpha_if_deleted": 0.680230456,
+        "item": "wl3",
+        "loading": 0.771797254,
+        "mean": 3.13122172,
+        "r_drop": 0.642009326,
+        "sd": 1.20452663
+       },
+       {
+        "alpha_if_deleted": 0.78597786,
+        "item": "wl4",
+        "loading": 0.492746889,
+        "mean": 3.09954751,
+        "r_drop": 0.432701134,
+        "sd": 1.09919383
+       }
+      ]
+     ],
+     "values": {
+      "alpha": 0.772370514,
+      "alpha_std": 0.772348352,
+      "ci_high": 0.817714238,
+      "ci_low": 0.719092005,
+      "items.wl1.alpha_if_deleted": 0.677558773,
+      "items.wl1.loading": 0.777720908,
+      "items.wl1.r_drop": 0.655805395,
+      "items.wl2.alpha_if_deleted": 0.715529388,
+      "items.wl2.loading": 0.681084231,
+      "items.wl2.r_drop": 0.580297249,
+      "items.wl3.alpha_if_deleted": 0.680230456,
+      "items.wl3.loading": 0.771797254,
+      "items.wl3.r_drop": 0.642009326,
+      "items.wl4.alpha_if_deleted": 0.78597786,
+      "items.wl4.loading": 0.492746889,
+      "items.wl4.r_drop": 0.432701134,
+      "k": 4,
+      "mean_r": 0.458923963,
+      "n": 221,
+      "omega": 0.779923423
+     }
+    },
+    "table": {
+     "shape": [
+      4,
+      6
+     ],
+     "table": "0e24bb91362d50c4"
+    }
+   },
+   "status": "done"
+  },
+  "rev": {
+   "interpretation": "Reversed 1 item(s) on a 1–5 scale.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      13
+     ],
+     "table": "658fbad50db11e2c"
+    }
+   },
+   "status": "done"
+  },
+  "score_sat": {
+   "interpretation": "Created satisfaction = average of 4 items (mean 3.01, SD 0.89); 19 respondent(s) answered too few items and have no score.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      14
+     ],
+     "table": "7bb56f3bececeac6"
+    }
+   },
+   "status": "done"
+  },
+  "score_wl": {
+   "interpretation": "Created workload = average of 4 items (mean 3.12, SD 0.89); 19 respondent(s) answered too few items and have no score.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      15
+     ],
+     "table": "470da0e8e18a333d"
+    }
+   },
+   "status": "done"
+  }
+ },
+ "relationships": {
+  "corr": {
+   "interpretation": "5 of 6 pairs of variables are clearly related; the strongest is study_hours and math_score (.38).",
+   "outputs": {
+    "report": {
+     "answer": "5 of 6 pairs of variables are clearly related; the strongest is study_hours and math_score (.38).",
+     "tables": [
+      [
+       {
+        "attendance": 0.0116657135,
+        "final_grade": 0.310584681,
+        "math_score": 0.383616819,
+        "study_hours": 1.0,
+        "variable": "study_hours"
+       },
+       {
+        "attendance": 1.0,
+        "final_grade": 0.232107513,
+        "math_score": 0.15849805,
+        "study_hours": 0.0116657135,
+        "variable": "attendance"
+       },
+       {
+        "attendance": 0.15849805,
+        "final_grade": 0.360488579,
+        "math_score": 1.0,
+        "study_hours": 0.383616819,
+        "variable": "math_score"
+       },
+       {
+        "attendance": 0.232107513,
+        "final_grade": 1.0,
+        "math_score": 0.360488579,
+        "study_hours": 0.310584681,
+        "variable": "final_grade"
+       }
+      ],
+      [
+       {
+        "ci_high": 0.124741764,
+        "ci_low": -0.101709487,
+        "df": 298,
+        "n": 300,
+        "p": 0.840527012,
+        "r": 0.0116657135,
+        "statistic": 0.201395143,
+        "x": "study_hours",
+        "y": "attendance"
+       },
+       {
+        "ci_high": 0.476172218,
+        "ci_low": 0.282654813,
+        "df": 298,
+        "n": 300,
+        "p": 5.91118134e-12,
+        "r": 0.383616819,
+        "statistic": 7.17088018,
+        "x": "study_hours",
+        "y": "math_score"
+       },
+       {
+        "ci_high": 0.410396142,
+        "ci_low": 0.203419664,
+        "df": 292,
+        "n": 294,
+        "p": 5.3942653e-08,
+        "r": 0.310584681,
+        "statistic": 5.58339623,
+        "x": "study_hours",
+        "y": "final_grade"
+       },
+       {
+        "ci_high": 0.266947593,
+        "ci_low": 0.0460843536,
+        "df": 298,
+        "n": 300,
+        "p": 0.0059374094,
+        "r": 0.15849805,
+        "statistic": 2.77112961,
+        "x": "attendance",
+        "y": "math_score"
+       },
+       {
+        "ci_high": 0.337537659,
+        "ci_low": 0.12092605,
+        "df": 292,
+        "n": 294,
+        "p": 5.87274281e-05,
+        "r": 0.232107513,
+        "statistic": 4.077614,
+        "x": "attendance",
+        "y": "final_grade"
+       },
+       {
+        "ci_high": 0.456073639,
+        "ci_low": 0.256681155,
+        "df": 292,
+        "n": 294,
+        "p": 1.88759208e-10,
+        "r": 0.360488579,
+        "statistic": 6.60406491,
+        "x": "math_score",
+        "y": "final_grade"
+       }
+      ]
+     ],
+     "values": {
+      "pairs.attendance~final_grade.ci_high": 0.337537659,
+      "pairs.attendance~final_grade.ci_low": 0.12092605,
+      "pairs.attendance~final_grade.n": 294,
+      "pairs.attendance~final_grade.p": 5.87274281e-05,
+      "pairs.attendance~final_grade.r": 0.232107513,
+      "pairs.attendance~math_score.ci_high": 0.266947593,
+      "pairs.attendance~math_score.ci_low": 0.0460843536,
+      "pairs.attendance~math_score.n": 300,
+      "pairs.attendance~math_score.p": 0.0059374094,
+      "pairs.attendance~math_score.r": 0.15849805,
+      "pairs.math_score~final_grade.ci_high": 0.456073639,
+      "pairs.math_score~final_grade.ci_low": 0.256681155,
+      "pairs.math_score~final_grade.n": 294,
+      "pairs.math_score~final_grade.p": 1.88759208e-10,
+      "pairs.math_score~final_grade.r": 0.360488579,
+      "pairs.study_hours~attendance.ci_high": 0.124741764,
+      "pairs.study_hours~attendance.ci_low": -0.101709487,
+      "pairs.study_hours~attendance.n": 300,
+      "pairs.study_hours~attendance.p": 0.840527012,
+      "pairs.study_hours~attendance.r": 0.0116657135,
+      "pairs.study_hours~final_grade.ci_high": 0.410396142,
+      "pairs.study_hours~final_grade.ci_low": 0.203419664,
+      "pairs.study_hours~final_grade.n": 294,
+      "pairs.study_hours~final_grade.p": 5.3942653e-08,
+      "pairs.study_hours~final_grade.r": 0.310584681,
+      "pairs.study_hours~math_score.ci_high": 0.476172218,
+      "pairs.study_hours~math_score.ci_low": 0.282654813,
+      "pairs.study_hours~math_score.n": 300,
+      "pairs.study_hours~math_score.p": 5.91118134e-12,
+      "pairs.study_hours~math_score.r": 0.383616819
+     }
+    },
+    "table": {
+     "shape": [
+      4,
+      5
+     ],
+     "table": "2843258359943ca8"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "4a1b4d1bcf965405"
+    }
+   },
+   "status": "done"
+  },
+  "reg": {
+   "interpretation": "The model explains 20% of the differences in final_grade; study_hours matters most (higher final_grade when it is higher).",
+   "outputs": {
+    "data": {
+     "shape": [
+      294,
+      15
+     ],
+     "table": "53b480dfb89a6d44"
+    },
+    "report": {
+     "answer": "The model explains 20% of the differences in final_grade; study_hours matters most (higher final_grade when it is higher).",
+     "tables": [
+      [
+       {
+        "b": 5.63197592,
+        "beta": null,
+        "ci_high": 7.80295572,
+        "ci_low": 3.46099612,
+        "p": 5.9722526e-07,
+        "se": 1.10304043,
+        "t": 5.10586534,
+        "term": "(Intercept)",
+        "vif": null
+       },
+       {
+        "b": 0.100865257,
+        "beta": 0.282912429,
+        "ci_high": 0.13789829,
+        "ci_low": 0.0638322231,
+        "p": 1.6946225e-07,
+        "se": 0.0188158975,
+        "t": 5.3606402,
+        "term": "study_hours",
+        "vif": 1.01132753
+       },
+       {
+        "b": 0.0602940764,
+        "beta": 0.237467513,
+        "ci_high": 0.0865468948,
+        "ci_low": 0.0340412581,
+        "p": 9.00721204e-06,
+        "se": 0.013338641,
+        "t": 4.52025634,
+        "term": "attendance",
+        "vif": 1.00208225
+       },
+       {
+        "b": 1.1054313,
+        "beta": 0.231888879,
+        "ci_high": 1.60096585,
+        "ci_low": 0.609896746,
+        "p": 1.58572023e-05,
+        "se": 0.251773252,
+        "t": 4.39058274,
+        "term": "tutoring[Yes]",
+        "vif": 1.0128301
+       }
+      ],
+      [
+       {
+        "adj_r2": 0.193050177,
+        "aic": 1276.46993,
+        "breusch_pagan_p": 0.000333408363,
+        "coef.(Intercept).b": 5.63197592,
+        "coef.(Intercept).beta": null,
+        "coef.(Intercept).ci_high": 7.80295572,
+        "coef.(Intercept).ci_low": 3.46099612,
+        "coef.(Intercept).p": 5.9722526e-07,
+        "coef.(Intercept).se": 1.10304043,
+        "coef.(Intercept).t": 5.10586534,
+        "coef.(Intercept).vif": null,
+        "coef.attendance.b": 0.0602940764,
+        "coef.attendance.beta": 0.237467513,
+        "coef.attendance.ci_high": 0.0865468948,
+        "coef.attendance.ci_low": 0.0340412581,
+        "coef.attendance.p": 9.00721204e-06,
+        "coef.attendance.se": 0.013338641,
+        "coef.attendance.t": 4.52025634,
+        "coef.attendance.vif": 1.00208225,
+        "coef.study_hours.b": 0.100865257,
+        "coef.study_hours.beta": 0.282912429,
+        "coef.study_hours.ci_high": 0.13789829,
+        "coef.study_hours.ci_low": 0.0638322231,
+        "coef.study_hours.p": 1.6946225e-07,
+        "coef.study_hours.se": 0.0188158975,
+        "coef.study_hours.t": 5.3606402,
+        "coef.study_hours.vif": 1.01132753,
+        "coef.tutoring[Yes].b": 1.1054313,
+        "coef.tutoring[Yes].beta": 0.231888879,
+        "coef.tutoring[Yes].ci_high": 1.60096585,
+        "coef.tutoring[Yes].ci_low": 0.609896746,
+        "coef.tutoring[Yes].p": 1.58572023e-05,
+        "coef.tutoring[Yes].se": 0.251773252,
+        "coef.tutoring[Yes].t": 4.39058274,
+        "coef.tutoring[Yes].vif": 1.0128301,
+        "df1": 3.0,
+        "df2": 290.0,
+        "f": 24.3652289,
+        "max_cooks": 0.705039732,
+        "n": 294,
+        "p": 4.33143796e-14,
+        "r2": 0.201312462,
+        "sigma": 2.09965136
+       }
+      ]
+     ],
+     "values": {
+      "adj_r2": 0.193050177,
+      "aic": 1276.46993,
+      "breusch_pagan_p": 0.000333408363,
+      "coef.(Intercept).b": 5.63197592,
+      "coef.(Intercept).beta": null,
+      "coef.(Intercept).ci_high": 7.80295572,
+      "coef.(Intercept).ci_low": 3.46099612,
+      "coef.(Intercept).p": 5.9722526e-07,
+      "coef.(Intercept).se": 1.10304043,
+      "coef.(Intercept).t": 5.10586534,
+      "coef.(Intercept).vif": null,
+      "coef.attendance.b": 0.0602940764,
+      "coef.attendance.beta": 0.237467513,
+      "coef.attendance.ci_high": 0.0865468948,
+      "coef.attendance.ci_low": 0.0340412581,
+      "coef.attendance.p": 9.00721204e-06,
+      "coef.attendance.se": 0.013338641,
+      "coef.attendance.t": 4.52025634,
+      "coef.attendance.vif": 1.00208225,
+      "coef.study_hours.b": 0.100865257,
+      "coef.study_hours.beta": 0.282912429,
+      "coef.study_hours.ci_high": 0.13789829,
+      "coef.study_hours.ci_low": 0.0638322231,
+      "coef.study_hours.p": 1.6946225e-07,
+      "coef.study_hours.se": 0.0188158975,
+      "coef.study_hours.t": 5.3606402,
+      "coef.study_hours.vif": 1.01132753,
+      "coef.tutoring[Yes].b": 1.1054313,
+      "coef.tutoring[Yes].beta": 0.231888879,
+      "coef.tutoring[Yes].ci_high": 1.60096585,
+      "coef.tutoring[Yes].ci_low": 0.609896746,
+      "coef.tutoring[Yes].p": 1.58572023e-05,
+      "coef.tutoring[Yes].se": 0.251773252,
+      "coef.tutoring[Yes].t": 4.39058274,
+      "coef.tutoring[Yes].vif": 1.0128301,
+      "df1": 3.0,
+      "df2": 290.0,
+      "f": 24.3652289,
+      "max_cooks": 0.705039732,
+      "n": 294,
+      "p": 4.33143796e-14,
+      "r2": 0.201312462,
+      "sigma": 2.09965136
+     }
+    },
+    "table": {
+     "shape": [
+      4,
+      9
+     ],
+     "table": "b82119aa8bf5c95d"
+    }
+   },
+   "status": "done"
+  },
+  "scatter": {
+   "interpretation": "294 points; the trend line rises by 0.11 in final_grade per unit of study_hours (r = .31).",
+   "outputs": {},
+   "status": "done"
+  }
+ },
+ "sales_forecast": {},
+ "satisfaction_dashboard": {
+  "by_faculty": {
+   "interpretation": "Highest: Sciences (3.05); lowest: Medicine (2.94).",
+   "outputs": {
+    "table": {
+     "shape": [
+      3,
+      5
+     ],
+     "table": "03a0b7c07037f9cd"
+    }
+   },
+   "status": "done"
+  },
+  "desc": {
+   "interpretation": "satisfaction: mean 3.01 (SD 0.89), median 3.00, n = 221, 19 missing.",
+   "outputs": {
+    "table": {
+     "shape": [
+      1,
+      13
+     ],
+     "table": "ad9a09a3951c449f"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "Read 240 responses and 13 questions from a survey export.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      13
+     ],
+     "table": "8f19ee0e13dbc50a"
+    }
+   },
+   "status": "done"
+  },
+  "recommend": {
+   "interpretation": "Highest: No (55.83); lowest: Yes (44.17).",
+   "outputs": {
+    "table": {
+     "shape": [
+      2,
+      2
+     ],
+     "table": "f45b9ad2db816e31"
+    }
+   },
+   "status": "done"
+  },
+  "rev": {
+   "interpretation": "Reversed 1 item(s) on a 1–5 scale.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      13
+     ],
+     "table": "658fbad50db11e2c"
+    }
+   },
+   "status": "done"
+  },
+  "score": {
+   "interpretation": "Created satisfaction = average of 4 items (mean 3.01, SD 0.89); 19 respondent(s) answered too few items and have no score.",
+   "outputs": {
+    "table": {
+     "shape": [
+      240,
+      14
+     ],
+     "table": "7bb56f3bececeac6"
+    }
+   },
+   "status": "done"
+  }
+ },
+ "thesis_chapter4": {
+  "anova": {
+   "interpretation": "No clear difference in average final_grade between the 3 groups of track.",
+   "outputs": {
+    "report": {
+     "answer": "No clear difference in average final_grade between the 3 groups of track.",
+     "tables": [
+      [
+       {
+        "group": "Day",
+        "mean": 12.3984472,
+        "n": 161,
+        "sd": 2.4097561
+       },
+       {
+        "group": "Evening",
+        "mean": 11.7422388,
+        "n": 67,
+        "sd": 2.22365712
+       },
+       {
+        "group": "Online",
+        "mean": 12.1901515,
+        "n": 66,
+        "sd": 2.23565684
+       }
+      ],
+      [
+       {
+        "df1": 2.0,
+        "df2": 291.0,
+        "eta_sq": 0.0127348762,
+        "k": 3,
+        "n": 294,
+        "omega_sq": 0.00592943235,
+        "p": 0.154923473,
+        "posthoc.Evening-Day.ci_high": 0.141929699,
+        "posthoc.Evening-Day.ci_low": -1.4543465,
+        "posthoc.Evening-Day.diff": -0.656208399,
+        "posthoc.Evening-Day.p_adj": 0.13023639,
+        "posthoc.Online-Day.ci_high": 0.594100727,
+        "posthoc.Online-Day.ci_low": -1.01069211,
+        "posthoc.Online-Day.diff": -0.20829569,
+        "posthoc.Online-Day.p_adj": 0.813933086,
+        "posthoc.Online-Evening.ci_high": 1.40000141,
+        "posthoc.Online-Evening.ci_low": -0.504175987,
+        "posthoc.Online-Evening.diff": 0.447912709,
+        "posthoc.Online-Evening.p_adj": 0.50972232,
+        "ss_between": 20.3849755,
+        "ss_within": 1580.33537,
+        "statistic": 1.87682563
+       }
+      ],
+      [
+       {
+        "ci_high": 0.141929699,
+        "ci_low": -1.4543465,
+        "comparison": "Evening-Day",
+        "diff": -0.656208399,
+        "p_adj": 0.13023639,
+        "statistic": 2.73912317
+       },
+       {
+        "ci_high": 0.594100727,
+        "ci_low": -1.01069211,
+        "comparison": "Online-Day",
+        "diff": -0.20829569,
+        "p_adj": 0.813933086,
+        "statistic": 0.864846679
+       },
+       {
+        "ci_high": 1.40000141,
+        "ci_low": -0.504175987,
+        "comparison": "Online-Evening",
+        "diff": 0.447912709,
+        "p_adj": 0.50972232,
+        "statistic": 1.56734209
+       }
+      ]
+     ],
+     "values": {
+      "df1": 2.0,
+      "df2": 291.0,
+      "eta_sq": 0.0127348762,
+      "k": 3,
+      "n": 294,
+      "omega_sq": 0.00592943235,
+      "p": 0.154923473,
+      "posthoc.Evening-Day.ci_high": 0.141929699,
+      "posthoc.Evening-Day.ci_low": -1.4543465,
+      "posthoc.Evening-Day.diff": -0.656208399,
+      "posthoc.Evening-Day.p_adj": 0.13023639,
+      "posthoc.Online-Day.ci_high": 0.594100727,
+      "posthoc.Online-Day.ci_low": -1.01069211,
+      "posthoc.Online-Day.diff": -0.20829569,
+      "posthoc.Online-Day.p_adj": 0.813933086,
+      "posthoc.Online-Evening.ci_high": 1.40000141,
+      "posthoc.Online-Evening.ci_low": -0.504175987,
+      "posthoc.Online-Evening.diff": 0.447912709,
+      "posthoc.Online-Evening.p_adj": 0.50972232,
+      "ss_between": 20.3849755,
+      "ss_within": 1580.33537,
+      "statistic": 1.87682563
+     }
+    },
+    "table": {
+     "shape": [
+      3,
+      4
+     ],
+     "table": "9e9a24269a2e5e47"
+    }
+   },
+   "status": "done"
+  },
+  "cor": {
+   "interpretation": "3 of 3 pairs of variables are clearly related; the strongest is study_hours and math_score (.38).",
+   "outputs": {
+    "report": {
+     "answer": "3 of 3 pairs of variables are clearly related; the strongest is study_hours and math_score (.38).",
+     "tables": [
+      [
+       {
+        "final_grade": 0.310584681,
+        "math_score": 0.383616819,
+        "study_hours": 1.0,
+        "variable": "study_hours"
+       },
+       {
+        "final_grade": 0.360488579,
+        "math_score": 1.0,
+        "study_hours": 0.383616819,
+        "variable": "math_score"
+       },
+       {
+        "final_grade": 1.0,
+        "math_score": 0.360488579,
+        "study_hours": 0.310584681,
+        "variable": "final_grade"
+       }
+      ],
+      [
+       {
+        "ci_high": 0.476172218,
+        "ci_low": 0.282654813,
+        "df": 298,
+        "n": 300,
+        "p": 5.91118134e-12,
+        "r": 0.383616819,
+        "statistic": 7.17088018,
+        "x": "study_hours",
+        "y": "math_score"
+       },
+       {
+        "ci_high": 0.410396142,
+        "ci_low": 0.203419664,
+        "df": 292,
+        "n": 294,
+        "p": 5.3942653e-08,
+        "r": 0.310584681,
+        "statistic": 5.58339623,
+        "x": "study_hours",
+        "y": "final_grade"
+       },
+       {
+        "ci_high": 0.456073639,
+        "ci_low": 0.256681155,
+        "df": 292,
+        "n": 294,
+        "p": 1.88759208e-10,
+        "r": 0.360488579,
+        "statistic": 6.60406491,
+        "x": "math_score",
+        "y": "final_grade"
+       }
+      ]
+     ],
+     "values": {
+      "pairs.math_score~final_grade.ci_high": 0.456073639,
+      "pairs.math_score~final_grade.ci_low": 0.256681155,
+      "pairs.math_score~final_grade.n": 294,
+      "pairs.math_score~final_grade.p": 1.88759208e-10,
+      "pairs.math_score~final_grade.r": 0.360488579,
+      "pairs.study_hours~final_grade.ci_high": 0.410396142,
+      "pairs.study_hours~final_grade.ci_low": 0.203419664,
+      "pairs.study_hours~final_grade.n": 294,
+      "pairs.study_hours~final_grade.p": 5.3942653e-08,
+      "pairs.study_hours~final_grade.r": 0.310584681,
+      "pairs.study_hours~math_score.ci_high": 0.476172218,
+      "pairs.study_hours~math_score.ci_low": 0.282654813,
+      "pairs.study_hours~math_score.n": 300,
+      "pairs.study_hours~math_score.p": 5.91118134e-12,
+      "pairs.study_hours~math_score.r": 0.383616819
+     }
+    },
+    "table": {
+     "shape": [
+      3,
+      4
+     ],
+     "table": "cd1e136cea21f741"
+    }
+   },
+   "status": "done"
+  },
+  "desc": {
+   "interpretation": "age: mean 24.07 (SD 3.68), median 24.00, n = 300.\nstudy_hours: mean 12.98 (SD 6.49), median 12.70, n = 300.\nattendance: mean 79.87 (SD 9.27), median 80.00, n = 300.\nmath_score: mean 70.22 (SD 9.71), median 70.00, n = 300.\nfinal_grade: mean 12.20 (SD 2.34), median 12.23, n = 294, 6 missing.",
+   "outputs": {
+    "table": {
+     "shape": [
+      5,
+      13
+     ],
+     "table": "f1e98f47922fff80"
+    }
+   },
+   "status": "done"
+  },
+  "freq": {
+   "interpretation": "track: most common is Day (54.0%). tutoring: most common is No (60.3%).",
+   "outputs": {
+    "report": {
+     "answer": "track: most common is Day (54.0%). tutoring: most common is No (60.3%).",
+     "tables": [
+      [
+       {
+        "count": 162,
+        "cumulative_percent": 54.0,
+        "key": "Day",
+        "percent": 54.0,
+        "valid_percent": 54.0,
+        "value": "Day",
+        "variable": "track"
+       },
+       {
+        "count": 68,
+        "cumulative_percent": 76.6666667,
+        "key": "Evening",
+        "percent": 22.6666667,
+        "valid_percent": 22.6666667,
+        "value": "Evening",
+        "variable": "track"
+       },
+       {
+        "count": 70,
+        "cumulative_percent": 100.0,
+        "key": "Online",
+        "percent": 23.3333333,
+        "valid_percent": 23.3333333,
+        "value": "Online",
+        "variable": "track"
+       },
+       {
+        "count": 181,
+        "cumulative_percent": 60.3333333,
+        "key": "No",
+        "percent": 60.3333333,
+        "valid_percent": 60.3333333,
+        "value": "No",
+        "variable": "tutoring"
+       },
+       {
+        "count": 119,
+        "cumulative_percent": 100.0,
+        "key": "Yes",
+        "percent": 39.6666667,
+        "valid_percent": 39.6666667,
+        "value": "Yes",
+        "variable": "tutoring"
+       }
+      ]
+     ],
+     "values": {
+      "track.Day.count": 162,
+      "track.Day.percent": 54.0,
+      "track.Day.valid_percent": 54.0,
+      "track.Evening.count": 68,
+      "track.Evening.percent": 22.6666667,
+      "track.Evening.valid_percent": 22.6666667,
+      "track.Online.count": 70,
+      "track.Online.percent": 23.3333333,
+      "track.Online.valid_percent": 23.3333333,
+      "tutoring.No.count": 181,
+      "tutoring.No.percent": 60.3333333,
+      "tutoring.No.valid_percent": 60.3333333,
+      "tutoring.Yes.count": 119,
+      "tutoring.Yes.percent": 39.6666667,
+      "tutoring.Yes.valid_percent": 39.6666667
+     }
+    },
+    "table": {
+     "shape": [
+      5,
+      6
+     ],
+     "table": "1c888bee26d2f3f1"
+    }
+   },
+   "status": "done"
+  },
+  "quality": {
+   "interpretation": "Data Quality Score: 99/100 (excellent). 3 thing(s) to check, starting with 6 missing value(s) in final_grade (2.0%).",
+   "outputs": {
+    "report": {
+     "answer": "Data Quality Score: 99/100 (excellent). 3 thing(s) to check, starting with 6 missing value(s) in final_grade (2.0%).",
+     "tables": [
+      [
+       {
+        "component": "completeness",
+        "value": 0.998333333,
+        "weight": 30
+       },
+       {
+        "component": "uniqueness",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "validity",
+        "value": 1.0,
+        "weight": 20
+       },
+       {
+        "component": "consistency",
+        "value": 1.0,
+        "weight": 15
+       },
+       {
+        "component": "plausibility",
+        "value": 0.979919679,
+        "weight": 10
+       },
+       {
+        "component": "structure",
+        "value": 1.0,
+        "weight": 10
+       }
+      ],
+      [
+       {
+        "column": "final_grade",
+        "problem": "6 missing value(s) in final_grade (2.0%).",
+        "severity": "amber"
+       },
+       {
+        "column": "study_hours",
+        "problem": "3 extreme value(s) in study_hours (beyond 3 × IQR; min 1.6, max 70).",
+        "severity": "amber"
+       },
+       {
+        "column": "satisfaction",
+        "problem": "satisfaction looks like an ordered scale (Low < Medium < High) but is treated as unordered categories.",
+        "severity": "amber"
+       }
+      ]
+     ],
+     "values": {
+      "completeness": 0.998333333,
+      "consistency": 1.0,
+      "n_issues": 3,
+      "plausibility": 0.979919679,
+      "score": 99,
+      "structure": 1.0,
+      "uniqueness": 1.0,
+      "validity": 1.0
+     }
+    },
+    "table": {
+     "shape": [
+      3,
+      5
+     ],
+     "table": "98968a558bb88027"
+    }
+   },
+   "status": "done"
+  },
+  "read": {
+   "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
+   "outputs": {
+    "table": {
+     "shape": [
+      300,
+      12
+     ],
+     "table": "4a1b4d1bcf965405"
+    }
+   },
+   "status": "done"
+  },
+  "reg": {
+   "interpretation": "The model explains 16% of the differences in final_grade; math_score matters most (higher final_grade when it is higher).",
+   "outputs": {
+    "data": {
+     "shape": [
+      294,
+      15
+     ],
+     "table": "79d179d73495da2f"
+    },
+    "report": {
+     "answer": "The model explains 16% of the differences in final_grade; math_score matters most (higher final_grade when it is higher).",
+     "tables": [
+      [
+       {
+        "b": 6.50572517,
+        "beta": null,
+        "ci_high": 8.31380986,
+        "ci_low": 4.69764047,
+        "p": 1.07309927e-11,
+        "se": 0.918672411,
+        "t": 7.08165946,
+        "term": "(Intercept)",
+        "vif": null
+       },
+       {
+        "b": 0.0717731134,
+        "beta": 0.201313183,
+        "ci_high": 0.112543234,
+        "ci_low": 0.0310029927,
+        "p": 0.00061050173,
+        "se": 0.0207149506,
+        "t": 3.46479772,
+        "term": "study_hours",
+        "vif": 1.17569588
+       },
+       {
+        "b": 0.0679396297,
+        "beta": 0.282666019,
+        "ci_high": 0.0954250258,
+        "ci_low": 0.0404542337,
+        "p": 1.87823065e-06,
+        "se": 0.0139650953,
+        "t": 4.86495998,
+        "term": "math_score",
+        "vif": 1.17569588
+       }
+      ],
+      [
+       {
+        "adj_r2": 0.158679863,
+        "aic": 1287.74494,
+        "breusch_pagan_p": 0.107858591,
+        "coef.(Intercept).b": 6.50572517,
+        "coef.(Intercept).beta": null,
+        "coef.(Intercept).ci_high": 8.31380986,
+        "coef.(Intercept).ci_low": 4.69764047,
+        "coef.(Intercept).p": 1.07309927e-11,
+        "coef.(Intercept).se": 0.918672411,
+        "coef.(Intercept).t": 7.08165946,
+        "coef.(Intercept).vif": null,
+        "coef.math_score.b": 0.0679396297,
+        "coef.math_score.beta": 0.282666019,
+        "coef.math_score.ci_high": 0.0954250258,
+        "coef.math_score.ci_low": 0.0404542337,
+        "coef.math_score.p": 1.87823065e-06,
+        "coef.math_score.se": 0.0139650953,
+        "coef.math_score.t": 4.86495998,
+        "coef.math_score.vif": 1.17569588,
+        "coef.study_hours.b": 0.0717731134,
+        "coef.study_hours.beta": 0.201313183,
+        "coef.study_hours.ci_high": 0.112543234,
+        "coef.study_hours.ci_low": 0.0310029927,
+        "coef.study_hours.p": 0.00061050173,
+        "coef.study_hours.se": 0.0207149506,
+        "coef.study_hours.t": 3.46479772,
+        "coef.study_hours.vif": 1.17569588,
+        "df1": 2.0,
+        "df2": 291.0,
+        "f": 28.6310989,
+        "max_cooks": 0.721544678,
+        "n": 294,
+        "p": 4.45715718e-12,
+        "r2": 0.164422662,
+        "sigma": 2.1439002
+       }
+      ]
+     ],
+     "values": {
+      "adj_r2": 0.158679863,
+      "aic": 1287.74494,
+      "breusch_pagan_p": 0.107858591,
+      "coef.(Intercept).b": 6.50572517,
+      "coef.(Intercept).beta": null,
+      "coef.(Intercept).ci_high": 8.31380986,
+      "coef.(Intercept).ci_low": 4.69764047,
+      "coef.(Intercept).p": 1.07309927e-11,
+      "coef.(Intercept).se": 0.918672411,
+      "coef.(Intercept).t": 7.08165946,
+      "coef.(Intercept).vif": null,
+      "coef.math_score.b": 0.0679396297,
+      "coef.math_score.beta": 0.282666019,
+      "coef.math_score.ci_high": 0.0954250258,
+      "coef.math_score.ci_low": 0.0404542337,
+      "coef.math_score.p": 1.87823065e-06,
+      "coef.math_score.se": 0.0139650953,
+      "coef.math_score.t": 4.86495998,
+      "coef.math_score.vif": 1.17569588,
+      "coef.study_hours.b": 0.0717731134,
+      "coef.study_hours.beta": 0.201313183,
+      "coef.study_hours.ci_high": 0.112543234,
+      "coef.study_hours.ci_low": 0.0310029927,
+      "coef.study_hours.p": 0.00061050173,
+      "coef.study_hours.se": 0.0207149506,
+      "coef.study_hours.t": 3.46479772,
+      "coef.study_hours.vif": 1.17569588,
+      "df1": 2.0,
+      "df2": 291.0,
+      "f": 28.6310989,
+      "max_cooks": 0.721544678,
+      "n": 294,
+      "p": 4.45715718e-12,
+      "r2": 0.164422662,
+      "sigma": 2.1439002
+     }
+    },
+    "table": {
+     "shape": [
+      3,
+      9
+     ],
+     "table": "de436b84647687a7"
+    }
+   },
+   "status": "done"
+  },
+  "ttest": {
+   "interpretation": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+   "outputs": {
+    "report": {
+     "answer": "Yes — final_grade is lower in No (11.72) than in Yes (12.92).",
+     "tables": [
+      [
+       {
+        "group": "No",
+        "mean": 11.7249718,
+        "median": 11.57,
+        "n": 177,
+        "sd": 2.20846721,
+        "se": 0.165998561
+       },
+       {
+        "group": "Yes",
+        "mean": 12.9240171,
+        "median": 12.98,
+        "n": 117,
+        "sd": 2.35078896,
+        "se": 0.217330516
+       }
+      ],
+      [
+       {
+        "ci_high": -0.660301152,
+        "ci_low": -1.73778953,
+        "cohen_d": -0.529128387,
+        "df": 237.543285,
+        "hedges_g": -0.52776816,
+        "mean_a": 11.7249718,
+        "mean_b": 12.9240171,
+        "mean_diff": -1.19904534,
+        "n_a": 177,
+        "n_b": 117,
+        "p": 1.74707105e-05,
+        "statistic": -4.38449348
+       }
+      ]
+     ],
+     "values": {
+      "ci_high": -0.660301152,
+      "ci_low": -1.73778953,
+      "cohen_d": -0.529128387,
+      "df": 237.543285,
+      "hedges_g": -0.52776816,
+      "mean_a": 11.7249718,
+      "mean_b": 12.9240171,
+      "mean_diff": -1.19904534,
+      "n_a": 177,
+      "n_b": 117,
+      "p": 1.74707105e-05,
+      "statistic": -4.38449348
+     }
+    },
+    "table": {
+     "shape": [
+      2,
+      6
+     ],
+     "table": "950429bf0ffa59e2"
+    }
+   },
+   "status": "done"
+  }
+ }
+}

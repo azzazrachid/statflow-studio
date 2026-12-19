@@ -1,7 +1,7 @@
 id: viz.histogram
 name: Histogram
 category: viz
-version: 1.1.0
+version: 2.0.0
 engine: python
 entrypoint: impl.py
 icon: bar-chart
@@ -26,15 +26,152 @@ parameters:
     placeholder: First numeric variable
     column_kind: numeric
     from_input: table
-    level: beginner
+    level: essential
+    aliases: [variable, column, plot]
+  - id: group
+    type: column
+    label: Group by
+    description: One small histogram per group, all with the same intervals.
+    default: ""
+    placeholder: No groups
+    column_kind: categorical
+    from_input: table
+    level: standard
+    impact: analytical
+    aliases: [group, groups, facet, split by, by]
+  - id: bins_rule
+    type: enum
+    label: Binning rule
+    description: How the intervals are chosen. Automatic takes the larger of the Sturges and Freedman–Diaconis rules.
+    default: auto
+    options: [auto, fd, sturges, scott, count, width]
+    option_labels:
+      auto: Automatic
+      fd: Freedman–Diaconis
+      sturges: Sturges
+      scott: Scott
+      count: Fixed number of bars
+      width: Fixed bar width
+    level: essential
+    aliases: [binning, bin rule, binning rule]
   - id: bins
     type: integer
     label: Number of bars
-    description: 0 chooses automatically (the larger of the Sturges and Freedman–Diaconis rules).
-    default: 0
-    minimum: 0
+    default: 20
+    minimum: 1
     maximum: 200
-    level: expert
+    visible_if: {bins_rule: count}
+    level: essential
+    aliases: [bins, bars, number of bins, number of bars]
+  - id: bin_width
+    type: number
+    label: Bar width
+    description: Width of each interval, in the unit of the variable.
+    default: 1
+    minimum: 0.000001
+    visible_if: {bins_rule: width}
+    level: essential
+    aliases: [bin width, width of bars, interval width]
+  - id: y_scale
+    type: enum
+    label: Y axis
+    default: count
+    options: [count, percent, density]
+    option_labels: {count: Number of observations, percent: Percentage, density: Density}
+    level: standard
+    affects_cache: false
+    aliases: [y axis, y scale, scale]
+  - id: density_curve
+    type: boolean
+    label: Smoothed curve (kernel density)
+    default: false
+    level: standard
+    affects_cache: false
+    aliases: [kde, density curve, smooth curve]
+  - id: normal_curve
+    type: boolean
+    label: Normal curve (same mean and SD)
+    description: Helps to judge whether the shape is close to normal.
+    default: false
+    level: standard
+    affects_cache: false
+    aliases: [normal curve, normal distribution, gaussian]
+  - id: fill_color
+    type: color
+    label: Bar colour
+    default: "#0072b2"
+    level: essential
+    affects_cache: false
+    aliases: [colour, color, fill, bar colour, bar color]
+  - id: border_color
+    type: color
+    label: Border colour
+    default: "#ffffff"
+    level: advanced
+    affects_cache: false
+    aliases: [border, outline, edge colour, edge color]
+  - id: opacity
+    type: number
+    label: Opacity
+    default: 0.85
+    minimum: 0.1
+    maximum: 1
+    step: 0.05
+    level: advanced
+    affects_cache: false
+    aliases: [opacity, transparency, alpha]
+  - id: title
+    type: string
+    label: Title
+    description: Leave empty for "Distribution of" and the variable name.
+    default: ""
+    level: essential
+    affects_cache: false
+    aliases: [title, heading]
+  - id: x_label
+    type: string
+    label: X axis label
+    description: Leave empty to use the variable label.
+    default: ""
+    level: standard
+    affects_cache: false
+    aliases: [x label, x axis label, x title]
+  - id: y_label
+    type: string
+    label: Y axis label
+    default: ""
+    level: standard
+    affects_cache: false
+    aliases: [y label, y axis label, y title]
+  - id: show_grid
+    type: boolean
+    label: Grid lines
+    default: true
+    level: standard
+    affects_cache: false
+    aliases: [grid, gridlines, grid lines]
+  - id: mean_line
+    type: boolean
+    label: Line at the mean
+    default: false
+    level: advanced
+    affects_cache: false
+    aliases: [mean line, show mean]
+  - id: median_line
+    type: boolean
+    label: Line at the median
+    default: false
+    level: advanced
+    affects_cache: false
+    aliases: [median line, show median]
+  - id: caption
+    type: string
+    label: Note under the title
+    description: Shown under the title; the automatic note (number of values, missing values, rule) stays in the chart details.
+    default: ""
+    level: advanced
+    affects_cache: false
+    aliases: [caption, note, footnote]
 help:
   summary: Show how the values of one numeric variable are distributed.
   plain: >-
@@ -54,14 +191,17 @@ code_template:
     _col = {% if column %}{{ column | py }}{% else %}{{ inp }}.select_dtypes("number").columns[0]{% endif %}
 
     _x = pd.to_numeric({{ inp }}[_col], errors="coerce").dropna()
+    {% if bins_rule == "count" %}_bins = {{ bins | py }}{% elif bins_rule == "width" %}_bins = _x.min() + {{ bin_width | py }} * np.arange(max(1, int(np.ceil((_x.max() - _x.min()) / {{ bin_width | py }}))) + 1){% else %}_bins = {{ bins_rule | py }}{% endif %}
+
     plt.figure()
-    plt.hist(_x, bins={{ (bins or 'auto') | py }}, color="#0072B2", edgecolor="white")
-    plt.xlabel(_col); plt.ylabel("Count")
+    plt.hist(_x, bins=_bins, color={{ fill_color | py }}, edgecolor={{ border_color | py }}, alpha={{ opacity | py }})
+    plt.title({{ (title or "Distribution of ") | py }}{% if not title %} + _col{% endif %})
+    plt.xlabel({% if x_label %}{{ x_label | py }}{% else %}_col{% endif %}); plt.ylabel({{ (y_label or "Count") | py }})
     plt.show()
   r: |-
     .col <- {% if column %}{{ column | r }}{% else %}names({{ inp }})[vapply({{ inp }}, is.numeric, logical(1))][1]{% endif %}
 
-    hist({{ inp }}[[.col]], breaks = {{ bins if bins else '"Sturges"' }}, col = "#0072B2", border = "white", main = .col, xlab = .col)
+    hist({{ inp }}[[.col]], breaks = {% if bins_rule == "count" %}{{ bins }}{% elif bins_rule == "width" %}seq(min({{ inp }}[[.col]], na.rm = TRUE), max({{ inp }}[[.col]], na.rm = TRUE) + {{ bin_width | r }}, by = {{ bin_width | r }}){% elif bins_rule == "fd" %}"FD"{% elif bins_rule == "scott" %}"Scott"{% else %}"Sturges"{% endif %}, col = {{ fill_color | r }}, border = {{ border_color | r }}, main = {% if title %}{{ title | r }}{% else %}paste("Distribution of", .col){% endif %}, xlab = {% if x_label %}{{ x_label | r }}{% else %}.col{% endif %})
 citations:
   - "Freedman, D., & Diaconis, P. (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie, 57(4), 453–476."
   - "Sturges, H. A. (1926). The choice of a class interval. Journal of the American Statistical Association, 21(153), 65–66."

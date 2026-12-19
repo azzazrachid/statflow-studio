@@ -274,8 +274,11 @@ def export(
 ) -> str:
     if lang not in LANGUAGES:
         raise ValueError(f"Unknown language '{lang}'")
+    from statflow_core.project.migrations import migrate_workflow
+
     wf = workflow if isinstance(workflow, Workflow) else Workflow.model_validate(workflow)
     registry = registry or get_registry()
+    wf, _ = migrate_workflow(wf, registry)  # export what the current nodes run (ADR 0023)
     order = topological_order(wf)
     nodes = {n.id: n for n in wf.nodes}
     variables = {nid: _var(nodes[nid].type, i) for i, nid in enumerate(order, 1)}

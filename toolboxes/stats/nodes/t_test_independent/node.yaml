@@ -1,7 +1,7 @@
 id: stats.t_test_independent
 name: Compare two groups (t-test)
 category: stats
-version: 1.0.0
+version: 1.0.1
 engine: python
 entrypoint: impl.py
 icon: columns-2
@@ -14,35 +14,66 @@ outputs:
   - {id: report, type: report_block, label: Result}
   - {id: table, type: table, label: Group statistics}
 parameters:
-  - id: outcome
-    type: column
-    label: Outcome (what you measured)
-    column_kind: numeric
-    from_input: table
-    required: true
-  - id: group
-    type: column
-    label: Groups (which group each row belongs to)
-    column_kind: categorical
-    from_input: table
-    required: true
-  - {id: first, type: level, label: First group, levels_from: group, default: "", description: Only needed when the grouping variable has more than two groups.}
-  - {id: second, type: level, label: Second group, levels_from: group, default: ""}
-  - id: variant
-    type: enum
-    label: Version of the test
-    options: [welch, student]
-    option_labels: {welch: "Welch — does not assume equal spread (recommended)", student: "Student — assumes equal spread"}
-    default: welch
-    level: expert
-  - id: alternative
-    type: enum
-    label: What do you expect?
-    options: [two-sided, greater, less]
-    option_labels: {two-sided: "A difference in either direction", greater: "First group higher", less: "First group lower"}
-    default: two-sided
-    level: expert
-  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+- id: outcome
+  type: column
+  label: Outcome (what you measured)
+  column_kind: numeric
+  from_input: table
+  required: true
+  level: essential
+  aliases: [outcome, dependent variable, dv, measure]
+- id: group
+  type: column
+  label: Groups (which group each row belongs to)
+  column_kind: categorical
+  from_input: table
+  required: true
+  level: essential
+  aliases: [group, groups, grouping, factor, independent variable]
+- id: first
+  type: level
+  label: First group
+  levels_from: group
+  default: ''
+  description: Only needed when the grouping variable has more than two groups.
+  level: standard
+  aliases: [first group, group a]
+- id: second
+  type: level
+  label: Second group
+  levels_from: group
+  default: ''
+  level: standard
+  aliases: [second group, group b]
+- id: variant
+  type: enum
+  label: Version of the test
+  options: [welch, student]
+  option_labels: {welch: Welch — does not assume equal spread (recommended), student: Student — assumes equal spread}
+  default: welch
+  level: advanced
+  impact: analytical
+  aliases: [variant, version, welch, student, equal variances]
+- id: alternative
+  type: enum
+  label: What do you expect?
+  options: [two-sided, greater, less]
+  option_labels: {two-sided: A difference in either direction, greater: First group higher, less: First group lower}
+  default: two-sided
+  level: advanced
+  impact: analytical
+  aliases: [alternative, hypothesis, sided, one-sided, two-sided, tail]
+- id: confidence
+  type: number
+  label: Confidence level
+  default: 0.95
+  minimum: 0.5
+  maximum: 0.999
+  level: advanced
+  unit: fraction
+  step: 0.01
+  impact: analytical
+  aliases: [confidence, confidence level, conf level, ci level]
 assumptions: [independence, normality, equal_variances]
 alternative_if_violated: [stats.mann_whitney]
 help:

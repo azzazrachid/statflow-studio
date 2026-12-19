@@ -8,9 +8,60 @@ parameters:
   column:
     label: Variable
     description: Variable numérique à représenter. Laissez vide pour utiliser la première variable numérique.
+  group:
+    label: Grouper par
+    description: Un petit histogramme par groupe, tous avec les mêmes intervalles.
+  bins_rule:
+    label: Règle des intervalles
+    description: Comment les intervalles sont choisis. Automatique prend la plus grande des règles de Sturges et
+      de Freedman–Diaconis.
+    option_labels:
+      auto: Automatique
+      fd: Freedman–Diaconis
+      sturges: Sturges
+      scott: Scott
+      count: Nombre de barres fixe
+      width: Largeur de barre fixe
   bins:
     label: Nombre de barres
-    description: 0 choisit automatiquement (la plus grande des règles de Sturges et de Freedman–Diaconis).
+  bin_width:
+    label: Largeur des barres
+    description: Largeur de chaque intervalle, dans l'unité de la variable.
+  y_scale:
+    label: Axe Y
+    option_labels:
+      count: Nombre d'observations
+      percent: Pourcentage
+      density: Densité
+  density_curve:
+    label: Courbe lissée (densité à noyau)
+  normal_curve:
+    label: Courbe normale (même moyenne et écart-type)
+    description: Aide à juger si la forme est proche d'une loi normale.
+  fill_color:
+    label: Couleur des barres
+  border_color:
+    label: Couleur des bordures
+  opacity:
+    label: Opacité
+  title:
+    label: Titre
+    description: Laissez vide pour « Distribution of » suivi du nom de la variable.
+  x_label:
+    label: Titre de l'axe X
+    description: Laissez vide pour utiliser le nom de la variable.
+  y_label:
+    label: Titre de l'axe Y
+  show_grid:
+    label: Quadrillage
+  mean_line:
+    label: Ligne à la moyenne
+  median_line:
+    label: Ligne à la médiane
+  caption:
+    label: Note sous le titre
+    description: Affichée sous le titre ; la note automatique (effectif, valeurs manquantes, règle) reste dans les
+      détails du graphique.
 help:
   summary: Montrer comment se répartissent les valeurs d'une variable numérique.
   plain: >-
