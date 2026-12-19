@@ -124,7 +124,9 @@
     "help": "Show this help",
     "close": "Close",
     "palette": "Command palette",
-    "addNode": "Add a node"
+    "addNode": "Add a node",
+    "assistant": "Open the assistant",
+    "dock": "Show or hide the bottom panel"
   },
   "nodes": {
     "explore": {
@@ -496,7 +498,7 @@
   },
   "ai": {
     "title": "AI settings",
-    "provider": "Who answers in the Flow Guide",
+    "provider": "Who answers in the assistant",
     "off": "AI off (default)",
     "offHint": "StatFlow's rules and templates only. Works offline.",
     "ollama": "Local model (Ollama)",
@@ -508,13 +510,46 @@
     "model": "Model",
     "keyStored": "A key is stored in the OS keychain.",
     "noKey": "No key stored yet.",
-    "keyPlaceholder": "Paste your Anthropic API key",
+    "keyPlaceholder": "Paste your API key",
     "saveKey": "Store",
     "removeKey": "Remove the stored key",
     "keySaved": "The key was stored in the OS keychain.",
     "keyWhere": "The key goes straight to the OS keychain; StatFlow never writes it to a file.",
     "autoApprove": "Run plans without asking me first",
-    "privacy": "The model only sees column names, labels and summaries — never your rows. Every number it writes is checked against the results."
+    "privacy": "By default the model only sees column names, labels and summaries — never your rows. You choose per project whether rows may be shared. Every number it writes is checked against the results.",
+    "openai": "OpenAI-compatible server",
+    "openaiHint": "llama.cpp, LM Studio or an online API with an OpenAI-compatible address.",
+    "openaiUrl": "Server address (with /v1)",
+    "openaiUrlHint": "LM Studio: http://127.0.0.1:1234/v1 · llama.cpp: http://127.0.0.1:8080/v1",
+    "openaiDown": "No server answers at this address.",
+    "openaiKeyOptional": "A key is only needed for online services.",
+    "modelSettings": "Model settings",
+    "temperatureActions": "Temperature for actions",
+    "temperatureExplain": "Temperature for explanations",
+    "maxTokens": "Maximum answer length (tokens)",
+    "timeout": "Timeout (seconds)",
+    "toolMode": "How the model works",
+    "toolModes": {
+      "auto": "Automatic",
+      "tools": "Tool calling",
+      "json": "JSON answers",
+      "parser": "StatFlow rules only"
+    },
+    "hardware": {
+      "title": "Models for this computer",
+      "summary": "Memory: {{ram}} GB · Graphics: {{gpu}}",
+      "noGpu": "none detected",
+      "recommended": "Recommended",
+      "fits": {
+        "gpu": "Fast (graphics)",
+        "cpu": "Runs (slower)",
+        "no": "Too big",
+        "unknown": "Unknown"
+      },
+      "download": "Download",
+      "rule": "Estimate: a model needs its size × {{factor}} plus {{working}} GB, in graphics memory or in {{share}} % of the computer's memory.",
+      "confirm": "Download {{name}} ({{size}} GB) through Ollama?"
+    }
   },
   "export": {
     "title": "Share",
@@ -896,5 +931,120 @@
     "settingsUsed": "Settings used",
     "default": "default",
     "explanationNote": "Written from the node's description and its current settings, without AI."
+  },
+  "dock": {
+    "label": "Panels",
+    "toggle": "Show or hide the bottom panel",
+    "collapse": "Hide the panel",
+    "expand": "Show the panel",
+    "resize": "Resize the panel",
+    "layout": "Layout",
+    "presets": {
+      "beginner": "Beginner",
+      "analyst": "Analyst",
+      "expert": "Expert"
+    },
+    "tabs": {
+      "assistant": "Assistant",
+      "results": "Results",
+      "data": "Data",
+      "issues": "Issues",
+      "history": "History"
+    },
+    "goTo": "Go to node",
+    "noIssues": "No problems found.",
+    "noResults": "Run an analysis to see its results here.",
+    "noData": "Load data to see it here.",
+    "preview": "Preview of {{shown}} of {{total}} rows",
+    "stale": "Settings changed since the last run.",
+    "runAgain": "Run again",
+    "fix": "Fix",
+    "severity": {
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "you": "You",
+    "provider": "Model provider",
+    "status": {
+      "connected": "Connected",
+      "slow": "Slow",
+      "offline": "Offline",
+      "off": "AI off"
+    },
+    "online": "Online model: questions leave this computer (personal data is masked).",
+    "onlineShort": "Online",
+    "local": "Local model: nothing leaves this computer.",
+    "localShort": "Local",
+    "context": "{{n}} context",
+    "contextHint": "How much text the model can read at once.",
+    "badges": {
+      "tools": "Tools",
+      "structured": "Structured"
+    },
+    "mode": {
+      "tools": "Tools",
+      "json": "JSON mode",
+      "parser": "Rules",
+      "off": "Rules"
+    },
+    "modeHint": {
+      "tools": "The model uses StatFlow's tools directly.",
+      "json": "The model cannot call tools; it answers in JSON that StatFlow turns into tool calls.",
+      "parser": "No model is usable right now; StatFlow's rules answer.",
+      "off": "AI is off; StatFlow's rules and templates answer."
+    },
+    "sharing": {
+      "label": "Shared with the model",
+      "metadata": "Metadata only",
+      "sample": "Metadata + 20 rows",
+      "full": "Full data",
+      "sampleAsk": "Let the model see up to 20 rows of your data during this session? Personal columns are masked for online models.",
+      "fullAsk": "Let the model see your rows (up to the model's context)? Only choose this if you are allowed to share the data.",
+      "cloudWarning": "The current model is online: rows will leave this computer. Personal columns are masked, other values are not.",
+      "allow": "Allow"
+    },
+    "masked": "Masked before sending: {{items}}.",
+    "hiddenColumns": "Hidden columns: {{names}}.",
+    "pii": {
+      "email": "emails: {{count}}",
+      "phone": "phone numbers: {{count}}",
+      "id_number": "ID numbers: {{count}}",
+      "address": "addresses: {{count}}"
+    },
+    "fix": {
+      "open_settings": "Open AI settings",
+      "pull_model": "Choose or download a model",
+      "switch_local": "Use a local model",
+      "retry": "Try again"
+    },
+    "keep": "Keep in project",
+    "keepHint": "Save this conversation in the project file. Off: it is forgotten when you close the project.",
+    "export": "Export the conversation",
+    "delete": "Delete the conversation",
+    "deleteAsk": "Delete this conversation? This cannot be undone.",
+    "empty": "Ask a question about your data, for example: “Do students who attended tutoring obtain better grades?”",
+    "thinking": "Working…",
+    "stop": "Stop",
+    "about": "About: {{name}}",
+    "removeContext": "Do not use the selected node",
+    "addContext": "Ask about {{name}}",
+    "goToNode": "Show {{name}} on the canvas",
+    "tools": {
+      "profile_data": "Reading the data description…",
+      "propose_plan": "Planning the analysis…",
+      "recommend_methods": "Choosing a method…",
+      "add_node": "Adding a step…",
+      "connect_nodes": "Connecting steps…",
+      "set_parameters": "Setting options…",
+      "run_workflow": "Running…",
+      "explain_result": "Reading the results…",
+      "draft_story": "Drafting the story…",
+      "suggest_dashboard": "Suggesting a dashboard…",
+      "sample_rows": "Looking at a few rows…"
+    }
   }
 }

@@ -28,24 +28,27 @@ export function describe(label: string, t: TFunction, manifests: Record<string, 
 }
 
 /** Time-travel history (§7.15): every human and AI action, restorable (restoring is itself undoable). */
-export function HistoryPanel({ onClose }: { onClose: () => void }) {
+export function HistoryPanel({ onClose, docked = false }: { onClose?: () => void; docked?: boolean }) {
   const { t, i18n } = useTranslation();
   const s = useWorkflow();
   const time = (at: number) =>
     new Date(at).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
+  const Frame = docked ? "div" : "aside";
   return (
-    <aside
-      className="surface flex w-72 shrink-0 flex-col border-s border-base"
-      aria-label={t("history.title")}
+    <Frame
+      className={docked ? "flex h-full flex-col" : "surface flex w-72 shrink-0 flex-col border-s border-base"}
+      aria-label={docked ? undefined : t("history.title")}
       data-testid="history-panel"
     >
-      <header className="flex items-center gap-2 border-b border-base px-3 py-2">
-        <History size={15} aria-hidden />
-        <h2 className="flex-1 text-sm font-semibold">{t("history.title")}</h2>
-        <button type="button" className="btn !px-2" onClick={onClose} aria-label={t("shortcuts.close")}>
-          <X size={14} aria-hidden />
-        </button>
-      </header>
+      {!docked && (
+        <header className="flex items-center gap-2 border-b border-base px-3 py-2">
+          <History size={15} aria-hidden />
+          <h2 className="flex-1 text-sm font-semibold">{t("history.title")}</h2>
+          <button type="button" className="btn !px-2" onClick={onClose} aria-label={t("shortcuts.close")}>
+            <X size={14} aria-hidden />
+          </button>
+        </header>
+      )}
       <ol className="flex-1 overflow-auto p-2 text-xs">
         <li className="mb-1 rounded-lg bg-[var(--color-accent-soft)] px-2 py-1.5 font-semibold">
           {t("history.now")}
@@ -84,6 +87,6 @@ export function HistoryPanel({ onClose }: { onClose: () => void }) {
           ))}
         {s.past.length === 0 && <li className="px-2 py-3 text-muted">{t("history.empty")}</li>}
       </ol>
-    </aside>
+    </Frame>
   );
 }

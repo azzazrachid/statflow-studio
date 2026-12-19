@@ -1,0 +1,796 @@
+import {
+  AlertTriangle,
+  Bot,
+  Check,
+  Cloud,
+  Download,
+  HardDrive,
+  Loader2,
+  Send,
+  Settings2,
+  ShieldCheck,
+  Square,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { api, ApiError } from "../api/client";
+import type {
+  ChatTurn,
+  GuideResponse,
+  Pitfall,
+  Plan,
+  PrivacyReport,
+  ProviderErrorInfo,
+  ProviderKind,
+  ProviderStatus,
+  SharingLevel,
+  StoryPart,
+} from "../api/types";
+import { downloadText } from "../lib/platform";
+import { useDock } from "../store/dock";
+import { useWorkflow } from "../store/workflow";
+import { nodeLabel } from "./Dock";
+import { GlossaryText } from "./Glossary";
+import { LEVELS, Option, PitfallList, PlanCard, Story, useDataColumns } from "./GuidePanel";
+import { nodeName } from "./nodeMeta";
+
+const PROVIDERS: ProviderKind[] = ["off", "ollama", "openai", "anthropic"];
+const SHARING: SharingLevel[] = ["metadata", "sample", "full"];
+const DOT: Record<ProviderStatus["status"], string> = {
+  connected: "bg-[var(--color-ok)]",
+  slow: "bg-[var(--color-warn)]",
+  offline: "bg-[var(--color-err)]",
+  off: "bg-[var(--border-strong,#9ca3af)]",
+};
+const NO_TURNS: ChatTurn[] = [];
+// "sample" sharing asks once per session (brief §3.3); the answer is not saved anywhere
+let sampleAllowedThisSession = false;
+
+/** Context window as people read it: 32768 → "32k". */
+export function formatContext(n: number | null | undefined): string | null {
+  if (!n) return null;
+  return n >= 1000 ? `${Math.round(n / 1024)}k` : String(n);
+}
+
+/** Splits text on node ids so references can be clicked (select and centre the node). */
+export function splitNodeRefs(text: string, ids: string[]): { text: string; node?: string }[] {
+  const known = ids.filter((id) => id.length >= 2).sort((a, b) => b.length - a.length);
+  if (!known.length) return [{ text }];
+  const escaped = known.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`(?<![\\w])(${escaped.join("|")})(?![\\w])`, "g");
+  const out: { text: string; node?: string }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index! > last) out.push({ text: text.slice(last, m.index) });
+    out.push({ text: m[0], node: m[0] });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last) });
+  return out;
+}
+
+function MessageText({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const nodes = useWorkflow((s) => s.nodes);
+  const manifests = useWorkflow((s) => s.manifests);
+  const parts = useMemo(
+    () =>
+      splitNodeRefs(
+        text,
+        nodes.map((n) => n.id),
+      ),
+    [text, nodes],
+  );
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.node ? (
+          <button
+            key={i}
+            type="button"
+            className="rounded bg-[var(--color-accent-soft)] px-1 font-medium text-[var(--color-accent-text)] underline-offset-2 hover:underline"
+            onClick={() => useDock.getState().centreOn(p.node!)}
+            title={t("assistant.goToNode", {
+              name: nodeLabel(
+                t,
+                nodes.find((n) => n.id === p.node),
+                manifests,
+              ),
+            })}
+            data-testid={`node-ref-${p.node}`}
+          >
+            {p.text}
+          </button>
+        ) : (
+          <Fragment key={i}>
+            <GlossaryText text={p.text} />
+          </Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------------- model bar
+function useProviderStatus(): [ProviderStatus | null, (refresh?: boolean) => void] {
+  const [status, setStatus] = useState<ProviderStatus | null>(null);
+  const load = useCallback((refresh = false) => {
+    void api
+      .providerStatus(undefined, refresh)
+      .then(setStatus)
+      .catch(() => setStatus(null));
+  }, []);
+  useEffect(() => {
+    load();
+    const timer = setInterval(() => load(), 30000); // the dot follows the server (offline, slow, back)
+    return () => clearInterval(timer);
+  }, [load]);
+  return [status, load];
+}
+
+function ModelBar(props: {
+  status: ProviderStatus | null;
+  reload: (refresh?: boolean) => void;
+  onSettings: () => void;
+}) {
+  const { t } = useTranslation();
+  const { status, reload } = props;
+  const [models, setModels] = useState<string[]>([]);
+  const provider = status?.provider ?? "off";
+  useEffect(() => {
+    if (provider === "off") return setModels([]);
+    void api
+      .providerModels(provider)
+      .then((r) => setModels(r.models))
+      .catch(() => setModels([]));
+  }, [provider]);
+  const choose = async (patch: Record<string, unknown>) => {
+    await api.saveGuideSettings(patch);
+    reload(true);
+  };
+  const caps = status?.capabilities ?? {};
+  const ctx = formatContext(caps.context_window);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="model-bar">
+      <select
+        className="input !w-auto !py-0.5 text-xs"
+        value={provider}
+        onChange={(e) => void choose({ provider: e.target.value })}
+        aria-label={t("assistant.provider")}
+        data-testid="provider-select"
+      >
+        {PROVIDERS.map((p) => (
+          <option key={p} value={p}>
+            {t(`ai.${p}`)}
+          </option>
+        ))}
+      </select>
+      {provider !== "off" && (
+        <select
+          className="input !w-auto max-w-44 !py-0.5 text-xs"
+          value={status?.model ?? ""}
+          onChange={(e) => void choose({ [`${provider}_model`]: e.target.value })}
+          aria-label={t("ai.model")}
+          data-testid="model-select"
+        >
+          {[...new Set([status?.model ?? "", ...models])].filter(Boolean).map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      )}
+      <span
+        className="flex items-center gap-1"
+        data-testid="provider-status"
+        data-status={status?.status ?? "off"}
+      >
+        <span className={`h-2 w-2 rounded-full ${DOT[status?.status ?? "off"]}`} aria-hidden />
+        {t(`assistant.status.${status?.status ?? "off"}`)}
+      </span>
+      {provider !== "off" &&
+        (status?.leaves_machine ? (
+          <span className="flex items-center gap-0.5 text-muted" title={t("assistant.online")}>
+            <Cloud size={12} aria-hidden /> {t("assistant.onlineShort")}
+          </span>
+        ) : (
+          <span className="flex items-center gap-0.5 text-muted" title={t("assistant.local")}>
+            <HardDrive size={12} aria-hidden /> {t("assistant.localShort")}
+          </span>
+        ))}
+      {ctx && (
+        <span
+          className="rounded border border-base px-1"
+          title={t("assistant.contextHint")}
+          data-testid="context-window"
+        >
+          {t("assistant.context", { n: ctx })}
+        </span>
+      )}
+      {caps.tools && <span className="rounded border border-base px-1">{t("assistant.badges.tools")}</span>}
+      {caps.structured && (
+        <span className="rounded border border-base px-1">{t("assistant.badges.structured")}</span>
+      )}
+      <span
+        className="rounded bg-[var(--color-accent-soft)] px-1 font-medium text-[var(--color-accent-text)]"
+        title={t(`assistant.modeHint.${status?.mode ?? "off"}`)}
+        data-testid="assistant-mode"
+        data-mode={status?.mode ?? "off"}
+      >
+        {t(`assistant.mode.${status?.mode ?? "off"}`)}
+      </span>
+      <button
+        type="button"
+        className="btn ms-auto !px-1.5 !py-0.5"
+        onClick={props.onSettings}
+        title={t("guide.settings")}
+        aria-label={t("guide.settings")}
+      >
+        <Settings2 size={13} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------- sharing level
+function SharingSelect({ cloud }: { cloud: boolean }) {
+  const { t } = useTranslation();
+  const sharing = useWorkflow((s) => (s.ui.sharing as SharingLevel | undefined) ?? "metadata");
+  const setUi = useWorkflow((s) => s.setUi);
+  const [asking, setAsking] = useState<SharingLevel | null>(null);
+  const pick = (level: SharingLevel) => {
+    if (level === "sample" && !sampleAllowedThisSession) return setAsking("sample");
+    if (level === "full") return setAsking("full");
+    setUi({ sharing: level });
+  };
+  return (
+    <div className="text-xs">
+      <label className="flex items-center gap-1.5">
+        <ShieldCheck size={13} aria-hidden />
+        <span className="text-muted">{t("assistant.sharing.label")}</span>
+        <select
+          className="input !w-auto !py-0.5 text-xs"
+          value={sharing}
+          onChange={(e) => pick(e.target.value as SharingLevel)}
+          data-testid="sharing-select"
+        >
+          {SHARING.map((l) => (
+            <option key={l} value={l}>
+              {t(`assistant.sharing.${l}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {asking && (
+        <div
+          className="surface-2 mt-1 space-y-1 rounded-lg border border-base p-2"
+          role="group"
+          data-testid="sharing-confirm"
+        >
+          <p>{t(`assistant.sharing.${asking}Ask`)}</p>
+          {asking === "full" && cloud && (
+            <p className="flex items-start gap-1 text-[var(--color-warn-text)]">
+              <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden />{" "}
+              {t("assistant.sharing.cloudWarning")}
+            </p>
+          )}
+          <div className="flex gap-1">
+            <button
+              type="button"
+              className="btn btn-primary !py-0.5 text-xs"
+              onClick={() => {
+                if (asking === "sample") sampleAllowedThisSession = true;
+                setUi({ sharing: asking });
+                setAsking(null);
+              }}
+              data-testid="sharing-allow"
+            >
+              {t("assistant.sharing.allow")}
+            </button>
+            <button type="button" className="btn !py-0.5 text-xs" onClick={() => setAsking(null)}>
+              {t("guide.dismiss")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PrivacyNote({ report }: { report?: PrivacyReport | Record<string, never> }) {
+  const { t } = useTranslation();
+  if (!report || !("masked" in report)) return null;
+  const kinds = Object.entries(report.masked);
+  if (!kinds.length && !report.hidden_columns.length) return null;
+  return (
+    <p className="flex items-start gap-1 text-[11px] text-muted" data-testid="privacy-note">
+      <ShieldCheck size={12} className="mt-px shrink-0" aria-hidden />
+      <span>
+        {t("assistant.masked", {
+          items: kinds.map(([k, n]) => t(`assistant.pii.${k}`, { count: n })).join(", ") || "—",
+        })}
+        {report.hidden_columns.length > 0 && (
+          <> {t("assistant.hiddenColumns", { names: report.hidden_columns.join(", ") })}</>
+        )}
+      </span>
+    </p>
+  );
+}
+
+function ErrorBox(props: {
+  error: ProviderErrorInfo;
+  onSettings: () => void;
+  onLocal: () => void;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const { error } = props;
+  const action =
+    error.fix === "open_settings" || error.fix === "pull_model"
+      ? { label: t(`assistant.fix.${error.fix}`), run: props.onSettings }
+      : error.fix === "switch_local"
+        ? { label: t("assistant.fix.switch_local"), run: props.onLocal }
+        : error.fix === "retry"
+          ? { label: t("assistant.fix.retry"), run: props.onRetry }
+          : null;
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-[var(--color-warn)] p-2 text-xs"
+      data-testid="assistant-error"
+      data-code={error.code}
+    >
+      <p>{error.message}</p>
+      {action && (
+        <button
+          type="button"
+          className="btn mt-1 !py-0.5 text-xs"
+          onClick={action.run}
+          data-testid="assistant-fix"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------- assistant
+export function Assistant({ onSettings }: { onSettings: () => void }) {
+  const { t, i18n } = useTranslation();
+  const s = useWorkflow();
+  const columns = useDataColumns();
+  const focusTick = useDock((d) => d.focusTick);
+  const [status, reloadStatus] = useProviderStatus();
+  const turns = useWorkflow((st) => (st.ui.conversation as ChatTurn[] | undefined) ?? NO_TURNS);
+  const keep = useWorkflow((st) => st.ui.keepConversation === true);
+  const sharing = useWorkflow((st) => (st.ui.sharing as SharingLevel | undefined) ?? "metadata");
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [steps, setSteps] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [res, setRes] = useState<GuideResponse | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [extras, setExtras] = useState<{ story: StoryPart[]; pitfalls: Pitfall[] } | null>(null);
+  const [useContext, setUseContext] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const turnRef = useRef<{ id: string; abort: AbortController } | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const hasData = useMemo(
+    () => s.nodes.some((n) => s.manifests[n.data.type]?.category === "io"),
+    [s.nodes, s.manifests],
+  );
+  const selected = s.nodes.find((n) => n.id === s.selectedId);
+  const level =
+    LEVELS[(Number(localStorage.getItem("statflow.explanationLevel") ?? 2) || 2) - 1] ?? "standard";
+
+  useEffect(() => {
+    if (focusTick) inputRef.current?.focus();
+  }, [focusTick]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [turns.length, draft]);
+
+  const setTurns = (next: ChatTurn[]) => s.setUi({ conversation: next }, { quiet: !keep });
+  const addTurns = (...more: ChatTurn[]) =>
+    setTurns([...((useWorkflow.getState().ui.conversation as ChatTurn[] | undefined) ?? []), ...more]);
+
+  const ask = async (opts: { plan?: Plan; method?: string; text?: string } = {}) => {
+    const q = (opts.text ?? question).trim() || (opts.plan || opts.method ? s.question : "");
+    if (!q || busy) return;
+    const history = turns.map((x) => ({ role: x.role, content: x.content }));
+    const fresh = !opts.plan && !opts.method;
+    setBusy(true);
+    setError(null);
+    setExtras(null);
+    setDraft("");
+    setSteps([]);
+    if (fresh) {
+      addTurns({ role: "user", content: q, at: Date.now() });
+      setQuestion("");
+    }
+    const id = crypto.randomUUID?.() ?? String(Date.now());
+    const abort = new AbortController();
+    turnRef.current = { id, abort };
+    try {
+      let result: GuideResponse | null = null;
+      await api.guideAskStream(
+        {
+          workflow: s.toWorkflow(),
+          question: q,
+          language: i18n.language,
+          level,
+          plan: opts.plan ?? null,
+          method: opts.method ?? null,
+          history: fresh ? history : history.slice(0, -1),
+          sharing,
+          turn_id: id,
+          context_node: useContext ? (selected?.id ?? null) : null,
+        },
+        (e) => {
+          if (e.type === "delta") setDraft((d) => d + e.text);
+          else if (e.type === "reset") setDraft("");
+          else if (e.type === "step") setSteps((x) => [...x, e.tool]);
+          else if (e.type === "mode") reloadStatus();
+          else if (e.type === "error") setError(e.message);
+          else if (e.type === "done") result = e.result;
+        },
+        abort.signal,
+      );
+      if (result) {
+        const r: GuideResponse = result;
+        setRes(r);
+        setPlan(r.plan);
+        s.setJourney({ question: q });
+        if (r.ran) s.applyGuide(r.workflow, `ai:${q}`);
+        if (r.message)
+          addTurns({
+            role: "assistant",
+            content: r.message,
+            at: Date.now(),
+            provider: r.provider,
+            model: r.model,
+          });
+        if (r.error) reloadStatus();
+      }
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setDraft("");
+      setBusy(false);
+      turnRef.current = null;
+    }
+  };
+
+  const stop = () => {
+    const turn = turnRef.current;
+    if (!turn) return;
+    void api.guideCancel(turn.id).catch(() => undefined);
+    turn.abort.abort();
+  };
+
+  const approve = async () => {
+    if (!res) return;
+    setBusy(true);
+    try {
+      s.applyGuide(res.workflow, `ai:${s.question}`);
+      s.setJourney({ plan });
+      const ex = await api.guideExplain({ workflow: res.workflow, question: s.question, plan, level });
+      addTurns({ role: "assistant", content: ex.message, at: Date.now(), provider: "off", model: "rules" });
+      setExtras({ story: ex.story, pitfalls: ex.pitfalls });
+      setRes({ ...res, needs_approval: false });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportChat = () => {
+    const lines = [`# ${s.title}`, ""];
+    for (const x of turns)
+      lines.push(
+        `**${t(x.role === "user" ? "assistant.you" : "assistant.title")}** — ${new Date(x.at).toLocaleString(i18n.language)}`,
+        "",
+        x.content,
+        "",
+      );
+    downloadText(`${s.title} - ${t("assistant.title")}.md`, lines.join("\n"));
+  };
+
+  const chosen = res?.actions.find((a) => a.op === "add_node")?.node?.type;
+  const unverified = res?.actions.filter((a) => a.op === "add_node" && a.node?.unverified) ?? [];
+  const g = res?.grounding;
+  const lastAssistant = turns.map((x) => x.role).lastIndexOf("assistant");
+
+  return (
+    <div className="flex h-full flex-col" data-testid="guide-panel" aria-label={t("guide.title")}>
+      <div className="space-y-1 border-b border-base px-3 py-1.5">
+        <ModelBar status={status} reload={reloadStatus} onSettings={onSettings} />
+        <div className="flex flex-wrap items-start gap-2">
+          <SharingSelect cloud={!!status?.leaves_machine} />
+          <div className="ms-auto flex items-center gap-1 text-xs">
+            <label className="flex items-center gap-1" title={t("assistant.keepHint")}>
+              <input
+                type="checkbox"
+                checked={keep}
+                onChange={(e) => s.setUi({ keepConversation: e.target.checked })}
+                data-testid="keep-conversation"
+              />
+              {t("assistant.keep")}
+            </label>
+            <button
+              type="button"
+              className="btn !px-1.5 !py-0.5"
+              onClick={exportChat}
+              disabled={!turns.length}
+              title={t("assistant.export")}
+              aria-label={t("assistant.export")}
+            >
+              <Download size={13} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="btn !px-1.5 !py-0.5"
+              onClick={() => setConfirmDelete(true)}
+              disabled={!turns.length || busy}
+              title={t("assistant.delete")}
+              aria-label={t("assistant.delete")}
+              data-testid="delete-conversation"
+            >
+              <Trash2 size={13} aria-hidden />
+            </button>
+          </div>
+        </div>
+        {confirmDelete && (
+          <div
+            className="surface-2 flex items-center gap-2 rounded-lg border border-base p-1.5 text-xs"
+            role="group"
+          >
+            <span className="flex-1">{t("assistant.deleteAsk")}</span>
+            <button
+              type="button"
+              className="btn !py-0.5 text-xs text-[var(--color-err-text)]"
+              onClick={() => {
+                setTurns([]);
+                setRes(null);
+                setExtras(null);
+                setConfirmDelete(false);
+              }}
+              data-testid="delete-confirm"
+            >
+              {t("assistant.delete")}
+            </button>
+            <button type="button" className="btn !py-0.5 text-xs" onClick={() => setConfirmDelete(false)}>
+              {t("guide.dismiss")}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3" aria-live="polite">
+        {turns.length === 0 && !busy && (
+          <p className="text-sm text-muted">{hasData ? t("assistant.empty") : t("guide.needData")}</p>
+        )}
+        {turns.map((x, i) => (
+          <div key={`${x.at}-${i}`} className={`flex gap-2 ${x.role === "user" ? "justify-end" : ""}`}>
+            {x.role === "assistant" && (
+              <Bot size={16} className="mt-0.5 shrink-0 text-[var(--color-accent-text)]" aria-hidden />
+            )}
+            <div
+              className={`max-w-[85%] rounded-xl px-3 py-1.5 text-sm leading-relaxed whitespace-pre-line ${
+                x.role === "user" ? "bg-[var(--color-accent-soft)]" : "surface-2"
+              }`}
+              dir="auto"
+              data-testid={i === lastAssistant ? "guide-message" : undefined}
+            >
+              {x.role === "assistant" ? <MessageText text={x.content} /> : x.content}
+            </div>
+            {x.role === "user" && (
+              <User size={15} className="mt-1 shrink-0 text-muted" aria-label={t("assistant.you")} />
+            )}
+          </div>
+        ))}
+        {busy && (
+          <div className="flex gap-2" data-testid="assistant-streaming">
+            <Loader2
+              size={16}
+              className="mt-0.5 shrink-0 animate-spin text-[var(--color-accent-text)]"
+              aria-hidden
+            />
+            <div className="space-y-1 text-sm">
+              {steps.length > 0 && (
+                <ul className="text-[11px] text-muted">
+                  {steps.map((tool, i) => (
+                    <li key={i}>{t(`assistant.tools.${tool}`, { defaultValue: tool })}</li>
+                  ))}
+                </ul>
+              )}
+              {draft ? (
+                <p className="whitespace-pre-line" dir="auto">
+                  {draft}
+                </p>
+              ) : (
+                <p className="text-muted">{t("assistant.thinking")}</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {res && !busy && (
+          <div className="space-y-2">
+            {res.note && <p className="text-xs text-muted">{res.note}</p>}
+            {res.error && res.error.code !== "cancelled" && (
+              <ErrorBox
+                error={res.error}
+                onSettings={onSettings}
+                onLocal={() =>
+                  void api.saveGuideSettings({ provider: "ollama" }).then(() => reloadStatus(true))
+                }
+                onRetry={() => {
+                  const lastUser = [...turns].reverse().find((x) => x.role === "user");
+                  if (lastUser) void ask({ text: lastUser.content });
+                }}
+              />
+            )}
+            <p className="flex items-center gap-1 text-[11px] text-muted" data-testid="grounding">
+              <ShieldCheck size={12} aria-hidden />
+              {res.provider === "off"
+                ? t("guide.rulesOnly")
+                : g && (g.fallback || g.regenerated)
+                  ? t("guide.grounded.fixed", { count: g.ungrounded_before.length })
+                  : t("guide.grounded.ok")}
+            </p>
+            <PrivacyNote report={res.privacy} />
+            {plan && res.needs_approval && (
+              <section className="surface-2 space-y-3 rounded-xl border border-base p-3">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  {t("guide.plan")}
+                </h3>
+                <PlanCard plan={plan} columns={columns} onChange={setPlan} />
+                {JSON.stringify(plan) !== JSON.stringify(res.plan) && (
+                  <button
+                    type="button"
+                    className="btn w-full justify-center"
+                    onClick={() => void ask({ plan })}
+                    disabled={busy}
+                  >
+                    {t("guide.updatePlan")}
+                  </button>
+                )}
+                {res.recommendation && res.recommendation.options.length > 0 && (
+                  <ul className="space-y-1.5">
+                    {res.recommendation.options.map((o) => (
+                      <Option
+                        key={o.node + o.name}
+                        o={o}
+                        chosen={plan.goal === "questionnaire" || o.node === chosen}
+                        onChoose={
+                          plan.goal === "questionnaire" ? undefined : () => void ask({ plan, method: o.node })
+                        }
+                      />
+                    ))}
+                  </ul>
+                )}
+                {unverified.length > 0 && (
+                  <p className="flex items-start gap-1 text-xs text-[var(--color-warn-text)]" role="note">
+                    <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden />
+                    {t("guide.unverified", {
+                      names: unverified
+                        .map((a) => nodeName(t, s.manifests[a.node!.type], a.node!.type))
+                        .join(", "),
+                    })}
+                  </p>
+                )}
+                {res.actions.some((a) => a.op === "add_node") && (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary flex-1 justify-center"
+                      onClick={() => void approve()}
+                      disabled={busy}
+                      data-testid="guide-approve"
+                    >
+                      <Check size={14} aria-hidden /> {t("guide.approve")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => setRes(null)}>
+                      {t("guide.dismiss")}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+            {extras && (
+              <>
+                <PitfallList pitfalls={extras.pitfalls} />
+                <Story parts={extras.story} />
+              </>
+            )}
+            {!extras && res.ran && <PitfallList pitfalls={res.pitfalls} />}
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="rounded border border-[var(--color-err)] p-2 text-xs">
+            {error}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask();
+        }}
+        className="space-y-1 border-t border-base p-2"
+      >
+        {selected && useContext && (
+          <span
+            className="inline-flex items-center gap-1 rounded-full border border-base px-2 py-0.5 text-[11px]"
+            data-testid="context-chip"
+          >
+            {t("assistant.about", { name: nodeLabel(t, selected, s.manifests) })}
+            <button
+              type="button"
+              onClick={() => setUseContext(false)}
+              aria-label={t("assistant.removeContext")}
+            >
+              <X size={11} aria-hidden />
+            </button>
+          </span>
+        )}
+        {selected && !useContext && (
+          <button
+            type="button"
+            className="text-[11px] text-muted underline"
+            onClick={() => setUseContext(true)}
+          >
+            {t("assistant.addContext", { name: nodeLabel(t, selected, s.manifests) })}
+          </button>
+        )}
+        <div className="flex items-end gap-2">
+          <label htmlFor="guide-question" className="sr-only">
+            {t("guide.ask")}
+          </label>
+          <textarea
+            id="guide-question"
+            ref={inputRef}
+            className="input min-h-10 flex-1 resize-y"
+            rows={2}
+            dir="auto"
+            value={question}
+            placeholder={t("guide.placeholder")}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void ask();
+              }
+            }}
+            disabled={!hasData}
+            data-testid="guide-question"
+          />
+          {busy ? (
+            <button type="button" className="btn" onClick={stop} data-testid="assistant-stop">
+              <Square size={13} aria-hidden /> {t("assistant.stop")}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!hasData || !question.trim()}
+              data-testid="guide-ask"
+              aria-label={t("guide.askButton")}
+            >
+              <Send size={14} aria-hidden />
+              <span className="hidden sm:inline">{t("guide.askButton")}</span>
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}

@@ -36,8 +36,8 @@ import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
 import { SaveTemplateDialog } from "./components/SaveTemplateDialog";
 import { SessionSummary } from "./components/SessionSummary";
 import { ExportDialog } from "./components/ExportDialog";
-import { GuidePanel } from "./components/GuidePanel";
-import { HistoryPanel } from "./components/HistoryPanel";
+import { Assistant } from "./components/Assistant";
+import { Dock } from "./components/Dock";
 import { Home } from "./components/Home";
 import { JourneyBar, type Step } from "./components/JourneyBar";
 import { MissionBar } from "./components/MissionBar";
@@ -59,6 +59,7 @@ import {
   pickSavePath,
 } from "./lib/platform";
 import { readerFor } from "./components/nodeMeta";
+import { useDock } from "./store/dock";
 import { useWorkflow, type RunPolicy } from "./store/workflow";
 
 type EngineState =
@@ -85,9 +86,11 @@ export default function App() {
   const [engine, setEngine] = useState<EngineState>({ kind: "starting" });
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
   const [aiSettings, setAiSettings] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const dock = useDock();
+  const guideOpen = dock.open && dock.tab === "assistant";
+  const historyOpen = dock.open && dock.tab === "history";
+  const openGuide = () => useDock.getState().focusAssistant();
   const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [saveTemplate, setSaveTemplate] = useState(false);
@@ -240,15 +243,15 @@ export default function App() {
 
   const onStep = (step: Step) => {
     const st = useWorkflow.getState();
-    if (step === "ask") setGuideOpen(true);
+    if (step === "ask") openGuide();
     else if (step === "connect") void openData();
     else if (step === "prepare") setPalette({ mode: "add", query: t("categories.prep") });
     else if (step === "explore") setPalette({ mode: "add", query: t("categories.explore") });
-    else if (step === "analyse") setGuideOpen(true);
+    else if (step === "analyse") openGuide();
     else if (step === "interpret") {
       const n = st.nodes.find((x) => ["stats", "survey"].includes(st.manifests[x.data.type]?.category ?? ""));
       if (n) st.select(n.id);
-      else setGuideOpen(true);
+      else openGuide();
     } else if (step === "share") setExportTab("report");
   };
 
@@ -266,13 +269,31 @@ export default function App() {
       group: "run",
       run: () => void s.run(s.nodes.map((n) => n.id)),
     },
-    { id: "guide", label: t("guide.title"), group: "guide", run: () => setGuideOpen(true) },
+    { id: "guide", label: t("guide.title"), hint: "Ctrl+L", group: "guide", run: openGuide },
+    {
+      id: "dock",
+      label: t("dock.toggle"),
+      hint: "Ctrl+J",
+      group: "view",
+      run: () => useDock.getState().toggle(),
+    },
+    {
+      id: "issues",
+      label: t("dock.tabs.issues"),
+      group: "view",
+      run: () => useDock.getState().show("issues"),
+    },
     { id: "ai", label: t("ai.title"), group: "guide", run: () => setAiSettings(true) },
     { id: "report", label: t("export.createReport"), group: "share", run: () => setExportTab("report") },
     { id: "code", label: t("export.createCode"), group: "share", run: () => setExportTab("code") },
     { id: "story", label: t("story.tab"), group: "share", run: () => setStudio("story") },
     { id: "dashboard", label: t("dashboard.tab"), group: "share", run: () => setStudio("dashboard") },
-    { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
+    {
+      id: "history",
+      label: t("history.title"),
+      group: "view",
+      run: () => useDock.getState().show("history"),
+    },
     { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
     { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
     { id: "academy", label: t("academy.title"), group: "view", run: () => setAcademyOpen(true) },
@@ -350,6 +371,12 @@ export default function App() {
       } else if (e.key === " " && !typing && !el.closest("button")) {
         e.preventDefault();
         void st.run(st.nodes.map((n) => n.id));
+      } else if (mod && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        useDock.getState().toggle();
+      } else if (mod && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        useDock.getState().focusAssistant();
       } else if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPalette({ mode: "all" });
@@ -513,8 +540,9 @@ export default function App() {
         <button
           type="button"
           className={`btn ${guideOpen ? "btn-primary" : ""}`}
-          onClick={() => setGuideOpen((v) => !v)}
+          onClick={() => (guideOpen ? dock.setOpen(false) : openGuide())}
           aria-pressed={guideOpen}
+          title={`${t("guide.title")} (Ctrl+L)`}
           data-testid="guide-toggle"
         >
           <Sparkles size={15} aria-hidden />
@@ -565,7 +593,7 @@ export default function App() {
         <button
           type="button"
           className={`btn !px-2 ${historyOpen ? "btn-primary" : ""}`}
-          onClick={() => setHistoryOpen((v) => !v)}
+          onClick={() => (historyOpen ? dock.setOpen(false) : dock.show("history"))}
           title={t("history.title")}
           aria-label={t("history.title")}
           aria-pressed={historyOpen}
@@ -635,33 +663,32 @@ export default function App() {
 
       <main className="flex min-h-0 flex-1">
         <Palette />
-        <section className="relative min-w-0 flex-1">
-          <ReactFlowProvider>
-            <Canvas dark={dark} />
-          </ReactFlowProvider>
-          <MissionBar />
-          {showHome && (
-            <Home
-              onOpen={() => void openData()}
-              onSample={trySample}
-              onTemplate={(id) => void openTemplate(id)}
-              onContinue={(saved) => useWorkflow.getState().loadProject(sessionAsProject(saved), null)}
-              onRecent={(r) => void openProjectFile(r.path)}
-              onAcademy={() => setAcademyOpen(true)}
-            />
-          )}
-          {dragging && (
-            <div className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-[var(--color-accent)] bg-[var(--color-accent-soft)]/70">
-              <Upload size={40} className="text-[var(--color-accent-text)]" aria-hidden />
-            </div>
-          )}
-        </section>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <section className="relative min-h-0 min-w-0 flex-1">
+            <ReactFlowProvider>
+              <Canvas dark={dark} />
+            </ReactFlowProvider>
+            <MissionBar />
+            {showHome && (
+              <Home
+                onOpen={() => void openData()}
+                onSample={trySample}
+                onTemplate={(id) => void openTemplate(id)}
+                onContinue={(saved) => useWorkflow.getState().loadProject(sessionAsProject(saved), null)}
+                onRecent={(r) => void openProjectFile(r.path)}
+                onAcademy={() => setAcademyOpen(true)}
+              />
+            )}
+            {dragging && (
+              <div className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-[var(--color-accent)] bg-[var(--color-accent-soft)]/70">
+                <Upload size={40} className="text-[var(--color-accent-text)]" aria-hidden />
+              </div>
+            )}
+          </section>
+          <Dock dark={dark} assistant={<Assistant onSettings={() => setAiSettings(true)} />} />
+        </div>
         <Inspector dark={dark} />
         <CodeInspector dark={dark} />
-        {guideOpen && (
-          <GuidePanel onClose={() => setGuideOpen(false)} onSettings={() => setAiSettings(true)} />
-        )}
-        {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
         {discoveriesOpen && <DiscoveriesPanel onClose={() => setDiscoveriesOpen(false)} />}
       </main>
 
@@ -758,6 +785,8 @@ export default function App() {
                 ["Ctrl+Y", "shortcuts.redo"],
                 ["Ctrl+S", "shortcuts.save"],
                 ["Ctrl+O", "shortcuts.open"],
+                ["Ctrl+L", "shortcuts.assistant"],
+                ["Ctrl+J", "shortcuts.dock"],
                 ["Delete", "shortcuts.delete"],
                 ["?", "shortcuts.help"],
               ].map(([k, label]) => (

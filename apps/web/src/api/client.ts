@@ -13,6 +13,13 @@ import type {
   GlossaryTerm,
   GuideResponse,
   GuideSettings,
+  GuideStreamEvent,
+  HardwareInfo,
+  HardwareModel,
+  ProviderStatus,
+  PullEvent,
+  SharingLevel,
+  ValidationIssue,
   NodeCheck,
   NodeManifest,
   Pitfall,
@@ -25,6 +32,22 @@ import type {
   TemplateInfo,
   Workflow,
 } from "./types";
+
+export type KeyProvider = "anthropic" | "openai";
+type KeyState = { has_key: boolean; has_keys: GuideSettings["has_keys"] };
+export interface GuideAskBody {
+  workflow: Workflow;
+  question: string;
+  language: string;
+  level?: string;
+  provider?: string;
+  plan?: Plan | null;
+  method?: string | null;
+  history?: { role: "user" | "assistant"; content: string }[];
+  sharing?: SharingLevel;
+  turn_id?: string;
+  context_node?: string | null;
+}
 
 let infoPromise: Promise<BackendInfo> | null = null;
 
@@ -64,6 +87,58 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(detail, res.status);
   }
   return (await res.json()) as T;
+}
+
+/**
+ * POST a JSON body and read server-sent events (``data: {...}`` lines) as they arrive. EventSource cannot
+ * send the engine token, so this reads the fetch body stream. Aborting ``signal`` closes the connection.
+ */
+export async function streamEvents<E>(
+  path: string,
+  body: unknown,
+  onEvent: (event: E) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const { url, token } = await info();
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (token) headers.set("X-StatFlow-Token", token);
+  let res: Response;
+  try {
+    res = await fetch(url + path, { method: "POST", headers, body: JSON.stringify(body), signal });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") return;
+    throw new ApiError("engine_unreachable", 0);
+  }
+  if (!res.ok || !res.body) {
+    let detail = res.statusText;
+    try {
+      const b = await res.json();
+      detail = typeof b.detail === "string" ? b.detail : JSON.stringify(b.detail);
+    } catch {
+      /* not JSON */
+    }
+    throw new ApiError(detail, res.status);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let cut: number;
+      while ((cut = buffer.indexOf("\n\n")) >= 0) {
+        const chunk = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        for (const line of chunk.split("\n")) {
+          if (line.startsWith("data: ")) onEvent(JSON.parse(line.slice(6)) as E);
+        }
+      }
+    }
+  } catch (e) {
+    if ((e as Error).name !== "AbortError") throw e;
+  }
 }
 
 /** Wait for the engine to answer /api/health (cold start of the frozen Python core). */
@@ -149,15 +224,35 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ workflow, question, plan }),
     }),
-  guideAsk: (body: {
-    workflow: Workflow;
-    question: string;
-    language: string;
-    level?: string;
-    provider?: string;
-    plan?: Plan | null;
-    method?: string | null;
-  }) => request<GuideResponse>("/api/guide/ask", { method: "POST", body: JSON.stringify(body) }),
+  guideAsk: (body: GuideAskBody) =>
+    request<GuideResponse>("/api/guide/ask", { method: "POST", body: JSON.stringify(body) }),
+  guideAskStream: (body: GuideAskBody, onEvent: (e: GuideStreamEvent) => void, signal?: AbortSignal) =>
+    streamEvents<GuideStreamEvent>("/api/guide/ask/stream", body, onEvent, signal),
+  guideCancel: (turn_id: string) =>
+    request<{ cancelled: boolean }>("/api/guide/cancel", {
+      method: "POST",
+      body: JSON.stringify({ turn_id }),
+    }),
+  providerStatus: (provider?: string, refresh = false) =>
+    request<ProviderStatus>(
+      `/api/guide/provider/status?refresh=${refresh}${provider ? `&provider=${encodeURIComponent(provider)}` : ""}`,
+    ),
+  providerModels: (provider: string, url?: string) =>
+    request<{ available: boolean; models: string[]; detail?: string }>(
+      `/api/guide/models?provider=${encodeURIComponent(provider)}${url ? `&url=${encodeURIComponent(url)}` : ""}`,
+    ),
+  hardware: () => request<HardwareInfo>("/api/guide/hardware"),
+  ollamaSize: (name: string) =>
+    request<{ name: string; size: number; fits: HardwareModel["fits"] }>(
+      `/api/guide/ollama/size?name=${encodeURIComponent(name)}`,
+    ),
+  ollamaPull: (name: string, onEvent: (e: PullEvent) => void, signal?: AbortSignal) =>
+    streamEvents<PullEvent>("/api/guide/ollama/pull", { name }, onEvent, signal),
+  workflowIssues: (workflow: Workflow) =>
+    request<{ issues: Record<string, ValidationIssue[]> }>("/api/workflow/issues", {
+      method: "POST",
+      body: JSON.stringify({ workflow }),
+    }),
   guideExplain: (body: { workflow: Workflow; question: string; plan: Plan | null; level?: string }) =>
     request<{ message: string; story: StoryPart[]; pitfalls: Pitfall[] }>("/api/guide/explain", {
       method: "POST",
@@ -214,9 +309,10 @@ export const api = {
   guideSettings: () => request<GuideSettings>("/api/guide/settings"),
   saveGuideSettings: (changes: Partial<GuideSettings>) =>
     request<GuideSettings>("/api/guide/settings", { method: "PUT", body: JSON.stringify(changes) }),
-  saveKey: (key: string) =>
-    request<{ has_key: boolean }>("/api/guide/key", { method: "PUT", body: JSON.stringify({ key }) }),
-  deleteKey: () => request<{ has_key: boolean }>("/api/guide/key", { method: "DELETE" }),
+  saveKey: (key: string, provider: KeyProvider = "anthropic") =>
+    request<KeyState>("/api/guide/key", { method: "PUT", body: JSON.stringify({ key, provider }) }),
+  deleteKey: (provider: KeyProvider = "anthropic") =>
+    request<KeyState>(`/api/guide/key?provider=${provider}`, { method: "DELETE" }),
   ollamaModels: (url?: string) =>
     request<{ available: boolean; models: string[]; detail?: string }>(
       `/api/guide/ollama/models${url ? `?url=${encodeURIComponent(url)}` : ""}`,

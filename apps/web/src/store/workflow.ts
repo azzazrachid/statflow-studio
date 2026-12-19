@@ -79,7 +79,8 @@ interface State {
   shared: boolean;
   /** Per-project view settings saved in the .sflow file (story inputs, dashboard choices). */
   ui: Record<string, unknown>;
-  setUi: (patch: Record<string, unknown>) => void;
+  /** ``quiet``: a change that does not by itself make the project "unsaved" (e.g. an unsaved chat). */
+  setUi: (patch: Record<string, unknown>, opts?: { quiet?: boolean }) => void;
 
   setManifests: (list: NodeManifest[]) => void;
   addNode: (
@@ -599,7 +600,7 @@ export const useWorkflow = create<State>((set, get) => {
       runTimer = setTimeout(() => void get().run(), 350);
     },
 
-    setUi: (patch) => set({ ui: { ...get().ui, ...patch }, dirty: true }),
+    setUi: (patch, opts) => set({ ui: { ...get().ui, ...patch }, ...(opts?.quiet ? {} : { dirty: true }) }),
 
     toProject: () => ({
       format: "statflow-project",
@@ -611,7 +612,10 @@ export const useWorkflow = create<State>((set, get) => {
           .filter(([, r]) => r.hash)
           .map(([k, r]) => [k, r.hash as string]),
       ),
-      ui: get().ui,
+      // the assistant conversation is saved with the project only if the user chose to keep it
+      ui: Object.fromEntries(
+        Object.entries(get().ui).filter(([k]) => k !== "conversation" || get().ui.keepConversation === true),
+      ),
     }),
 
     loadProject: (p, path = null) => {

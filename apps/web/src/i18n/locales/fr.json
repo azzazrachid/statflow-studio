@@ -124,7 +124,9 @@
     "help": "Afficher cette aide",
     "close": "Fermer",
     "palette": "Palette de commandes",
-    "addNode": "Ajouter un nœud"
+    "addNode": "Ajouter un nœud",
+    "assistant": "Ouvrir l'assistant",
+    "dock": "Afficher ou masquer le panneau du bas"
   },
   "nodes": {
     "io": {
@@ -496,7 +498,7 @@
   },
   "ai": {
     "title": "Réglages de l'IA",
-    "provider": "Qui répond dans le Flow Guide",
+    "provider": "Qui répond dans l'assistant",
     "off": "IA désactivée (par défaut)",
     "offHint": "Uniquement les règles et modèles de StatFlow. Fonctionne hors ligne.",
     "ollama": "Modèle local (Ollama)",
@@ -508,13 +510,46 @@
     "model": "Modèle",
     "keyStored": "Une clé est enregistrée dans le trousseau du système.",
     "noKey": "Aucune clé enregistrée.",
-    "keyPlaceholder": "Collez votre clé API Anthropic",
+    "keyPlaceholder": "Collez votre clé d'API",
     "saveKey": "Enregistrer",
     "removeKey": "Supprimer la clé enregistrée",
     "keySaved": "La clé a été enregistrée dans le trousseau du système.",
     "keyWhere": "La clé va directement dans le trousseau du système ; StatFlow ne l'écrit jamais dans un fichier.",
     "autoApprove": "Exécuter les plans sans me demander",
-    "privacy": "Le modèle ne voit que les noms de colonnes, les étiquettes et des résumés — jamais vos lignes. Chaque nombre qu'il écrit est vérifié dans les résultats."
+    "privacy": "Par défaut, le modèle ne voit que les noms de colonnes, les libellés et les résumés — jamais vos lignes. Vous choisissez par projet si des lignes peuvent être partagées. Chaque nombre qu'il écrit est vérifié par rapport aux résultats.",
+    "openai": "Serveur compatible OpenAI",
+    "openaiHint": "llama.cpp, LM Studio ou une API en ligne avec une adresse compatible OpenAI.",
+    "openaiUrl": "Adresse du serveur (avec /v1)",
+    "openaiUrlHint": "LM Studio : http://127.0.0.1:1234/v1 · llama.cpp : http://127.0.0.1:8080/v1",
+    "openaiDown": "Aucun serveur ne répond à cette adresse.",
+    "openaiKeyOptional": "Une clé n'est nécessaire que pour les services en ligne.",
+    "modelSettings": "Réglages du modèle",
+    "temperatureActions": "Température pour les actions",
+    "temperatureExplain": "Température pour les explications",
+    "maxTokens": "Longueur maximale de la réponse (jetons)",
+    "timeout": "Délai d'attente (secondes)",
+    "toolMode": "Fonctionnement du modèle",
+    "toolModes": {
+      "auto": "Automatique",
+      "tools": "Appel d'outils",
+      "json": "Réponses JSON",
+      "parser": "Règles de StatFlow uniquement"
+    },
+    "hardware": {
+      "title": "Modèles pour cet ordinateur",
+      "summary": "Mémoire : {{ram}} Go · Carte graphique : {{gpu}}",
+      "noGpu": "aucune détectée",
+      "recommended": "Recommandé",
+      "fits": {
+        "gpu": "Rapide (graphique)",
+        "cpu": "Fonctionne (plus lent)",
+        "no": "Trop grand",
+        "unknown": "Inconnu"
+      },
+      "download": "Télécharger",
+      "rule": "Estimation : un modèle a besoin de sa taille × {{factor}} plus {{working}} Go, en mémoire graphique ou dans {{share}} % de la mémoire de l'ordinateur.",
+      "confirm": "Télécharger {{name}} ({{size}} Go) avec Ollama ?"
+    }
   },
   "export": {
     "title": "Partager",
@@ -896,5 +931,120 @@
     "settingsUsed": "Réglages utilisés",
     "default": "par défaut",
     "explanationNote": "Rédigé à partir de la description du nœud et de ses réglages actuels, sans IA."
+  },
+  "dock": {
+    "label": "Panneaux",
+    "toggle": "Afficher ou masquer le panneau du bas",
+    "collapse": "Masquer le panneau",
+    "expand": "Afficher le panneau",
+    "resize": "Redimensionner le panneau",
+    "layout": "Disposition",
+    "presets": {
+      "beginner": "Débutant",
+      "analyst": "Analyste",
+      "expert": "Expert"
+    },
+    "tabs": {
+      "assistant": "Assistant",
+      "results": "Résultats",
+      "data": "Données",
+      "issues": "Problèmes",
+      "history": "Historique"
+    },
+    "goTo": "Aller au nœud",
+    "noIssues": "Aucun problème trouvé.",
+    "noResults": "Lancez une analyse pour voir ses résultats ici.",
+    "noData": "Chargez des données pour les voir ici.",
+    "preview": "Aperçu de {{shown}} sur {{total}} lignes",
+    "stale": "Réglages modifiés depuis la dernière exécution.",
+    "runAgain": "Relancer",
+    "fix": "Corriger",
+    "severity": {
+      "error": "Erreur",
+      "warning": "Avertissement",
+      "info": "Information"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "you": "Vous",
+    "provider": "Fournisseur du modèle",
+    "status": {
+      "connected": "Connecté",
+      "slow": "Lent",
+      "offline": "Hors ligne",
+      "off": "IA désactivée"
+    },
+    "online": "Modèle en ligne : les questions quittent cet ordinateur (les données personnelles sont masquées).",
+    "onlineShort": "En ligne",
+    "local": "Modèle local : rien ne quitte cet ordinateur.",
+    "localShort": "Local",
+    "context": "contexte {{n}}",
+    "contextHint": "Quantité de texte que le modèle peut lire d'un coup.",
+    "badges": {
+      "tools": "Outils",
+      "structured": "Structuré"
+    },
+    "mode": {
+      "tools": "Outils",
+      "json": "Mode JSON",
+      "parser": "Règles",
+      "off": "Règles"
+    },
+    "modeHint": {
+      "tools": "Le modèle utilise directement les outils de StatFlow.",
+      "json": "Le modèle ne peut pas appeler d'outils ; il répond en JSON que StatFlow transforme en appels d'outils.",
+      "parser": "Aucun modèle n'est utilisable ; les règles de StatFlow répondent.",
+      "off": "L'IA est désactivée ; les règles et modèles de StatFlow répondent."
+    },
+    "sharing": {
+      "label": "Partagé avec le modèle",
+      "metadata": "Métadonnées seules",
+      "sample": "Métadonnées + 20 lignes",
+      "full": "Données complètes",
+      "sampleAsk": "Autoriser le modèle à voir jusqu'à 20 lignes de vos données pendant cette session ? Les colonnes personnelles sont masquées pour les modèles en ligne.",
+      "fullAsk": "Autoriser le modèle à voir vos lignes (dans la limite de son contexte) ? Choisissez cette option seulement si vous avez le droit de partager ces données.",
+      "cloudWarning": "Le modèle actuel est en ligne : les lignes quitteront cet ordinateur. Les colonnes personnelles sont masquées, les autres valeurs non.",
+      "allow": "Autoriser"
+    },
+    "masked": "Masqué avant l'envoi : {{items}}.",
+    "hiddenColumns": "Colonnes cachées : {{names}}.",
+    "pii": {
+      "email": "e-mails : {{count}}",
+      "phone": "numéros de téléphone : {{count}}",
+      "id_number": "numéros d'identité : {{count}}",
+      "address": "adresses : {{count}}"
+    },
+    "fix": {
+      "open_settings": "Ouvrir les réglages de l'IA",
+      "pull_model": "Choisir ou télécharger un modèle",
+      "switch_local": "Utiliser un modèle local",
+      "retry": "Réessayer"
+    },
+    "keep": "Garder dans le projet",
+    "keepHint": "Enregistrer cette conversation dans le fichier du projet. Désactivé : elle est oubliée à la fermeture du projet.",
+    "export": "Exporter la conversation",
+    "delete": "Supprimer la conversation",
+    "deleteAsk": "Supprimer cette conversation ? Impossible d'annuler.",
+    "empty": "Posez une question sur vos données, par exemple : « Les élèves qui ont suivi le tutorat ont-ils de meilleures notes ? »",
+    "thinking": "En cours…",
+    "stop": "Arrêter",
+    "about": "À propos de : {{name}}",
+    "removeContext": "Ne pas utiliser le nœud sélectionné",
+    "addContext": "Poser une question sur {{name}}",
+    "goToNode": "Montrer {{name}} sur le canevas",
+    "tools": {
+      "profile_data": "Lecture de la description des données…",
+      "propose_plan": "Préparation du plan…",
+      "recommend_methods": "Choix d'une méthode…",
+      "add_node": "Ajout d'une étape…",
+      "connect_nodes": "Connexion des étapes…",
+      "set_parameters": "Réglage des options…",
+      "run_workflow": "Exécution…",
+      "explain_result": "Lecture des résultats…",
+      "draft_story": "Rédaction du récit…",
+      "suggest_dashboard": "Proposition d'un tableau de bord…",
+      "sample_rows": "Lecture de quelques lignes…"
+    }
   }
 }

@@ -1,11 +1,7 @@
-import { AlertTriangle, Bot, Check, Loader2, Send, Settings2, ShieldCheck, Sparkles, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { api, ApiError } from "../api/client";
-import type { ColumnInfo, GuideResponse, MethodOptionView, Pitfall, Plan, StoryPart } from "../api/types";
+import type { ColumnInfo, MethodOptionView, Pitfall, Plan, StoryPart } from "../api/types";
 import { useWorkflow } from "../store/workflow";
-import { GlossaryText } from "./Glossary";
-import { nodeName } from "./nodeMeta";
 
 const GOALS = [
   "questionnaire",
@@ -25,10 +21,12 @@ const LIGHT: Record<string, string> = {
   amber: "bg-[var(--color-warn)]",
   red: "bg-[var(--color-err)]",
 };
-const LEVELS = ["beginner", "standard", "expert"];
+export const LEVELS = ["beginner", "standard", "expert"];
+
+/** Shared parts of the assistant: plan card, method options, pitfalls and story draft. */
 
 /** Columns of the data the Guide works on (the last reader or preparation step that has run). */
-function useDataColumns(): ColumnInfo[] {
+export function useDataColumns(): ColumnInfo[] {
   return useWorkflow((s) => {
     for (let i = s.nodes.length - 1; i >= 0; i--) {
       const n = s.nodes[i];
@@ -209,7 +207,15 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
   );
 }
 
-function Option({ o, chosen, onChoose }: { o: MethodOptionView; chosen: boolean; onChoose?: () => void }) {
+export function Option({
+  o,
+  chosen,
+  onChoose,
+}: {
+  o: MethodOptionView;
+  chosen: boolean;
+  onChoose?: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <li
@@ -307,7 +313,7 @@ export function PitfallList({ pitfalls }: { pitfalls: Pitfall[] }) {
   );
 }
 
-function Story({ parts }: { parts: StoryPart[] }) {
+export function Story({ parts }: { parts: StoryPart[] }) {
   const { t } = useTranslation();
   if (!parts.length) return null;
   return (
@@ -322,242 +328,5 @@ function Story({ parts }: { parts: StoryPart[] }) {
         ))}
       </ol>
     </details>
-  );
-}
-
-export function GuidePanel({ onClose, onSettings }: { onClose: () => void; onSettings: () => void }) {
-  const { t, i18n } = useTranslation();
-  const s = useWorkflow();
-  const columns = useDataColumns();
-  const [question, setQuestion] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [res, setRes] = useState<GuideResponse | null>(null);
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [explained, setExplained] = useState<{
-    message: string;
-    story: StoryPart[];
-    pitfalls: Pitfall[];
-  } | null>(null);
-  const hasData = useMemo(
-    () => s.nodes.some((n) => s.manifests[n.data.type]?.category === "io"),
-    [s.nodes, s.manifests],
-  );
-  const level =
-    LEVELS[(Number(localStorage.getItem("statflow.explanationLevel") ?? 2) || 2) - 1] ?? "standard";
-
-  const ask = async (opts: { plan?: Plan; method?: string } = {}) => {
-    const q = question.trim() || s.question;
-    if (!q) return;
-    setBusy(true);
-    setError(null);
-    setExplained(null);
-    try {
-      const r = await api.guideAsk({
-        workflow: s.toWorkflow(),
-        question: q,
-        language: i18n.language,
-        level,
-        plan: opts.plan ?? null,
-        method: opts.method ?? null,
-      });
-      setRes(r);
-      setPlan(r.plan);
-      s.setJourney({ question: q });
-      if (r.ran) s.applyGuide(r.workflow, `ai:${q}`);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const approve = async () => {
-    if (!res) return;
-    setBusy(true);
-    try {
-      s.applyGuide(res.workflow, `ai:${s.question}`);
-      s.setJourney({ plan });
-      const ex = await api.guideExplain({ workflow: res.workflow, question: s.question, plan, level });
-      setExplained(ex);
-      setRes({ ...res, needs_approval: false });
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const chosen = res?.actions.find((a) => a.op === "add_node")?.node?.type;
-  const unverified = res?.actions.filter((a) => a.op === "add_node" && a.node?.unverified) ?? [];
-  const g = res?.grounding;
-
-  return (
-    <aside
-      className="surface flex w-[22rem] shrink-0 flex-col border-s border-base"
-      aria-label={t("guide.title")}
-      data-testid="guide-panel"
-    >
-      <header className="flex items-center gap-2 border-b border-base px-3 py-2">
-        <Sparkles size={16} className="text-[var(--color-accent-text)]" aria-hidden />
-        <h2 className="flex-1 text-sm font-semibold">{t("guide.title")}</h2>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={onSettings}
-          title={t("guide.settings")}
-          aria-label={t("guide.settings")}
-        >
-          <Settings2 size={14} aria-hidden />
-        </button>
-        <button type="button" className="btn !px-2" onClick={onClose} aria-label={t("shortcuts.close")}>
-          <X size={14} aria-hidden />
-        </button>
-      </header>
-      <div className="flex-1 space-y-3 overflow-auto p-3">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ask();
-          }}
-          className="space-y-2"
-        >
-          <label htmlFor="guide-question" className="text-sm font-medium">
-            {t("guide.ask")}
-          </label>
-          <textarea
-            id="guide-question"
-            className="input min-h-16 resize-y"
-            dir="auto"
-            value={question}
-            placeholder={t("guide.placeholder")}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void ask();
-              }
-            }}
-            disabled={!hasData}
-            data-testid="guide-question"
-          />
-          {!hasData && <p className="text-xs text-muted">{t("guide.needData")}</p>}
-          <button
-            type="submit"
-            className="btn btn-primary w-full justify-center"
-            disabled={busy || !hasData || !question.trim()}
-            data-testid="guide-ask"
-          >
-            {busy ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden />
-            ) : (
-              <Send size={14} aria-hidden />
-            )}
-            {t("guide.askButton")}
-          </button>
-        </form>
-
-        {error && (
-          <p role="alert" className="rounded border border-[var(--color-err)] p-2 text-xs">
-            {error}
-          </p>
-        )}
-
-        {res && (
-          <div className="space-y-3">
-            <div className="flex gap-2">
-              <Bot size={16} className="mt-0.5 shrink-0 text-[var(--color-accent-text)]" aria-hidden />
-              <div className="space-y-1">
-                <p
-                  className="text-sm leading-relaxed whitespace-pre-line"
-                  dir="auto"
-                  data-testid="guide-message"
-                >
-                  <GlossaryText text={explained?.message || res.message} />
-                </p>
-                {res.note && <p className="text-xs text-muted">{res.note}</p>}
-                <p className="flex items-center gap-1 text-[11px] text-muted" data-testid="grounding">
-                  <ShieldCheck size={12} aria-hidden />
-                  {res.provider === "off"
-                    ? t("guide.rulesOnly")
-                    : g && (g.fallback || g.regenerated)
-                      ? t("guide.grounded.fixed", { count: g.ungrounded_before.length })
-                      : t("guide.grounded.ok")}
-                </p>
-              </div>
-            </div>
-
-            {plan && res.needs_approval && (
-              <section className="surface-2 space-y-3 rounded-xl border border-base p-3">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  {t("guide.plan")}
-                </h3>
-                <PlanCard plan={plan} columns={columns} onChange={setPlan} />
-                {JSON.stringify(plan) !== JSON.stringify(res.plan) && (
-                  <button
-                    type="button"
-                    className="btn w-full justify-center"
-                    onClick={() => void ask({ plan: plan })}
-                    disabled={busy}
-                  >
-                    {t("guide.updatePlan")}
-                  </button>
-                )}
-                {res.recommendation && res.recommendation.options.length > 0 && (
-                  <ul className="space-y-1.5">
-                    {res.recommendation.options.map((o) => (
-                      <Option
-                        key={o.node + o.name}
-                        o={o}
-                        chosen={plan.goal === "questionnaire" || o.node === chosen}
-                        onChoose={
-                          plan.goal === "questionnaire"
-                            ? undefined
-                            : () => void ask({ plan: plan, method: o.node })
-                        }
-                      />
-                    ))}
-                  </ul>
-                )}
-                {unverified.length > 0 && (
-                  <p className="flex items-start gap-1 text-xs text-[var(--color-warn-text)]" role="note">
-                    <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden />
-                    {t("guide.unverified", {
-                      names: unverified
-                        .map((a) => nodeName(t, s.manifests[a.node!.type], a.node!.type))
-                        .join(", "),
-                    })}
-                  </p>
-                )}
-                {res.actions.some((a) => a.op === "add_node") && (
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-primary flex-1 justify-center"
-                      onClick={() => void approve()}
-                      disabled={busy}
-                      data-testid="guide-approve"
-                    >
-                      <Check size={14} aria-hidden /> {t("guide.approve")}
-                    </button>
-                    <button type="button" className="btn" onClick={() => setRes(null)}>
-                      {t("guide.dismiss")}
-                    </button>
-                  </div>
-                )}
-              </section>
-            )}
-
-            {explained && (
-              <>
-                <PitfallList pitfalls={explained.pitfalls} />
-                <Story parts={explained.story} />
-              </>
-            )}
-            {!explained && res.ran && <PitfallList pitfalls={res.pitfalls} />}
-          </div>
-        )}
-      </div>
-    </aside>
   );
 }

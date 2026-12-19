@@ -288,6 +288,79 @@ export interface GuideResponse {
   };
   pitfalls: Pitfall[];
   latency_ms: number;
+  /** How the model was driven: tools, json (structured output), parser (rules) or off. */
+  mode?: AssistantMode;
+  error?: ProviderErrorInfo | null;
+  privacy?: PrivacyReport | Record<string, never>;
+  budget?: Record<string, unknown>;
+}
+
+export type ProviderKind = "off" | "ollama" | "openai" | "anthropic";
+export type AssistantMode = "tools" | "json" | "parser" | "off";
+export type ProviderFix = "open_settings" | "pull_model" | "switch_local" | "retry" | "";
+export interface ProviderErrorInfo {
+  message: string;
+  code: string;
+  fix: ProviderFix;
+}
+export interface PrivacyReport {
+  masked: Record<string, number>;
+  hidden_columns: string[];
+  instruction_like: string[];
+}
+export interface ProviderStatus {
+  provider: ProviderKind;
+  model: string | null;
+  leaves_machine: boolean;
+  status: "off" | "connected" | "slow" | "offline";
+  latency_ms?: number | null;
+  detail?: string | null;
+  code?: string | null;
+  capabilities: { context_window?: number | null; tools?: boolean | null; structured?: boolean | null };
+  mode: AssistantMode;
+  error?: ProviderErrorInfo;
+}
+export type SharingLevel = "metadata" | "sample" | "full";
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+  at: number;
+  provider?: string;
+  model?: string;
+}
+export type GuideStreamEvent =
+  | { type: "start"; turn_id: string }
+  | { type: "step"; tool: string }
+  | { type: "delta"; text: string }
+  | { type: "reset" }
+  | { type: "mode"; mode: AssistantMode }
+  | { type: "done"; result: GuideResponse }
+  | { type: "error"; message: string };
+export interface HardwareModel {
+  name: string;
+  installed: boolean;
+  size: number | null;
+  fits: "gpu" | "cpu" | "no" | "unknown";
+}
+export interface HardwareInfo {
+  hardware: {
+    ram: number | null;
+    vram: number | null;
+    gpus: { name: string; vram: number }[];
+    cores: number | null;
+    apple_silicon: boolean;
+  };
+  models: HardwareModel[];
+  recommended: string | null;
+  ollama_running: boolean;
+  rule: { factor: number; working_gb: number; ram_share: number };
+}
+export interface PullEvent {
+  status: string;
+  completed?: number | null;
+  total?: number | null;
+  error?: string;
+  turn_id?: string;
 }
 
 export interface StoryPart {
@@ -297,13 +370,21 @@ export interface StoryPart {
 }
 
 export interface GuideSettings {
-  provider: "off" | "ollama" | "anthropic";
+  provider: ProviderKind;
   ollama_url: string;
   ollama_model: string;
+  openai_url: string;
+  openai_model: string;
   anthropic_model: string;
+  temperature_actions: number;
+  temperature_explain: number;
+  max_tokens: number;
+  timeout_s: number;
+  tool_mode: "auto" | "tools" | "json" | "parser";
   auto_approve: boolean;
   allow_rows: boolean;
   has_key: boolean;
+  has_keys: { anthropic: boolean; openai: boolean };
 }
 
 export interface TemplateInfo {

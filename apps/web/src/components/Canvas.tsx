@@ -12,14 +12,29 @@ import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkflow } from "../store/workflow";
 import { FlowNode } from "./FlowNode";
+import { useDock } from "../store/dock";
 import { DND_MIME } from "./Palette";
 
 const nodeTypes: NodeTypes = { statflow: FlowNode };
 
 export function Canvas({ dark }: { dark: boolean }) {
   const { t } = useTranslation();
-  const { screenToFlowPosition, fitView } = useReactFlow();
+  const { screenToFlowPosition, fitView, getNode, setCenter, getZoom } = useReactFlow();
   const fitTick = useWorkflow((s) => s.fitTick);
+  // a node reference clicked in the assistant, or "Go to node" in Issues: select it and bring it into view
+  const centre = useDock((s) => s.centre);
+  useEffect(() => {
+    if (!centre) return;
+    const n = getNode(centre.id);
+    if (!n) return;
+    useWorkflow.getState().select(centre.id);
+    const w = n.measured?.width ?? 220;
+    const h = n.measured?.height ?? 120;
+    void setCenter(n.position.x + w / 2, n.position.y + h / 2, {
+      zoom: Math.max(getZoom(), 0.9),
+      duration: 300,
+    });
+  }, [centre, getNode, setCenter, getZoom]);
   useEffect(() => {
     if (!fitTick) return;
     // wait one frame so React Flow has measured the new nodes
