@@ -39,6 +39,9 @@ markdown_extensions:
   - tables
   - toc: { permalink: true }
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.superfences
   - pymdownx.snippets: { base_path: ["."], check_paths: true }
 
@@ -81,6 +84,16 @@ nav:
       - Inspiration: research/INSPIRATION.md
       - Design rationale: research/DESIGN_RATIONALE.md
       - Reference notes: research/REFERENCE_NOTES.md
+  - Français:
+      - Accueil: fr/index.md
+      - Télécharger: fr/download.md
+      - Prise en main: fr/quick-start.md
+      - Confidentialité: fr/privacy.md
+  - العربية:
+      - الرئيسية: ar/index.md
+      - التنزيل: ar/download.md
+      - البدء السريع: ar/quick-start.md
+      - الخصوصية: ar/privacy.md
   - FAQ: faq.md
   - Privacy: privacy.md
   - Roadmap: roadmap.md

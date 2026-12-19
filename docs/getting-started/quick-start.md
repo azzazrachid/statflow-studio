@@ -4,7 +4,7 @@
 **Time needed:** 5 minutes.
 
 1. **Start StatFlow Studio.** The home screen offers three choices: *Open my data*, *Try with sample data*
-   and *Start from a template* (coming later).
+   and *Start from a template*.
 2. **Click "Try with sample data".** Two connected nodes appear on the canvas: **Read CSV** (the file
    `students.csv`: 300 synthetic students, 12 variables) and **Describe**. They run automatically.
 3. **Click the Describe node.** The *Inspector* on the right shows:

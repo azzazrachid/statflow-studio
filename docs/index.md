@@ -16,10 +16,14 @@ hide: [navigation, toc]
 <a href="https://github.com/azzazrachid/statflow-studio">source code</a></p>
 </div>
 
-!!! info "Early preview — v0.1.0"
-    This first release is a walking skeleton: a visual canvas with **Read CSV → Describe → Histogram**,
-    live results, open project files and a Windows installer. Statistical tests, the Method Advisor and
-    the AI guide arrive in the next releases ([roadmap](roadmap.md)).
+!!! info "Preview releases"
+    StatFlow Studio is in active development (0.x "Preview" releases). Available today: data import
+    (CSV, Excel, SPSS, Stata, Parquet, SQLite, survey exports), 14 preparation steps, descriptive statistics
+    and a Data Quality Score, 13 statistical analyses checked against R, a questionnaire toolbox, the
+    **Flow Guide** (works offline), Word/HTML/PDF reports, Python/R code export, the **Academy** and
+    **Story Mode**. What comes next is on the [roadmap](roadmap.md).
+
+Read this site in [Français](fr/index.md) · [العربية](ar/index.md).
 
 <div class="sf-grid" markdown>
 <div class="sf-card" markdown>
@@ -43,6 +47,7 @@ Plain-language help, friendly error messages with a fix, and an interface in Eng
 1. [Download](download.md) and install (no admin rights).
 2. Click **Try with sample data**.
 3. Select the **Describe** node, read the summary, then add a **Histogram** from *Suggested next*.
+4. Ask the **Flow Guide** a question such as *Do students with tutoring get better grades?*
 
 → [Quick start](getting-started/quick-start.md)
 
