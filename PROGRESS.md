@@ -30,6 +30,35 @@ Started 2026-12-18, completed 2026-12-19 (target: March 2027). Plan: `docs/plans
 | Runtime dependency licences | 58 Python + 120 npm packages, 0 problems | 0 |
 | Frozen core | 312 MB uncompressed; smoke test: 16 Phase 1 nodes + 3 templates + Guide + keychain + docx/html/pdf/code exports OK; cold start to first answer 10.8 s (first run after build) | — |
 
+### Release verification (v0.3.0, built by GitHub Actions)
+- Release "StatFlow Studio v0.3.0 (Preview — Phase 2)": https://github.com/azzazrachid/statflow-studio/releases/tag/v0.3.0
+- Assets: setup.exe 98.1 MB (93.6 MiB), stable-name copy, MSI 137.7 MB, portable zip 135.4 MB, SHA256SUMS.txt
+  (all < 200 MB). The `releases/latest/download/StatFlow-Studio-Setup-x64.exe` link answers 200.
+- Downloaded portable zip: checksum OK; its `statflow-core.exe` passes the full sidecar smoke test (16
+  Phase 1 nodes, 3 templates, Guide, keychain backend, docx/html/pdf/code). Start to first answer: 25.9 s on
+  the first launch after unzipping, 8.1 s on the second (measured while the Ollama benchmark used the CPU).
+- CI on the release commit: all jobs green (Python ×3 OS, Web ×3 OS, End-to-end, Desktop, Licences,
+  Secret scan), Docs and CodeQL green.
+
+### Phase-gate checklist (Appendix G)
+- [x] CI green on Windows, Linux and macOS (all jobs, incl. Playwright e2e)
+- [x] Reference tests 100 % (266/266, Appendix C 10/10) · coverage ≥ 80 % (89 %)
+- [x] Windows `.exe` + portable zip + MSI + SHA256SUMS on the GitHub release; stable link verified
+- [ ] Installed and tested on a clean Windows machine without Python/R (**pending — user action**)
+- [x] Docs site updated (how-tos for the Guide, questionnaires, reports; privacy; ADRs)
+- [x] README features/roadmap updated with real status only
+- [x] ≤ 6-click comparison test (5 clicks) and < 90 s TTFV — Playwright in CI
+- [ ] Usability gate with real non-experts (< 15 min questionnaire → Word) — protocol ready (**user action**)
+- [x] `PROGRESS.md`, `CHANGELOG.md`, `CLAUDE.md`, ADRs 0014–0017 updated
+
+**§5 simplicity contract, Phase 2 status:** 1 one-screen start ✅ (home: open / sample / template + continue)
+· 2 drag & drop ✅ · 3 ask in own words ✅ (en/fr/ar, AI off) · 4 plain language ✅ (answer first, glossary
+tooltips) · 5 smart defaults ✅ · 6 undo ✅ (history with restore, AI actions included) · 7 never a dead end ✅
+(plan card, alternatives, pitfall fixes, friendly fallback) · 8 keyboard ✅ (Ctrl+K, `/`) · 9 installation 🟡
+(unsigned, ≈ 94 MiB) · 10 five-second rule — usability sessions pending.
+
+**§6.3 ethics:** AI off by default; metadata only; keys in the OS keychain; no telemetry; numbers grounded.
+
 ### Not done / open (carried forward)
 - **Usability gate with real non-experts** (`docs/usability/questionnaire-gate.md`) — protocol ready, the
   scripted path passes; sessions with 3–5 people are a **user action**.
