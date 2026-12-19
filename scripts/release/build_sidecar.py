@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "sidecar"
@@ -38,7 +39,24 @@ HIDDEN_IMPORTS = [
     "scipy.special",
     "statsmodels.api",
     "statsmodels.stats.diagnostic",
+    "statsmodels.stats.multitest",
+    "statsmodels.stats.oneway",
+    "statsmodels.stats.power",
+    # Phase 2: reports, Flow Guide providers, OS keychain (backends are found through entry points)
+    "docx",
+    "fpdf",
+    "uharfbuzz",
+    "jinja2.sandbox",
+    "anthropic",
+    "keyring",
+    "keyring.backends.Windows",
+    "keyring.backends.macOS",
+    "keyring.backends.SecretService",
+    "jsonschema",
 ]
+
+# Packages whose installed metadata is read at run time (versions quoted in reports, keyring entry points).
+COPY_METADATA = ["pandas", "scipy", "statsmodels", "numpy", "keyring", "anthropic", "statflow-core"]
 
 EXCLUDES = [
     "tkinter",
@@ -86,6 +104,14 @@ def build() -> Path:
         f"{ROOT / 'sample_data'}{sep}sample_data",
         "--add-data",
         f"{ROOT / 'core' / 'statflow_core' / 'nodes' / 'schema'}{sep}statflow_core/nodes/schema",
+        "--add-data",
+        f"{ROOT / 'knowledge'}{sep}knowledge",
+        "--add-data",
+        f"{ROOT / 'templates'}{sep}templates",
+        "--add-data",
+        f"{ROOT / 'core' / 'statflow_core' / 'reports' / 'fonts'}{sep}statflow_core/reports/fonts",
+        "--add-data",
+        f"{ROOT / 'core' / 'statflow_core' / 'reports' / 'report.css'}{sep}statflow_core/reports",
         "--collect-submodules",
         "statflow_core",
         "--collect-submodules",
@@ -99,7 +125,10 @@ def build() -> Path:
         args += ["--exclude-module", mod]
     for mod in HIDDEN_IMPORTS:
         args += ["--hidden-import", mod]
-    args += ["--collect-submodules", "pyreadstat", "--collect-data", "openpyxl"]
+    for pkg in COPY_METADATA:
+        args += ["--copy-metadata", pkg]
+    args += ["--collect-submodules", "pyreadstat", "--collect-data", "openpyxl", "--collect-data", "docx"]
+    args += ["--collect-data", "fpdf", "--collect-submodules", "keyring.backends"]
     PyInstaller.__main__.run(args)
     out = BUILD / "dist" / "statflow-core"
     # drop Python bytecode caches of toolboxes copied as data
@@ -142,6 +171,48 @@ def sample_files() -> dict[str, tuple[str, Path, dict[str, str]]]:
     with sqlite3.connect(files["sqlite"][1]) as con:
         df.to_sql("students", con, index=False)
     return files
+
+
+def smoke_phase2(call: Any, wf: dict) -> str:
+    """Templates (survey toolbox), Flow Guide with AI off, keychain backend, reports and code export."""
+    import base64
+
+    templates = call("/api/templates")
+    if {t["id"] for t in templates} < {"questionnaire", "compare_groups", "relationships"}:
+        raise SystemExit(f"templates missing: {templates}")
+    for t in templates:
+        tpl = call(f"/api/templates/{t['id']}")
+        res = call("/api/workflow/run", {"workflow": tpl["workflow"]})["results"]
+        bad = {k: v.get("error") for k, v in res.items() if v["status"] not in ("done", "cached")}
+        if bad:
+            raise SystemExit(f"template {t['id']} failed: {json.dumps(bad)[:2000]}")
+    reader = {"nodes": wf["nodes"][:1], "edges": []}
+    ask = call(
+        "/api/guide/ask",
+        {
+            "workflow": reader,
+            "question": "Do students who attended tutoring get better final grades?",
+            "provider": "off",
+        },
+    )
+    if not ask.get("plan") or not ask.get("actions"):
+        raise SystemExit(f"guide failed: {json.dumps(ask)[:2000]}")
+    settings = call("/api/guide/settings")
+    if "has_key" not in settings:
+        raise SystemExit(f"guide settings failed: {settings}")
+    sizes = []
+    for fmt, lang in (("docx", "en"), ("html", "fr"), ("pdf", "ar")):
+        out = call(
+            "/api/export/report", {"workflow": wf, "format": fmt, "language": lang, "title": "Smoke é ع"}
+        )
+        data = base64.b64decode(out["content_base64"])
+        if len(data) < 2000:
+            raise SystemExit(f"{fmt} report too small: {len(data)} bytes")
+        sizes.append(f"{fmt} {len(data) // 1024} KB")
+    for lang in ("python", "r", "quarto"):
+        if "final_grade" not in call("/api/export/code", {"workflow": wf, "language": lang})["content"]:
+            raise SystemExit(f"{lang} code export is missing the analysis")
+    return f"{len(templates)} templates ran, guide proposed {ask['plan']['goal']}, reports {', '.join(sizes)}"
 
 
 def smoke_test(exe: Path) -> None:
@@ -219,12 +290,14 @@ def smoke_test(exe: Path) -> None:
         if set(statuses.values()) != {"done"}:
             failed = {k: v.get("error") for k, v in res.items() if v["status"] != "done"}
             raise SystemExit(f"smoke test failed: {json.dumps(failed, indent=1)[:3000]}")
+        phase2 = smoke_phase2(call, wf)
         slow = sorted(((v["duration_ms"], k) for k, v in res.items()), reverse=True)[:5]
         print("slowest nodes (ms):", ", ".join(f"{k} {ms:.0f}" for ms, k in slow))
         print(
             f"smoke test OK — core v{health['version']}, {health['nodes']} nodes, "
             f"cold start to first answer {cold:.2f} s, statuses {statuses}"
         )
+        print("phase 2 checks OK:", phase2)
     finally:
         assert proc.stdin is not None
         proc.stdin.close()  # exit-on-stdin-eof
