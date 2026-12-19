@@ -548,5 +548,19 @@
     "exploratory": "Exploratory",
     "analyse": "Analyse it properly",
     "added": "Added to the canvas"
+  },
+  "summary": {
+    "title": "Session summary",
+    "minutes": "minutes",
+    "yourSteps": "your steps",
+    "guideSteps": "Guide steps",
+    "charts": "charts",
+    "findings": "What you found",
+    "noFindings": "No analysis result yet. Ask the Flow Guide a question or add an analysis."
+  },
+  "celebrate": {
+    "title": "Your first analysis is ready — here is what it means",
+    "show": "Show me the details",
+    "off": "Don't celebrate again"
   }
 }

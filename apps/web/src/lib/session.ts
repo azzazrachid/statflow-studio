@@ -78,3 +78,13 @@ export function setProfile(p: Profile): void {
   localStorage.setItem(PROFILE, p);
   localStorage.setItem("statflow.explanationLevel", String(PROFILE_LEVEL[p]));
 }
+
+/** When this app session started (for the session summary; never sent anywhere). */
+export const SESSION_START = Date.now();
+
+const CELEBRATE = "statflow.celebrate";
+const FIRST_RESULT = "statflow.firstResultShown";
+export const celebrationsOn = (): boolean => localStorage.getItem(CELEBRATE) !== "0";
+export const setCelebrations = (on: boolean): void => localStorage.setItem(CELEBRATE, on ? "1" : "0");
+export const firstResultShown = (): boolean => localStorage.getItem(FIRST_RESULT) === "1";
+export const markFirstResultShown = (): void => localStorage.setItem(FIRST_RESULT, "1");

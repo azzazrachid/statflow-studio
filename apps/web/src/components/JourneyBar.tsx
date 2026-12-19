@@ -29,7 +29,7 @@ export function useJourney(): Record<Step, boolean> {
   );
 }
 
-export function JourneyBar({ onStep }: { onStep: (s: Step) => void }) {
+export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; onSummary?: () => void }) {
   const { t } = useTranslation();
   const done = useJourney();
   const current = STEPS.find((k) => !done[k]);
@@ -67,6 +67,16 @@ export function JourneyBar({ onStep }: { onStep: (s: Step) => void }) {
           </li>
         ))}
       </ol>
+      {onSummary && (
+        <button
+          type="button"
+          className="ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs text-[var(--color-accent)] hover:underline"
+          onClick={onSummary}
+          data-testid="summary-open"
+        >
+          {t("summary.title")}
+        </button>
+      )}
     </nav>
   );
 }

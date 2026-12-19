@@ -56,7 +56,6 @@ export function Canvas({ dark }: { dark: boolean }) {
         fitView
         fitViewOptions={{ maxZoom: 1, padding: 0.3 }}
         deleteKeyCode={["Delete", "Backspace"]}
-        proOptions={{ hideAttribution: true }}
         defaultEdgeOptions={{ animated: false }}
       >
         <Background gap={16} />

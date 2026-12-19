@@ -24,7 +24,9 @@ import type { ProjectFile } from "./api/types";
 import { AISettings } from "./components/AISettings";
 import { Canvas } from "./components/Canvas";
 import { CommandPalette, type Command } from "./components/CommandPalette";
+import { Celebration } from "./components/Celebration";
 import { DiscoveriesPanel } from "./components/DiscoveriesPanel";
+import { SessionSummary } from "./components/SessionSummary";
 import { ExportDialog } from "./components/ExportDialog";
 import { GuidePanel } from "./components/GuidePanel";
 import { HistoryPanel } from "./components/HistoryPanel";
@@ -76,6 +78,7 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
   const [wizard, setWizard] = useState(() => !localStorage.getItem("statflow.wizardDone"));
@@ -225,6 +228,7 @@ export default function App() {
     { id: "code", label: t("export.createCode"), group: "share", run: () => setExportTab("code") },
     { id: "history", label: t("history.title"), group: "view", run: () => setHistoryOpen(true) },
     { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
+    { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
     { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
     {
       id: "shortcuts",
@@ -503,7 +507,7 @@ export default function App() {
         </button>
       </header>
 
-      <JourneyBar onStep={onStep} />
+      <JourneyBar onStep={onStep} onSummary={() => setSummaryOpen(true)} />
 
       <main className="flex min-h-0 flex-1">
         <Palette />
@@ -586,6 +590,20 @@ export default function App() {
       {aiSettings && <AISettings onClose={() => setAiSettings(false)} />}
       {exportTab && <ExportDialog initialTab={exportTab} onClose={() => setExportTab(null)} />}
       {wizard && <Wizard onDone={() => setWizard(false)} />}
+      <Celebration />
+      {summaryOpen && (
+        <SessionSummary
+          onClose={() => setSummaryOpen(false)}
+          onReport={() => {
+            setSummaryOpen(false);
+            setExportTab("report");
+          }}
+          onDiscoveries={() => {
+            setSummaryOpen(false);
+            setDiscoveriesOpen(true);
+          }}
+        />
+      )}
 
       {showShortcuts && (
         <div

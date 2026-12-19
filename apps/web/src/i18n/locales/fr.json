@@ -548,5 +548,19 @@
     "exploratory": "Exploratoire",
     "analyse": "L'analyser correctement",
     "added": "Ajouté au canevas"
+  },
+  "summary": {
+    "title": "Résumé de la séance",
+    "minutes": "minutes",
+    "yourSteps": "vos étapes",
+    "guideSteps": "étapes du Guide",
+    "charts": "graphiques",
+    "findings": "Ce que vous avez trouvé",
+    "noFindings": "Pas encore de résultat d'analyse. Posez une question au Flow Guide ou ajoutez une analyse."
+  },
+  "celebrate": {
+    "title": "Votre première analyse est prête — voici ce qu'elle signifie",
+    "show": "Voir les détails",
+    "off": "Ne plus célébrer"
   }
 }

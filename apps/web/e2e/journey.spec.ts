@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** Count every click the user makes (simplicity contract: ≤ 6 clicks for "Compare two groups"). */
 async function countClicks(page: Page) {
   await page.addInitScript(() => {
+    localStorage.setItem("statflow.firstResultShown", "1");
     (window as unknown as { __clicks: number }).__clicks = 0;
     window.addEventListener("click", () => (window as unknown as { __clicks: number }).__clicks++, true);
   });
@@ -115,4 +116,23 @@ test("discoveries are exploratory and can be analysed properly", async ({ page }
   await expect(
     page.locator('[data-testid^="node-anova_oneway"], [data-testid^="node-correlation"]'),
   ).toBeVisible();
+});
+
+test("first result is celebrated once, and the session summary lists findings", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("statflow.wizardDone", "1"));
+  await page.goto("/");
+  await page.getByTestId("home-sample").click();
+  await page.getByTestId("guide-toggle").click();
+  await page
+    .getByTestId("guide-question")
+    .fill("Do students who attended tutoring obtain better final grades?");
+  await page.getByTestId("guide-ask").click();
+  await page.getByTestId("guide-approve").click();
+  await expect(page.getByTestId("celebration")).toContainText("final_grade");
+  await page.getByTestId("summary-open").click();
+  await expect(page.getByTestId("summary-findings")).toContainText("final_grade");
+  await page.reload();
+  await page.getByTestId("home-sample").click();
+  await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
+  await expect(page.getByTestId("celebration")).toHaveCount(0);
 });
