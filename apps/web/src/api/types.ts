@@ -75,7 +75,12 @@ export interface WorkflowNode {
   label?: string | null;
   /** Node version the parameters were written for (ADR 0023). */
   version?: string | null;
+  /** Who set each parameter (not part of the cache key). */
+  provenance?: Provenance | null;
 }
+
+/** A parameter set by the user or by the Flow Guide; parameters without an entry keep their default. */
+export type Provenance = Record<string, { by: "user" | "ai"; at: number }>;
 
 export interface WorkflowEdge {
   id?: string;
@@ -163,7 +168,8 @@ export interface NodeErrorInfo {
   code: string;
 }
 
-export type NodeStatus = "idle" | "running" | "done" | "cached" | "error" | "skipped";
+/** pending: waits for ▶ under the manual run policy (heavy node or data). */
+export type NodeStatus = "idle" | "running" | "done" | "cached" | "error" | "skipped" | "pending";
 
 export interface NodeResult {
   node_id: string;

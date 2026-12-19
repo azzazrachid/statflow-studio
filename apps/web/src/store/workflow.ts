@@ -8,7 +8,15 @@ import {
 } from "@xyflow/react";
 import { create } from "zustand";
 import { api, ApiError } from "../api/client";
-import type { NodeManifest, NodeResult, Plan, ProjectFile, Workflow } from "../api/types";
+import type {
+  NodeCheck,
+  NodeManifest,
+  NodeResult,
+  Plan,
+  ProjectFile,
+  Provenance,
+  Workflow,
+} from "../api/types";
 import { producesData } from "../components/nodeMeta";
 
 export interface NodeData extends Record<string, unknown> {
@@ -18,7 +26,14 @@ export interface NodeData extends Record<string, unknown> {
   unverified?: boolean;
   /** Node version the parameters were written for (ADR 0023); absent in projects saved before it. */
   version?: string;
+  /** Who set each parameter and when (shown in the inspector; never part of the cache key). */
+  provenance?: Provenance;
+  /** The user's own name for the node (double-click the title); the type is still shown. */
+  label?: string;
 }
+
+export type RunPolicy = "auto" | "manual";
+export type NodeDensity = "compact" | "standard" | "expanded";
 export type FlowNode = Node<NodeData, "statflow">;
 
 /** State *before* an action; ``label`` names the action that followed (time-travel history). */
@@ -82,8 +97,19 @@ interface State {
   select: (id: string | null) => void;
   undo: () => void;
   redo: () => void;
-  run: () => Promise<void>;
+  /** Run the workflow. ``force``: nodes run even if heavy (manual policy); the toolbar forces all. */
+  run: (force?: string[]) => Promise<void>;
+  /** ▶ on a node: run it (and what it needs) now, whatever the run policy. */
+  runNode: (id: string) => Promise<void>;
   scheduleRun: () => void;
+  /** Why a connection is refused (types differ, loop, same node), or null when it is fine. */
+  connectionProblem: (c: Connection | Edge) => { key: string; values?: Record<string, string> } | null;
+  /** Validation of the selected node, shared by the inspector and the node on the canvas. */
+  selectedCheck: NodeCheck | null;
+  setSelectedCheck: (c: NodeCheck | null) => void;
+  /** Parameters each node had when its result was computed: a node edited since then is "stale". */
+  ranParams: Record<string, string>;
+  renameNode: (id: string, label: string) => void;
   toWorkflow: () => Workflow;
   toProject: () => ProjectFile;
   loadProject: (p: ProjectFile, path?: string | null) => void;
@@ -172,8 +198,13 @@ export function dataSource(
 /** Directly under ``src``, below every node already in that column, so an inserted step never overlaps. */
 export function freeSpotBelow(nodes: FlowNode[], src: FlowNode): { x: number; y: number } {
   const column = nodes.filter((n) => Math.abs(n.position.x - src.position.x) < 240);
-  const lowest = Math.max(...column.map((n) => n.position.y));
-  return { x: src.position.x, y: lowest + 150 };
+  return { x: src.position.x, y: Math.max(...column.map(bottom)) + GAP };
+}
+
+const GAP = 40;
+/** Bottom edge of a node: its measured height once drawn (nodes grow with results), else a typical height. */
+function bottom(n: FlowNode): number {
+  return n.position.y + (n.measured?.height ?? 110);
 }
 
 function newId(type: string, existing: FlowNode[]): string {
@@ -259,8 +290,11 @@ export const useWorkflow = create<State>((set, get) => {
         opts.connectFrom ? state.nodes.find((n) => n.id === opts.connectFrom) : undefined,
       );
       if (!position && from) {
-        const siblings = state.edges.filter((e) => e.source === from.id).length;
-        position = { x: from.position.x + 280, y: from.position.y + siblings * 150 };
+        // right of the source, below the nodes it already feeds (their real heights: no overlap)
+        const fed = new Set(state.edges.filter((e) => e.source === from.id).map((e) => e.target));
+        const siblings = state.nodes.filter((n) => fed.has(n.id));
+        const x = from.position.x + (from.measured?.width ?? 256) + 64;
+        position = { x, y: siblings.length ? Math.max(...siblings.map(bottom)) + GAP : from.position.y };
       }
       position ??= {
         x: 80 + (state.nodes.length % 4) * 280,
@@ -303,9 +337,20 @@ export const useWorkflow = create<State>((set, get) => {
 
     updateParams: (id, patch) => {
       snapshot(`params:${id}:${Object.keys(patch).join(",")}`, `params:${id}`);
+      const at = Date.now();
+      const mark = Object.fromEntries(Object.keys(patch).map((k) => [k, { by: "user" as const, at }]));
       set({
         nodes: get().nodes.map((n) =>
-          n.id === id ? { ...n, data: { ...n.data, params: { ...n.data.params, ...patch } } } : n,
+          n.id === id
+            ? {
+                ...n,
+                data: {
+                  ...n.data,
+                  params: { ...n.data.params, ...patch },
+                  provenance: { ...n.data.provenance, ...mark },
+                },
+              }
+            : n,
         ),
       });
       get().scheduleRun();
@@ -337,12 +382,39 @@ export const useWorkflow = create<State>((set, get) => {
       if (changes.some((c) => c.type === "remove")) get().scheduleRun();
     },
 
-    isValidConnection: (c) => {
+    isValidConnection: (c) => get().connectionProblem(c) === null,
+
+    connectionProblem: (c) => {
       const s = get();
-      if (c.source === c.target) return false;
+      if (c.source === c.target) return { key: "connect.sameNode" };
       const out = outputType(s, c.source, c.sourceHandle);
       const inp = inputType(s, c.target, c.targetHandle);
-      return !!out && out === inp;
+      if (!out || !inp) return { key: "connect.unknown" };
+      if (out !== inp) return { key: "connect.types", values: { out, inp } };
+      // the target must not already lead back to the source (the workflow is a DAG)
+      const seen = new Set<string>();
+      const stack = [c.target];
+      while (stack.length) {
+        const id = stack.pop() as string;
+        if (id === c.source) return { key: "connect.loop" };
+        if (seen.has(id)) continue;
+        seen.add(id);
+        for (const e of s.edges) if (e.source === id) stack.push(e.target);
+      }
+      return null;
+    },
+
+    selectedCheck: null,
+    setSelectedCheck: (c) => set({ selectedCheck: c }),
+    ranParams: {},
+    renameNode: (id, label) => {
+      snapshot(undefined, `rename:${id}`);
+      set({
+        nodes: get().nodes.map((n) =>
+          n.id === id ? { ...n, data: { ...n.data, label: label.trim() || undefined } } : n,
+        ),
+        dirty: true,
+      });
     },
 
     onConnect: (c) => {
@@ -441,6 +513,10 @@ export const useWorkflow = create<State>((set, get) => {
         params: n.data.params,
         position: { x: Math.round(n.position.x), y: Math.round(n.position.y) },
         ...(n.data.version ? { version: n.data.version } : {}),
+        ...(n.data.provenance && Object.keys(n.data.provenance).length
+          ? { provenance: n.data.provenance }
+          : {}),
+        ...(n.data.label ? { label: n.data.label } : {}),
       })),
       edges: get().edges.map((e) => ({
         id: e.id,
@@ -451,7 +527,7 @@ export const useWorkflow = create<State>((set, get) => {
       })),
     }),
 
-    run: async () => {
+    run: async (force) => {
       if (runTimer) clearTimeout(runTimer);
       const workflow = get().toWorkflow();
       if (workflow.nodes.length === 0) {
@@ -462,7 +538,8 @@ export const useWorkflow = create<State>((set, get) => {
       set({ running: true });
       const t0 = performance.now();
       try {
-        const res = await api.run(workflow);
+        const manual = get().ui.runPolicy === "manual";
+        const res = await api.run(workflow, undefined, manual ? { manual, force: force ?? [] } : {});
         if (ticket !== runCounter) return; // a newer run superseded this one
         const migrated = res.migrated ?? {};
         const nodes = Object.keys(migrated).length
@@ -479,6 +556,7 @@ export const useWorkflow = create<State>((set, get) => {
         set({
           nodes,
           results: res.results,
+          ranParams: Object.fromEntries(workflow.nodes.map((n) => [n.id, JSON.stringify(n.params)])),
           running: false,
           runError: null,
           lastRunMs: performance.now() - t0,
@@ -489,6 +567,8 @@ export const useWorkflow = create<State>((set, get) => {
         set({ running: false, runError: msg });
       }
     },
+
+    runNode: (id) => get().run([id]),
 
     // live results (jamovi-style): re-run shortly after any change; unchanged nodes come from the cache
     scheduleRun: () => {
@@ -516,7 +596,13 @@ export const useWorkflow = create<State>((set, get) => {
         id: n.id,
         type: "statflow",
         position: n.position,
-        data: { type: n.type, params: n.params ?? {}, ...(n.version ? { version: n.version } : {}) },
+        data: {
+          type: n.type,
+          params: n.params ?? {},
+          ...(n.version ? { version: n.version } : {}),
+          ...(n.provenance ? { provenance: n.provenance } : {}),
+          ...(n.label ? { label: n.label } : {}),
+        },
       }));
       const edges: Edge[] = p.workflow.edges.map((e, i) => ({
         id: e.id ?? `e_${i}`,
@@ -576,13 +662,19 @@ export const useWorkflow = create<State>((set, get) => {
       const nodes: FlowNode[] = workflow.nodes.map((n) => {
         const prev = old.get(n.id);
         const unverified = (n as { unverified?: boolean }).unverified;
+        const params = n.params ?? {};
+        const at = Date.now();
+        const provenance: Provenance = { ...prev?.data.provenance };
+        for (const [k, v] of Object.entries(params))
+          if (JSON.stringify(prev?.data.params[k]) !== JSON.stringify(v)) provenance[k] = { by: "ai", at };
         return {
           id: n.id,
           type: "statflow",
           position: prev?.position ?? n.position,
           data: {
             type: n.type,
-            params: n.params ?? {},
+            params,
+            ...(Object.keys(provenance).length ? { provenance } : {}),
             ...(unverified ? { unverified: true } : {}),
             ...(n.version
               ? { version: n.version }

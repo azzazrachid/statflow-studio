@@ -95,6 +95,7 @@ export const STATUS_STYLE: Record<NodeStatus, { dot: string; ring: string }> = {
   cached: { dot: "bg-[var(--color-ok)]", ring: "border-[var(--color-ok)]" },
   error: { dot: "bg-[var(--color-err)]", ring: "border-[var(--color-err)]" },
   skipped: { dot: "bg-gray-400", ring: "border-dashed border-[var(--border)]" },
+  pending: { dot: "bg-[var(--color-accent)]", ring: "border-dashed border-[var(--color-accent)]" },
 };
 
 /** File extension → reader node (Open data, drag and drop). */

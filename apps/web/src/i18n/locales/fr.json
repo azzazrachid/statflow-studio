@@ -100,7 +100,8 @@
     "done": "Terminé",
     "cached": "À jour",
     "error": "À vérifier",
-    "skipped": "En attente"
+    "skipped": "En attente",
+    "pending": "En attente de ▶"
   },
   "toast": {
     "nodeRemoved": "Nœud supprimé.",
@@ -762,5 +763,74 @@
       "datetime": "date",
       "any": "quelconque"
     }
+  },
+  "node": {
+    "density": "Taille des nœuds",
+    "densities": {
+      "compact": "Nœuds compacts",
+      "standard": "Nœuds standard",
+      "expanded": "Nœuds détaillés"
+    },
+    "badge": {
+      "unconfigured": "À configurer",
+      "ready": "Prêt",
+      "running": "En cours",
+      "done": "Terminé",
+      "cached": "À jour",
+      "pending": "En attente de ▶",
+      "warning": "Voir les avertissements",
+      "error": "À vérifier",
+      "stale": "Modifié"
+    },
+    "badgeHint": {
+      "unconfigured": "Un réglage obligatoire manque ou n'est pas encore valide.",
+      "ready": "Les réglages sont complets ; il s'exécute avec le flux.",
+      "running": "Calcul en cours.",
+      "done": "Calculé lors de cette exécution.",
+      "cached": "Rien n'a changé depuis la dernière exécution : le résultat enregistré est affiché.",
+      "pending": "Attend que vous le lanciez.",
+      "warning": "Terminé, avec des avertissements ou des vérifications à regarder.",
+      "error": "Un problème est survenu ; sélectionnez le nœud pour voir pourquoi et comment corriger.",
+      "stale": "Réglages modifiés depuis ce résultat ; il sera mis à jour à la prochaine exécution."
+    },
+    "port": "{{label}} ({{type}})",
+    "types": {
+      "table": "tableau",
+      "report_block": "résultat",
+      "chart": "graphique",
+      "text": "texte"
+    },
+    "warnings_one": "{{count}} avertissement",
+    "warnings_other": "{{count}} avertissements",
+    "nHint": "Cas utilisés par l'analyse, et cas écartés (valeurs manquantes).",
+    "nUsed": "n = {{n}}",
+    "nExcluded": "{{n}} écartés",
+    "seed": "graine {{seed}}",
+    "help": "Aide pour {{name}}",
+    "run": "Exécuter ce nœud maintenant",
+    "runNamed": "Exécuter {{name}}",
+    "yes": "Oui",
+    "toChoose": "à choisir",
+    "rename": "Renommer le nœud",
+    "renameHint": "Double-cliquez pour renommer"
+  },
+  "runPolicy": {
+    "label": "Quand exécuter",
+    "auto": "Auto",
+    "manual": "Manuel",
+    "autoHint": "Les résultats se mettent à jour juste après chaque changement.",
+    "manualHint": "Les étapes légères se mettent à jour seules ; les lourdes (grandes données, longs calculs) attendent ▶."
+  },
+  "provenance": {
+    "user": "Réglé par vous ({{when}})",
+    "ai": "Réglé par le Flow Guide ({{when}})",
+    "userShort": "vous",
+    "aiShort": "IA"
+  },
+  "connect": {
+    "types": "Ces ports ne vont pas ensemble : une sortie {{out}} ne peut pas aller dans une entrée {{inp}}.",
+    "loop": "Cette connexion créerait une boucle : un résultat ne peut pas revenir vers une étape précédente.",
+    "sameNode": "Un nœud ne peut pas être relié à lui-même.",
+    "unknown": "Ce port est inconnu ; réessayez une fois la liste des nœuds chargée."
   }
 }

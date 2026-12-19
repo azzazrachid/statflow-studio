@@ -83,10 +83,11 @@ export const api = {
   nodes: (language: string = i18n.language) =>
     request<NodeManifest[]>(`/api/nodes?language=${encodeURIComponent(language)}`),
   /** Result sentences come back in the interface language; numbers and the cache do not depend on it. */
-  run: (workflow: Workflow, targets?: string[]) =>
+  /** ``manual``: heavy nodes wait for an explicit run; ``force`` lists the nodes the user ran (▶). */
+  run: (workflow: Workflow, targets?: string[], opts: { manual?: boolean; force?: string[] } = {}) =>
     request<RunResponse>("/api/workflow/run", {
       method: "POST",
-      body: JSON.stringify({ workflow, targets, language: i18n.language }),
+      body: JSON.stringify({ workflow, targets, language: i18n.language, ...opts }),
     }),
   /** Parameter problems and incoming columns of one node, without running the analysis (ADR 0025). */
   checkNode: (workflow: Workflow, nodeId: string) =>

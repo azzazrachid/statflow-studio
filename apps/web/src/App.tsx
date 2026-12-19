@@ -58,7 +58,7 @@ import {
   pickSavePath,
 } from "./lib/platform";
 import { readerFor } from "./components/nodeMeta";
-import { useWorkflow } from "./store/workflow";
+import { useWorkflow, type RunPolicy } from "./store/workflow";
 
 type EngineState =
   { kind: "starting" } | { kind: "ready"; version: string } | { kind: "down"; error: string };
@@ -258,7 +258,13 @@ export default function App() {
     { id: "save", label: t("toolbar.save"), hint: "Ctrl+S", group: "file", run: () => void saveProject() },
     { id: "new", label: t("toolbar.new"), group: "file", run: () => s.newProject() },
     { id: "saveTemplate", label: t("templates.save"), group: "file", run: () => setSaveTemplate(true) },
-    { id: "run", label: t("toolbar.run"), hint: "Space", group: "run", run: () => void s.run() },
+    {
+      id: "run",
+      label: t("toolbar.run"),
+      hint: "Space",
+      group: "run",
+      run: () => void s.run(s.nodes.map((n) => n.id)),
+    },
     { id: "guide", label: t("guide.title"), group: "guide", run: () => setGuideOpen(true) },
     { id: "ai", label: t("ai.title"), group: "guide", run: () => setAiSettings(true) },
     { id: "report", label: t("export.createReport"), group: "share", run: () => setExportTab("report") },
@@ -342,7 +348,7 @@ export default function App() {
         void openData();
       } else if (e.key === " " && !typing && !el.closest("button")) {
         e.preventDefault();
-        void st.run();
+        void st.run(st.nodes.map((n) => n.id));
       } else if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPalette({ mode: "all" });
@@ -463,7 +469,7 @@ export default function App() {
         <button
           type="button"
           className="btn btn-primary min-w-24 justify-center"
-          onClick={() => void s.run()}
+          onClick={() => void s.run(s.nodes.map((n) => n.id))}
           disabled={!s.nodes.length}
           title={`${t("toolbar.run")} (Space)`}
           data-testid="run"
@@ -475,6 +481,21 @@ export default function App() {
           )}
           {s.running ? t("toolbar.running") : t("toolbar.run")}
         </button>
+        <RunPolicySwitch />
+        <select
+          className="input !w-auto text-xs"
+          value={(s.ui.nodeDensity as string) ?? "standard"}
+          onChange={(e) => s.setUi({ nodeDensity: e.target.value })}
+          aria-label={t("node.density")}
+          title={t("node.density")}
+          data-testid="node-density"
+        >
+          {(["compact", "standard", "expanded"] as const).map((d) => (
+            <option key={d} value={d}>
+              {t(`node.densities.${d}`)}
+            </option>
+          ))}
+        </select>
         <div className="flex-1" />
         <select
           className="input !w-auto"
@@ -756,6 +777,38 @@ export default function App() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Run policy per project (brief §5.3): automatic re-runs, or heavy nodes wait for ▶. */
+function RunPolicySwitch() {
+  const { t } = useTranslation();
+  const policy = useWorkflow((st) => (st.ui.runPolicy as RunPolicy | undefined) ?? "auto");
+  const setUi = useWorkflow((st) => st.setUi);
+  return (
+    <div
+      className="flex overflow-hidden rounded-lg border border-base text-xs"
+      role="radiogroup"
+      aria-label={t("runPolicy.label")}
+    >
+      {(["auto", "manual"] as const).map((p) => (
+        <button
+          key={p}
+          type="button"
+          role="radio"
+          aria-checked={policy === p}
+          className={`px-2 py-1 ${policy === p ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-text)]" : ""}`}
+          title={t(`runPolicy.${p}Hint`)}
+          onClick={() => {
+            setUi({ runPolicy: p });
+            if (p === "auto") useWorkflow.getState().scheduleRun();
+          }}
+          data-testid={`run-policy-${p}`}
+        >
+          {t(`runPolicy.${p}`)}
+        </button>
+      ))}
     </div>
   );
 }

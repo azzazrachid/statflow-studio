@@ -1,4 +1,12 @@
-import { Background, Controls, MiniMap, ReactFlow, useReactFlow, type NodeTypes } from "@xyflow/react";
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  useReactFlow,
+  type NodeTypes,
+  type OnConnectEnd,
+} from "@xyflow/react";
 import { Workflow as WorkflowIcon } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +34,29 @@ export function Canvas({ dark }: { dark: boolean }) {
   const isValidConnection = useWorkflow((s) => s.isValidConnection);
   const addNode = useWorkflow((s) => s.addNode);
   const select = useWorkflow((s) => s.select);
+  const connectionProblem = useWorkflow((s) => s.connectionProblem);
+  const toast = useWorkflow((s) => s.toast);
+
+  // a refused connection says why (types differ, loop…) instead of silently snapping back (brief §5.4)
+  const onConnectEnd: OnConnectEnd = useCallback(
+    (_e, state) => {
+      if (state.isValid !== false || !state.fromHandle || !state.toHandle) return;
+      const fromSource = state.fromHandle.type === "source";
+      const [src, tgt] = fromSource ? [state.fromHandle, state.toHandle] : [state.toHandle, state.fromHandle];
+      const problem = connectionProblem({
+        source: src.nodeId,
+        sourceHandle: src.id ?? null,
+        target: tgt.nodeId,
+        targetHandle: tgt.id ?? null,
+      });
+      if (!problem) return;
+      const values = Object.fromEntries(
+        Object.entries(problem.values ?? {}).map(([k, v]) => [k, t(`node.types.${v}`, { defaultValue: v })]),
+      );
+      toast({ kind: "info", message: t(problem.key, values) });
+    },
+    [connectionProblem, toast, t],
+  );
 
   const onDrop = useCallback(
     (e: React.DragEvent) => {
@@ -49,6 +80,7 @@ export function Canvas({ dark }: { dark: boolean }) {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         isValidConnection={isValidConnection}
+        onConnectEnd={onConnectEnd}
         onPaneClick={() => select(null)}
         forceColorMode={dark ? "dark" : "light"}
         snapToGrid

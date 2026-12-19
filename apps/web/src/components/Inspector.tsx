@@ -10,7 +10,7 @@ import {
   Trash2,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { ColumnInfo, NodeManifest, ParameterSpec } from "../api/types";
@@ -67,16 +67,42 @@ function columnText(c: ColumnInfo): string {
   return c.label ? `${c.name} — ${c.label}` : c.name;
 }
 
-function ParamField({
+/** Who set this parameter: the user or the Flow Guide (with when); defaults show nothing. */
+function ProvenanceMark({ nodeId, param }: { nodeId: string; param: string }) {
+  const { t, i18n } = useTranslation();
+  const mark = useWorkflow((s) => s.nodes.find((n) => n.id === nodeId)?.data.provenance?.[param]);
+  if (!mark) return null;
+  const when = new Date(mark.at).toLocaleString(i18n.language);
+  const text = t(mark.by === "ai" ? "provenance.ai" : "provenance.user", { when });
+  return (
+    <span
+      className={`ms-1.5 rounded px-1 text-[9px] font-semibold uppercase ${
+        mark.by === "ai"
+          ? "bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]"
+          : "bg-[var(--surface-2)] text-muted"
+      }`}
+      title={text}
+      data-testid={`provenance-${param}`}
+    >
+      <span aria-hidden>{t(mark.by === "ai" ? "provenance.aiShort" : "provenance.userShort")}</span>
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
+
+export function ParamField({
   nodeId,
   spec,
   value,
   params,
+  compact = false,
 }: {
   nodeId: string;
   spec: ParameterSpec;
   value: unknown;
   params: Record<string, unknown>;
+  /** On the canvas node: smaller, no description, ids that do not clash with the inspector. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const update = useWorkflow((s) => s.updateParams);
@@ -88,7 +114,7 @@ function ParamField({
   const levelSource = (spec.levels_from ? checkedColumns(check, "table") : null) ?? ranLevels;
   const issue = check.issues.find((i) => i.param === spec.id);
   const set = (v: unknown) => update(nodeId, { [spec.id]: v });
-  const id = `p-${nodeId}-${spec.id}`;
+  const id = `${compact ? "n" : "p"}-${nodeId}-${spec.id}`;
   const errorId = `${id}-error`;
   const invalid = issue ? { "aria-invalid": true, "aria-describedby": errorId } : {};
   const columns = columnChoices(allColumns, spec.column_kind);
@@ -301,27 +327,40 @@ function ParamField({
       {issueText(t, issue, spec)}
     </p>
   );
+  const description = !compact && spec.description && (
+    <p className="text-[11px] leading-snug text-muted">{spec.description}</p>
+  );
+  const mark = !compact && <ProvenanceMark nodeId={nodeId} param={spec.id} />;
   if (spec.type === "boolean") {
     return (
-      <div className="space-y-1">
-        <label htmlFor={id} className="flex items-center gap-2 text-xs font-medium">
+      <div className={compact ? "space-y-0.5" : "space-y-1"}>
+        <label
+          htmlFor={id}
+          className={`flex items-center gap-2 font-medium ${compact ? "text-[11px]" : "text-xs"}`}
+        >
           {control}
           {spec.label}
+          {mark}
         </label>
         {message}
-        {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
+        {description}
       </div>
     );
   }
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} id={`${id}-label`} className="block text-xs font-medium">
+    <div className={compact ? "space-y-0.5" : "space-y-1"}>
+      <label
+        htmlFor={id}
+        id={`${id}-label`}
+        className={`block font-medium ${compact ? "text-[11px] text-muted" : "text-xs"}`}
+      >
         {spec.label}
         {spec.required && <span className="text-[var(--color-err-text)]"> *</span>}
+        {mark}
       </label>
       {control}
       {message}
-      {spec.description && <p className="text-[11px] leading-snug text-muted">{spec.description}</p>}
+      {description}
     </div>
   );
 }
@@ -372,6 +411,8 @@ export function Inspector({ dark }: { dark: boolean }) {
   const result = useWorkflow((s) => (selectedId ? s.results[selectedId] : undefined));
   const removeNode = useWorkflow((s) => s.removeNode);
   const { check, error: checkError } = useNodeCheck(node && manifest ? node.id : null);
+  const setSelectedCheck = useWorkflow((s) => s.setSelectedCheck);
+  useEffect(() => setSelectedCheck(check), [check, setSelectedCheck]);
   const [wide, setWide] = useState(() => localStorage.getItem("statflow.inspectorWide") === "1");
   const toggleWide = () => {
     localStorage.setItem("statflow.inspectorWide", wide ? "0" : "1");

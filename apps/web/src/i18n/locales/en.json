@@ -100,7 +100,8 @@
     "done": "Done",
     "cached": "Up to date",
     "error": "Needs attention",
-    "skipped": "Waiting"
+    "skipped": "Waiting",
+    "pending": "Waiting for ▶"
   },
   "toast": {
     "nodeRemoved": "Node removed.",
@@ -762,5 +763,74 @@
       "datetime": "date",
       "any": "any"
     }
+  },
+  "node": {
+    "density": "Node size",
+    "densities": {
+      "compact": "Compact nodes",
+      "standard": "Standard nodes",
+      "expanded": "Expanded nodes"
+    },
+    "badge": {
+      "unconfigured": "Not configured",
+      "ready": "Ready",
+      "running": "Running",
+      "done": "Done",
+      "cached": "Up to date",
+      "pending": "Waiting for ▶",
+      "warning": "Check warnings",
+      "error": "Needs attention",
+      "stale": "Changed"
+    },
+    "badgeHint": {
+      "unconfigured": "A required setting is missing or not valid yet.",
+      "ready": "Settings are complete; it runs with the workflow.",
+      "running": "Computing now.",
+      "done": "Computed in this run.",
+      "cached": "Nothing changed since the last run: the saved result is shown.",
+      "pending": "Waiting for you to run it.",
+      "warning": "Done, with warnings or checks worth a look.",
+      "error": "Something went wrong; select the node to see why and how to fix it.",
+      "stale": "Settings changed since this result; it updates on the next run."
+    },
+    "port": "{{label}} ({{type}})",
+    "types": {
+      "table": "table",
+      "report_block": "result",
+      "chart": "chart",
+      "text": "text"
+    },
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
+    "nHint": "Cases used by the analysis, and cases left out (missing values).",
+    "nUsed": "n = {{n}}",
+    "nExcluded": "{{n}} left out",
+    "seed": "seed {{seed}}",
+    "help": "Help for {{name}}",
+    "run": "Run this node now",
+    "runNamed": "Run {{name}}",
+    "yes": "Yes",
+    "toChoose": "to choose",
+    "rename": "Rename the node",
+    "renameHint": "Double-click to rename"
+  },
+  "runPolicy": {
+    "label": "When to run",
+    "auto": "Auto",
+    "manual": "Manual",
+    "autoHint": "Results update a moment after every change.",
+    "manualHint": "Light steps update by themselves; heavy ones (large data, long computations) wait for ▶."
+  },
+  "provenance": {
+    "user": "Set by you ({{when}})",
+    "ai": "Set by the Flow Guide ({{when}})",
+    "userShort": "you",
+    "aiShort": "AI"
+  },
+  "connect": {
+    "types": "These ports do not fit: a {{out}} output cannot go into a {{inp}} input.",
+    "loop": "That connection would make a loop: results cannot feed back into an earlier step.",
+    "sameNode": "A node cannot be connected to itself.",
+    "unknown": "This port is not known; try again after the node list has loaded."
   }
 }
