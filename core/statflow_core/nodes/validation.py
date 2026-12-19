@@ -259,6 +259,9 @@ def _matches(value: Any, want: Any) -> bool:
     return str(value) in [str(w) for w in wanted]
 
 
+matches = _matches  # public name: the `when` test of constraints, also used by equivalence claims
+
+
 def _constraint_issues(
     manifest: NodeManifest, resolved: dict[str, Any], specs: dict[str, dict[str, Any]]
 ) -> list[Issue]:

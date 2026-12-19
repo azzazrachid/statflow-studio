@@ -229,6 +229,19 @@
         "heavy"
       ],
       "description": "heavy: waits for ▶ when runs are manual (brief §5.3)."
+    },
+    "equivalence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How closely each code_template language reproduces what impl.py computes (ADR 0024). Claims are checked by tests/parity; undeclared languages show 'not verified'.",
+      "properties": {
+        "python": {
+          "$ref": "#/$defs/equivalence_lang"
+        },
+        "r": {
+          "$ref": "#/$defs/equivalence_lang"
+        }
+      }
     }
   },
   "$defs": {
@@ -424,6 +437,50 @@
           "type": "string"
         }
       }
+    },
+    "equivalence_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "exact",
+            "tolerance",
+            "approximate",
+            "not_available"
+          ]
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Relative tolerance for level 'tolerance'."
+        },
+        "note": {
+          "type": "string",
+          "description": "What differs (required in spirit for 'approximate')."
+        },
+        "when": {
+          "type": "object",
+          "description": "Settings this claim applies to (as in constraints); the first matching entry wins."
+        }
+      }
+    },
+    "equivalence_lang": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/equivalence_claim"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/equivalence_claim"
+          }
+        }
+      ]
     }
   }
 }

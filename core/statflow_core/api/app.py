@@ -6,6 +6,7 @@ import hashlib
 import os
 import re
 import secrets
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ from pydantic import BaseModel
 from statflow_core import __version__
 from statflow_core.graph import Executor, OutputCache, Workflow, WorkflowError
 from statflow_core.nodes.registry import NodeRegistry, get_registry
+from statflow_core.nodes.types import NodeError
 from statflow_core.paths import sample_data_dir, user_data_dir
 from statflow_core.project.sflow import ProjectFile, ProjectFormatError, load_project, save_project
 
@@ -43,6 +45,21 @@ class NodeRequest(BaseModel):
     workflow: Workflow
     node_id: str
     params: dict[str, Any] | None = None  # proposed parameters (default: the node's current ones)
+    language: str = "en"  # texts of the code inspector's explanation
+
+
+class CustomizeRequest(BaseModel):
+    type: str
+
+
+class SourceRequest(BaseModel):
+    type: str
+    code: str
+
+
+class SaveTextRequest(BaseModel):
+    path: str
+    content: str
 
 
 class SaveRequest(BaseModel):
@@ -62,6 +79,14 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
         title="StatFlow Core", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json"
     )
     app.state.executor = executor
+
+    def _warm_code_inspector() -> None:
+        # the first code view pays for imports and package metadata; do it while the user looks around
+        from statflow_core.codegen import inspect as code_inspect
+
+        code_inspect._packages()
+
+    threading.Thread(target=_warm_code_inspector, daemon=True).start()
 
     app.add_middleware(
         CORSMiddleware,
@@ -136,6 +161,63 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
         params = req.params if req.params is not None else node.params
         issues = validate_params(manifest, params, columns)
         return {"issues": [i.to_dict() for i in issues], "ports": ports}
+
+    @app.post("/api/nodes/code")
+    def node_code_view(req: NodeRequest) -> dict[str, Any]:
+        """Executed code (verbatim), equivalent code with its tested level, standalone script, dependencies
+        and explanation of one node (brief §6, ADR 0024)."""
+        from statflow_core.codegen.inspect import code_view
+
+        wf = req.workflow
+        if req.params is not None:
+            wf = wf.model_copy(
+                update={
+                    "nodes": [
+                        n.model_copy(update={"params": req.params}) if n.id == req.node_id else n
+                        for n in wf.nodes
+                    ]
+                }
+            )
+        try:
+            return code_view(wf, req.node_id, registry, req.language)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
+        except NodeError as exc:
+            raise HTTPException(status_code=422, detail=exc.to_dict()) from exc
+
+    @app.post("/api/nodes/customize")
+    def customize(req: CustomizeRequest) -> dict[str, Any]:
+        """Copy a node into the user's custom toolbox ("Edit as custom node"); the original is untouched."""
+        from statflow_core.nodes.custom import make_custom
+
+        try:
+            manifest = registry.get(req.type)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        custom = make_custom(manifest, registry)
+        return {"type": custom.id, "path": str(custom.directory)}
+
+    @app.put("/api/nodes/source")
+    def save_node_source(req: SourceRequest) -> dict[str, Any]:
+        from statflow_core.nodes.custom import save_source
+
+        try:
+            manifest = registry.get(req.type)
+            save_source(manifest, req.code)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except NodeError as exc:
+            raise HTTPException(status_code=422, detail=exc.to_dict()) from exc
+        return {"saved": True}
+
+    @app.post("/api/files/save-text")
+    def save_text(req: SaveTextRequest) -> dict[str, Any]:
+        """Write code the user chose to save from the code inspector (desktop "Save as")."""
+        path = Path(req.path)
+        if path.suffix.lower() not in (".py", ".r", ".txt", ".md", ".qmd"):
+            raise HTTPException(status_code=400, detail="Only code and text files can be saved here.")
+        path.write_text(req.content, encoding="utf-8")
+        return {"path": str(path)}
 
     @app.post("/api/workflow/validate")
     def validate(req: RunRequest) -> dict[str, Any]:

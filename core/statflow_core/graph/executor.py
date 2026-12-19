@@ -6,6 +6,7 @@ identical results (and identical hashes) without calling any LLM.
 
 from __future__ import annotations
 
+import hashlib
 import time
 import traceback
 from collections import defaultdict, deque
@@ -244,7 +245,12 @@ class Executor:
                 if k not in cosmetic
                 and not any(s["id"] == k and s["type"] == "file" for s in manifest.parameters)
             }
-            h = node_hash(manifest.id, manifest.version, hashable, fingerprints, parent_hashes)
+            version = manifest.version
+            if manifest.id.startswith("custom."):
+                # a user-edited node: its code is part of the cache key, so an edit always recomputes
+                impl = manifest.directory / manifest.data["entrypoint"]
+                version += "+" + hashlib.sha256(impl.read_bytes()).hexdigest()[:16]
+            h = node_hash(manifest.id, version, hashable, fingerprints, parent_hashes)
         except NodeError as exc:
             return NodeResult(node_id, "error", error=exc.to_dict())
 

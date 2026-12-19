@@ -29,11 +29,25 @@ def resource_root() -> Path:
 
 
 def toolbox_dirs() -> list[Path]:
-    """Built-in toolboxes plus any extra plugin directories from STATFLOW_PLUGIN_PATH."""
-    dirs = [resource_root() / "toolboxes"]
+    """Built-in toolboxes, the user's custom nodes, and extra plugin directories from STATFLOW_PLUGIN_PATH."""
+    dirs = [resource_root() / "toolboxes", custom_toolbox_dir()]
     extra = os.environ.get("STATFLOW_PLUGIN_PATH", "")
     dirs += [Path(p) for p in extra.split(os.pathsep) if p]
     return [d for d in dirs if d.is_dir()]
+
+
+def custom_toolbox_dir() -> Path:
+    """Custom nodes made with "Edit as custom node" (layout: <dir>/custom/nodes/<name>/)."""
+    return user_data_dir() / "toolboxes"
+
+
+def core_source_root() -> Path:
+    """Folder holding the statflow_core sources shown in the code inspector. The frozen engine runs bytecode
+    compiled from these same files, which the build copies next to it (build_sidecar.py)."""
+    frozen = _frozen_root()
+    if frozen is not None:
+        return frozen / "core_src"
+    return Path(__file__).resolve().parents[1]
 
 
 def sample_data_dir() -> Path:

@@ -70,7 +70,17 @@ HIDDEN_IMPORTS = [
 ]
 
 # Packages whose installed metadata is read at run time (versions quoted in reports, keyring entry points).
-COPY_METADATA = ["pandas", "scipy", "statsmodels", "numpy", "keyring", "anthropic", "statflow-core"]
+# metadata also feeds the code inspector's Dependencies tab (versions and licences)
+COPY_METADATA = [
+    "pandas",
+    "scipy",
+    "statsmodels",
+    "numpy",
+    "scikit-learn",
+    "keyring",
+    "anthropic",
+    "statflow-core",
+]
 
 EXCLUDES = [
     "tkinter",
@@ -114,6 +124,9 @@ def build() -> Path:
         str(ROOT / "core"),
         "--add-data",
         f"{ROOT / 'toolboxes'}{sep}toolboxes",
+        # the code inspector shows the helper modules a node calls: the sources the bytecode was built from
+        "--add-data",
+        f"{ROOT / 'core' / 'statflow_core'}{sep}core_src/statflow_core",
         "--add-data",
         f"{ROOT / 'sample_data'}{sep}sample_data",
         "--add-data",
@@ -147,7 +160,7 @@ def build() -> Path:
     out = BUILD / "dist" / "statflow-core"
     # drop Python bytecode caches of toolboxes copied as data
     for cache in out.rglob("__pycache__"):
-        if "toolboxes" in cache.parts:
+        if "toolboxes" in cache.parts or "core_src" in cache.parts:
             shutil.rmtree(cache, ignore_errors=True)
     return out
 
