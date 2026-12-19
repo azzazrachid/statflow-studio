@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from .snapshot import snapshot
+from .snapshot import same, snapshot
 
 BASELINE = json.loads((Path(__file__).parent / "baseline.json").read_text(encoding="utf-8"))
 
@@ -29,5 +29,6 @@ def test_identical_numbers_tables_and_sentences(current, name):
         new = now[node_id]
         assert new["status"] == old["status"], node_id
         for port, value in old["outputs"].items():
-            assert new["outputs"].get(port) == value, f"{name}/{node_id}.{port} differs"
+            diffs = same(value, new["outputs"].get(port), f"{name}/{node_id}.{port}")
+            assert not diffs, "\n".join(diffs[:10])
         assert new["interpretation"] == old["interpretation"], f"{name}/{node_id} sentence differs"

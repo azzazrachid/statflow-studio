@@ -4,11 +4,22 @@
    "interpretation": "Highest: A / No (91.07); lowest: A / Yes (8.93).",
    "outputs": {
     "table": {
+     "columns": {
+      "group": "caf0ff988ab16c52",
+      "value": {
+       "abs": 200.0,
+       "max": 91.06598984771574,
+       "min": 8.934010152284264,
+       "missing": 0,
+       "n": 4,
+       "sum": 200.0
+      },
+      "x": "7496c2141c644322"
+     },
      "shape": [
       4,
       3
-     ],
-     "table": "b534201ea824516c"
+     ]
     }
    },
    "status": "done"
@@ -39,32 +50,50 @@
       ],
       [
        {
-        "cramers_v": 0.0396664177,
+        "cramers_v": 0.039666417744012424,
         "df": 1.0,
         "fisher_p": null,
         "n": 2000.0,
         "odds_ratio": null,
-        "p": 0.0760737156,
-        "statistic": 3.14684939
+        "p": 0.07607371563371187,
+        "statistic": 3.1468493932850077
        }
       ]
      ],
      "values": {
-      "cramers_v": 0.0396664177,
+      "cramers_v": 0.039666417744012424,
       "df": 1.0,
       "fisher_p": null,
       "n": 2000.0,
       "odds_ratio": null,
-      "p": 0.0760737156,
-      "statistic": 3.14684939
+      "p": 0.07607371563371187,
+      "statistic": 3.1468493932850077
      }
     },
     "table": {
+     "columns": {
+      "No": {
+       "abs": 1797.0,
+       "max": 900.0,
+       "min": 897.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 1797.0
+      },
+      "Yes": {
+       "abs": 203.0,
+       "max": 115.0,
+       "min": 88.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 203.0
+      },
+      "variant": "f2314439597c11e2"
+     },
      "shape": [
       2,
       3
-     ],
-     "table": "1814c14c5ec135b8"
+     ]
     }
    },
    "status": "done"
@@ -73,11 +102,24 @@
    "interpretation": "The file contains 2000 rows (observations) and 5 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "converted": "7754562829c2a1e2",
+      "device": "b10ad72e1163174b",
+      "time_on_page": {
+       "abs": 129078.3,
+       "max": 334.7,
+       "min": 9.8,
+       "missing": 0,
+       "n": 2000,
+       "sum": 129078.3
+      },
+      "variant": "bcc44386df588cad",
+      "visitor_id": "0162866ddd514cc9"
+     },
      "shape": [
       2000,
       5
-     ],
-     "table": "4f77eceaef07aba7"
+     ]
     }
    },
    "status": "done"
@@ -91,59 +133,101 @@
       [
        {
         "group": "A",
-        "mean": 60.9952284,
+        "mean": 60.99522842639594,
         "median": 52.7,
         "n": 985,
-        "sd": 34.9923698,
-        "se": 1.11494961
+        "sd": 34.99236977765441,
+        "se": 1.114949609685646
        },
        {
         "group": "B",
-        "mean": 67.9783251,
+        "mean": 67.97832512315271,
         "median": 57.1,
         "n": 1015,
-        "sd": 41.921152,
-        "se": 1.31583122
+        "sd": 41.92115195713171,
+        "se": 1.315831221831931
        }
       ],
       [
        {
-        "ci_high": -3.60068953,
-        "ci_low": -10.3655039,
-        "cohen_d": -0.180608549,
-        "df": 1954.51332,
-        "hedges_g": -0.180540745,
-        "mean_a": 60.9952284,
-        "mean_b": 67.9783251,
-        "mean_diff": -6.9830967,
+        "ci_high": -3.6006895280783295,
+        "ci_low": -10.365503865435219,
+        "cohen_d": -0.18060854919132252,
+        "df": 1954.5133157322477,
+        "hedges_g": -0.18054074470532905,
+        "mean_a": 60.99522842639594,
+        "mean_b": 67.97832512315271,
+        "mean_diff": -6.983096696756775,
         "n_a": 985,
         "n_b": 1015,
-        "p": 5.34620175e-05,
-        "statistic": -4.04892083
+        "p": 5.3462017519266356e-05,
+        "statistic": -4.048920833515705
        }
       ]
      ],
      "values": {
-      "ci_high": -3.60068953,
-      "ci_low": -10.3655039,
-      "cohen_d": -0.180608549,
-      "df": 1954.51332,
-      "hedges_g": -0.180540745,
-      "mean_a": 60.9952284,
-      "mean_b": 67.9783251,
-      "mean_diff": -6.9830967,
+      "ci_high": -3.6006895280783295,
+      "ci_low": -10.365503865435219,
+      "cohen_d": -0.18060854919132252,
+      "df": 1954.5133157322477,
+      "hedges_g": -0.18054074470532905,
+      "mean_a": 60.99522842639594,
+      "mean_b": 67.97832512315271,
+      "mean_diff": -6.983096696756775,
       "n_a": 985,
       "n_b": 1015,
-      "p": 5.34620175e-05,
-      "statistic": -4.04892083
+      "p": 5.3462017519266356e-05,
+      "statistic": -4.048920833515705
      }
     },
     "table": {
+     "columns": {
+      "group": "f2314439597c11e2",
+      "mean": {
+       "abs": 128.97355354954865,
+       "max": 67.97832512315271,
+       "min": 60.99522842639594,
+       "missing": 0,
+       "n": 2,
+       "sum": 128.97355354954865
+      },
+      "median": {
+       "abs": 109.80000000000001,
+       "max": 57.1,
+       "min": 52.7,
+       "missing": 0,
+       "n": 2,
+       "sum": 109.80000000000001
+      },
+      "n": {
+       "abs": 2000.0,
+       "max": 1015.0,
+       "min": 985.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 2000.0
+      },
+      "sd": {
+       "abs": 76.91352173478612,
+       "max": 41.92115195713171,
+       "min": 34.99236977765441,
+       "missing": 0,
+       "n": 2,
+       "sum": 76.91352173478612
+      },
+      "se": {
+       "abs": 2.430780831517577,
+       "max": 1.315831221831931,
+       "min": 1.114949609685646,
+       "missing": 0,
+       "n": 2,
+       "sum": 2.430780831517577
+      }
+     },
      "shape": [
       2,
       6
-     ],
-     "table": "5fc8fab6d1e49191"
+     ]
     }
    },
    "status": "done"
@@ -154,11 +238,93 @@
    "interpretation": "No: median 11.57, middle half from 10.34 to 13.22, 2 unusual value(s). Yes: median 12.98, middle half from 11.23 to 14.37, 1 unusual value(s).",
    "outputs": {
     "table": {
+     "columns": {
+      "group": "5e12fd55ae56c198",
+      "max": {
+       "abs": 38.84,
+       "max": 19.85,
+       "min": 18.99,
+       "missing": 0,
+       "n": 2,
+       "sum": 38.84
+      },
+      "mean": {
+       "abs": 24.64898884542952,
+       "max": 12.924017094017094,
+       "min": 11.724971751412427,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.64898884542952
+      },
+      "median": {
+       "abs": 24.55,
+       "max": 12.98,
+       "min": 11.57,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.55
+      },
+      "min": {
+       "abs": 11.74,
+       "max": 6.11,
+       "min": 5.63,
+       "missing": 0,
+       "n": 2,
+       "sum": 11.74
+      },
+      "n": {
+       "abs": 294.0,
+       "max": 177.0,
+       "min": 117.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 294.0
+      },
+      "n_out": {
+       "abs": 3.0,
+       "max": 2.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 3.0
+      },
+      "q1": {
+       "abs": 21.57,
+       "max": 11.23,
+       "min": 10.34,
+       "missing": 0,
+       "n": 2,
+       "sum": 21.57
+      },
+      "q3": {
+       "abs": 27.59,
+       "max": 14.37,
+       "min": 13.22,
+       "missing": 0,
+       "n": 2,
+       "sum": 27.59
+      },
+      "whisker_high": {
+       "abs": 35.56,
+       "max": 18.99,
+       "min": 16.57,
+       "missing": 0,
+       "n": 2,
+       "sum": 35.56
+      },
+      "whisker_low": {
+       "abs": 14.350000000000001,
+       "max": 7.66,
+       "min": 6.69,
+       "missing": 0,
+       "n": 2,
+       "sum": 14.350000000000001
+      }
+     },
      "shape": [
       2,
       11
-     ],
-     "table": "a64ac5db07b25b3f"
+     ]
     }
    },
    "status": "done"
@@ -172,7 +338,7 @@
       [
        {
         "component": "completeness",
-        "value": 0.998333333,
+        "value": 0.9983333333333333,
         "weight": 30
        },
        {
@@ -192,7 +358,7 @@
        },
        {
         "component": "plausibility",
-        "value": 0.979919679,
+        "value": 0.9799196787148594,
         "weight": 10
        },
        {
@@ -220,10 +386,10 @@
       ]
      ],
      "values": {
-      "completeness": 0.998333333,
+      "completeness": 0.9983333333333333,
       "consistency": 1.0,
       "n_issues": 3,
-      "plausibility": 0.979919679,
+      "plausibility": 0.9799196787148594,
       "score": 99,
       "structure": 1.0,
       "uniqueness": 1.0,
@@ -231,11 +397,24 @@
      }
     },
     "table": {
+     "columns": {
+      "check": "6d8e08ad49268272",
+      "column": "7a99e123889ac2aa",
+      "count": {
+       "abs": 9.0,
+       "max": 6.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 9.0
+      },
+      "problem": "eb5e6a40e4b7a3b6",
+      "severity": "763da03c45f42f94"
+     },
      "shape": [
       3,
       5
-     ],
-     "table": "98968a558bb88027"
+     ]
     }
    },
    "status": "done"
@@ -244,11 +423,59 @@
    "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "4a1b4d1bcf965405"
+     ]
     }
    },
    "status": "done"
@@ -262,59 +489,101 @@
       [
        {
         "group": "No",
-        "mean": 11.7249718,
+        "mean": 11.724971751412427,
         "median": 11.57,
         "n": 177,
-        "sd": 2.20846721,
-        "se": 0.165998561
+        "sd": 2.208467209167981,
+        "se": 0.16599856057456056
        },
        {
         "group": "Yes",
-        "mean": 12.9240171,
+        "mean": 12.924017094017094,
         "median": 12.98,
         "n": 117,
-        "sd": 2.35078896,
-        "se": 0.217330516
+        "sd": 2.350788957742316,
+        "se": 0.21733051602396075
        }
       ],
       [
        {
-        "ci_high": -0.660301152,
-        "ci_low": -1.73778953,
-        "cohen_d": -0.529128387,
-        "df": 237.543285,
-        "hedges_g": -0.52776816,
-        "mean_a": 11.7249718,
-        "mean_b": 12.9240171,
-        "mean_diff": -1.19904534,
+        "ci_high": -0.6603011521832156,
+        "ci_low": -1.737789533026117,
+        "cohen_d": -0.5291283871742993,
+        "df": 237.54328469397427,
+        "hedges_g": -0.5277681599579129,
+        "mean_a": 11.724971751412427,
+        "mean_b": 12.924017094017094,
+        "mean_diff": -1.1990453426046663,
         "n_a": 177,
         "n_b": 117,
-        "p": 1.74707105e-05,
-        "statistic": -4.38449348
+        "p": 1.747071046339958e-05,
+        "statistic": -4.384493475754834
        }
       ]
      ],
      "values": {
-      "ci_high": -0.660301152,
-      "ci_low": -1.73778953,
-      "cohen_d": -0.529128387,
-      "df": 237.543285,
-      "hedges_g": -0.52776816,
-      "mean_a": 11.7249718,
-      "mean_b": 12.9240171,
-      "mean_diff": -1.19904534,
+      "ci_high": -0.6603011521832156,
+      "ci_low": -1.737789533026117,
+      "cohen_d": -0.5291283871742993,
+      "df": 237.54328469397427,
+      "hedges_g": -0.5277681599579129,
+      "mean_a": 11.724971751412427,
+      "mean_b": 12.924017094017094,
+      "mean_diff": -1.1990453426046663,
       "n_a": 177,
       "n_b": 117,
-      "p": 1.74707105e-05,
-      "statistic": -4.38449348
+      "p": 1.747071046339958e-05,
+      "statistic": -4.384493475754834
      }
     },
     "table": {
+     "columns": {
+      "group": "5e12fd55ae56c198",
+      "mean": {
+       "abs": 24.64898884542952,
+       "max": 12.924017094017094,
+       "min": 11.724971751412427,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.64898884542952
+      },
+      "median": {
+       "abs": 24.55,
+       "max": 12.98,
+       "min": 11.57,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.55
+      },
+      "n": {
+       "abs": 294.0,
+       "max": 177.0,
+       "min": 117.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 294.0
+      },
+      "sd": {
+       "abs": 4.559256166910297,
+       "max": 2.350788957742316,
+       "min": 2.208467209167981,
+       "missing": 0,
+       "n": 2,
+       "sum": 4.559256166910297
+      },
+      "se": {
+       "abs": 0.38332907659852133,
+       "max": 0.21733051602396075,
+       "min": 0.16599856057456056,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.38332907659852133
+      }
+     },
      "shape": [
       2,
       6
-     ],
-     "table": "950429bf0ffa59e2"
+     ]
     }
    },
    "status": "done"
@@ -325,11 +594,22 @@
    "interpretation": "Highest: Two years / No (92.50); lowest: Two years / Yes (7.50).",
    "outputs": {
     "table": {
+     "columns": {
+      "group": "86a599bfd6d1861c",
+      "value": {
+       "abs": 300.0,
+       "max": 92.5,
+       "min": 7.5,
+       "missing": 0,
+       "n": 6,
+       "sum": 300.0
+      },
+      "x": "a8f1602eb3d97713"
+     },
      "shape": [
       6,
       3
-     ],
-     "table": "f0957e65df21df6f"
+     ]
     }
    },
    "status": "done"
@@ -338,75 +618,112 @@
    "interpretation": "support_calls changes the chance of churned = Yes: higher support_calls makes it more likely (odds ratio 1.58).",
    "outputs": {
     "data": {
+     "columns": {
+      "churned": "d57b9d558b8ff50d",
+      "contract": "e5ac631b63b72835",
+      "customer_id": "2e8ae80d8045d000",
+      "monthly_charges": {
+       "abs": 52749.29,
+       "max": 120.0,
+       "min": 20.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 52749.29
+      },
+      "predicted": "cb5215dff630244a",
+      "probability_Yes": {
+       "abs": 156.9999999999999,
+       "max": 0.838560431568147,
+       "min": 0.004329112202784972,
+       "missing": 0,
+       "n": 800,
+       "sum": 156.9999999999999
+      },
+      "support_calls": {
+       "abs": 1222.0,
+       "max": 7.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 1222.0
+      },
+      "tenure_months": {
+       "abs": 18472.0,
+       "max": 72.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 18472.0
+      }
+     },
      "shape": [
       800,
       8
-     ],
-     "table": "e44fd7822531930d"
+     ]
     },
     "report": {
      "answer": "support_calls changes the chance of churned = Yes: higher support_calls makes it more likely (odds ratio 1.58).",
      "tables": [
       [
        {
-        "b": -1.90956344,
-        "or": 0.148145046,
-        "or_ci_high": 0.333434391,
-        "or_ci_low": 0.0658209091,
-        "p": 3.96052476e-06,
-        "se": 0.413912851,
+        "b": -1.9095634417651315,
+        "or": 0.14814504642051585,
+        "or_ci_high": 0.33343439144541065,
+        "or_ci_low": 0.06582090912637581,
+        "p": 3.960524761644325e-06,
+        "se": 0.4139128514014908,
         "term": "(Intercept)",
-        "z": -4.61344323
+        "z": -4.613443229171148
        },
        {
-        "b": -0.0402925694,
-        "or": 0.960508383,
-        "or_ci_high": 0.975264529,
-        "or_ci_low": 0.945975503,
-        "p": 2.22079669e-07,
-        "se": 0.00777873282,
+        "b": -0.0402925693997819,
+        "or": 0.9605083826790602,
+        "or_ci_high": 0.9752645287754529,
+        "or_ci_low": 0.9459755030310962,
+        "p": 2.220796687733864e-07,
+        "se": 0.007778732824680004,
         "term": "tenure_months",
-        "z": -5.17983717
+        "z": -5.179837167301016
        },
        {
-        "b": 0.0141664031,
-        "or": 1.01426722,
-        "or_ci_high": 1.02410965,
-        "or_ci_low": 1.00451939,
-        "p": 0.00403868899,
-        "se": 0.00492723211,
+        "b": 0.014166403112824683,
+        "or": 1.0142672221197404,
+        "or_ci_high": 1.024109649617301,
+        "or_ci_low": 1.0045193874024363,
+        "p": 0.004038688986017607,
+        "se": 0.004927232108568925,
         "term": "monthly_charges",
-        "z": 2.87512396
+        "z": 2.8751239642613875
        },
        {
-        "b": 0.455687495,
-        "or": 1.57725737,
-        "or_ci_high": 1.83708173,
-        "or_ci_low": 1.3541808,
-        "p": 4.71443208e-09,
-        "se": 0.0778028575,
+        "b": 0.4556874949554877,
+        "or": 1.577257366857811,
+        "or_ci_high": 1.837081725009814,
+        "or_ci_low": 1.354180800690261,
+        "p": 4.714432081897572e-09,
+        "se": 0.07780285749750053,
         "term": "support_calls",
-        "z": 5.85695063
+        "z": 5.856950626397327
        },
        {
-        "b": -0.835227322,
-        "or": 0.433775864,
-        "or_ci_high": 0.692540864,
-        "or_ci_low": 0.271697324,
-        "p": 0.000466835154,
-        "se": 0.238697901,
+        "b": -0.8352273216856796,
+        "or": 0.433775863563913,
+        "or_ci_high": 0.6925408642784311,
+        "or_ci_low": 0.2716973243256437,
+        "p": 0.0004668351537299165,
+        "se": 0.2386979008301335,
         "term": "contract[One year]",
-        "z": -3.49909789
+        "z": -3.4990978922770632
        },
        {
-        "b": -1.45644375,
-        "or": 0.233063634,
-        "or_ci_high": 0.443653375,
-        "or_ci_low": 0.122434902,
-        "p": 9.23211297e-06,
-        "se": 0.328440753,
+        "b": -1.4564437536606047,
+        "or": 0.23306363440709302,
+        "or_ci_high": 0.44365337532455273,
+        "or_ci_low": 0.1224349023453423,
+        "p": 9.232112974156042e-06,
+        "se": 0.32844075252822785,
         "term": "contract[Two years]",
-        "z": -4.43441851
+        "z": -4.434418513687429
        }
       ],
       [
@@ -424,69 +741,127 @@
      ],
      "values": {
       "accuracy": 0.80125,
-      "aic": 694.488438,
+      "aic": 694.4884383115927,
       "baseline": 0.80375,
-      "coef.(Intercept).b": -1.90956344,
-      "coef.(Intercept).or": 0.148145046,
-      "coef.(Intercept).or_ci_high": 0.333434391,
-      "coef.(Intercept).or_ci_low": 0.0658209091,
-      "coef.(Intercept).p": 3.96052476e-06,
-      "coef.(Intercept).se": 0.413912851,
-      "coef.(Intercept).z": -4.61344323,
-      "coef.contract[One year].b": -0.835227322,
-      "coef.contract[One year].or": 0.433775864,
-      "coef.contract[One year].or_ci_high": 0.692540864,
-      "coef.contract[One year].or_ci_low": 0.271697324,
-      "coef.contract[One year].p": 0.000466835154,
-      "coef.contract[One year].se": 0.238697901,
-      "coef.contract[One year].z": -3.49909789,
-      "coef.contract[Two years].b": -1.45644375,
-      "coef.contract[Two years].or": 0.233063634,
-      "coef.contract[Two years].or_ci_high": 0.443653375,
-      "coef.contract[Two years].or_ci_low": 0.122434902,
-      "coef.contract[Two years].p": 9.23211297e-06,
-      "coef.contract[Two years].se": 0.328440753,
-      "coef.contract[Two years].z": -4.43441851,
-      "coef.monthly_charges.b": 0.0141664031,
-      "coef.monthly_charges.or": 1.01426722,
-      "coef.monthly_charges.or_ci_high": 1.02410965,
-      "coef.monthly_charges.or_ci_low": 1.00451939,
-      "coef.monthly_charges.p": 0.00403868899,
-      "coef.monthly_charges.se": 0.00492723211,
-      "coef.monthly_charges.z": 2.87512396,
-      "coef.support_calls.b": 0.455687495,
-      "coef.support_calls.or": 1.57725737,
-      "coef.support_calls.or_ci_high": 1.83708173,
-      "coef.support_calls.or_ci_low": 1.3541808,
-      "coef.support_calls.p": 4.71443208e-09,
-      "coef.support_calls.se": 0.0778028575,
-      "coef.support_calls.z": 5.85695063,
-      "coef.tenure_months.b": -0.0402925694,
-      "coef.tenure_months.or": 0.960508383,
-      "coef.tenure_months.or_ci_high": 0.975264529,
-      "coef.tenure_months.or_ci_low": 0.945975503,
-      "coef.tenure_months.p": 2.22079669e-07,
-      "coef.tenure_months.se": 0.00777873282,
-      "coef.tenure_months.z": -5.17983717,
-      "deviance": 682.488438,
+      "coef.(Intercept).b": -1.9095634417651315,
+      "coef.(Intercept).or": 0.14814504642051585,
+      "coef.(Intercept).or_ci_high": 0.33343439144541065,
+      "coef.(Intercept).or_ci_low": 0.06582090912637581,
+      "coef.(Intercept).p": 3.960524761644325e-06,
+      "coef.(Intercept).se": 0.4139128514014908,
+      "coef.(Intercept).z": -4.613443229171148,
+      "coef.contract[One year].b": -0.8352273216856796,
+      "coef.contract[One year].or": 0.433775863563913,
+      "coef.contract[One year].or_ci_high": 0.6925408642784311,
+      "coef.contract[One year].or_ci_low": 0.2716973243256437,
+      "coef.contract[One year].p": 0.0004668351537299165,
+      "coef.contract[One year].se": 0.2386979008301335,
+      "coef.contract[One year].z": -3.4990978922770632,
+      "coef.contract[Two years].b": -1.4564437536606047,
+      "coef.contract[Two years].or": 0.23306363440709302,
+      "coef.contract[Two years].or_ci_high": 0.44365337532455273,
+      "coef.contract[Two years].or_ci_low": 0.1224349023453423,
+      "coef.contract[Two years].p": 9.232112974156042e-06,
+      "coef.contract[Two years].se": 0.32844075252822785,
+      "coef.contract[Two years].z": -4.434418513687429,
+      "coef.monthly_charges.b": 0.014166403112824683,
+      "coef.monthly_charges.or": 1.0142672221197404,
+      "coef.monthly_charges.or_ci_high": 1.024109649617301,
+      "coef.monthly_charges.or_ci_low": 1.0045193874024363,
+      "coef.monthly_charges.p": 0.004038688986017607,
+      "coef.monthly_charges.se": 0.004927232108568925,
+      "coef.monthly_charges.z": 2.8751239642613875,
+      "coef.support_calls.b": 0.4556874949554877,
+      "coef.support_calls.or": 1.577257366857811,
+      "coef.support_calls.or_ci_high": 1.837081725009814,
+      "coef.support_calls.or_ci_low": 1.354180800690261,
+      "coef.support_calls.p": 4.714432081897572e-09,
+      "coef.support_calls.se": 0.07780285749750053,
+      "coef.support_calls.z": 5.856950626397327,
+      "coef.tenure_months.b": -0.0402925693997819,
+      "coef.tenure_months.or": 0.9605083826790602,
+      "coef.tenure_months.or_ci_high": 0.9752645287754529,
+      "coef.tenure_months.or_ci_low": 0.9459755030310962,
+      "coef.tenure_months.p": 2.220796687733864e-07,
+      "coef.tenure_months.se": 0.007778732824680004,
+      "coef.tenure_months.z": -5.179837167301016,
+      "deviance": 682.4884383115927,
       "df_model": 5,
-      "lr_chi2": 109.767028,
-      "mcfadden_r2": 0.138550042,
+      "lr_chi2": 109.7670277081437,
+      "mcfadden_r2": 0.1385500415157871,
       "n": 800,
       "n_event": 157,
-      "nagelkerke_r2": 0.2039829,
-      "null_deviance": 792.255466,
-      "p": 4.58916834e-22,
-      "sensitivity": 0.101910828,
-      "specificity": 0.972006221
+      "nagelkerke_r2": 0.20398289971252,
+      "null_deviance": 792.2554660197364,
+      "p": 4.589168342412019e-22,
+      "sensitivity": 0.10191082802547771,
+      "specificity": 0.9720062208398134
      }
     },
     "table": {
+     "columns": {
+      "b": {
+       "abs": 4.71138098457951,
+       "max": 0.4556874949554877,
+       "min": -1.9095634417651315,
+       "missing": 0,
+       "n": 6,
+       "sum": -3.7716731884428856
+      },
+      "or": {
+       "abs": 4.367017516048133,
+       "max": 1.577257366857811,
+       "min": 0.14814504642051585,
+       "missing": 0,
+       "n": 6,
+       "sum": 4.367017516048133
+      },
+      "or_ci_high": {
+       "abs": 5.306084534450963,
+       "max": 1.837081725009814,
+       "min": 0.33343439144541065,
+       "missing": 0,
+       "n": 6,
+       "sum": 5.306084534450963
+      },
+      "or_ci_low": {
+       "abs": 3.7646288269211556,
+       "max": 1.354180800690261,
+       "min": 0.06582090912637581,
+       "missing": 0,
+       "n": 6,
+       "sum": 3.7646288269211556
+      },
+      "p": {
+       "abs": 0.0045189435715841785,
+       "max": 0.004038688986017607,
+       "min": 4.714432081897572e-09,
+       "missing": 0,
+       "n": 6,
+       "sum": 0.0045189435715841785
+      },
+      "se": {
+       "abs": 1.0715603271906016,
+       "max": 0.4139128514014908,
+       "min": 0.004927232108568925,
+       "missing": 0,
+       "n": 6,
+       "sum": 1.0715603271906016
+      },
+      "term": "6ec789b06b31e8a4",
+      "z": {
+       "abs": 26.45887139309537,
+       "max": 5.856950626397327,
+       "min": -5.179837167301016,
+       "missing": 0,
+       "n": 6,
+       "sum": -8.99472221177794
+      }
+     },
      "shape": [
       6,
       8
-     ],
-     "table": "badcafb871c42ae9"
+     ]
     }
    },
    "status": "done"
@@ -549,11 +924,24 @@
      }
     },
     "table": {
+     "columns": {
+      "check": "796d4a16ce7ce06d",
+      "column": "9ec8cff729b595be",
+      "count": {
+       "abs": 3.0,
+       "max": 3.0,
+       "min": 3.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 3.0
+      },
+      "problem": "f56f6b5ae8b7545d",
+      "severity": "82d40541bc5107d6"
+     },
      "shape": [
       1,
       5
-     ],
-     "table": "fd2bb9bbde593653"
+     ]
     }
    },
    "status": "done"
@@ -562,11 +950,39 @@
    "interpretation": "The file contains 800 rows (observations) and 6 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "churned": "d57b9d558b8ff50d",
+      "contract": "e5ac631b63b72835",
+      "customer_id": "2e8ae80d8045d000",
+      "monthly_charges": {
+       "abs": 52749.29,
+       "max": 120.0,
+       "min": 20.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 52749.29
+      },
+      "support_calls": {
+       "abs": 1222.0,
+       "max": 7.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 1222.0
+      },
+      "tenure_months": {
+       "abs": 18472.0,
+       "max": 72.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 800,
+       "sum": 18472.0
+      }
+     },
      "shape": [
       800,
       6
-     ],
-     "table": "871eb3bc7fed025a"
+     ]
     }
    },
    "status": "done"
@@ -580,18 +996,18 @@
       [
        {
         "No": 320.0,
-        "No %": 73.5632184,
+        "No %": 73.5632183908046,
         "Total": 435.0,
         "Yes": 115.0,
-        "Yes %": 26.4367816,
+        "Yes %": 26.436781609195403,
         "contract": "Monthly"
        },
        {
         "No": 175.0,
-        "No %": 85.3658537,
+        "No %": 85.36585365853658,
         "Total": 205.0,
         "Yes": 30.0,
-        "Yes %": 14.6341463,
+        "Yes %": 14.634146341463413,
         "contract": "One year"
        },
        {
@@ -611,12 +1027,12 @@
       ]
      ],
      "values": {
-      "col_pct.Monthly.No": 49.7667185,
-      "col_pct.Monthly.Yes": 73.2484076,
-      "col_pct.One year.No": 27.2161742,
-      "col_pct.One year.Yes": 19.1082803,
-      "col_pct.Two years.No": 23.0171073,
-      "col_pct.Two years.Yes": 7.6433121,
+      "col_pct.Monthly.No": 49.766718506998444,
+      "col_pct.Monthly.Yes": 73.24840764331209,
+      "col_pct.One year.No": 27.216174183514774,
+      "col_pct.One year.Yes": 19.10828025477707,
+      "col_pct.Two years.No": 23.017107309486782,
+      "col_pct.Two years.Yes": 7.643312101910828,
       "count.Monthly.No": 320.0,
       "count.Monthly.Yes": 115.0,
       "count.One year.No": 175.0,
@@ -624,14 +1040,14 @@
       "count.Two years.No": 148.0,
       "count.Two years.Yes": 12.0,
       "n": 800.0,
-      "row_pct.Monthly.No": 73.5632184,
-      "row_pct.Monthly.Yes": 26.4367816,
-      "row_pct.One year.No": 85.3658537,
-      "row_pct.One year.Yes": 14.6341463,
+      "row_pct.Monthly.No": 73.5632183908046,
+      "row_pct.Monthly.Yes": 26.436781609195403,
+      "row_pct.One year.No": 85.36585365853658,
+      "row_pct.One year.Yes": 14.634146341463413,
       "row_pct.Two years.No": 92.5,
       "row_pct.Two years.Yes": 7.5,
       "total_pct.Monthly.No": 40.0,
-      "total_pct.Monthly.Yes": 14.375,
+      "total_pct.Monthly.Yes": 14.374999999999998,
       "total_pct.One year.No": 21.875,
       "total_pct.One year.Yes": 3.75,
       "total_pct.Two years.No": 18.5,
@@ -639,11 +1055,53 @@
      }
     },
     "table": {
+     "columns": {
+      "No": {
+       "abs": 1286.0,
+       "max": 643.0,
+       "min": 148.0,
+       "missing": 0,
+       "n": 4,
+       "sum": 1286.0
+      },
+      "No %": {
+       "abs": 251.4290720493412,
+       "max": 92.5,
+       "min": 73.5632183908046,
+       "missing": 1,
+       "n": 3,
+       "sum": 251.4290720493412
+      },
+      "Total": {
+       "abs": 1600.0,
+       "max": 800.0,
+       "min": 160.0,
+       "missing": 0,
+       "n": 4,
+       "sum": 1600.0
+      },
+      "Yes": {
+       "abs": 314.0,
+       "max": 157.0,
+       "min": 12.0,
+       "missing": 0,
+       "n": 4,
+       "sum": 314.0
+      },
+      "Yes %": {
+       "abs": 48.57092795065881,
+       "max": 26.436781609195403,
+       "min": 7.5,
+       "missing": 1,
+       "n": 3,
+       "sum": 48.57092795065881
+      },
+      "contract": "a2c175d5d40f6475"
+     },
      "shape": [
       4,
       6
-     ],
-     "table": "68afd4332e7641e7"
+     ]
     }
    },
    "status": "done"
@@ -658,14 +1116,14 @@
      "tables": [
       [
        {
-        "p": 1.74707105e-05,
-        "p_adj": 3.49414209e-05,
+        "p": 1.747071046339958e-05,
+        "p_adj": 3.494142092679916e-05,
         "significant": "yes",
         "test": "1. final_grade by tutoring: No vs Yes"
        },
        {
-        "p": 0.0660482446,
-        "p_adj": 0.0660482446,
+        "p": 0.06604824463695207,
+        "p_adj": 0.06604824463695207,
         "significant": "no",
         "test": "2. study_hours by tutoring: No vs Yes"
        }
@@ -676,18 +1134,37 @@
       "n": 2,
       "n_lost": 0,
       "n_significant": 1,
-      "p.1": 1.74707105e-05,
-      "p.2": 0.0660482446,
-      "p_adj.1": 3.49414209e-05,
-      "p_adj.2": 0.0660482446
+      "p.1": 1.747071046339958e-05,
+      "p.2": 0.06604824463695207,
+      "p_adj.1": 3.494142092679916e-05,
+      "p_adj.2": 0.06604824463695207
      }
     },
     "table": {
+     "columns": {
+      "p": {
+       "abs": 0.06606571534741547,
+       "max": 0.06604824463695207,
+       "min": 1.747071046339958e-05,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.06606571534741547
+      },
+      "p_adj": {
+       "abs": 0.06608318605787887,
+       "max": 0.06604824463695207,
+       "min": 3.494142092679916e-05,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.06608318605787887
+      },
+      "significant": "8cc59fca84d46280",
+      "test": "2b1cecfa8e729ff6"
+     },
      "shape": [
       2,
       4
-     ],
-     "table": "3f6a4790ecd010aa"
+     ]
     }
    },
    "status": "done"
@@ -696,11 +1173,59 @@
    "interpretation": "2100 value(s) changed in 7 variable(s).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "8f112dead2b2ce91",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "51f154468e798385",
+      "satisfaction": "8c2034e3c1ac9937",
+      "student_id": "5ebdb0e6afd82506",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "e5bd63d6e9c2788b",
+      "track": "5a55ff7657205dea",
+      "tutoring": "4c6edf7b3eebc2ba"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "10f6f942572b3b1c"
+     ]
     }
    },
    "status": "done"
@@ -709,11 +1234,67 @@
    "interpretation": "Created score10.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "score10": {
+       "abs": 2106.5,
+       "max": 9.6,
+       "min": 4.4,
+       "missing": 0,
+       "n": 300,
+       "sum": 2106.5
+      },
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       13
-     ],
-     "table": "148367a0bab79a79"
+     ]
     }
    },
    "status": "done"
@@ -722,11 +1303,52 @@
    "interpretation": "1 variable(s) converted to text.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": "4a839b79fab849d5",
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "93fb61e8a07d0808"
+     ]
     }
    },
    "status": "done"
@@ -878,11 +1500,49 @@
      }
     },
     "table": {
+     "columns": {
+      "label": "7c176b15352552d2",
+      "measure": "8f13dcae758b41bb",
+      "missing": {
+       "abs": 6.0,
+       "max": 6.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 12,
+       "sum": 6.0
+      },
+      "missing_pct": {
+       "abs": 2.0,
+       "max": 2.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 12,
+       "sum": 2.0
+      },
+      "n": {
+       "abs": 3594.0,
+       "max": 300.0,
+       "min": 294.0,
+       "missing": 0,
+       "n": 12,
+       "sum": 3594.0
+      },
+      "type": "766acd6d47eb7844",
+      "unique": {
+       "abs": 804.0,
+       "max": 300.0,
+       "min": 2.0,
+       "missing": 0,
+       "n": 12,
+       "sum": 804.0
+      },
+      "values": "39c36ee5c69313f1",
+      "variable": "aacb96f5a149617c"
+     },
      "shape": [
       12,
       9
-     ],
-     "table": "0542acc1343372d1"
+     ]
     }
    },
    "status": "done"
@@ -891,11 +1551,59 @@
    "interpretation": "6 of 300 rows removed.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7082.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 7082.0
+      },
+      "attendance": {
+       "abs": 23514.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 23514.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 0,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "67350c8e8cba8594",
+      "math_score": {
+       "abs": 20623.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 20623.0
+      },
+      "on_campus": "a1833f2db8c967d8",
+      "satisfaction": "eba6f8772bd1d4db",
+      "student_id": "0c182e46ddb39ff9",
+      "study_hours": {
+       "abs": 3812.4000000000005,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 294,
+       "sum": 3812.4000000000005
+      },
+      "study_mode": "a53b2b5e07b1cd2c",
+      "track": "4179b11a9b2b33c8",
+      "tutoring": "83ff9df9e64b5dac"
+     },
      "shape": [
       294,
       12
-     ],
-     "table": "5b269b9d1f8c511f"
+     ]
     }
    },
    "status": "done"
@@ -904,11 +1612,59 @@
    "interpretation": "297 duplicate row(s) removed; 3 rows left.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 74.0,
+       "max": 28.0,
+       "min": 21.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 74.0
+      },
+      "attendance": {
+       "abs": 209.0,
+       "max": 78.0,
+       "min": 61.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 209.0
+      },
+      "final_grade": {
+       "abs": 34.37,
+       "max": 11.92,
+       "min": 10.76,
+       "missing": 0,
+       "n": 3,
+       "sum": 34.37
+      },
+      "gender": "377729fb7719e926",
+      "math_score": {
+       "abs": 204.0,
+       "max": 74.0,
+       "min": 61.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 204.0
+      },
+      "on_campus": "8ed83d4567e2aacf",
+      "satisfaction": "e96af0c0f909bec1",
+      "student_id": "284c357e311261a5",
+      "study_hours": {
+       "abs": 31.599999999999998,
+       "max": 12.8,
+       "min": 8.6,
+       "missing": 0,
+       "n": 3,
+       "sum": 31.599999999999998
+      },
+      "study_mode": "3c89f07b1a4867eb",
+      "track": "e0c5bd00bb6bc2f7",
+      "tutoring": "8ed83d4567e2aacf"
+     },
      "shape": [
       3,
       12
-     ],
-     "table": "99fc181d9138555f"
+     ]
     }
    },
    "status": "done"
@@ -917,11 +1673,59 @@
    "interpretation": "Kept 250 of 300 rows (50 removed).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 6295.0,
+       "max": 30.0,
+       "min": 20.0,
+       "missing": 0,
+       "n": 250,
+       "sum": 6295.0
+      },
+      "attendance": {
+       "abs": 19907.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 250,
+       "sum": 19907.0
+      },
+      "final_grade": {
+       "abs": 3008.1499999999996,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 5,
+       "n": 245,
+       "sum": 3008.1499999999996
+      },
+      "gender": "1e17d8fa3e83680e",
+      "math_score": {
+       "abs": 17646.0,
+       "max": 96.0,
+       "min": 46.0,
+       "missing": 0,
+       "n": 250,
+       "sum": 17646.0
+      },
+      "on_campus": "68a07632c1c697f6",
+      "satisfaction": "3b5d70027106f057",
+      "student_id": "d71ea276bfe63c62",
+      "study_hours": {
+       "abs": 3241.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 250,
+       "sum": 3241.2
+      },
+      "study_mode": "451c60789feac794",
+      "track": "bb105602b2edcfad",
+      "tutoring": "9cf320ace4d83b95"
+     },
      "shape": [
       250,
       12
-     ],
-     "table": "74ace392242ee299"
+     ]
     }
    },
    "status": "done"
@@ -930,11 +1734,36 @@
    "interpretation": "study_hours: 300 values in 35 intervals from 1.60 to 70.00; the tallest bar (58 values) covers 11.37 to 13.33.",
    "outputs": {
     "bins": {
+     "columns": {
+      "bin_end": {
+       "abs": 1287.2,
+       "max": 70.0,
+       "min": 3.5542857142857143,
+       "missing": 0,
+       "n": 35,
+       "sum": 1287.2
+      },
+      "bin_start": {
+       "abs": 1218.8000000000002,
+       "max": 68.04571428571428,
+       "min": 1.6,
+       "missing": 0,
+       "n": 35,
+       "sum": 1218.8000000000002
+      },
+      "count": {
+       "abs": 300.0,
+       "max": 58.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 35,
+       "sum": 300.0
+      }
+     },
      "shape": [
       35,
       3
-     ],
-     "table": "6c14d68c94ebc8c8"
+     ]
     }
    },
    "status": "done"
@@ -948,19 +1777,19 @@
       [
        {
         "group": "Day",
-        "mean_rank": 155.714286,
+        "mean_rank": 155.71428571428572,
         "median": 12.49,
         "n": 161
        },
        {
         "group": "Evening",
-        "mean_rank": 130.873134,
+        "mean_rank": 130.87313432835822,
         "median": 11.63,
         "n": 67
        },
        {
         "group": "Online",
-        "mean_rank": 144.340909,
+        "mean_rank": 144.3409090909091,
         "median": 11.705,
         "n": 66
        }
@@ -968,17 +1797,17 @@
       [
        {
         "df": 2.0,
-        "epsilon_sq": 0.0141877604,
+        "epsilon_sq": 0.014187760439405686,
         "k": 3,
         "n": 294,
-        "p": 0.125116884,
-        "posthoc.Evening-Day.p_adj": 0.133341176,
-        "posthoc.Evening-Day.z": -2.00985008,
-        "posthoc.Online-Day.p_adj": 0.720052917,
-        "posthoc.Online-Day.z": -0.915314672,
-        "posthoc.Online-Evening.p_adj": 0.720052917,
-        "posthoc.Online-Evening.z": 0.913457654,
-        "statistic": 4.15701381
+        "p": 0.1251168842770572,
+        "posthoc.Evening-Day.p_adj": 0.13334117567164613,
+        "posthoc.Evening-Day.z": -2.00985007994132,
+        "posthoc.Online-Day.p_adj": 0.7200529173138221,
+        "posthoc.Online-Day.z": -0.9153146723613964,
+        "posthoc.Online-Evening.p_adj": 0.7200529173138221,
+        "posthoc.Online-Evening.z": 0.9134576542519707,
+        "statistic": 4.157013808745866
        }
       ],
       [
@@ -986,44 +1815,44 @@
         "a": "Day",
         "b": "Evening",
         "comparison": "Evening-Day",
-        "mean_rank_diff": -24.8411514,
-        "p": 0.0444470586,
-        "p_adj": 0.133341176,
-        "z": -2.00985008
+        "mean_rank_diff": -24.841151385927503,
+        "p": 0.044447058557215376,
+        "p_adj": 0.13334117567164613,
+        "z": -2.00985007994132
        },
        {
         "a": "Day",
         "b": "Online",
         "comparison": "Online-Day",
-        "mean_rank_diff": -11.3733766,
-        "p": 0.360026459,
-        "p_adj": 0.720052917,
-        "z": -0.915314672
+        "mean_rank_diff": -11.373376623376629,
+        "p": 0.3600264586569111,
+        "p_adj": 0.7200529173138221,
+        "z": -0.9153146723613964
        },
        {
         "a": "Evening",
         "b": "Online",
         "comparison": "Online-Evening",
-        "mean_rank_diff": 13.4677748,
-        "p": 0.361001895,
-        "p_adj": 0.720052917,
-        "z": 0.913457654
+        "mean_rank_diff": 13.467774762550874,
+        "p": 0.3610018950068353,
+        "p_adj": 0.7200529173138221,
+        "z": 0.9134576542519707
        }
       ]
      ],
      "values": {
       "df": 2.0,
-      "epsilon_sq": 0.0141877604,
+      "epsilon_sq": 0.014187760439405686,
       "k": 3,
       "n": 294,
-      "p": 0.125116884,
-      "posthoc.Evening-Day.p_adj": 0.133341176,
-      "posthoc.Evening-Day.z": -2.00985008,
-      "posthoc.Online-Day.p_adj": 0.720052917,
-      "posthoc.Online-Day.z": -0.915314672,
-      "posthoc.Online-Evening.p_adj": 0.720052917,
-      "posthoc.Online-Evening.z": 0.913457654,
-      "statistic": 4.15701381
+      "p": 0.1251168842770572,
+      "posthoc.Evening-Day.p_adj": 0.13334117567164613,
+      "posthoc.Evening-Day.z": -2.00985007994132,
+      "posthoc.Online-Day.p_adj": 0.7200529173138221,
+      "posthoc.Online-Day.z": -0.9153146723613964,
+      "posthoc.Online-Evening.p_adj": 0.7200529173138221,
+      "posthoc.Online-Evening.z": 0.9134576542519707,
+      "statistic": 4.157013808745866
      }
     }
    },
@@ -1033,11 +1862,52 @@
    "interpretation": "600 rows after stacking 2 columns.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 14444.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 600,
+       "sum": 14444.0
+      },
+      "attendance": {
+       "abs": 47924.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 600,
+       "sum": 47924.0
+      },
+      "gender": "1d600286064c06aa",
+      "on_campus": "08f5c99afdb01160",
+      "satisfaction": "3f07a47f52d5827a",
+      "student_id": "29a78e4be024aaea",
+      "study_hours": {
+       "abs": 7786.4,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 600,
+       "sum": 7786.4
+      },
+      "study_mode": "964fed71611a9d5a",
+      "track": "704cde77245ab1a0",
+      "tutoring": "b0a2be6f7482e9a2",
+      "value": {
+       "abs": 24652.43,
+       "max": 96.0,
+       "min": 5.63,
+       "missing": 6,
+       "n": 594,
+       "sum": 24652.43
+      },
+      "variable": "1c148538d89f9098"
+     },
      "shape": [
       600,
       12
-     ],
-     "table": "2a6f04fc31f1ac5b"
+     ]
     }
    },
    "status": "done"
@@ -1046,11 +1916,59 @@
    "interpretation": "0 missing values filled with the median.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "4a1b4d1bcf965405"
+     ]
     }
    },
    "status": "done"
@@ -1079,11 +1997,11 @@
         "median_b": 12.98,
         "n_a": 177,
         "n_b": 117,
-        "p": 1.47669338e-05,
-        "prob_superiority": 0.35071708,
-        "rank_biserial": -0.298565841,
+        "p": 1.4766933818055169e-05,
+        "prob_superiority": 0.35071707953063885,
+        "rank_biserial": -0.2985658409387223,
         "statistic": 7263.0,
-        "z": -4.3321365
+        "z": -4.332136500785769
        }
       ]
      ],
@@ -1092,11 +2010,11 @@
       "median_b": 12.98,
       "n_a": 177,
       "n_b": 117,
-      "p": 1.47669338e-05,
-      "prob_superiority": 0.35071708,
-      "rank_biserial": -0.298565841,
+      "p": 1.4766933818055169e-05,
+      "prob_superiority": 0.35071707953063885,
+      "rank_biserial": -0.2985658409387223,
       "statistic": 7263.0,
-      "z": -4.3321365
+      "z": -4.332136500785769
      }
     }
    },
@@ -1110,30 +2028,30 @@
      "tables": [
       [
        {
-        "ci_high": 12.4704276,
-        "ci_low": 11.9338581,
-        "cohen_d": 0.0864837429,
+        "ci_high": 12.470427599308781,
+        "ci_low": 11.933858114976932,
+        "cohen_d": 0.08648374288088517,
         "df": 293.0,
-        "mean": 12.2021429,
+        "mean": 12.202142857142857,
         "mu": 12.0,
         "n": 294,
-        "p": 0.139179148,
-        "sd": 2.33735093,
-        "statistic": 1.48288729
+        "p": 0.13917914793141936,
+        "sd": 2.3373509333571474,
+        "statistic": 1.4828872877295811
        }
       ]
      ],
      "values": {
-      "ci_high": 12.4704276,
-      "ci_low": 11.9338581,
-      "cohen_d": 0.0864837429,
+      "ci_high": 12.470427599308781,
+      "ci_low": 11.933858114976932,
+      "cohen_d": 0.08648374288088517,
       "df": 293.0,
-      "mean": 12.2021429,
+      "mean": 12.202142857142857,
       "mu": 12.0,
       "n": 294,
-      "p": 0.139179148,
-      "sd": 2.33735093,
-      "statistic": 1.48288729
+      "p": 0.13917914793141936,
+      "sd": 2.3373509333571474,
+      "statistic": 1.4828872877295811
      }
     }
    },
@@ -1143,11 +2061,67 @@
    "interpretation": "3 outlier value(s) found in 1 variable(s); action: flag.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_hours_outlier": {
+       "abs": 3.0,
+       "max": 1.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 3.0
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       13
-     ],
-     "table": "cb5832358a72ffd7"
+     ]
     }
    },
    "status": "done"
@@ -1161,51 +2135,51 @@
       [
        {
         "m": "math_score",
-        "mean": 70.2166667,
+        "mean": 70.21666666666667,
         "n": 300,
-        "sd": 9.71240573
+        "sd": 9.712405725263402
        },
        {
         "m": "attendance",
-        "mean": 79.8733333,
+        "mean": 79.87333333333333,
         "n": 300,
-        "sd": 9.26878219
+        "sd": 9.268782190767485
        },
        {
         "m": "math_score − attendance",
-        "mean": -9.65666667,
+        "mean": -9.656666666666666,
         "n": 300,
-        "sd": 12.3168369
+        "sd": 12.316836868980571
        }
       ],
       [
        {
-        "ci_high": -8.25724648,
-        "ci_low": -11.0560869,
-        "cohen_dz": -0.784021642,
+        "ci_high": -8.25724647658977,
+        "ci_low": -11.056086856743562,
+        "cohen_dz": -0.7840216420326691,
         "df": 299.0,
-        "mean_a": 70.2166667,
-        "mean_b": 79.8733333,
-        "mean_diff": -9.65666667,
+        "mean_a": 70.21666666666667,
+        "mean_b": 79.87333333333333,
+        "mean_diff": -9.656666666666666,
         "n": 300,
-        "p": 4.77267263e-33,
-        "sd_diff": 12.3168369,
-        "statistic": -13.5796532
+        "p": 4.772672634623759e-33,
+        "sd_diff": 12.316836868980571,
+        "statistic": -13.579653182341616
        }
       ]
      ],
      "values": {
-      "ci_high": -8.25724648,
-      "ci_low": -11.0560869,
-      "cohen_dz": -0.784021642,
+      "ci_high": -8.25724647658977,
+      "ci_low": -11.056086856743562,
+      "cohen_dz": -0.7840216420326691,
       "df": 299.0,
-      "mean_a": 70.2166667,
-      "mean_b": 79.8733333,
-      "mean_diff": -9.65666667,
+      "mean_a": 70.21666666666667,
+      "mean_b": 79.87333333333333,
+      "mean_diff": -9.656666666666666,
       "n": 300,
-      "p": 4.77267263e-33,
-      "sd_diff": 12.3168369,
-      "statistic": -13.5796532
+      "p": 4.772672634623759e-33,
+      "sd_diff": 12.316836868980571,
+      "statistic": -13.579653182341616
      }
     }
    },
@@ -1215,11 +2189,59 @@
    "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "4a1b4d1bcf965405"
+     ]
     }
    },
    "status": "done"
@@ -1228,11 +2250,60 @@
    "interpretation": "300 values of satisfaction changed, saved as sat_num.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "sat_num": "eeadb8d048657f5c",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       13
-     ],
-     "table": "531f3740582bdbd4"
+     ]
     }
    },
    "status": "done"
@@ -1241,11 +2312,14 @@
    "interpretation": "2 columns kept, 1 renamed.",
    "outputs": {
     "table": {
+     "columns": {
+      "filiere": "f78f98aa69992f61",
+      "student_id": "4b357395e070b5ab"
+     },
      "shape": [
       300,
       2
-     ],
-     "table": "2235531fff5003a2"
+     ]
     }
    },
    "status": "done"
@@ -1254,11 +2328,59 @@
    "interpretation": "Sorted by age.",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.4300000000003,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.4300000000003
+      },
+      "gender": "3c4cd230bd84993a",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "e1394537c2959498",
+      "satisfaction": "7eef413eb2349c02",
+      "student_id": "f9bb8c30a1c3e4dc",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "0de54ce9f0d824cf",
+      "track": "5aa3626f90156f24",
+      "tutoring": "abdc26f0908d2cbb"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "c4a4faa4b6608536"
+     ]
     }
    },
    "status": "done"
@@ -1272,59 +2394,101 @@
       [
        {
         "group": "No",
-        "mean": 11.7249718,
+        "mean": 11.724971751412427,
         "median": 11.57,
         "n": 177,
-        "sd": 2.20846721,
-        "se": 0.165998561
+        "sd": 2.208467209167981,
+        "se": 0.16599856057456056
        },
        {
         "group": "Yes",
-        "mean": 12.9240171,
+        "mean": 12.924017094017094,
         "median": 12.98,
         "n": 117,
-        "sd": 2.35078896,
-        "se": 0.217330516
+        "sd": 2.350788957742316,
+        "se": 0.21733051602396075
        }
       ],
       [
        {
-        "ci_high": -0.660301152,
-        "ci_low": -1.73778953,
-        "cohen_d": -0.529128387,
-        "df": 237.543285,
-        "hedges_g": -0.52776816,
-        "mean_a": 11.7249718,
-        "mean_b": 12.9240171,
-        "mean_diff": -1.19904534,
+        "ci_high": -0.6603011521832156,
+        "ci_low": -1.737789533026117,
+        "cohen_d": -0.5291283871742993,
+        "df": 237.54328469397427,
+        "hedges_g": -0.5277681599579129,
+        "mean_a": 11.724971751412427,
+        "mean_b": 12.924017094017094,
+        "mean_diff": -1.1990453426046663,
         "n_a": 177,
         "n_b": 117,
-        "p": 1.74707105e-05,
-        "statistic": -4.38449348
+        "p": 1.747071046339958e-05,
+        "statistic": -4.384493475754834
        }
       ]
      ],
      "values": {
-      "ci_high": -0.660301152,
-      "ci_low": -1.73778953,
-      "cohen_d": -0.529128387,
-      "df": 237.543285,
-      "hedges_g": -0.52776816,
-      "mean_a": 11.7249718,
-      "mean_b": 12.9240171,
-      "mean_diff": -1.19904534,
+      "ci_high": -0.6603011521832156,
+      "ci_low": -1.737789533026117,
+      "cohen_d": -0.5291283871742993,
+      "df": 237.54328469397427,
+      "hedges_g": -0.5277681599579129,
+      "mean_a": 11.724971751412427,
+      "mean_b": 12.924017094017094,
+      "mean_diff": -1.1990453426046663,
       "n_a": 177,
       "n_b": 117,
-      "p": 1.74707105e-05,
-      "statistic": -4.38449348
+      "p": 1.747071046339958e-05,
+      "statistic": -4.384493475754834
      }
     },
     "table": {
+     "columns": {
+      "group": "5e12fd55ae56c198",
+      "mean": {
+       "abs": 24.64898884542952,
+       "max": 12.924017094017094,
+       "min": 11.724971751412427,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.64898884542952
+      },
+      "median": {
+       "abs": 24.55,
+       "max": 12.98,
+       "min": 11.57,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.55
+      },
+      "n": {
+       "abs": 294.0,
+       "max": 177.0,
+       "min": 117.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 294.0
+      },
+      "sd": {
+       "abs": 4.559256166910297,
+       "max": 2.350788957742316,
+       "min": 2.208467209167981,
+       "missing": 0,
+       "n": 2,
+       "sum": 4.559256166910297
+      },
+      "se": {
+       "abs": 0.38332907659852133,
+       "max": 0.21733051602396075,
+       "min": 0.16599856057456056,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.38332907659852133
+      }
+     },
      "shape": [
       2,
       6
-     ],
-     "table": "950429bf0ffa59e2"
+     ]
     }
    },
    "status": "done"
@@ -1338,59 +2502,101 @@
       [
        {
         "group": "No",
-        "mean": 12.438674,
+        "mean": 12.43867403314917,
         "median": 12.3,
         "n": 181,
-        "sd": 6.89621043,
-        "se": 0.512591284
+        "sd": 6.896210425447022,
+        "se": 0.5125912840523452
        },
        {
         "group": "Yes",
-        "mean": 13.7966387,
+        "mean": 13.796638655462184,
         "median": 13.7,
         "n": 119,
-        "sd": 5.76017792,
-        "se": 0.528034644
+        "sd": 5.760177915877329,
+        "se": 0.5280346438099842
        }
       ],
       [
        {
-        "ci_high": 0.0906323723,
-        "ci_low": -2.80656162,
-        "cohen_d": -0.209877594,
-        "df": 281.378514,
-        "hedges_g": -0.209348935,
-        "mean_a": 12.438674,
-        "mean_b": 13.7966387,
-        "mean_diff": -1.35796462,
+        "ci_high": 0.09063237228379784,
+        "ci_low": -2.8065616169098266,
+        "cohen_d": -0.2098775940595665,
+        "df": 281.37851384415376,
+        "hedges_g": -0.2093489351324643,
+        "mean_a": 12.43867403314917,
+        "mean_b": 13.796638655462184,
+        "mean_diff": -1.3579646223130144,
         "n_a": 181,
         "n_b": 119,
-        "p": 0.0660482446,
-        "statistic": -1.84527455
+        "p": 0.06604824463695207,
+        "statistic": -1.845274550984462
        }
       ]
      ],
      "values": {
-      "ci_high": 0.0906323723,
-      "ci_low": -2.80656162,
-      "cohen_d": -0.209877594,
-      "df": 281.378514,
-      "hedges_g": -0.209348935,
-      "mean_a": 12.438674,
-      "mean_b": 13.7966387,
-      "mean_diff": -1.35796462,
+      "ci_high": 0.09063237228379784,
+      "ci_low": -2.8065616169098266,
+      "cohen_d": -0.2098775940595665,
+      "df": 281.37851384415376,
+      "hedges_g": -0.2093489351324643,
+      "mean_a": 12.43867403314917,
+      "mean_b": 13.796638655462184,
+      "mean_diff": -1.3579646223130144,
       "n_a": 181,
       "n_b": 119,
-      "p": 0.0660482446,
-      "statistic": -1.84527455
+      "p": 0.06604824463695207,
+      "statistic": -1.845274550984462
      }
     },
     "table": {
+     "columns": {
+      "group": "5e12fd55ae56c198",
+      "mean": {
+       "abs": 26.23531268861135,
+       "max": 13.796638655462184,
+       "min": 12.43867403314917,
+       "missing": 0,
+       "n": 2,
+       "sum": 26.23531268861135
+      },
+      "median": {
+       "abs": 26.0,
+       "max": 13.7,
+       "min": 12.3,
+       "missing": 0,
+       "n": 2,
+       "sum": 26.0
+      },
+      "n": {
+       "abs": 300.0,
+       "max": 181.0,
+       "min": 119.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 300.0
+      },
+      "sd": {
+       "abs": 12.656388341324352,
+       "max": 6.896210425447022,
+       "min": 5.760177915877329,
+       "missing": 0,
+       "n": 2,
+       "sum": 12.656388341324352
+      },
+      "se": {
+       "abs": 1.0406259278623295,
+       "max": 0.5280346438099842,
+       "min": 0.5125912840523452,
+       "missing": 0,
+       "n": 2,
+       "sum": 1.0406259278623295
+      }
+     },
      "shape": [
       2,
       6
-     ],
-     "table": "cacd78719e758e76"
+     ]
     }
    },
    "status": "done"
@@ -1399,11 +2605,36 @@
    "interpretation": "1 rows × 3 new columns from track.",
    "outputs": {
     "table": {
+     "columns": {
+      "Day": {
+       "abs": 12.398447204968944,
+       "max": 12.398447204968944,
+       "min": 12.398447204968944,
+       "missing": 0,
+       "n": 1,
+       "sum": 12.398447204968944
+      },
+      "Evening": {
+       "abs": 11.74223880597015,
+       "max": 11.74223880597015,
+       "min": 11.74223880597015,
+       "missing": 0,
+       "n": 1,
+       "sum": 11.74223880597015
+      },
+      "Online": {
+       "abs": 12.190151515151515,
+       "max": 12.190151515151515,
+       "min": 12.190151515151515,
+       "missing": 0,
+       "n": 1,
+       "sum": 12.190151515151515
+      }
+     },
      "shape": [
       1,
       3
-     ],
-     "table": "d8590a18e3b31400"
+     ]
     }
    },
    "status": "done"
@@ -1422,10 +2653,10 @@
         "n_pos": 53,
         "n_used": 292,
         "n_zero": 8,
-        "p": 1.29122974e-28,
-        "rank_biserial": -0.749100005,
+        "p": 1.2912297433658978e-28,
+        "rank_biserial": -0.7491000046753004,
         "statistic": 5366.5,
-        "z": -11.0974161
+        "z": -11.097416139133028
        }
       ]
      ],
@@ -1436,10 +2667,10 @@
       "n_pos": 53,
       "n_used": 292,
       "n_zero": 8,
-      "p": 1.29122974e-28,
-      "rank_biserial": -0.749100005,
+      "p": 1.2912297433658978e-28,
+      "rank_biserial": -0.7491000046753004,
       "statistic": 5366.5,
-      "z": -11.0974161
+      "z": -11.097416139133028
      }
     }
    },
@@ -1458,7 +2689,7 @@
         "alpha": 0.05,
         "effect": 0.5,
         "n": 64,
-        "n_exact": 63.7656102,
+        "n_exact": 63.76561019096758,
         "n_total": 128,
         "power": 0.8
        }
@@ -1468,7 +2699,7 @@
       "alpha": 0.05,
       "effect": 0.5,
       "n": 64,
-      "n_exact": 63.7656102,
+      "n_exact": 63.76561019096758,
       "n_total": 128,
       "power": 0.8
      }
@@ -1489,7 +2720,7 @@
         "n": 30,
         "n_exact": 30.0,
         "n_total": 90,
-        "power": 0.539613342
+        "power": 0.5396133415765976
        }
       ]
      ],
@@ -1499,7 +2730,7 @@
       "n": 30,
       "n_exact": 30.0,
       "n_total": 90,
-      "power": 0.539613342
+      "power": 0.5396133415765976
      }
     }
    },
@@ -1549,11 +2780,109 @@
    "interpretation": "satisfaction: mean 3.01 (SD 0.89), median 3.00, n = 221, 19 missing.\nworkload: mean 3.12 (SD 0.89), median 3.00, n = 221, 19 missing.",
    "outputs": {
     "table": {
+     "columns": {
+      "kurtosis": {
+       "abs": 1.239786785299875,
+       "max": -0.5997994410481978,
+       "min": -0.639987344251677,
+       "missing": 0,
+       "n": 2,
+       "sum": -1.239786785299875
+      },
+      "max": {
+       "abs": 10.0,
+       "max": 5.0,
+       "min": 5.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 10.0
+      },
+      "mean": {
+       "abs": 6.134615384615385,
+       "max": 3.1233031674208145,
+       "min": 3.01131221719457,
+       "missing": 0,
+       "n": 2,
+       "sum": 6.134615384615385
+      },
+      "median": {
+       "abs": 6.0,
+       "max": 3.0,
+       "min": 3.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 6.0
+      },
+      "min": {
+       "abs": 2.0,
+       "max": 1.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 2.0
+      },
+      "missing": {
+       "abs": 38.0,
+       "max": 19.0,
+       "min": 19.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 38.0
+      },
+      "n": {
+       "abs": 442.0,
+       "max": 221.0,
+       "min": 221.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 442.0
+      },
+      "q1": {
+       "abs": 4.75,
+       "max": 2.5,
+       "min": 2.25,
+       "missing": 0,
+       "n": 2,
+       "sum": 4.75
+      },
+      "q3": {
+       "abs": 7.5,
+       "max": 3.75,
+       "min": 3.75,
+       "missing": 0,
+       "n": 2,
+       "sum": 7.5
+      },
+      "sd": {
+       "abs": 1.7794134231908738,
+       "max": 0.8930348885778174,
+       "min": 0.8863785346130563,
+       "missing": 0,
+       "n": 2,
+       "sum": 1.7794134231908738
+      },
+      "se": {
+       "abs": 0.11969629990523477,
+       "max": 0.0600720273635826,
+       "min": 0.05962427254165217,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.11969629990523477
+      },
+      "skewness": {
+       "abs": 0.05492144424845958,
+       "max": -0.013606978265696101,
+       "min": -0.041314465982763476,
+       "missing": 0,
+       "n": 2,
+       "sum": -0.05492144424845958
+      },
+      "variable": "e75fe598aa2fea99"
+     },
      "shape": [
       2,
       13
-     ],
-     "table": "194bcea60b2faff4"
+     ]
     }
    },
    "status": "done"
@@ -1566,183 +2895,209 @@
      "tables": [
       [
        {
-        "F1": 0.795116858,
+        "F1": 0.7951168578114727,
         "F2": null,
-        "h2": 0.632931328,
+        "h2": 0.6329313279999831,
         "item": "wl1"
        },
        {
-        "F1": 0.784335271,
+        "F1": 0.7843352706500837,
         "F2": null,
-        "h2": 0.606820451,
+        "h2": 0.6068204513600098,
         "item": "wl3"
        },
        {
-        "F1": 0.685599714,
+        "F1": 0.685599713807965,
         "F2": null,
-        "h2": 0.478886197,
+        "h2": 0.47888619669300164,
         "item": "wl2"
        },
        {
-        "F1": 0.515224447,
+        "F1": 0.5152244466830512,
         "F2": null,
-        "h2": 0.270509477,
+        "h2": 0.27050947672199277,
         "item": "wl4"
        },
        {
         "F1": null,
-        "F2": 0.716438611,
-        "h2": 0.526121418,
+        "F2": 0.716438611080164,
+        "h2": 0.5261214176993392,
         "item": "sat1"
        },
        {
         "F1": null,
-        "F2": 0.708804496,
-        "h2": 0.508439316,
+        "F2": 0.7088044961353925,
+        "h2": 0.5084393162004371,
         "item": "sat2"
        },
        {
         "F1": null,
-        "F2": 0.652343657,
-        "h2": 0.410832123,
+        "F2": 0.6523436571762475,
+        "h2": 0.41083212339734104,
         "item": "sat3"
        },
        {
         "F1": null,
-        "F2": 0.648652914,
-        "h2": 0.416600472,
+        "F2": 0.6486529138026145,
+        "h2": 0.4166004720995957,
         "item": "sat4"
        }
       ],
       [
        {
         "factor": "F1",
-        "pct": 24.8368313,
-        "ss": 1.9869465
+        "pct": 24.836831290604152,
+        "ss": 1.9869465032483322
        },
        {
         "factor": "F2",
-        "pct": 23.3024285,
-        "ss": 1.86419428
+        "pct": 23.302428486542095,
+        "ss": 1.8641942789233676
        }
       ],
       [
        {
         "factor": 1,
-        "observed": 3.00825613,
-        "random": 1.40687298
+        "observed": 3.0082561317927623,
+        "random": 1.4068729773474784
        },
        {
         "factor": 2,
-        "observed": 1.84366668,
-        "random": 1.25290654
+        "observed": 1.8436666813690261,
+        "random": 1.2529065424812469
        },
        {
         "factor": 3,
-        "observed": 0.719469723,
-        "random": 1.15002976
+        "observed": 0.7194697233456757,
+        "random": 1.1500297563333024
        },
        {
         "factor": 4,
-        "observed": 0.59203286,
-        "random": 1.06236375
+        "observed": 0.5920328604691196,
+        "random": 1.0623637492654323
        },
        {
         "factor": 5,
-        "observed": 0.584332541,
-        "random": 1.00809945
+        "observed": 0.5843325413761321,
+        "random": 1.0080994528214378
        },
        {
         "factor": 6,
-        "observed": 0.451739739,
-        "random": 0.938899701
+        "observed": 0.4517397388317994,
+        "random": 0.9388997008584121
        },
        {
         "factor": 7,
-        "observed": 0.433825172,
-        "random": 0.863860119
+        "observed": 0.4338251724402539,
+        "random": 0.8638601189342143
        },
        {
         "factor": 8,
-        "observed": 0.36667715,
-        "random": 0.795079376
+        "observed": 0.36667715037522713,
+        "random": 0.7950793764456721
        }
       ],
       [
        {
         "F1": 1.0,
-        "F2": -0.301245462,
+        "F2": -0.3012454617728246,
         "factor": "F1"
        },
        {
-        "F1": -0.301245462,
-        "F2": 1.0,
+        "F1": -0.3012454617728246,
+        "F2": 1.0000000000000002,
         "factor": "F2"
        }
       ]
      ],
      "values": {
-      "bartlett_chi2": 458.661711,
+      "bartlett_chi2": 458.6617110294747,
       "bartlett_df": 28,
-      "bartlett_p": 2.08848593e-79,
-      "eigen.1": 3.00825613,
-      "eigen.2": 1.84366668,
-      "eigen.3": 0.719469723,
-      "eigen.4": 0.59203286,
-      "eigen.5": 0.584332541,
-      "eigen.6": 0.451739739,
-      "eigen.7": 0.433825172,
-      "eigen.8": 0.36667715,
-      "h2.sat1": 0.526121418,
-      "h2.sat2": 0.508439316,
-      "h2.sat3": 0.410832123,
-      "h2.sat4": 0.416600472,
-      "h2.wl1": 0.632931328,
-      "h2.wl2": 0.478886197,
-      "h2.wl3": 0.606820451,
-      "h2.wl4": 0.270509477,
+      "bartlett_p": 2.0884859283301683e-79,
+      "eigen.1": 3.0082561317927623,
+      "eigen.2": 1.8436666813690261,
+      "eigen.3": 0.7194697233456757,
+      "eigen.4": 0.5920328604691196,
+      "eigen.5": 0.5843325413761321,
+      "eigen.6": 0.4517397388317994,
+      "eigen.7": 0.4338251724402539,
+      "eigen.8": 0.36667715037522713,
+      "h2.sat1": 0.5261214176993392,
+      "h2.sat2": 0.5084393162004371,
+      "h2.sat3": 0.41083212339734104,
+      "h2.sat4": 0.4166004720995957,
+      "h2.wl1": 0.6329313279999831,
+      "h2.wl2": 0.47888619669300164,
+      "h2.wl3": 0.6068204513600098,
+      "h2.wl4": 0.27050947672199277,
       "k": 8,
       "kaiser": 2,
-      "kmo": 0.788036141,
-      "loadings.sat1.F1": -0.0279323126,
-      "loadings.sat1.F2": 0.716438611,
-      "loadings.sat2.F1": -0.013693951,
-      "loadings.sat2.F2": 0.708804496,
-      "loadings.sat3.F1": 0.0419249969,
-      "loadings.sat3.F2": 0.652343657,
-      "loadings.sat4.F1": 0.0109247676,
-      "loadings.sat4.F2": 0.648652914,
-      "loadings.wl1.F1": 0.795116858,
-      "loadings.wl1.F2": -0.00149934527,
-      "loadings.wl2.F1": 0.685599714,
-      "loadings.wl2.F2": -0.0203922663,
-      "loadings.wl3.F1": 0.784335271,
-      "loadings.wl3.F2": 0.018411281,
-      "loadings.wl4.F1": 0.515224447,
-      "loadings.wl4.F2": -0.0155044415,
-      "msa.sat1": 0.786967123,
-      "msa.sat2": 0.780874512,
-      "msa.sat3": 0.809028905,
-      "msa.sat4": 0.800160634,
-      "msa.wl1": 0.764744282,
-      "msa.wl2": 0.805885572,
-      "msa.wl3": 0.760673648,
-      "msa.wl4": 0.829526161,
+      "kmo": 0.7880361408817017,
+      "loadings.sat1.F1": -0.027932312574574163,
+      "loadings.sat1.F2": 0.716438611080164,
+      "loadings.sat2.F1": -0.013693951012114644,
+      "loadings.sat2.F2": 0.7088044961353925,
+      "loadings.sat3.F1": 0.04192499694827315,
+      "loadings.sat3.F2": 0.6523436571762475,
+      "loadings.sat4.F1": 0.01092476758295582,
+      "loadings.sat4.F2": 0.6486529138026145,
+      "loadings.wl1.F1": 0.7951168578114727,
+      "loadings.wl1.F2": -0.0014993452733785733,
+      "loadings.wl2.F1": 0.685599713807965,
+      "loadings.wl2.F2": -0.02039226629675014,
+      "loadings.wl3.F1": 0.7843352706500837,
+      "loadings.wl3.F2": 0.01841128095648137,
+      "loadings.wl4.F1": 0.5152244466830512,
+      "loadings.wl4.F2": -0.015504441549908847,
+      "msa.sat1": 0.7869671227961824,
+      "msa.sat2": 0.7808745118300747,
+      "msa.sat3": 0.8090289048079016,
+      "msa.sat4": 0.8001606337564591,
+      "msa.wl1": 0.7647442824498848,
+      "msa.wl2": 0.8058855715522696,
+      "msa.wl3": 0.7606736477262205,
+      "msa.wl4": 0.829526161230262,
       "n": 203,
       "n_factors": 2,
-      "phi.F1~F2": -0.301245462,
-      "ss.F1": 1.9869465,
-      "ss.F2": 1.86419428,
+      "phi.F1~F2": -0.3012454617728246,
+      "ss.F1": 1.9869465032483322,
+      "ss.F2": 1.8641942789233676,
       "suggested": 2,
-      "variance_pct": 48.1392598
+      "variance_pct": 48.13925977714625
      }
     },
     "table": {
+     "columns": {
+      "F1": {
+       "abs": 2.8747523170704907,
+       "max": 0.7951168578114727,
+       "min": -0.027932312574574163,
+       "missing": 0,
+       "n": 8,
+       "sum": 2.791499789897113
+      },
+      "F2": {
+       "abs": 2.7820470122709375,
+       "max": 0.716438611080164,
+       "min": -0.02039226629675014,
+       "missing": 0,
+       "n": 8,
+       "sum": 2.707254906030862
+      },
+      "h2": {
+       "abs": 3.8511407821717007,
+       "max": 0.6329313279999831,
+       "min": 0.27050947672199277,
+       "missing": 0,
+       "n": 8,
+       "sum": 3.8511407821717007
+      },
+      "item": "e4ff20a227d8d793"
+     },
      "shape": [
       8,
       4
-     ],
-     "table": "af5959d2d211f017"
+     ]
     }
    },
    "status": "done"
@@ -1751,11 +3106,88 @@
    "interpretation": "Read 240 responses and 13 questions from a survey export.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 705.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 705.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       13
-     ],
-     "table": "8f19ee0e13dbc50a"
+     ]
     }
    },
    "status": "done"
@@ -1768,92 +3200,134 @@
      "tables": [
       [
        {
-        "alpha": 0.776335409,
-        "alpha_std": 0.777140557,
-        "ci_high": 0.820889327,
-        "ci_low": 0.723984916,
-        "items.sat1.alpha_if_deleted": 0.701113855,
-        "items.sat1.loading": 0.743442252,
-        "items.sat1.r_drop": 0.621502709,
-        "items.sat2.alpha_if_deleted": 0.723411149,
-        "items.sat2.loading": 0.681837664,
-        "items.sat2.r_drop": 0.578241144,
-        "items.sat3.alpha_if_deleted": 0.731435335,
-        "items.sat3.loading": 0.656363359,
-        "items.sat3.r_drop": 0.562218154,
-        "items.sat4.alpha_if_deleted": 0.733493066,
-        "items.sat4.loading": 0.649424002,
-        "items.sat4.r_drop": 0.559422478,
+        "alpha": 0.7763354090789598,
+        "alpha_std": 0.7771405565693419,
+        "ci_high": 0.8208893272981116,
+        "ci_low": 0.7239849163393808,
+        "items.sat1.alpha_if_deleted": 0.7011138546253101,
+        "items.sat1.loading": 0.7434422524673285,
+        "items.sat1.r_drop": 0.6215027094723835,
+        "items.sat2.alpha_if_deleted": 0.7234111489573809,
+        "items.sat2.loading": 0.6818376644214452,
+        "items.sat2.r_drop": 0.5782411435508059,
+        "items.sat3.alpha_if_deleted": 0.7314353345125375,
+        "items.sat3.loading": 0.6563633588964511,
+        "items.sat3.r_drop": 0.5622181539298423,
+        "items.sat4.alpha_if_deleted": 0.7334930661042326,
+        "items.sat4.loading": 0.6494240024785984,
+        "items.sat4.r_drop": 0.5594224779669797,
         "k": 4,
-        "mean_r": 0.465750119,
+        "mean_r": 0.4657501194045561,
         "n": 221,
-        "omega": 0.777878252
+        "omega": 0.7778782517008509
        }
       ],
       [
        {
-        "alpha_if_deleted": 0.701113855,
+        "alpha_if_deleted": 0.7011138546253101,
         "item": "sat1",
-        "loading": 0.743442252,
-        "mean": 3.00452489,
-        "r_drop": 0.621502709,
-        "sd": 1.11395176
+        "loading": 0.7434422524673285,
+        "mean": 3.004524886877828,
+        "r_drop": 0.6215027094723835,
+        "sd": 1.1139517598358846
        },
        {
-        "alpha_if_deleted": 0.723411149,
+        "alpha_if_deleted": 0.7234111489573809,
         "item": "sat2",
-        "loading": 0.681837664,
-        "mean": 3.05429864,
-        "r_drop": 0.578241144,
-        "sd": 1.18580317
+        "loading": 0.6818376644214452,
+        "mean": 3.0542986425339365,
+        "r_drop": 0.5782411435508059,
+        "sd": 1.1858031729392084
        },
        {
-        "alpha_if_deleted": 0.731435335,
+        "alpha_if_deleted": 0.7314353345125375,
         "item": "sat3",
-        "loading": 0.656363359,
+        "loading": 0.6563633588964511,
         "mean": 3.0,
-        "r_drop": 0.562218154,
-        "sd": 1.09544512
+        "r_drop": 0.5622181539298423,
+        "sd": 1.0954451150103321
        },
        {
-        "alpha_if_deleted": 0.733493066,
+        "alpha_if_deleted": 0.7334930661042326,
         "item": "sat4",
-        "loading": 0.649424002,
-        "mean": 2.98642534,
-        "r_drop": 0.559422478,
-        "sd": 1.18505711
+        "loading": 0.6494240024785984,
+        "mean": 2.986425339366516,
+        "r_drop": 0.5594224779669797,
+        "sd": 1.1850571064454303
        }
       ]
      ],
      "values": {
-      "alpha": 0.776335409,
-      "alpha_std": 0.777140557,
-      "ci_high": 0.820889327,
-      "ci_low": 0.723984916,
-      "items.sat1.alpha_if_deleted": 0.701113855,
-      "items.sat1.loading": 0.743442252,
-      "items.sat1.r_drop": 0.621502709,
-      "items.sat2.alpha_if_deleted": 0.723411149,
-      "items.sat2.loading": 0.681837664,
-      "items.sat2.r_drop": 0.578241144,
-      "items.sat3.alpha_if_deleted": 0.731435335,
-      "items.sat3.loading": 0.656363359,
-      "items.sat3.r_drop": 0.562218154,
-      "items.sat4.alpha_if_deleted": 0.733493066,
-      "items.sat4.loading": 0.649424002,
-      "items.sat4.r_drop": 0.559422478,
+      "alpha": 0.7763354090789598,
+      "alpha_std": 0.7771405565693419,
+      "ci_high": 0.8208893272981116,
+      "ci_low": 0.7239849163393808,
+      "items.sat1.alpha_if_deleted": 0.7011138546253101,
+      "items.sat1.loading": 0.7434422524673285,
+      "items.sat1.r_drop": 0.6215027094723835,
+      "items.sat2.alpha_if_deleted": 0.7234111489573809,
+      "items.sat2.loading": 0.6818376644214452,
+      "items.sat2.r_drop": 0.5782411435508059,
+      "items.sat3.alpha_if_deleted": 0.7314353345125375,
+      "items.sat3.loading": 0.6563633588964511,
+      "items.sat3.r_drop": 0.5622181539298423,
+      "items.sat4.alpha_if_deleted": 0.7334930661042326,
+      "items.sat4.loading": 0.6494240024785984,
+      "items.sat4.r_drop": 0.5594224779669797,
       "k": 4,
-      "mean_r": 0.465750119,
+      "mean_r": 0.4657501194045561,
       "n": 221,
-      "omega": 0.777878252
+      "omega": 0.7778782517008509
      }
     },
     "table": {
+     "columns": {
+      "alpha_if_deleted": {
+       "abs": 2.889453404199461,
+       "max": 0.7334930661042326,
+       "min": 0.7011138546253101,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.889453404199461
+      },
+      "item": "b3f06a84836ac015",
+      "loading": {
+       "abs": 2.7310672782638235,
+       "max": 0.7434422524673285,
+       "min": 0.6494240024785984,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.7310672782638235
+      },
+      "mean": {
+       "abs": 12.04524886877828,
+       "max": 3.0542986425339365,
+       "min": 2.986425339366516,
+       "missing": 0,
+       "n": 4,
+       "sum": 12.04524886877828
+      },
+      "r_drop": {
+       "abs": 2.3213844849200114,
+       "max": 0.6215027094723835,
+       "min": 0.5594224779669797,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.3213844849200114
+      },
+      "sd": {
+       "abs": 4.580257154230855,
+       "max": 1.1858031729392084,
+       "min": 1.0954451150103321,
+       "missing": 0,
+       "n": 4,
+       "sum": 4.580257154230855
+      }
+     },
      "shape": [
       4,
       6
-     ],
-     "table": "025b18790223cdda"
+     ]
     }
    },
    "status": "done"
@@ -1866,92 +3340,134 @@
      "tables": [
       [
        {
-        "alpha": 0.772370514,
-        "alpha_std": 0.772348352,
-        "ci_high": 0.817714238,
-        "ci_low": 0.719092005,
-        "items.wl1.alpha_if_deleted": 0.677558773,
-        "items.wl1.loading": 0.777720908,
-        "items.wl1.r_drop": 0.655805395,
-        "items.wl2.alpha_if_deleted": 0.715529388,
-        "items.wl2.loading": 0.681084231,
-        "items.wl2.r_drop": 0.580297249,
-        "items.wl3.alpha_if_deleted": 0.680230456,
-        "items.wl3.loading": 0.771797254,
-        "items.wl3.r_drop": 0.642009326,
-        "items.wl4.alpha_if_deleted": 0.78597786,
-        "items.wl4.loading": 0.492746889,
-        "items.wl4.r_drop": 0.432701134,
+        "alpha": 0.7723705136471095,
+        "alpha_std": 0.7723483523316699,
+        "ci_high": 0.81771423782567,
+        "ci_low": 0.7190920053076382,
+        "items.wl1.alpha_if_deleted": 0.6775587725877208,
+        "items.wl1.loading": 0.77772090751079,
+        "items.wl1.r_drop": 0.6558053951236735,
+        "items.wl2.alpha_if_deleted": 0.7155293880837366,
+        "items.wl2.loading": 0.681084230637128,
+        "items.wl2.r_drop": 0.5802972490132949,
+        "items.wl3.alpha_if_deleted": 0.6802304562643819,
+        "items.wl3.loading": 0.7717972541281638,
+        "items.wl3.r_drop": 0.6420093260606996,
+        "items.wl4.alpha_if_deleted": 0.7859778597785981,
+        "items.wl4.loading": 0.49274688908732994,
+        "items.wl4.r_drop": 0.4327011339173408,
         "k": 4,
-        "mean_r": 0.458923963,
+        "mean_r": 0.45892396320046913,
         "n": 221,
-        "omega": 0.779923423
+        "omega": 0.7799234231065433
        }
       ],
       [
        {
-        "alpha_if_deleted": 0.677558773,
+        "alpha_if_deleted": 0.6775587725877208,
         "item": "wl1",
-        "loading": 0.777720908,
-        "mean": 3.15837104,
-        "r_drop": 0.655805395,
-        "sd": 1.0901564
+        "loading": 0.77772090751079,
+        "mean": 3.158371040723982,
+        "r_drop": 0.6558053951236735,
+        "sd": 1.0901563974008097
        },
        {
-        "alpha_if_deleted": 0.715529388,
+        "alpha_if_deleted": 0.7155293880837366,
         "item": "wl2",
-        "loading": 0.681084231,
-        "mean": 3.1040724,
-        "r_drop": 0.580297249,
-        "sd": 1.2332631
+        "loading": 0.681084230637128,
+        "mean": 3.1040723981900453,
+        "r_drop": 0.5802972490132949,
+        "sd": 1.2332631047930396
        },
        {
-        "alpha_if_deleted": 0.680230456,
+        "alpha_if_deleted": 0.6802304562643819,
         "item": "wl3",
-        "loading": 0.771797254,
-        "mean": 3.13122172,
-        "r_drop": 0.642009326,
-        "sd": 1.20452663
+        "loading": 0.7717972541281638,
+        "mean": 3.1312217194570136,
+        "r_drop": 0.6420093260606996,
+        "sd": 1.2045266330421833
        },
        {
-        "alpha_if_deleted": 0.78597786,
+        "alpha_if_deleted": 0.7859778597785981,
         "item": "wl4",
-        "loading": 0.492746889,
-        "mean": 3.09954751,
-        "r_drop": 0.432701134,
-        "sd": 1.09919383
+        "loading": 0.49274688908732994,
+        "mean": 3.0995475113122173,
+        "r_drop": 0.4327011339173408,
+        "sd": 1.0991938259700136
        }
       ]
      ],
      "values": {
-      "alpha": 0.772370514,
-      "alpha_std": 0.772348352,
-      "ci_high": 0.817714238,
-      "ci_low": 0.719092005,
-      "items.wl1.alpha_if_deleted": 0.677558773,
-      "items.wl1.loading": 0.777720908,
-      "items.wl1.r_drop": 0.655805395,
-      "items.wl2.alpha_if_deleted": 0.715529388,
-      "items.wl2.loading": 0.681084231,
-      "items.wl2.r_drop": 0.580297249,
-      "items.wl3.alpha_if_deleted": 0.680230456,
-      "items.wl3.loading": 0.771797254,
-      "items.wl3.r_drop": 0.642009326,
-      "items.wl4.alpha_if_deleted": 0.78597786,
-      "items.wl4.loading": 0.492746889,
-      "items.wl4.r_drop": 0.432701134,
+      "alpha": 0.7723705136471095,
+      "alpha_std": 0.7723483523316699,
+      "ci_high": 0.81771423782567,
+      "ci_low": 0.7190920053076382,
+      "items.wl1.alpha_if_deleted": 0.6775587725877208,
+      "items.wl1.loading": 0.77772090751079,
+      "items.wl1.r_drop": 0.6558053951236735,
+      "items.wl2.alpha_if_deleted": 0.7155293880837366,
+      "items.wl2.loading": 0.681084230637128,
+      "items.wl2.r_drop": 0.5802972490132949,
+      "items.wl3.alpha_if_deleted": 0.6802304562643819,
+      "items.wl3.loading": 0.7717972541281638,
+      "items.wl3.r_drop": 0.6420093260606996,
+      "items.wl4.alpha_if_deleted": 0.7859778597785981,
+      "items.wl4.loading": 0.49274688908732994,
+      "items.wl4.r_drop": 0.4327011339173408,
       "k": 4,
-      "mean_r": 0.458923963,
+      "mean_r": 0.45892396320046913,
       "n": 221,
-      "omega": 0.779923423
+      "omega": 0.7799234231065433
      }
     },
     "table": {
+     "columns": {
+      "alpha_if_deleted": {
+       "abs": 2.8592964767144373,
+       "max": 0.7859778597785981,
+       "min": 0.6775587725877208,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.8592964767144373
+      },
+      "item": "7b598865566802e1",
+      "loading": {
+       "abs": 2.7233492813634115,
+       "max": 0.77772090751079,
+       "min": 0.49274688908732994,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.7233492813634115
+      },
+      "mean": {
+       "abs": 12.493212669683258,
+       "max": 3.158371040723982,
+       "min": 3.0995475113122173,
+       "missing": 0,
+       "n": 4,
+       "sum": 12.493212669683258
+      },
+      "r_drop": {
+       "abs": 2.3108131041150086,
+       "max": 0.6558053951236735,
+       "min": 0.4327011339173408,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.3108131041150086
+      },
+      "sd": {
+       "abs": 4.627139961206047,
+       "max": 1.2332631047930396,
+       "min": 1.0901563974008097,
+       "missing": 0,
+       "n": 4,
+       "sum": 4.627139961206047
+      }
+     },
      "shape": [
       4,
       6
-     ],
-     "table": "0e24bb91362d50c4"
+     ]
     }
    },
    "status": "done"
@@ -1960,11 +3476,88 @@
    "interpretation": "Reversed 1 item(s) on a 1–5 scale.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 699.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 699.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       13
-     ],
-     "table": "658fbad50db11e2c"
+     ]
     }
    },
    "status": "done"
@@ -1973,11 +3566,96 @@
    "interpretation": "Created satisfaction = average of 4 items (mean 3.01, SD 0.89); 19 respondent(s) answered too few items and have no score.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 699.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 699.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "satisfaction": {
+       "abs": 665.5,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 19,
+       "n": 221,
+       "sum": 665.5
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       14
-     ],
-     "table": "7bb56f3bececeac6"
+     ]
     }
    },
    "status": "done"
@@ -1986,11 +3664,104 @@
    "interpretation": "Created workload = average of 4 items (mean 3.12, SD 0.89); 19 respondent(s) answered too few items and have no score.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 699.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 699.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "satisfaction": {
+       "abs": 665.5,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 19,
+       "n": 221,
+       "sum": 665.5
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "workload": {
+       "abs": 690.25,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 19,
+       "n": 221,
+       "sum": 690.25
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       15
-     ],
-     "table": "470da0e8e18a333d"
+     ]
     }
    },
    "status": "done"
@@ -2005,142 +3776,176 @@
      "tables": [
       [
        {
-        "attendance": 0.0116657135,
-        "final_grade": 0.310584681,
-        "math_score": 0.383616819,
+        "attendance": 0.011665713521823728,
+        "final_grade": 0.3105846812715571,
+        "math_score": 0.3836168190747223,
         "study_hours": 1.0,
         "variable": "study_hours"
        },
        {
         "attendance": 1.0,
-        "final_grade": 0.232107513,
-        "math_score": 0.15849805,
-        "study_hours": 0.0116657135,
+        "final_grade": 0.232107513199495,
+        "math_score": 0.1584980499555457,
+        "study_hours": 0.011665713521823728,
         "variable": "attendance"
        },
        {
-        "attendance": 0.15849805,
-        "final_grade": 0.360488579,
+        "attendance": 0.1584980499555457,
+        "final_grade": 0.36048857907849935,
         "math_score": 1.0,
-        "study_hours": 0.383616819,
+        "study_hours": 0.3836168190747223,
         "variable": "math_score"
        },
        {
-        "attendance": 0.232107513,
+        "attendance": 0.232107513199495,
         "final_grade": 1.0,
-        "math_score": 0.360488579,
-        "study_hours": 0.310584681,
+        "math_score": 0.36048857907849935,
+        "study_hours": 0.3105846812715571,
         "variable": "final_grade"
        }
       ],
       [
        {
-        "ci_high": 0.124741764,
-        "ci_low": -0.101709487,
+        "ci_high": 0.1247417643930487,
+        "ci_low": -0.1017094874214779,
         "df": 298,
         "n": 300,
-        "p": 0.840527012,
-        "r": 0.0116657135,
-        "statistic": 0.201395143,
+        "p": 0.8405270119189474,
+        "r": 0.011665713521823728,
+        "statistic": 0.201395142973138,
         "x": "study_hours",
         "y": "attendance"
        },
        {
-        "ci_high": 0.476172218,
-        "ci_low": 0.282654813,
+        "ci_high": 0.47617221780054947,
+        "ci_low": 0.28265481326576375,
         "df": 298,
         "n": 300,
-        "p": 5.91118134e-12,
-        "r": 0.383616819,
-        "statistic": 7.17088018,
+        "p": 5.911181340828771e-12,
+        "r": 0.3836168190747223,
+        "statistic": 7.1708801785409415,
         "x": "study_hours",
         "y": "math_score"
        },
        {
-        "ci_high": 0.410396142,
-        "ci_low": 0.203419664,
+        "ci_high": 0.41039614187573004,
+        "ci_low": 0.20341966370209474,
         "df": 292,
         "n": 294,
-        "p": 5.3942653e-08,
-        "r": 0.310584681,
-        "statistic": 5.58339623,
+        "p": 5.39426529913364e-08,
+        "r": 0.3105846812715571,
+        "statistic": 5.583396230076874,
         "x": "study_hours",
         "y": "final_grade"
        },
        {
-        "ci_high": 0.266947593,
-        "ci_low": 0.0460843536,
+        "ci_high": 0.2669475929804305,
+        "ci_low": 0.04608435364158406,
         "df": 298,
         "n": 300,
-        "p": 0.0059374094,
-        "r": 0.15849805,
-        "statistic": 2.77112961,
+        "p": 0.0059374093965247265,
+        "r": 0.1584980499555457,
+        "statistic": 2.7711296074043186,
         "x": "attendance",
         "y": "math_score"
        },
        {
-        "ci_high": 0.337537659,
-        "ci_low": 0.12092605,
+        "ci_high": 0.33753765911029565,
+        "ci_low": 0.12092604950562306,
         "df": 292,
         "n": 294,
-        "p": 5.87274281e-05,
-        "r": 0.232107513,
-        "statistic": 4.077614,
+        "p": 5.87274280941366e-05,
+        "r": 0.232107513199495,
+        "statistic": 4.077614004649866,
         "x": "attendance",
         "y": "final_grade"
        },
        {
-        "ci_high": 0.456073639,
-        "ci_low": 0.256681155,
+        "ci_high": 0.45607363853645344,
+        "ci_low": 0.2566811550433843,
         "df": 292,
         "n": 294,
-        "p": 1.88759208e-10,
-        "r": 0.360488579,
-        "statistic": 6.60406491,
+        "p": 1.887592082640504e-10,
+        "r": 0.36048857907849935,
+        "statistic": 6.604064909375563,
         "x": "math_score",
         "y": "final_grade"
        }
       ]
      ],
      "values": {
-      "pairs.attendance~final_grade.ci_high": 0.337537659,
-      "pairs.attendance~final_grade.ci_low": 0.12092605,
+      "pairs.attendance~final_grade.ci_high": 0.33753765911029565,
+      "pairs.attendance~final_grade.ci_low": 0.12092604950562306,
       "pairs.attendance~final_grade.n": 294,
-      "pairs.attendance~final_grade.p": 5.87274281e-05,
-      "pairs.attendance~final_grade.r": 0.232107513,
-      "pairs.attendance~math_score.ci_high": 0.266947593,
-      "pairs.attendance~math_score.ci_low": 0.0460843536,
+      "pairs.attendance~final_grade.p": 5.87274280941366e-05,
+      "pairs.attendance~final_grade.r": 0.232107513199495,
+      "pairs.attendance~math_score.ci_high": 0.2669475929804305,
+      "pairs.attendance~math_score.ci_low": 0.04608435364158406,
       "pairs.attendance~math_score.n": 300,
-      "pairs.attendance~math_score.p": 0.0059374094,
-      "pairs.attendance~math_score.r": 0.15849805,
-      "pairs.math_score~final_grade.ci_high": 0.456073639,
-      "pairs.math_score~final_grade.ci_low": 0.256681155,
+      "pairs.attendance~math_score.p": 0.0059374093965247265,
+      "pairs.attendance~math_score.r": 0.1584980499555457,
+      "pairs.math_score~final_grade.ci_high": 0.45607363853645344,
+      "pairs.math_score~final_grade.ci_low": 0.2566811550433843,
       "pairs.math_score~final_grade.n": 294,
-      "pairs.math_score~final_grade.p": 1.88759208e-10,
-      "pairs.math_score~final_grade.r": 0.360488579,
-      "pairs.study_hours~attendance.ci_high": 0.124741764,
-      "pairs.study_hours~attendance.ci_low": -0.101709487,
+      "pairs.math_score~final_grade.p": 1.887592082640504e-10,
+      "pairs.math_score~final_grade.r": 0.36048857907849935,
+      "pairs.study_hours~attendance.ci_high": 0.1247417643930487,
+      "pairs.study_hours~attendance.ci_low": -0.1017094874214779,
       "pairs.study_hours~attendance.n": 300,
-      "pairs.study_hours~attendance.p": 0.840527012,
-      "pairs.study_hours~attendance.r": 0.0116657135,
-      "pairs.study_hours~final_grade.ci_high": 0.410396142,
-      "pairs.study_hours~final_grade.ci_low": 0.203419664,
+      "pairs.study_hours~attendance.p": 0.8405270119189474,
+      "pairs.study_hours~attendance.r": 0.011665713521823728,
+      "pairs.study_hours~final_grade.ci_high": 0.41039614187573004,
+      "pairs.study_hours~final_grade.ci_low": 0.20341966370209474,
       "pairs.study_hours~final_grade.n": 294,
-      "pairs.study_hours~final_grade.p": 5.3942653e-08,
-      "pairs.study_hours~final_grade.r": 0.310584681,
-      "pairs.study_hours~math_score.ci_high": 0.476172218,
-      "pairs.study_hours~math_score.ci_low": 0.282654813,
+      "pairs.study_hours~final_grade.p": 5.39426529913364e-08,
+      "pairs.study_hours~final_grade.r": 0.3105846812715571,
+      "pairs.study_hours~math_score.ci_high": 0.47617221780054947,
+      "pairs.study_hours~math_score.ci_low": 0.28265481326576375,
       "pairs.study_hours~math_score.n": 300,
-      "pairs.study_hours~math_score.p": 5.91118134e-12,
-      "pairs.study_hours~math_score.r": 0.383616819
+      "pairs.study_hours~math_score.p": 5.911181340828771e-12,
+      "pairs.study_hours~math_score.r": 0.3836168190747223
      }
     },
     "table": {
+     "columns": {
+      "attendance": {
+       "abs": 1.4022712766768644,
+       "max": 1.0,
+       "min": 0.011665713521823728,
+       "missing": 0,
+       "n": 4,
+       "sum": 1.4022712766768644
+      },
+      "final_grade": {
+       "abs": 1.9031807735495514,
+       "max": 1.0,
+       "min": 0.232107513199495,
+       "missing": 0,
+       "n": 4,
+       "sum": 1.9031807735495514
+      },
+      "math_score": {
+       "abs": 1.9026034481087672,
+       "max": 1.0,
+       "min": 0.1584980499555457,
+       "missing": 0,
+       "n": 4,
+       "sum": 1.9026034481087672
+      },
+      "study_hours": {
+       "abs": 1.705867213868103,
+       "max": 1.0,
+       "min": 0.011665713521823728,
+       "missing": 0,
+       "n": 4,
+       "sum": 1.705867213868103
+      },
+      "variable": "78bf9075e563f393"
+     },
      "shape": [
       4,
       5
-     ],
-     "table": "2843258359943ca8"
+     ]
     }
    },
    "status": "done"
@@ -2149,11 +3954,59 @@
    "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "4a1b4d1bcf965405"
+     ]
     }
    },
    "status": "done"
@@ -2162,161 +4015,299 @@
    "interpretation": "The model explains 20% of the differences in final_grade; study_hours matters most (higher final_grade when it is higher).",
    "outputs": {
     "data": {
+     "columns": {
+      "age": {
+       "abs": 7082.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 7082.0
+      },
+      "attendance": {
+       "abs": 23514.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 23514.0
+      },
+      "cooks_distance": {
+       "abs": 2.2344416150316495,
+       "max": 0.7050397322415216,
+       "min": 4.49538537963539e-09,
+       "missing": 0,
+       "n": 294,
+       "sum": 2.2344416150316495
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 0,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "67350c8e8cba8594",
+      "math_score": {
+       "abs": 20623.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 20623.0
+      },
+      "on_campus": "a1833f2db8c967d8",
+      "predicted": {
+       "abs": 3587.4299999999703,
+       "max": 17.652294525073035,
+       "min": 9.6521812221517,
+       "missing": 0,
+       "n": 294,
+       "sum": 3587.4299999999703
+      },
+      "residual": {
+       "abs": 487.83423258386586,
+       "max": 7.456984726751184,
+       "min": -6.329303473892104,
+       "missing": 0,
+       "n": 294,
+       "sum": 2.965894196904628e-11
+      },
+      "satisfaction": "eba6f8772bd1d4db",
+      "student_id": "0c182e46ddb39ff9",
+      "study_hours": {
+       "abs": 3812.4000000000005,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 294,
+       "sum": 3812.4000000000005
+      },
+      "study_mode": "a53b2b5e07b1cd2c",
+      "track": "4179b11a9b2b33c8",
+      "tutoring": "83ff9df9e64b5dac"
+     },
      "shape": [
       294,
       15
-     ],
-     "table": "53b480dfb89a6d44"
+     ]
     },
     "report": {
      "answer": "The model explains 20% of the differences in final_grade; study_hours matters most (higher final_grade when it is higher).",
      "tables": [
       [
        {
-        "b": 5.63197592,
+        "b": 5.631975919420333,
         "beta": null,
-        "ci_high": 7.80295572,
-        "ci_low": 3.46099612,
-        "p": 5.9722526e-07,
-        "se": 1.10304043,
-        "t": 5.10586534,
+        "ci_high": 7.802955719499231,
+        "ci_low": 3.460996119341436,
+        "p": 5.972252596315261e-07,
+        "se": 1.1030404335133528,
+        "t": 5.105865341202069,
         "term": "(Intercept)",
         "vif": null
        },
        {
-        "b": 0.100865257,
-        "beta": 0.282912429,
-        "ci_high": 0.13789829,
-        "ci_low": 0.0638322231,
-        "p": 1.6946225e-07,
-        "se": 0.0188158975,
-        "t": 5.3606402,
+        "b": 0.1008652566921313,
+        "beta": 0.2829124293442395,
+        "ci_high": 0.13789829029940429,
+        "ci_low": 0.06383222308485831,
+        "p": 1.6946225039064786e-07,
+        "se": 0.01881589752378002,
+        "t": 5.360640201438978,
         "term": "study_hours",
-        "vif": 1.01132753
+        "vif": 1.0113275256766916
        },
        {
-        "b": 0.0602940764,
-        "beta": 0.237467513,
-        "ci_high": 0.0865468948,
-        "ci_low": 0.0340412581,
-        "p": 9.00721204e-06,
-        "se": 0.013338641,
-        "t": 4.52025634,
+        "b": 0.06029407643787432,
+        "beta": 0.2374675125167714,
+        "ci_high": 0.08654689480105561,
+        "ci_low": 0.034041258074693034,
+        "p": 9.007212037397106e-06,
+        "se": 0.0133386409892982,
+        "t": 4.520256335427965,
         "term": "attendance",
-        "vif": 1.00208225
+        "vif": 1.0020822481551153
        },
        {
-        "b": 1.1054313,
-        "beta": 0.231888879,
-        "ci_high": 1.60096585,
-        "ci_low": 0.609896746,
-        "p": 1.58572023e-05,
-        "se": 0.251773252,
-        "t": 4.39058274,
+        "b": 1.1054312967276425,
+        "beta": 0.23188887938735248,
+        "ci_high": 1.6009658469659835,
+        "ci_low": 0.6098967464893015,
+        "p": 1.5857202262487945e-05,
+        "se": 0.2517732523793541,
+        "t": 4.390582741736429,
         "term": "tutoring[Yes]",
-        "vif": 1.0128301
+        "vif": 1.0128301045745889
        }
       ],
       [
        {
-        "adj_r2": 0.193050177,
-        "aic": 1276.46993,
-        "breusch_pagan_p": 0.000333408363,
-        "coef.(Intercept).b": 5.63197592,
+        "adj_r2": 0.1930501771462969,
+        "aic": 1276.4699295083524,
+        "breusch_pagan_p": 0.00033340836328805946,
+        "coef.(Intercept).b": 5.631975919420333,
         "coef.(Intercept).beta": null,
-        "coef.(Intercept).ci_high": 7.80295572,
-        "coef.(Intercept).ci_low": 3.46099612,
-        "coef.(Intercept).p": 5.9722526e-07,
-        "coef.(Intercept).se": 1.10304043,
-        "coef.(Intercept).t": 5.10586534,
+        "coef.(Intercept).ci_high": 7.802955719499231,
+        "coef.(Intercept).ci_low": 3.460996119341436,
+        "coef.(Intercept).p": 5.972252596315261e-07,
+        "coef.(Intercept).se": 1.1030404335133528,
+        "coef.(Intercept).t": 5.105865341202069,
         "coef.(Intercept).vif": null,
-        "coef.attendance.b": 0.0602940764,
-        "coef.attendance.beta": 0.237467513,
-        "coef.attendance.ci_high": 0.0865468948,
-        "coef.attendance.ci_low": 0.0340412581,
-        "coef.attendance.p": 9.00721204e-06,
-        "coef.attendance.se": 0.013338641,
-        "coef.attendance.t": 4.52025634,
-        "coef.attendance.vif": 1.00208225,
-        "coef.study_hours.b": 0.100865257,
-        "coef.study_hours.beta": 0.282912429,
-        "coef.study_hours.ci_high": 0.13789829,
-        "coef.study_hours.ci_low": 0.0638322231,
-        "coef.study_hours.p": 1.6946225e-07,
-        "coef.study_hours.se": 0.0188158975,
-        "coef.study_hours.t": 5.3606402,
-        "coef.study_hours.vif": 1.01132753,
-        "coef.tutoring[Yes].b": 1.1054313,
-        "coef.tutoring[Yes].beta": 0.231888879,
-        "coef.tutoring[Yes].ci_high": 1.60096585,
-        "coef.tutoring[Yes].ci_low": 0.609896746,
-        "coef.tutoring[Yes].p": 1.58572023e-05,
-        "coef.tutoring[Yes].se": 0.251773252,
-        "coef.tutoring[Yes].t": 4.39058274,
-        "coef.tutoring[Yes].vif": 1.0128301,
+        "coef.attendance.b": 0.06029407643787432,
+        "coef.attendance.beta": 0.2374675125167714,
+        "coef.attendance.ci_high": 0.08654689480105561,
+        "coef.attendance.ci_low": 0.034041258074693034,
+        "coef.attendance.p": 9.007212037397106e-06,
+        "coef.attendance.se": 0.0133386409892982,
+        "coef.attendance.t": 4.520256335427965,
+        "coef.attendance.vif": 1.0020822481551153,
+        "coef.study_hours.b": 0.1008652566921313,
+        "coef.study_hours.beta": 0.2829124293442395,
+        "coef.study_hours.ci_high": 0.13789829029940429,
+        "coef.study_hours.ci_low": 0.06383222308485831,
+        "coef.study_hours.p": 1.6946225039064786e-07,
+        "coef.study_hours.se": 0.01881589752378002,
+        "coef.study_hours.t": 5.360640201438978,
+        "coef.study_hours.vif": 1.0113275256766916,
+        "coef.tutoring[Yes].b": 1.1054312967276425,
+        "coef.tutoring[Yes].beta": 0.23188887938735248,
+        "coef.tutoring[Yes].ci_high": 1.6009658469659835,
+        "coef.tutoring[Yes].ci_low": 0.6098967464893015,
+        "coef.tutoring[Yes].p": 1.5857202262487945e-05,
+        "coef.tutoring[Yes].se": 0.2517732523793541,
+        "coef.tutoring[Yes].t": 4.390582741736429,
+        "coef.tutoring[Yes].vif": 1.0128301045745889,
         "df1": 3.0,
         "df2": 290.0,
-        "f": 24.3652289,
-        "max_cooks": 0.705039732,
+        "f": 24.365228874592095,
+        "max_cooks": 0.7050397322415216,
         "n": 294,
-        "p": 4.33143796e-14,
-        "r2": 0.201312462,
-        "sigma": 2.09965136
+        "p": 4.3314379586577514e-14,
+        "r2": 0.20131246202193198,
+        "sigma": 2.0996513629589764
        }
       ]
      ],
      "values": {
-      "adj_r2": 0.193050177,
-      "aic": 1276.46993,
-      "breusch_pagan_p": 0.000333408363,
-      "coef.(Intercept).b": 5.63197592,
+      "adj_r2": 0.1930501771462969,
+      "aic": 1276.4699295083524,
+      "breusch_pagan_p": 0.00033340836328805946,
+      "coef.(Intercept).b": 5.631975919420333,
       "coef.(Intercept).beta": null,
-      "coef.(Intercept).ci_high": 7.80295572,
-      "coef.(Intercept).ci_low": 3.46099612,
-      "coef.(Intercept).p": 5.9722526e-07,
-      "coef.(Intercept).se": 1.10304043,
-      "coef.(Intercept).t": 5.10586534,
+      "coef.(Intercept).ci_high": 7.802955719499231,
+      "coef.(Intercept).ci_low": 3.460996119341436,
+      "coef.(Intercept).p": 5.972252596315261e-07,
+      "coef.(Intercept).se": 1.1030404335133528,
+      "coef.(Intercept).t": 5.105865341202069,
       "coef.(Intercept).vif": null,
-      "coef.attendance.b": 0.0602940764,
-      "coef.attendance.beta": 0.237467513,
-      "coef.attendance.ci_high": 0.0865468948,
-      "coef.attendance.ci_low": 0.0340412581,
-      "coef.attendance.p": 9.00721204e-06,
-      "coef.attendance.se": 0.013338641,
-      "coef.attendance.t": 4.52025634,
-      "coef.attendance.vif": 1.00208225,
-      "coef.study_hours.b": 0.100865257,
-      "coef.study_hours.beta": 0.282912429,
-      "coef.study_hours.ci_high": 0.13789829,
-      "coef.study_hours.ci_low": 0.0638322231,
-      "coef.study_hours.p": 1.6946225e-07,
-      "coef.study_hours.se": 0.0188158975,
-      "coef.study_hours.t": 5.3606402,
-      "coef.study_hours.vif": 1.01132753,
-      "coef.tutoring[Yes].b": 1.1054313,
-      "coef.tutoring[Yes].beta": 0.231888879,
-      "coef.tutoring[Yes].ci_high": 1.60096585,
-      "coef.tutoring[Yes].ci_low": 0.609896746,
-      "coef.tutoring[Yes].p": 1.58572023e-05,
-      "coef.tutoring[Yes].se": 0.251773252,
-      "coef.tutoring[Yes].t": 4.39058274,
-      "coef.tutoring[Yes].vif": 1.0128301,
+      "coef.attendance.b": 0.06029407643787432,
+      "coef.attendance.beta": 0.2374675125167714,
+      "coef.attendance.ci_high": 0.08654689480105561,
+      "coef.attendance.ci_low": 0.034041258074693034,
+      "coef.attendance.p": 9.007212037397106e-06,
+      "coef.attendance.se": 0.0133386409892982,
+      "coef.attendance.t": 4.520256335427965,
+      "coef.attendance.vif": 1.0020822481551153,
+      "coef.study_hours.b": 0.1008652566921313,
+      "coef.study_hours.beta": 0.2829124293442395,
+      "coef.study_hours.ci_high": 0.13789829029940429,
+      "coef.study_hours.ci_low": 0.06383222308485831,
+      "coef.study_hours.p": 1.6946225039064786e-07,
+      "coef.study_hours.se": 0.01881589752378002,
+      "coef.study_hours.t": 5.360640201438978,
+      "coef.study_hours.vif": 1.0113275256766916,
+      "coef.tutoring[Yes].b": 1.1054312967276425,
+      "coef.tutoring[Yes].beta": 0.23188887938735248,
+      "coef.tutoring[Yes].ci_high": 1.6009658469659835,
+      "coef.tutoring[Yes].ci_low": 0.6098967464893015,
+      "coef.tutoring[Yes].p": 1.5857202262487945e-05,
+      "coef.tutoring[Yes].se": 0.2517732523793541,
+      "coef.tutoring[Yes].t": 4.390582741736429,
+      "coef.tutoring[Yes].vif": 1.0128301045745889,
       "df1": 3.0,
       "df2": 290.0,
-      "f": 24.3652289,
-      "max_cooks": 0.705039732,
+      "f": 24.365228874592095,
+      "max_cooks": 0.7050397322415216,
       "n": 294,
-      "p": 4.33143796e-14,
-      "r2": 0.201312462,
-      "sigma": 2.09965136
+      "p": 4.3314379586577514e-14,
+      "r2": 0.20131246202193198,
+      "sigma": 2.0996513629589764
      }
     },
     "table": {
+     "columns": {
+      "b": {
+       "abs": 6.898566549277982,
+       "max": 5.631975919420333,
+       "min": 0.06029407643787432,
+       "missing": 0,
+       "n": 4,
+       "sum": 6.898566549277982
+      },
+      "beta": {
+       "abs": 0.7522688212483634,
+       "max": 0.2829124293442395,
+       "min": 0.23188887938735248,
+       "missing": 1,
+       "n": 3,
+       "sum": 0.7522688212483634
+      },
+      "ci_high": {
+       "abs": 9.628366751565673,
+       "max": 7.802955719499231,
+       "min": 0.08654689480105561,
+       "missing": 0,
+       "n": 4,
+       "sum": 9.628366751565673
+      },
+      "ci_low": {
+       "abs": 4.168766346990289,
+       "max": 3.460996119341436,
+       "min": 0.034041258074693034,
+       "missing": 0,
+       "n": 4,
+       "sum": 4.168766346990289
+      },
+      "p": {
+       "abs": 2.5631101809907224e-05,
+       "max": 1.5857202262487945e-05,
+       "min": 1.6946225039064786e-07,
+       "missing": 0,
+       "n": 4,
+       "sum": 2.5631101809907224e-05
+      },
+      "se": {
+       "abs": 1.386968224405785,
+       "max": 1.1030404335133528,
+       "min": 0.0133386409892982,
+       "missing": 0,
+       "n": 4,
+       "sum": 1.386968224405785
+      },
+      "t": {
+       "abs": 19.37734461980544,
+       "max": 5.360640201438978,
+       "min": 4.390582741736429,
+       "missing": 0,
+       "n": 4,
+       "sum": 19.37734461980544
+      },
+      "term": "b19501aafc266851",
+      "vif": {
+       "abs": 3.026239878406396,
+       "max": 1.0128301045745889,
+       "min": 1.0020822481551153,
+       "missing": 1,
+       "n": 3,
+       "sum": 3.026239878406396
+      }
+     },
      "shape": [
       4,
       9
-     ],
-     "table": "b82119aa8bf5c95d"
+     ]
     }
    },
    "status": "done"
@@ -2333,11 +4324,45 @@
    "interpretation": "Highest: Sciences (3.05); lowest: Medicine (2.94).",
    "outputs": {
     "table": {
+     "columns": {
+      "ci_high": {
+       "abs": 9.654136816167597,
+       "max": 3.2406275487260716,
+       "min": 3.1821238323975156,
+       "missing": 0,
+       "n": 3,
+       "sum": 9.654136816167597
+      },
+      "ci_low": {
+       "abs": 8.320870941018379,
+       "max": 2.8775254560450994,
+       "min": 2.6439878358893134,
+       "missing": 0,
+       "n": 3,
+       "sum": 8.320870941018379
+      },
+      "n": {
+       "abs": 221.0,
+       "max": 101.0,
+       "min": 39.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 221.0
+      },
+      "value": {
+       "abs": 8.987503878592989,
+       "max": 3.0544554455445545,
+       "min": 2.9423076923076925,
+       "missing": 0,
+       "n": 3,
+       "sum": 8.987503878592989
+      },
+      "x": "bbde3218ca64f09b"
+     },
      "shape": [
       3,
       5
-     ],
-     "table": "03a0b7c07037f9cd"
+     ]
     }
    },
    "status": "done"
@@ -2346,11 +4371,109 @@
    "interpretation": "satisfaction: mean 3.01 (SD 0.89), median 3.00, n = 221, 19 missing.",
    "outputs": {
     "table": {
+     "columns": {
+      "kurtosis": {
+       "abs": 0.639987344251677,
+       "max": -0.639987344251677,
+       "min": -0.639987344251677,
+       "missing": 0,
+       "n": 1,
+       "sum": -0.639987344251677
+      },
+      "max": {
+       "abs": 5.0,
+       "max": 5.0,
+       "min": 5.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 5.0
+      },
+      "mean": {
+       "abs": 3.01131221719457,
+       "max": 3.01131221719457,
+       "min": 3.01131221719457,
+       "missing": 0,
+       "n": 1,
+       "sum": 3.01131221719457
+      },
+      "median": {
+       "abs": 3.0,
+       "max": 3.0,
+       "min": 3.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 3.0
+      },
+      "min": {
+       "abs": 1.0,
+       "max": 1.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 1.0
+      },
+      "missing": {
+       "abs": 19.0,
+       "max": 19.0,
+       "min": 19.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 19.0
+      },
+      "n": {
+       "abs": 221.0,
+       "max": 221.0,
+       "min": 221.0,
+       "missing": 0,
+       "n": 1,
+       "sum": 221.0
+      },
+      "q1": {
+       "abs": 2.25,
+       "max": 2.25,
+       "min": 2.25,
+       "missing": 0,
+       "n": 1,
+       "sum": 2.25
+      },
+      "q3": {
+       "abs": 3.75,
+       "max": 3.75,
+       "min": 3.75,
+       "missing": 0,
+       "n": 1,
+       "sum": 3.75
+      },
+      "sd": {
+       "abs": 0.8863785346130563,
+       "max": 0.8863785346130563,
+       "min": 0.8863785346130563,
+       "missing": 0,
+       "n": 1,
+       "sum": 0.8863785346130563
+      },
+      "se": {
+       "abs": 0.05962427254165217,
+       "max": 0.05962427254165217,
+       "min": 0.05962427254165217,
+       "missing": 0,
+       "n": 1,
+       "sum": 0.05962427254165217
+      },
+      "skewness": {
+       "abs": 0.041314465982763476,
+       "max": -0.041314465982763476,
+       "min": -0.041314465982763476,
+       "missing": 0,
+       "n": 1,
+       "sum": -0.041314465982763476
+      },
+      "variable": "61bea603bc368fde"
+     },
      "shape": [
       1,
       13
-     ],
-     "table": "ad9a09a3951c449f"
+     ]
     }
    },
    "status": "done"
@@ -2359,11 +4482,88 @@
    "interpretation": "Read 240 responses and 13 questions from a survey export.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 705.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 705.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       13
-     ],
-     "table": "8f19ee0e13dbc50a"
+     ]
     }
    },
    "status": "done"
@@ -2372,11 +4572,21 @@
    "interpretation": "Highest: No (55.83); lowest: Yes (44.17).",
    "outputs": {
     "table": {
+     "columns": {
+      "value": {
+       "abs": 100.0,
+       "max": 55.833333333333336,
+       "min": 44.166666666666664,
+       "missing": 0,
+       "n": 2,
+       "sum": 100.0
+      },
+      "x": "5e12fd55ae56c198"
+     },
      "shape": [
       2,
       2
-     ],
-     "table": "f45b9ad2db816e31"
+     ]
     }
    },
    "status": "done"
@@ -2385,11 +4595,88 @@
    "interpretation": "Reversed 1 item(s) on a 1–5 scale.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 699.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 699.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       13
-     ],
-     "table": "658fbad50db11e2c"
+     ]
     }
    },
    "status": "done"
@@ -2398,11 +4685,96 @@
    "interpretation": "Created satisfaction = average of 4 items (mean 3.01, SD 0.89); 19 respondent(s) answered too few items and have no score.",
    "outputs": {
     "table": {
+     "columns": {
+      "faculty": "a7a5202e920d5b11",
+      "gender": "41b0a1717417f6ad",
+      "recommend": "9104b3ef89d49711",
+      "respondent": "2478e4a8f9a7270e",
+      "sat1": {
+       "abs": 707.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 707.0
+      },
+      "sat2": {
+       "abs": 715.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 715.0
+      },
+      "sat3": {
+       "abs": 699.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 6,
+       "n": 234,
+       "sum": 699.0
+      },
+      "sat4": {
+       "abs": 703.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 703.0
+      },
+      "satisfaction": {
+       "abs": 665.5,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 19,
+       "n": 221,
+       "sum": 665.5
+      },
+      "wl1": {
+       "abs": 749.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 1,
+       "n": 239,
+       "sum": 749.0
+      },
+      "wl2": {
+       "abs": 735.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 3,
+       "n": 237,
+       "sum": 735.0
+      },
+      "wl3": {
+       "abs": 737.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 5,
+       "n": 235,
+       "sum": 737.0
+      },
+      "wl4": {
+       "abs": 713.0,
+       "max": 5.0,
+       "min": 1.0,
+       "missing": 10,
+       "n": 230,
+       "sum": 713.0
+      },
+      "year": {
+       "abs": 437.0,
+       "max": 3.0,
+       "min": 1.0,
+       "missing": 0,
+       "n": 240,
+       "sum": 437.0
+      }
+     },
      "shape": [
       240,
       14
-     ],
-     "table": "7bb56f3bececeac6"
+     ]
     }
    },
    "status": "done"
@@ -2418,107 +4790,133 @@
       [
        {
         "group": "Day",
-        "mean": 12.3984472,
+        "mean": 12.398447204968944,
         "n": 161,
-        "sd": 2.4097561
+        "sd": 2.409756097358769
        },
        {
         "group": "Evening",
-        "mean": 11.7422388,
+        "mean": 11.74223880597015,
         "n": 67,
-        "sd": 2.22365712
+        "sd": 2.2236571166460615
        },
        {
         "group": "Online",
-        "mean": 12.1901515,
+        "mean": 12.190151515151516,
         "n": 66,
-        "sd": 2.23565684
+        "sd": 2.2356568419933134
        }
       ],
       [
        {
         "df1": 2.0,
         "df2": 291.0,
-        "eta_sq": 0.0127348762,
+        "eta_sq": 0.012734876229195669,
         "k": 3,
         "n": 294,
-        "omega_sq": 0.00592943235,
-        "p": 0.154923473,
-        "posthoc.Evening-Day.ci_high": 0.141929699,
-        "posthoc.Evening-Day.ci_low": -1.4543465,
-        "posthoc.Evening-Day.diff": -0.656208399,
-        "posthoc.Evening-Day.p_adj": 0.13023639,
-        "posthoc.Online-Day.ci_high": 0.594100727,
-        "posthoc.Online-Day.ci_low": -1.01069211,
-        "posthoc.Online-Day.diff": -0.20829569,
-        "posthoc.Online-Day.p_adj": 0.813933086,
-        "posthoc.Online-Evening.ci_high": 1.40000141,
-        "posthoc.Online-Evening.ci_low": -0.504175987,
-        "posthoc.Online-Evening.diff": 0.447912709,
-        "posthoc.Online-Evening.p_adj": 0.50972232,
-        "ss_between": 20.3849755,
-        "ss_within": 1580.33537,
-        "statistic": 1.87682563
+        "omega_sq": 0.005929432348429443,
+        "p": 0.15492347289652564,
+        "posthoc.Evening-Day.ci_high": 0.14192969926346966,
+        "posthoc.Evening-Day.ci_low": -1.4543464972610582,
+        "posthoc.Evening-Day.diff": -0.6562083989987944,
+        "posthoc.Evening-Day.p_adj": 0.13023639023225897,
+        "posthoc.Online-Day.ci_high": 0.5941007268663225,
+        "posthoc.Online-Day.ci_low": -1.010692106501178,
+        "posthoc.Online-Day.diff": -0.20829568981742774,
+        "posthoc.Online-Day.p_adj": 0.8139330862103055,
+        "posthoc.Online-Evening.ci_high": 1.4000014056934882,
+        "posthoc.Online-Evening.ci_low": -0.5041759873307551,
+        "posthoc.Online-Evening.diff": 0.4479127091813666,
+        "posthoc.Online-Evening.p_adj": 0.5097223198052909,
+        "ss_between": 20.38497553480477,
+        "ss_within": 1580.3353744651952,
+        "statistic": 1.876825633494304
        }
       ],
       [
        {
-        "ci_high": 0.141929699,
-        "ci_low": -1.4543465,
+        "ci_high": 0.14192969926346966,
+        "ci_low": -1.4543464972610582,
         "comparison": "Evening-Day",
-        "diff": -0.656208399,
-        "p_adj": 0.13023639,
-        "statistic": 2.73912317
+        "diff": -0.6562083989987944,
+        "p_adj": 0.13023639023225897,
+        "statistic": 2.7391231736811683
        },
        {
-        "ci_high": 0.594100727,
-        "ci_low": -1.01069211,
+        "ci_high": 0.5941007268663225,
+        "ci_low": -1.010692106501178,
         "comparison": "Online-Day",
-        "diff": -0.20829569,
-        "p_adj": 0.813933086,
-        "statistic": 0.864846679
+        "diff": -0.20829568981742774,
+        "p_adj": 0.8139330862103055,
+        "statistic": 0.8648466790672387
        },
        {
-        "ci_high": 1.40000141,
-        "ci_low": -0.504175987,
+        "ci_high": 1.4000014056934882,
+        "ci_low": -0.5041759873307551,
         "comparison": "Online-Evening",
-        "diff": 0.447912709,
-        "p_adj": 0.50972232,
-        "statistic": 1.56734209
+        "diff": 0.4479127091813666,
+        "p_adj": 0.5097223198052909,
+        "statistic": 1.5673420868772936
        }
       ]
      ],
      "values": {
       "df1": 2.0,
       "df2": 291.0,
-      "eta_sq": 0.0127348762,
+      "eta_sq": 0.012734876229195669,
       "k": 3,
       "n": 294,
-      "omega_sq": 0.00592943235,
-      "p": 0.154923473,
-      "posthoc.Evening-Day.ci_high": 0.141929699,
-      "posthoc.Evening-Day.ci_low": -1.4543465,
-      "posthoc.Evening-Day.diff": -0.656208399,
-      "posthoc.Evening-Day.p_adj": 0.13023639,
-      "posthoc.Online-Day.ci_high": 0.594100727,
-      "posthoc.Online-Day.ci_low": -1.01069211,
-      "posthoc.Online-Day.diff": -0.20829569,
-      "posthoc.Online-Day.p_adj": 0.813933086,
-      "posthoc.Online-Evening.ci_high": 1.40000141,
-      "posthoc.Online-Evening.ci_low": -0.504175987,
-      "posthoc.Online-Evening.diff": 0.447912709,
-      "posthoc.Online-Evening.p_adj": 0.50972232,
-      "ss_between": 20.3849755,
-      "ss_within": 1580.33537,
-      "statistic": 1.87682563
+      "omega_sq": 0.005929432348429443,
+      "p": 0.15492347289652564,
+      "posthoc.Evening-Day.ci_high": 0.14192969926346966,
+      "posthoc.Evening-Day.ci_low": -1.4543464972610582,
+      "posthoc.Evening-Day.diff": -0.6562083989987944,
+      "posthoc.Evening-Day.p_adj": 0.13023639023225897,
+      "posthoc.Online-Day.ci_high": 0.5941007268663225,
+      "posthoc.Online-Day.ci_low": -1.010692106501178,
+      "posthoc.Online-Day.diff": -0.20829568981742774,
+      "posthoc.Online-Day.p_adj": 0.8139330862103055,
+      "posthoc.Online-Evening.ci_high": 1.4000014056934882,
+      "posthoc.Online-Evening.ci_low": -0.5041759873307551,
+      "posthoc.Online-Evening.diff": 0.4479127091813666,
+      "posthoc.Online-Evening.p_adj": 0.5097223198052909,
+      "ss_between": 20.38497553480477,
+      "ss_within": 1580.3353744651952,
+      "statistic": 1.876825633494304
      }
     },
     "table": {
+     "columns": {
+      "group": "612c25a86ff58b68",
+      "mean": {
+       "abs": 36.330837526090605,
+       "max": 12.398447204968944,
+       "min": 11.74223880597015,
+       "missing": 0,
+       "n": 3,
+       "sum": 36.330837526090605
+      },
+      "n": {
+       "abs": 294.0,
+       "max": 161.0,
+       "min": 66.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 294.0
+      },
+      "sd": {
+       "abs": 6.869070055998144,
+       "max": 2.409756097358769,
+       "min": 2.2236571166460615,
+       "missing": 0,
+       "n": 3,
+       "sum": 6.869070055998144
+      }
+     },
      "shape": [
       3,
       4
-     ],
-     "table": "9e9a24269a2e5e47"
+     ]
     }
    },
    "status": "done"
@@ -2531,84 +4929,110 @@
      "tables": [
       [
        {
-        "final_grade": 0.310584681,
-        "math_score": 0.383616819,
+        "final_grade": 0.3105846812715571,
+        "math_score": 0.3836168190747223,
         "study_hours": 1.0,
         "variable": "study_hours"
        },
        {
-        "final_grade": 0.360488579,
+        "final_grade": 0.36048857907849935,
         "math_score": 1.0,
-        "study_hours": 0.383616819,
+        "study_hours": 0.3836168190747223,
         "variable": "math_score"
        },
        {
         "final_grade": 1.0,
-        "math_score": 0.360488579,
-        "study_hours": 0.310584681,
+        "math_score": 0.36048857907849935,
+        "study_hours": 0.3105846812715571,
         "variable": "final_grade"
        }
       ],
       [
        {
-        "ci_high": 0.476172218,
-        "ci_low": 0.282654813,
+        "ci_high": 0.47617221780054947,
+        "ci_low": 0.28265481326576375,
         "df": 298,
         "n": 300,
-        "p": 5.91118134e-12,
-        "r": 0.383616819,
-        "statistic": 7.17088018,
+        "p": 5.911181340828771e-12,
+        "r": 0.3836168190747223,
+        "statistic": 7.1708801785409415,
         "x": "study_hours",
         "y": "math_score"
        },
        {
-        "ci_high": 0.410396142,
-        "ci_low": 0.203419664,
+        "ci_high": 0.41039614187573004,
+        "ci_low": 0.20341966370209474,
         "df": 292,
         "n": 294,
-        "p": 5.3942653e-08,
-        "r": 0.310584681,
-        "statistic": 5.58339623,
+        "p": 5.39426529913364e-08,
+        "r": 0.3105846812715571,
+        "statistic": 5.583396230076874,
         "x": "study_hours",
         "y": "final_grade"
        },
        {
-        "ci_high": 0.456073639,
-        "ci_low": 0.256681155,
+        "ci_high": 0.45607363853645344,
+        "ci_low": 0.2566811550433843,
         "df": 292,
         "n": 294,
-        "p": 1.88759208e-10,
-        "r": 0.360488579,
-        "statistic": 6.60406491,
+        "p": 1.887592082640504e-10,
+        "r": 0.36048857907849935,
+        "statistic": 6.604064909375563,
         "x": "math_score",
         "y": "final_grade"
        }
       ]
      ],
      "values": {
-      "pairs.math_score~final_grade.ci_high": 0.456073639,
-      "pairs.math_score~final_grade.ci_low": 0.256681155,
+      "pairs.math_score~final_grade.ci_high": 0.45607363853645344,
+      "pairs.math_score~final_grade.ci_low": 0.2566811550433843,
       "pairs.math_score~final_grade.n": 294,
-      "pairs.math_score~final_grade.p": 1.88759208e-10,
-      "pairs.math_score~final_grade.r": 0.360488579,
-      "pairs.study_hours~final_grade.ci_high": 0.410396142,
-      "pairs.study_hours~final_grade.ci_low": 0.203419664,
+      "pairs.math_score~final_grade.p": 1.887592082640504e-10,
+      "pairs.math_score~final_grade.r": 0.36048857907849935,
+      "pairs.study_hours~final_grade.ci_high": 0.41039614187573004,
+      "pairs.study_hours~final_grade.ci_low": 0.20341966370209474,
       "pairs.study_hours~final_grade.n": 294,
-      "pairs.study_hours~final_grade.p": 5.3942653e-08,
-      "pairs.study_hours~final_grade.r": 0.310584681,
-      "pairs.study_hours~math_score.ci_high": 0.476172218,
-      "pairs.study_hours~math_score.ci_low": 0.282654813,
+      "pairs.study_hours~final_grade.p": 5.39426529913364e-08,
+      "pairs.study_hours~final_grade.r": 0.3105846812715571,
+      "pairs.study_hours~math_score.ci_high": 0.47617221780054947,
+      "pairs.study_hours~math_score.ci_low": 0.28265481326576375,
       "pairs.study_hours~math_score.n": 300,
-      "pairs.study_hours~math_score.p": 5.91118134e-12,
-      "pairs.study_hours~math_score.r": 0.383616819
+      "pairs.study_hours~math_score.p": 5.911181340828771e-12,
+      "pairs.study_hours~math_score.r": 0.3836168190747223
      }
     },
     "table": {
+     "columns": {
+      "final_grade": {
+       "abs": 1.6710732603500564,
+       "max": 1.0,
+       "min": 0.3105846812715571,
+       "missing": 0,
+       "n": 3,
+       "sum": 1.6710732603500564
+      },
+      "math_score": {
+       "abs": 1.7441053981532215,
+       "max": 1.0,
+       "min": 0.36048857907849935,
+       "missing": 0,
+       "n": 3,
+       "sum": 1.7441053981532215
+      },
+      "study_hours": {
+       "abs": 1.6942015003462794,
+       "max": 1.0,
+       "min": 0.3105846812715571,
+       "missing": 0,
+       "n": 3,
+       "sum": 1.6942015003462794
+      },
+      "variable": "f74178a54f5150c9"
+     },
      "shape": [
       3,
       4
-     ],
-     "table": "cd1e136cea21f741"
+     ]
     }
    },
    "status": "done"
@@ -2617,11 +5041,109 @@
    "interpretation": "age: mean 24.07 (SD 3.68), median 24.00, n = 300.\nstudy_hours: mean 12.98 (SD 6.49), median 12.70, n = 300.\nattendance: mean 79.87 (SD 9.27), median 80.00, n = 300.\nmath_score: mean 70.22 (SD 9.71), median 70.00, n = 300.\nfinal_grade: mean 12.20 (SD 2.34), median 12.23, n = 294, 6 missing.",
    "outputs": {
     "table": {
+     "columns": {
+      "kurtosis": {
+       "abs": 38.22968487492113,
+       "max": 36.23422707711108,
+       "min": -1.1226595826949104,
+       "missing": 0,
+       "n": 5,
+       "sum": 34.724287611918356
+      },
+      "max": {
+       "abs": 315.85,
+       "max": 100.0,
+       "min": 19.85,
+       "missing": 0,
+       "n": 5,
+       "sum": 315.85
+      },
+      "mean": {
+       "abs": 199.34280952380954,
+       "max": 79.87333333333333,
+       "min": 12.202142857142857,
+       "missing": 0,
+       "n": 5,
+       "sum": 199.34280952380954
+      },
+      "median": {
+       "abs": 198.92999999999998,
+       "max": 80.0,
+       "min": 12.23,
+       "missing": 0,
+       "n": 5,
+       "sum": 198.92999999999998
+      },
+      "min": {
+       "abs": 127.22999999999999,
+       "max": 58.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 5,
+       "sum": 127.22999999999999
+      },
+      "missing": {
+       "abs": 6.0,
+       "max": 6.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 5,
+       "sum": 6.0
+      },
+      "n": {
+       "abs": 1494.0,
+       "max": 300.0,
+       "min": 294.0,
+       "missing": 0,
+       "n": 5,
+       "sum": 1494.0
+      },
+      "q1": {
+       "abs": 179.0925,
+       "max": 74.0,
+       "min": 9.8,
+       "missing": 0,
+       "n": 5,
+       "sum": 179.0925
+      },
+      "q3": {
+       "abs": 220.32999999999998,
+       "max": 87.0,
+       "min": 13.73,
+       "missing": 0,
+       "n": 5,
+       "sum": 220.32999999999998
+      },
+      "sd": {
+       "abs": 31.495439148247446,
+       "max": 9.712405725263402,
+       "min": 2.3373509333571474,
+       "missing": 0,
+       "n": 5,
+       "sum": 31.495439148247446
+      },
+      "se": {
+       "abs": 1.8197600826717724,
+       "max": 0.5607460059959687,
+       "min": 0.13631707467959572,
+       "missing": 0,
+       "n": 5,
+       "sum": 1.8197600826717724
+      },
+      "skewness": {
+       "abs": 4.92872537218308,
+       "max": 4.676079704764753,
+       "min": -0.06997579516343873,
+       "missing": 0,
+       "n": 5,
+       "sum": 4.742768737435605
+      },
+      "variable": "47f3c0c585dd44de"
+     },
      "shape": [
       5,
       13
-     ],
-     "table": "f1e98f47922fff80"
+     ]
     }
    },
    "status": "done"
@@ -2644,10 +5166,10 @@
        },
        {
         "count": 68,
-        "cumulative_percent": 76.6666667,
+        "cumulative_percent": 76.66666666666667,
         "key": "Evening",
-        "percent": 22.6666667,
-        "valid_percent": 22.6666667,
+        "percent": 22.666666666666668,
+        "valid_percent": 22.666666666666668,
         "value": "Evening",
         "variable": "track"
        },
@@ -2655,17 +5177,17 @@
         "count": 70,
         "cumulative_percent": 100.0,
         "key": "Online",
-        "percent": 23.3333333,
-        "valid_percent": 23.3333333,
+        "percent": 23.333333333333332,
+        "valid_percent": 23.333333333333332,
         "value": "Online",
         "variable": "track"
        },
        {
         "count": 181,
-        "cumulative_percent": 60.3333333,
+        "cumulative_percent": 60.333333333333336,
         "key": "No",
-        "percent": 60.3333333,
-        "valid_percent": 60.3333333,
+        "percent": 60.333333333333336,
+        "valid_percent": 60.333333333333336,
         "value": "No",
         "variable": "tutoring"
        },
@@ -2673,8 +5195,8 @@
         "count": 119,
         "cumulative_percent": 100.0,
         "key": "Yes",
-        "percent": 39.6666667,
-        "valid_percent": 39.6666667,
+        "percent": 39.666666666666664,
+        "valid_percent": 39.666666666666664,
         "value": "Yes",
         "variable": "tutoring"
        }
@@ -2685,25 +5207,60 @@
       "track.Day.percent": 54.0,
       "track.Day.valid_percent": 54.0,
       "track.Evening.count": 68,
-      "track.Evening.percent": 22.6666667,
-      "track.Evening.valid_percent": 22.6666667,
+      "track.Evening.percent": 22.666666666666668,
+      "track.Evening.valid_percent": 22.666666666666668,
       "track.Online.count": 70,
-      "track.Online.percent": 23.3333333,
-      "track.Online.valid_percent": 23.3333333,
+      "track.Online.percent": 23.333333333333332,
+      "track.Online.valid_percent": 23.333333333333332,
       "tutoring.No.count": 181,
-      "tutoring.No.percent": 60.3333333,
-      "tutoring.No.valid_percent": 60.3333333,
+      "tutoring.No.percent": 60.333333333333336,
+      "tutoring.No.valid_percent": 60.333333333333336,
       "tutoring.Yes.count": 119,
-      "tutoring.Yes.percent": 39.6666667,
-      "tutoring.Yes.valid_percent": 39.6666667
+      "tutoring.Yes.percent": 39.666666666666664,
+      "tutoring.Yes.valid_percent": 39.666666666666664
      }
     },
     "table": {
+     "columns": {
+      "count": {
+       "abs": 600.0,
+       "max": 181.0,
+       "min": 68.0,
+       "missing": 0,
+       "n": 5,
+       "sum": 600.0
+      },
+      "cumulative_percent": {
+       "abs": 391.0,
+       "max": 100.0,
+       "min": 54.0,
+       "missing": 0,
+       "n": 5,
+       "sum": 391.0
+      },
+      "percent": {
+       "abs": 200.0,
+       "max": 60.333333333333336,
+       "min": 22.666666666666668,
+       "missing": 0,
+       "n": 5,
+       "sum": 200.0
+      },
+      "valid_percent": {
+       "abs": 200.0,
+       "max": 60.333333333333336,
+       "min": 22.666666666666668,
+       "missing": 0,
+       "n": 5,
+       "sum": 200.0
+      },
+      "value": "c2b901fd9486abe2",
+      "variable": "4c4a2f95e9eae5ee"
+     },
      "shape": [
       5,
       6
-     ],
-     "table": "1c888bee26d2f3f1"
+     ]
     }
    },
    "status": "done"
@@ -2717,7 +5274,7 @@
       [
        {
         "component": "completeness",
-        "value": 0.998333333,
+        "value": 0.9983333333333333,
         "weight": 30
        },
        {
@@ -2737,7 +5294,7 @@
        },
        {
         "component": "plausibility",
-        "value": 0.979919679,
+        "value": 0.9799196787148594,
         "weight": 10
        },
        {
@@ -2765,10 +5322,10 @@
       ]
      ],
      "values": {
-      "completeness": 0.998333333,
+      "completeness": 0.9983333333333333,
       "consistency": 1.0,
       "n_issues": 3,
-      "plausibility": 0.979919679,
+      "plausibility": 0.9799196787148594,
       "score": 99,
       "structure": 1.0,
       "uniqueness": 1.0,
@@ -2776,11 +5333,24 @@
      }
     },
     "table": {
+     "columns": {
+      "check": "6d8e08ad49268272",
+      "column": "7a99e123889ac2aa",
+      "count": {
+       "abs": 9.0,
+       "max": 6.0,
+       "min": 0.0,
+       "missing": 0,
+       "n": 3,
+       "sum": 9.0
+      },
+      "problem": "eb5e6a40e4b7a3b6",
+      "severity": "763da03c45f42f94"
+     },
      "shape": [
       3,
       5
-     ],
-     "table": "98968a558bb88027"
+     ]
     }
    },
    "status": "done"
@@ -2789,11 +5359,59 @@
    "interpretation": "The file contains 300 rows (observations) and 12 columns (variables).",
    "outputs": {
     "table": {
+     "columns": {
+      "age": {
+       "abs": 7222.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 7222.0
+      },
+      "attendance": {
+       "abs": 23962.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 23962.0
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 6,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "b4752a8bb71bbcea",
+      "math_score": {
+       "abs": 21065.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 300,
+       "sum": 21065.0
+      },
+      "on_campus": "c5c6bbcaa0095024",
+      "satisfaction": "1da244c742a05dff",
+      "student_id": "4b357395e070b5ab",
+      "study_hours": {
+       "abs": 3893.2,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 300,
+       "sum": 3893.2
+      },
+      "study_mode": "1690871aa658aaed",
+      "track": "f78f98aa69992f61",
+      "tutoring": "b8aced7f75531b57"
+     },
      "shape": [
       300,
       12
-     ],
-     "table": "4a1b4d1bcf965405"
+     ]
     }
    },
    "status": "done"
@@ -2802,134 +5420,272 @@
    "interpretation": "The model explains 16% of the differences in final_grade; math_score matters most (higher final_grade when it is higher).",
    "outputs": {
     "data": {
+     "columns": {
+      "age": {
+       "abs": 7082.0,
+       "max": 30.0,
+       "min": 18.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 7082.0
+      },
+      "attendance": {
+       "abs": 23514.0,
+       "max": 100.0,
+       "min": 58.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 23514.0
+      },
+      "cooks_distance": {
+       "abs": 1.8307361656578665,
+       "max": 0.7215446776680197,
+       "min": 2.5448638704758506e-08,
+       "missing": 0,
+       "n": 294,
+       "sum": 1.8307361656578665
+      },
+      "final_grade": {
+       "abs": 3587.43,
+       "max": 19.85,
+       "min": 5.63,
+       "missing": 0,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "gender": "67350c8e8cba8594",
+      "math_score": {
+       "abs": 20623.0,
+       "max": 96.0,
+       "min": 44.0,
+       "missing": 0,
+       "n": 294,
+       "sum": 20623.0
+      },
+      "on_campus": "a1833f2db8c967d8",
+      "predicted": {
+       "abs": 3587.43,
+       "max": 16.443434267606378,
+       "min": 9.74578511444073,
+       "missing": 0,
+       "n": 294,
+       "sum": 3587.43
+      },
+      "residual": {
+       "abs": 496.1935175502539,
+       "max": 7.0490206922230545,
+       "min": -6.015750614333055,
+       "missing": 0,
+       "n": 294,
+       "sum": 1.616484723854228e-13
+      },
+      "satisfaction": "eba6f8772bd1d4db",
+      "student_id": "0c182e46ddb39ff9",
+      "study_hours": {
+       "abs": 3812.4000000000005,
+       "max": 70.0,
+       "min": 1.6,
+       "missing": 0,
+       "n": 294,
+       "sum": 3812.4000000000005
+      },
+      "study_mode": "a53b2b5e07b1cd2c",
+      "track": "4179b11a9b2b33c8",
+      "tutoring": "83ff9df9e64b5dac"
+     },
      "shape": [
       294,
       15
-     ],
-     "table": "79d179d73495da2f"
+     ]
     },
     "report": {
      "answer": "The model explains 16% of the differences in final_grade; math_score matters most (higher final_grade when it is higher).",
      "tables": [
       [
        {
-        "b": 6.50572517,
+        "b": 6.50572516509788,
         "beta": null,
-        "ci_high": 8.31380986,
-        "ci_low": 4.69764047,
-        "p": 1.07309927e-11,
-        "se": 0.918672411,
-        "t": 7.08165946,
+        "ci_high": 8.313809860791455,
+        "ci_low": 4.697640469404306,
+        "p": 1.0730992705913082e-11,
+        "se": 0.9186724107379112,
+        "t": 7.081659456685158,
         "term": "(Intercept)",
         "vif": null
        },
        {
-        "b": 0.0717731134,
-        "beta": 0.201313183,
-        "ci_high": 0.112543234,
-        "ci_low": 0.0310029927,
-        "p": 0.00061050173,
-        "se": 0.0207149506,
-        "t": 3.46479772,
+        "b": 0.07177311335752312,
+        "beta": 0.20131318282919144,
+        "ci_high": 0.11254323404917183,
+        "ci_low": 0.031002992665874425,
+        "p": 0.0006105017297268939,
+        "se": 0.02071495055020371,
+        "t": 3.4647977161991013,
         "term": "study_hours",
-        "vif": 1.17569588
+        "vif": 1.1756958845233878
        },
        {
-        "b": 0.0679396297,
-        "beta": 0.282666019,
-        "ci_high": 0.0954250258,
-        "ci_low": 0.0404542337,
-        "p": 1.87823065e-06,
-        "se": 0.0139650953,
-        "t": 4.86495998,
+        "b": 0.06793962973849595,
+        "beta": 0.2826660194971113,
+        "ci_high": 0.0954250257980204,
+        "ci_low": 0.040454233678971496,
+        "p": 1.878230652526452e-06,
+        "se": 0.013965095284656334,
+        "t": 4.864959984422181,
         "term": "math_score",
-        "vif": 1.17569588
+        "vif": 1.1756958845233878
        }
       ],
       [
        {
-        "adj_r2": 0.158679863,
-        "aic": 1287.74494,
-        "breusch_pagan_p": 0.107858591,
-        "coef.(Intercept).b": 6.50572517,
+        "adj_r2": 0.15867986287624558,
+        "aic": 1287.7449424454471,
+        "breusch_pagan_p": 0.10785859062368779,
+        "coef.(Intercept).b": 6.50572516509788,
         "coef.(Intercept).beta": null,
-        "coef.(Intercept).ci_high": 8.31380986,
-        "coef.(Intercept).ci_low": 4.69764047,
-        "coef.(Intercept).p": 1.07309927e-11,
-        "coef.(Intercept).se": 0.918672411,
-        "coef.(Intercept).t": 7.08165946,
+        "coef.(Intercept).ci_high": 8.313809860791455,
+        "coef.(Intercept).ci_low": 4.697640469404306,
+        "coef.(Intercept).p": 1.0730992705913082e-11,
+        "coef.(Intercept).se": 0.9186724107379112,
+        "coef.(Intercept).t": 7.081659456685158,
         "coef.(Intercept).vif": null,
-        "coef.math_score.b": 0.0679396297,
-        "coef.math_score.beta": 0.282666019,
-        "coef.math_score.ci_high": 0.0954250258,
-        "coef.math_score.ci_low": 0.0404542337,
-        "coef.math_score.p": 1.87823065e-06,
-        "coef.math_score.se": 0.0139650953,
-        "coef.math_score.t": 4.86495998,
-        "coef.math_score.vif": 1.17569588,
-        "coef.study_hours.b": 0.0717731134,
-        "coef.study_hours.beta": 0.201313183,
-        "coef.study_hours.ci_high": 0.112543234,
-        "coef.study_hours.ci_low": 0.0310029927,
-        "coef.study_hours.p": 0.00061050173,
-        "coef.study_hours.se": 0.0207149506,
-        "coef.study_hours.t": 3.46479772,
-        "coef.study_hours.vif": 1.17569588,
+        "coef.math_score.b": 0.06793962973849595,
+        "coef.math_score.beta": 0.2826660194971113,
+        "coef.math_score.ci_high": 0.0954250257980204,
+        "coef.math_score.ci_low": 0.040454233678971496,
+        "coef.math_score.p": 1.878230652526452e-06,
+        "coef.math_score.se": 0.013965095284656334,
+        "coef.math_score.t": 4.864959984422181,
+        "coef.math_score.vif": 1.1756958845233878,
+        "coef.study_hours.b": 0.07177311335752312,
+        "coef.study_hours.beta": 0.20131318282919144,
+        "coef.study_hours.ci_high": 0.11254323404917183,
+        "coef.study_hours.ci_low": 0.031002992665874425,
+        "coef.study_hours.p": 0.0006105017297268939,
+        "coef.study_hours.se": 0.02071495055020371,
+        "coef.study_hours.t": 3.4647977161991013,
+        "coef.study_hours.vif": 1.1756958845233878,
         "df1": 2.0,
         "df2": 291.0,
-        "f": 28.6310989,
-        "max_cooks": 0.721544678,
+        "f": 28.631098895176564,
+        "max_cooks": 0.7215446776680197,
         "n": 294,
-        "p": 4.45715718e-12,
-        "r2": 0.164422662,
-        "sigma": 2.1439002
+        "p": 4.457157181364293e-12,
+        "r2": 0.16442266244705617,
+        "sigma": 2.1439002004486833
        }
       ]
      ],
      "values": {
-      "adj_r2": 0.158679863,
-      "aic": 1287.74494,
-      "breusch_pagan_p": 0.107858591,
-      "coef.(Intercept).b": 6.50572517,
+      "adj_r2": 0.15867986287624558,
+      "aic": 1287.7449424454471,
+      "breusch_pagan_p": 0.10785859062368779,
+      "coef.(Intercept).b": 6.50572516509788,
       "coef.(Intercept).beta": null,
-      "coef.(Intercept).ci_high": 8.31380986,
-      "coef.(Intercept).ci_low": 4.69764047,
-      "coef.(Intercept).p": 1.07309927e-11,
-      "coef.(Intercept).se": 0.918672411,
-      "coef.(Intercept).t": 7.08165946,
+      "coef.(Intercept).ci_high": 8.313809860791455,
+      "coef.(Intercept).ci_low": 4.697640469404306,
+      "coef.(Intercept).p": 1.0730992705913082e-11,
+      "coef.(Intercept).se": 0.9186724107379112,
+      "coef.(Intercept).t": 7.081659456685158,
       "coef.(Intercept).vif": null,
-      "coef.math_score.b": 0.0679396297,
-      "coef.math_score.beta": 0.282666019,
-      "coef.math_score.ci_high": 0.0954250258,
-      "coef.math_score.ci_low": 0.0404542337,
-      "coef.math_score.p": 1.87823065e-06,
-      "coef.math_score.se": 0.0139650953,
-      "coef.math_score.t": 4.86495998,
-      "coef.math_score.vif": 1.17569588,
-      "coef.study_hours.b": 0.0717731134,
-      "coef.study_hours.beta": 0.201313183,
-      "coef.study_hours.ci_high": 0.112543234,
-      "coef.study_hours.ci_low": 0.0310029927,
-      "coef.study_hours.p": 0.00061050173,
-      "coef.study_hours.se": 0.0207149506,
-      "coef.study_hours.t": 3.46479772,
-      "coef.study_hours.vif": 1.17569588,
+      "coef.math_score.b": 0.06793962973849595,
+      "coef.math_score.beta": 0.2826660194971113,
+      "coef.math_score.ci_high": 0.0954250257980204,
+      "coef.math_score.ci_low": 0.040454233678971496,
+      "coef.math_score.p": 1.878230652526452e-06,
+      "coef.math_score.se": 0.013965095284656334,
+      "coef.math_score.t": 4.864959984422181,
+      "coef.math_score.vif": 1.1756958845233878,
+      "coef.study_hours.b": 0.07177311335752312,
+      "coef.study_hours.beta": 0.20131318282919144,
+      "coef.study_hours.ci_high": 0.11254323404917183,
+      "coef.study_hours.ci_low": 0.031002992665874425,
+      "coef.study_hours.p": 0.0006105017297268939,
+      "coef.study_hours.se": 0.02071495055020371,
+      "coef.study_hours.t": 3.4647977161991013,
+      "coef.study_hours.vif": 1.1756958845233878,
       "df1": 2.0,
       "df2": 291.0,
-      "f": 28.6310989,
-      "max_cooks": 0.721544678,
+      "f": 28.631098895176564,
+      "max_cooks": 0.7215446776680197,
       "n": 294,
-      "p": 4.45715718e-12,
-      "r2": 0.164422662,
-      "sigma": 2.1439002
+      "p": 4.457157181364293e-12,
+      "r2": 0.16442266244705617,
+      "sigma": 2.1439002004486833
      }
     },
     "table": {
+     "columns": {
+      "b": {
+       "abs": 6.645437908193899,
+       "max": 6.50572516509788,
+       "min": 0.06793962973849595,
+       "missing": 0,
+       "n": 3,
+       "sum": 6.645437908193899
+      },
+      "beta": {
+       "abs": 0.48397920232630276,
+       "max": 0.2826660194971113,
+       "min": 0.20131318282919144,
+       "missing": 1,
+       "n": 2,
+       "sum": 0.48397920232630276
+      },
+      "ci_high": {
+       "abs": 8.521778120638647,
+       "max": 8.313809860791455,
+       "min": 0.0954250257980204,
+       "missing": 0,
+       "n": 3,
+       "sum": 8.521778120638647
+      },
+      "ci_low": {
+       "abs": 4.769097695749153,
+       "max": 4.697640469404306,
+       "min": 0.031002992665874425,
+       "missing": 0,
+       "n": 3,
+       "sum": 4.769097695749153
+      },
+      "p": {
+       "abs": 0.000612379971110413,
+       "max": 0.0006105017297268939,
+       "min": 1.0730992705913082e-11,
+       "missing": 0,
+       "n": 3,
+       "sum": 0.000612379971110413
+      },
+      "se": {
+       "abs": 0.9533524565727711,
+       "max": 0.9186724107379112,
+       "min": 0.013965095284656334,
+       "missing": 0,
+       "n": 3,
+       "sum": 0.9533524565727711
+      },
+      "t": {
+       "abs": 15.411417157306442,
+       "max": 7.081659456685158,
+       "min": 3.4647977161991013,
+       "missing": 0,
+       "n": 3,
+       "sum": 15.411417157306442
+      },
+      "term": "59d6899f44de168a",
+      "vif": {
+       "abs": 2.3513917690467756,
+       "max": 1.1756958845233878,
+       "min": 1.1756958845233878,
+       "missing": 1,
+       "n": 2,
+       "sum": 2.3513917690467756
+      }
+     },
      "shape": [
       3,
       9
-     ],
-     "table": "de436b84647687a7"
+     ]
     }
    },
    "status": "done"
@@ -2943,59 +5699,101 @@
       [
        {
         "group": "No",
-        "mean": 11.7249718,
+        "mean": 11.724971751412427,
         "median": 11.57,
         "n": 177,
-        "sd": 2.20846721,
-        "se": 0.165998561
+        "sd": 2.208467209167981,
+        "se": 0.16599856057456056
        },
        {
         "group": "Yes",
-        "mean": 12.9240171,
+        "mean": 12.924017094017094,
         "median": 12.98,
         "n": 117,
-        "sd": 2.35078896,
-        "se": 0.217330516
+        "sd": 2.350788957742316,
+        "se": 0.21733051602396075
        }
       ],
       [
        {
-        "ci_high": -0.660301152,
-        "ci_low": -1.73778953,
-        "cohen_d": -0.529128387,
-        "df": 237.543285,
-        "hedges_g": -0.52776816,
-        "mean_a": 11.7249718,
-        "mean_b": 12.9240171,
-        "mean_diff": -1.19904534,
+        "ci_high": -0.6603011521832156,
+        "ci_low": -1.737789533026117,
+        "cohen_d": -0.5291283871742993,
+        "df": 237.54328469397427,
+        "hedges_g": -0.5277681599579129,
+        "mean_a": 11.724971751412427,
+        "mean_b": 12.924017094017094,
+        "mean_diff": -1.1990453426046663,
         "n_a": 177,
         "n_b": 117,
-        "p": 1.74707105e-05,
-        "statistic": -4.38449348
+        "p": 1.747071046339958e-05,
+        "statistic": -4.384493475754834
        }
       ]
      ],
      "values": {
-      "ci_high": -0.660301152,
-      "ci_low": -1.73778953,
-      "cohen_d": -0.529128387,
-      "df": 237.543285,
-      "hedges_g": -0.52776816,
-      "mean_a": 11.7249718,
-      "mean_b": 12.9240171,
-      "mean_diff": -1.19904534,
+      "ci_high": -0.6603011521832156,
+      "ci_low": -1.737789533026117,
+      "cohen_d": -0.5291283871742993,
+      "df": 237.54328469397427,
+      "hedges_g": -0.5277681599579129,
+      "mean_a": 11.724971751412427,
+      "mean_b": 12.924017094017094,
+      "mean_diff": -1.1990453426046663,
       "n_a": 177,
       "n_b": 117,
-      "p": 1.74707105e-05,
-      "statistic": -4.38449348
+      "p": 1.747071046339958e-05,
+      "statistic": -4.384493475754834
      }
     },
     "table": {
+     "columns": {
+      "group": "5e12fd55ae56c198",
+      "mean": {
+       "abs": 24.64898884542952,
+       "max": 12.924017094017094,
+       "min": 11.724971751412427,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.64898884542952
+      },
+      "median": {
+       "abs": 24.55,
+       "max": 12.98,
+       "min": 11.57,
+       "missing": 0,
+       "n": 2,
+       "sum": 24.55
+      },
+      "n": {
+       "abs": 294.0,
+       "max": 177.0,
+       "min": 117.0,
+       "missing": 0,
+       "n": 2,
+       "sum": 294.0
+      },
+      "sd": {
+       "abs": 4.559256166910297,
+       "max": 2.350788957742316,
+       "min": 2.208467209167981,
+       "missing": 0,
+       "n": 2,
+       "sum": 4.559256166910297
+      },
+      "se": {
+       "abs": 0.38332907659852133,
+       "max": 0.21733051602396075,
+       "min": 0.16599856057456056,
+       "missing": 0,
+       "n": 2,
+       "sum": 0.38332907659852133
+      }
+     },
      "shape": [
       2,
       6
-     ],
-     "table": "950429bf0ffa59e2"
+     ]
     }
    },
    "status": "done"
