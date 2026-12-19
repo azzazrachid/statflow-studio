@@ -5,6 +5,40 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-2] — 2026-12-19 — Next phase, Stage 2 "node redesign" (pre-release)
+
+### Added
+- **Logistic regression Predict mode** (node 1.2.0; *Goal: Explain / Predict*, Explain stays the default and
+  gives identical results):
+  - a scikit-learn pipeline where imputation, standardisation, category coding, the model and an optimised
+    threshold are learned on training rows only;
+  - train/test split, k-fold or repeated k-fold cross-validation, stratified, with a seed (42);
+  - penalty L2 / L1 / elastic net / none, C, solver, max iterations, class weight; solver–penalty rule
+    checked on the field;
+  - AUC with a DeLong 95 % CI, balanced accuracy, sensitivity, specificity, precision, F1, Brier score,
+    confusion matrix, ROC curve and calibration plot; checks for rare events, events per predictor,
+    uncalibrated probabilities and separation;
+  - sentences in English, French and Arabic; Python export reproduces the numbers, R export is a labelled
+    base-R approximation.
+- **Redesigned canvas nodes**: status badge (not configured, ready, running, done with duration, up to date,
+  changed, waiting, warnings, needs attention), key number from the result (AUC, p, r…), essential settings on
+  the node (summary when unselected, editable when selected, same field checks as the inspector), n used and
+  left out, seed, **?** and **▶** buttons, own node names (double-click), compact / standard / expanded size.
+- **Typed, coloured ports**; a refused connection says why (types differ, loop, same node).
+- **Run policy** per project: *Auto* or *Manual*, where nodes declared `cost: heavy` or fed with more than
+  100,000 rows wait for ▶; ▶ on a node runs it now.
+- **Look-only re-render**: colour, title, labels, y scale and reference lines of the histogram redraw the cached
+  result without recomputing (`affects_cache: false` + optional `render()` in node impls).
+- **Provenance markers**: each setting shows whether you or the Flow Guide set it, and when; saved in the project,
+  never part of the cache key.
+- Translated constraint messages in node `i18n` files.
+- Docs: *Predict with logistic regression*, *Nodes on the canvas, run policy*; node contract (render hook,
+  `cost`).
+
+### Changed
+- New nodes are placed using the real size of the nodes already on the canvas, so they no longer overlap.
+- scikit-learn 1.10 (BSD-3-Clause) is a runtime dependency: +14 MB in the frozen core (ADR 0026).
+
 ## [0.5.0-1] — 2026-12-19 — Next phase, Stage 1 "schema and validation foundation" (pre-release)
 
 ### Added

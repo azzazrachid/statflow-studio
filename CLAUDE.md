@@ -4,8 +4,9 @@ The master specification is `STATFLOW_MASTER_PROMPT_v2.md` (phases, rules, appen
 working summary: architecture, commands, conventions, decisions. Keep it current.
 
 ## Current state
-Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phase.md`): Stage 1 done (v0.5.0-1
-pre-release: schema v2, validation engine, migrations, column propagation, 5 node ports). Next: Stage 2.
+Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phase.md`): Stage 1 done (v0.5.0-1:
+schema v2, validation engine, migrations, column propagation), Stage 2 done (v0.5.0-2: redesigned nodes, run
+policy, look-only re-render, provenance, logistic Predict mode). Next: Stage 3 (code transparency).
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -30,6 +31,7 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   story/         Story Mode + dashboard (KPIs, misleading-chart warnings) from executed nodes (ADR 0020)
   nodes/validation.py  one validation engine (types, ranges, visible_if, columns vs data, constraints; ADR 0025)
   graph/propagation.py columns reaching a node without running analyses (manifest `columns` rules + cache)
+  stats/predict.py + roc.py  logistic Predict mode (scikit-learn Pipeline, CV, DeLong AUC CI; ADR 0026)
   project/migrations.py + node_migrations.py  per-node-version parameter migrations, idempotent (ADR 0023)
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
@@ -88,6 +90,8 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   Next-phase stage builds: app `0.5.0-N` (MSI needs a numeric pre-release), core `0.5.0aN`, tag `v0.5.0-N`,
   published as a GitHub pre-release (stable link and updater stay on the last regular release).
 - Parameters: give new ones `level` (essential/standard/advanced/expert), `impact`, `aliases`, `unit`.
+  Look-only options: `affects_cache: false`; add `render(inputs, params, ctx, computed)` to the impl so they
+  re-render a cached result (histogram). Heavy nodes: manifest `cost: heavy` (manual run policy waits for ▶).
   Changing or removing a parameter → bump the node version and add a migration in `project/node_migrations.py`;
   `tests/regression` must stay green (identical results for existing workflows).
 - **Tests first** for statistics; every stats node gets a YAML reference case in `tests/reference/`.

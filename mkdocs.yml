@@ -64,6 +64,8 @@ nav:
       - Story and dashboard: how-to/story-dashboard.md
       - Formulas in Filter and Compute: how-to/formulas.md
       - "Node settings: levels, checks, old projects": how-to/node-settings.md
+      - "Nodes on the canvas, run policy": how-to/canvas-nodes.md
+      - Predict with logistic regression: how-to/predict.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md

@@ -16,3 +16,12 @@ OpenAI-compatible APIs (§3.1), and for a logistic regression *Predict* mode wit
 
 **Consequences.** One more dependency in the licence report and the frozen core; Predict mode is labelled
 "Preview" until its reference and leakage tests pass.
+
+**Status (Stage 2, 0.5.0-2).** Predict mode implemented with scikit-learn 1.10 (which names the penalty
+strength `alpha` = 1/C; the node keeps the familiar *C*). Tests: AUC and DeLong standard error equal a
+base-R implementation on mtcars, with and without ties (`tests/unit/test_roc.py`); unpenalised coefficients
+equal statsmodels within 1e-4 relative; a leakage test changes only test rows and checks that training
+probabilities, threshold and coefficients do not move; the Python code export reproduces the metrics to four
+decimals. Size: scikit-learn adds 14 MB to the frozen core (322 MB uncompressed in total, measured with `du`
+on the PyInstaller output); Predict mode was run in the frozen engine. The OpenAI-compatible provider is
+later work (Stage 4).

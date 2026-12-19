@@ -1,5 +1,33 @@
 # Progress
 
+## Next phase — Stage 2: node redesign (v0.5.0-2, pre-release)
+Started and completed 2026-12-19, after "continue" on the Stage 1 summary.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Inline essentials on nodes (summary when unselected, widgets with field checks when selected) | ✅ |
+| 2 | Status badges incl. duration, up to date, changed (stale), waiting, warnings | ✅ |
+| 3 | Typed coloured ports; refused connections explained | ✅ |
+| 4 | Provenance markers (user / AI, when), saved in projects, not hashed | ✅ |
+| 5 | Compact / standard / expanded nodes; editable node names | ✅ |
+| 6 | Run policy auto / manual (declared `cost: heavy` or > 100,000 rows), ▶ per node | ✅ |
+| 7 | Cosmetic re-render without recompute (`affects_cache: false` + `render()`, histogram) | ✅ |
+| 8 | Logistic regression Predict mode (scikit-learn pipeline, DeLong CI, leakage test) | ✅ |
+| 9 | `</>` code button on nodes | Stage 3 (code inspector), as planned |
+| 10 | Canvas tools from brief §5.2 (auto-layout, align, groups, sticky notes, Ctrl+F), cancellable long runs | Not in the Stage 2 plan; open |
+
+### Measured results (real runs, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 443 passed; coverage 90 % |
+| Reference values | 273 / 273 pass (Appendix C 10 / 10) |
+| DeLong AUC / SE vs base R (mtcars, with and without ties) | equal (AUC rel. 1e-9, SE rel. 1e-6) |
+| Unpenalised Predict coefficients vs statsmodels | equal within 1e-4 relative |
+| Python export of Predict mode | AUC, balanced accuracy, Brier equal to 4 decimals (split and CV) |
+| Identical results | `tests/regression` green: Explain mode and all existing workflows unchanged |
+| Web tests | Vitest 48 passed; Playwright e2e 20 passed (incl. axe scans) |
+| Frozen core | 322 MB uncompressed (scikit-learn 14 MB); smoke test OK; Predict mode run in the frozen engine |
+
 ## Next phase — Stage 1: schema and validation foundation (v0.5.0-1, pre-release)
 Brief: `STATFLOW_NEXT_PHASE_PROMPT_v2.md`. Plan: `docs/plans/next-phase.md` (Stage 0 approved 2026-12-19).
 Started and completed 2026-12-19.

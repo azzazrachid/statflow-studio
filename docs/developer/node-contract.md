@@ -41,7 +41,7 @@ and `column_kind`), `level` (with `levels_from`), `color` (`#rrggbb`).
 | `impact` | `cosmetic` · `analytical` · `data` · `structural`; defaults: `data` for io/prep, `cosmetic` for viz look options, else `analytical` |
 | `aliases` | other words for the setting (command parser, Flow Guide) |
 | `unit`, `step` | `fraction` accepts `25%` → 0.25; `percent` accepts `25%` → 25; `step` for number inputs |
-| `affects_cache` | `false` for options that only change the look |
+| `affects_cache` | `false` for options that only change the look; with a `render` function (below) they stay out of the cache key |
 | `visible_if` | show (and validate) only when other settings have these values |
 
 Manifest-level rules:
@@ -51,7 +51,10 @@ constraints:            # checked by the validation engine, message shown on the
   - {when: {penalty: [l1]}, require: {solver: [liblinear, saga]}, message: "L1 needs liblinear or saga."}
 columns: {rule: passthrough}        # filter/sort: output columns = input columns
 # or {selects: keep, drops: drop}   # select columns: kept/dropped columns named by parameters
+cost: heavy             # optional: under the manual run policy this node waits for ▶ (also any input > 100,000 rows)
 ```
+
+Translations can override constraint messages with a `constraints:` list (same order as the manifest).
 
 **Changing parameters of an existing node.** Bump `version` and register an idempotent migration in
 `core/statflow_core/project/node_migrations.py` (`@migration("viz.histogram", "2.0.0")`). Old workflows are
@@ -94,6 +97,25 @@ def run(inputs, params, ctx: NodeContext):
     ctx.extra["interpretation"] = ctx.interpret(n=n)  # only computed values
     return {"n": n}
 ```
+
+### Look-only re-render (optional)
+
+A node whose look options are marked `affects_cache: false` can add a `render` function. Those options are
+then left out of the cache key; on a cache hit the executor calls `render` with the cached outputs instead of
+recomputing (the result stays `cached`, with `info["rendered_ms"]`):
+
+```python
+def run(inputs, params, ctx):
+    table = compute(inputs, params)  # everything that depends on analytical settings
+    ctx.extra["interpretation"] = ctx.interpret(...)
+    return render(inputs, params, ctx, {"bins": table})
+
+
+def render(inputs, params, ctx, computed):  # only look options may change what it draws
+    return {"bins": computed["bins"], "chart": spec_from(computed["bins"], params)}
+```
+
+`render` must not change numbers or sentences: warnings and the interpretation come from the cached run.
 
 ## Test it
 Add a unit test in `tests/unit/` and, for any statistic, a reference case in `tests/reference/` with the
