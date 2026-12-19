@@ -58,7 +58,9 @@ def test_token_required_when_configured():
 def test_sample_data_and_upload():
     c = client()
     samples = c.get("/api/sample-data").json()
-    assert {"name": "students.csv", "uri": "sample://students.csv"}.items() <= samples[0].items()
+    by_name = {x["name"]: x for x in samples}
+    assert by_name["students.csv"]["uri"] == "sample://students.csv"
+    assert {"survey.csv", "ab_test.csv", "churn.csv"} <= set(by_name)
     up = c.post(
         "/api/files/upload", files={"file": ("données élèves.csv", STUDENTS.read_bytes(), "text/csv")}
     )
