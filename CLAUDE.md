@@ -4,11 +4,13 @@ The master specification is `STATFLOW_MASTER_PROMPT_v2.md` (phases, rules, appen
 working summary: architecture, commands, conventions, decisions. Keep it current.
 
 ## Current state
+Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phase.md`): Stage 1 done (v0.5.0-1
+pre-release: schema v2, validation engine, migrations, column propagation, 5 node ports). Next: Stage 2.
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
 skeleton. See `PROGRESS.md`, `docs/plans/phase-{0,1,2,3}.md`.
-Next: Phase 4 (v1.0.0).
+Master-prompt Phase 4 (v1.0.0) follows the next-phase stages.
 
 ## Architecture
 ```
@@ -26,6 +28,9 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  from NodeResult.template_values in the requested language (ADR 0021)
   academy/       missions (knowledge/academy/missions.yaml) checked on the real workflow (ADR 0019)
   story/         Story Mode + dashboard (KPIs, misleading-chart warnings) from executed nodes (ADR 0020)
+  nodes/validation.py  one validation engine (types, ranges, visible_if, columns vs data, constraints; ADR 0025)
+  graph/propagation.py columns reaching a node without running analyses (manifest `columns` rules + cache)
+  project/migrations.py + node_migrations.py  per-node-version parameter migrations, idempotent (ADR 0023)
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
 toolboxes: io (6 readers) · prep (14) · explore (5) · stats (13) · survey (5) · viz (4) — 47 nodes
@@ -61,6 +66,8 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Licences | `uv run python scripts/release/third_party_licenses.py [--check]` |
 | Docs | `uv run python scripts/docs/generate_node_reference.py && uv run mkdocs serve` |
 | Web e2e | `pnpm --filter web e2e` (first time: `pnpm --filter web exec playwright install chromium`) |
+| Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`) |
+| Identical-results baseline | `tests/regression/baseline.json` from 167d4cd; regenerate only on purpose (`python -m tests.regression.snapshot`) |
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
 | Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |
 | Reference report | `uv run python scripts/metrics/reference_report.py` → docs/benchmarks/reference_validation.md |
@@ -78,6 +85,11 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
 
 ## Conventions
 - Conventional Commits; small commits; push at end of session. Tag `vX.Y.Z` triggers `release.yml`.
+  Next-phase stage builds: app `0.5.0-N` (MSI needs a numeric pre-release), core `0.5.0aN`, tag `v0.5.0-N`,
+  published as a GitHub pre-release (stable link and updater stay on the last regular release).
+- Parameters: give new ones `level` (essential/standard/advanced/expert), `impact`, `aliases`, `unit`.
+  Changing or removing a parameter → bump the node version and add a migration in `project/node_migrations.py`;
+  `tests/regression` must stay green (identical results for existing workflows).
 - **Tests first** for statistics; every stats node gets a YAML reference case in `tests/reference/`.
 - Nodes raise `NodeError(message, why=, fix=, code=)` — never bare exceptions for user mistakes.
 - Analysis nodes return `ctx.report(...)` on a `report_block` port; every quoted number goes in `values`
@@ -103,4 +115,6 @@ results · 0011 safe expression language · 0012 Phase 1 dependencies and frozen
 Quality Score · 0014 knowledge base + rules engine have the final word · 0015 Flow Guide (tools only,
 number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Phase 2 deps + e2e · 0018 discoveries (FDR) · 0019 Academy ·
 0020 story + dashboard · 0021 node translations (same template variables as English) ·
-0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet
+0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet ·
+0023 parameter schema v2 + migrations · 0024 executed and equivalent code · 0025 validation engine, change
+sets, column propagation · 0026 providers and Predict mode

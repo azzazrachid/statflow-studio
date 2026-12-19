@@ -63,6 +63,7 @@ nav:
       - Reports and code: how-to/reports.md
       - Story and dashboard: how-to/story-dashboard.md
       - Formulas in Filter and Compute: how-to/formulas.md
+      - "Node settings: levels, checks, old projects": how-to/node-settings.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md

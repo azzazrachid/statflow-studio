@@ -21,7 +21,7 @@ entrypoint: impl.py
 inputs:  [{id: table, type: table, label: Data}]
 outputs: [{id: n, type: scalar, label: Rows}]
 parameters:
-  - {id: drop_missing, type: boolean, label: Ignore rows with missing values, default: false, level: expert}
+  - {id: drop_missing, type: boolean, label: Ignore rows with missing values, default: false, level: advanced}
 help:
   summary: Count the rows of a table.
 interpretation_template: "The table has {{ n }} rows."
@@ -32,7 +32,31 @@ i18n: nodes.explore.count_rows
 ```
 Port types: `table`, `model`, `chart`, `report_block`, `scalar`, `text`. Parameter types: `string`,
 `integer`, `number`, `boolean`, `enum` (with `options`), `file`, `column` / `columns` (with `from_input`
-and `column_kind`).
+and `column_kind`), `level` (with `levels_from`), `color` (`#rrggbb`).
+
+### Parameter schema v2 (ADR 0023)
+| Field | Meaning |
+|---|---|
+| `level` | `essential` (shown first) · `standard` (default) · `advanced` (closed group) · `expert` (closed group). `beginner` is read as `essential`. |
+| `impact` | `cosmetic` · `analytical` · `data` · `structural`; defaults: `data` for io/prep, `cosmetic` for viz look options, else `analytical` |
+| `aliases` | other words for the setting (command parser, Flow Guide) |
+| `unit`, `step` | `fraction` accepts `25%` → 0.25; `percent` accepts `25%` → 25; `step` for number inputs |
+| `affects_cache` | `false` for options that only change the look |
+| `visible_if` | show (and validate) only when other settings have these values |
+
+Manifest-level rules:
+
+```yaml
+constraints:            # checked by the validation engine, message shown on the field in `require`
+  - {when: {penalty: [l1]}, require: {solver: [liblinear, saga]}, message: "L1 needs liblinear or saga."}
+columns: {rule: passthrough}        # filter/sort: output columns = input columns
+# or {selects: keep, drops: drop}   # select columns: kept/dropped columns named by parameters
+```
+
+**Changing parameters of an existing node.** Bump `version` and register an idempotent migration in
+`core/statflow_core/project/node_migrations.py` (`@migration("viz.histogram", "2.0.0")`). Old workflows are
+migrated before hashing, running and code export. `tests/regression` must stay green: existing workflows
+give identical results.
 
 ## Translations (optional)
 

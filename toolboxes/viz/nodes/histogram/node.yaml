@@ -131,7 +131,7 @@ parameters:
   - id: x_label
     type: string
     label: X axis label
-    description: Leave empty to use the variable label.
+    description: Leave empty to use the variable name.
     default: ""
     level: standard
     affects_cache: false

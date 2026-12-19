@@ -1,5 +1,7 @@
 # 0025 — One validation engine, change sets, and column propagation
 
+**Status.** Accepted. Validation engine, `/api/nodes/validate`, the executor pre-check, Guide tools and column propagation were implemented in 0.5.0-1 (Stage 1). Change sets come in Stage 5.
+
 **Context.** The brief (§4.3, §10.3.4) requires that manual edits, AI edits and parser edits go through the
 same validation and history path, and that column dropdowns work before the workflow runs (§5.1).
 

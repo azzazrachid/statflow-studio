@@ -5,6 +5,48 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-1] — 2026-12-19 — Next phase, Stage 1 "schema and validation foundation" (pre-release)
+
+### Added
+- **Field-level checks**: the inspector checks settings as you type and shows each problem under its own field,
+  in English, French or Arabic. One engine (`nodes/validation.py`) checks:
+  - types, choices, ranges, required values and conditional rules;
+  - whether columns exist and are of the right kind.
+
+  The inspector (`POST /api/nodes/validate`), the executor before each run and the Flow Guide tools all use it
+  (ADR 0025).
+- **Column lists before the first run**: the columns that reach a node are worked out from the data steps
+  (`graph/propagation.py`, `POST /api/workflow/columns`), without running any analysis.
+- **Four levels of settings**:
+  - essential and standard settings are always shown;
+  - advanced and expert settings sit in closed groups, which open when one of their settings has a problem.
+
+  Old manifests are mapped: beginner becomes essential, and no level becomes standard (ADR 0023).
+- **Colour settings**: a colour picker plus colour-blind-safe swatches.
+- **Histogram 2.0.0**:
+  - binning rules (automatic, Freedman–Diaconis, Sturges, Scott, fixed count, fixed width);
+  - group panels with shared intervals;
+  - count, percentage or density axis;
+  - kernel-density and normal curves, and mean and median lines;
+  - colours, opacity, titles, axis labels, grid and a note.
+- **Read CSV 1.2.0**: codes that mean "missing" (the sentence reports how many values changed), lines to skip at
+  the top, and the file's fingerprint (name, size, date, SHA-256).
+- **Describe 1.1.0**: a confidence interval of the mean (t distribution, R reference case), and decimals.
+- **Schema v2 fields** for every node: `level`, `impact`, `aliases`, `unit`, `step`, `affects_cache`, the `color`
+  type, manifest `constraints` and column rules. Fraction settings accept `90%` and `0,9`.
+- **Node versions and migrations**: workflows record each node's version, and old parameters are translated
+  before hashing, running and code export. The first migration is the v1 histogram's *Number of bars*, where 0
+  meant automatic.
+- **Regression suite** `tests/regression/`: every built-in template and i18n workflow gives the same numbers,
+  tables and sentences as before the next phase started.
+- **Docs**: the "Node settings" how-to with screenshots (`pnpm --filter web docs:shots`).
+
+### Changed
+- The t-test and logistic regression use the four levels, with aliases and fraction units. There is a new R
+  reference case for 90 % Wald odds-ratio intervals.
+- Stage builds are published as GitHub pre-releases titled "(Preview — Stage N)". The stable download link and
+  the updater stay on the last regular release.
+
 ## [0.4.0] — 2026-12-19 — Phase 3 "delight, learning, polish" (preview)
 
 ### Added

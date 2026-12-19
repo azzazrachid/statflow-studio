@@ -1,5 +1,28 @@
 # Progress
 
+## Next phase — Stage 1: schema and validation foundation (v0.5.0-1, pre-release)
+Brief: `STATFLOW_NEXT_PHASE_PROMPT_v2.md`. Plan: `docs/plans/next-phase.md` (Stage 0 approved 2026-12-19).
+Started and completed 2026-12-19.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Schema v2 fields (levels, impact, aliases, unit, step, affects_cache, colour, constraints, column rules), ADR 0023 | ✅ |
+| 2 | One validation engine: inspector endpoint, executor pre-check, Flow Guide `add_node`/`set_parameters` (ADR 0025) | ✅ |
+| 3 | Node `version` + idempotent migrations at run, export and project open | ✅ |
+| 4 | Column propagation before the first run (`/api/workflow/columns`) | ✅ |
+| 5 | Ports: Read CSV, Histogram v2 (with migration), Describe, t-test, logistic regression | ✅ |
+| 6 | UI: field-level messages (en/fr/ar), colour picker, four levels | ✅ |
+| 7 | Existing workflows give identical results (`tests/regression/`, baseline from 167d4cd) | ✅ 13 / 13 workflows |
+| 8 | "History transactions" from the brief's stage table | Stage 5 (change sets), as planned in `docs/plans/next-phase.md` |
+
+### Measured results (real runs, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 430 passed; coverage 90 % |
+| Reference values | 273 / 273 pass (Appendix C 10 / 10); new cases: Describe 90 % CI, logistic 90 % Wald OR intervals |
+| Identical results | 9 templates + 3 i18n workflows: same numbers, tables and sentences as before the phase |
+| Web tests | Vitest 44 passed; Playwright e2e 18 passed (incl. axe scans) |
+
 ## Phase 3 — Delight, learning, polish (v0.4.0)
 Started and completed 2026-12-19 (target: April 2027). Plan: `docs/plans/phase-3.md`.
 

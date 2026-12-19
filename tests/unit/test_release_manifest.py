@@ -34,3 +34,12 @@ def test_app_reads_the_manifest_of_the_latest_release_with_the_matching_key():
     assert conf["bundle"]["createUpdaterArtifacts"] is True and len(up["pubkey"]) > 40
     caps = json.loads((ROOT / "apps/desktop/src-tauri/capabilities/default.json").read_text(encoding="utf-8"))
     assert "updater:default" in caps["permissions"]
+
+
+def test_stage_builds_are_pre_releases_with_stage_titles():
+    mod = _module()
+    assert mod.stage_of("0.5.0-1") == 1 and mod.stage_of("0.4.0") is None and mod.stage_of("1.0.0") is None
+    assert mod.title("v0.5.0-1", "0.5.0-1") == "StatFlow Studio v0.5.0-1 (Preview — Stage 1)"
+    assert mod.title("v0.4.0", "0.4.0") == "StatFlow Studio v0.4.0 (Preview — Phase 3)"
+    text = mod.banner("0.5.0-1")
+    assert "Pre-release — Stage 1" in text and "stay on the latest regular" in text

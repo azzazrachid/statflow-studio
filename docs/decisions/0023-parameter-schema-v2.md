@@ -1,5 +1,7 @@
 # 0023 — Parameter schema v2 and node migrations
 
+**Status.** Accepted. Implemented in 0.5.0-1 (Stage 1): schema fields, four levels, units, constraints, column rules, node `version` and idempotent migrations (first: Histogram 2.0.0).
+
 **Context.** The next phase (brief §5.1, §10.3) wants each parameter defined once — type, range, default,
 conditions, aliases, impact — driving the UI, validation, the AI, the parser, the cache and the docs, and
 old projects migrated automatically. Manifests already declare most of this (ADR 0002).

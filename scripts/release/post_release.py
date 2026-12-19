@@ -58,6 +58,12 @@ def one(pattern: str, where: Path) -> Path:
     return found[0]
 
 
+def stage_of(version: str) -> int | None:
+    """Next-phase stage builds are '<x.y.z>-<stage>' (numeric, as MSI requires): 0.5.0-1 = Stage 1."""
+    m = re.fullmatch(r"\d+\.\d+\.\d+-(\d+)", version)
+    return int(m.group(1)) if m else None
+
+
 def changelog_section(version: str) -> str:
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     m = re.search(rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)", text, re.M | re.S)
@@ -130,10 +136,23 @@ def write_manifest(version: str, tag: str, required: bool) -> Path | None:
     return out
 
 
+def banner(version: str) -> str:
+    stage = stage_of(version)
+    if stage is not None:
+        return (
+            f"**Pre-release — Stage {stage}** of the next phase, for testing. The stable download link and "
+            "automatic updates stay on the latest regular release. Unfinished features are marked *Preview*."
+        )
+    if version.startswith("0."):
+        return (
+            "**Preview** — phase build for testing (not yet v1.0). Unfinished features are marked *Preview*."
+        )
+    return ""
+
+
 def notes(version: str, tag: str) -> str:
     sums = (OUT / "SHA256SUMS.txt").read_text(encoding="utf-8")
-    pre = version.startswith("0.")
-    return f"""{"**Preview** — phase build for testing (not yet v1.0). Unfinished features are marked *Preview*." if pre else ""}
+    return f"""{banner(version)}
 
 ## Download for Windows (10 and 11, 64-bit)
 
@@ -162,6 +181,9 @@ Questions and ideas: [GitHub Discussions]({REPO_URL}/discussions) · Bugs: [Issu
 
 
 def title(tag: str, version: str) -> str:
+    stage = stage_of(version)
+    if stage is not None:
+        return f"StatFlow Studio {tag} (Preview — Stage {stage})"
     if not version.startswith("0."):
         return f"StatFlow Studio {tag}"
     phase = int(version.split(".")[1]) - 1  # v0.1 = Phase 0, v0.2 = Phase 1, ...
@@ -184,13 +206,15 @@ def publish(tag: str, version: str, assets: list[Path]) -> None:
             str(notes_file),
             "--verify-tag",
         ]
-        # 0.x builds are normal releases labelled "(Preview)", never GitHub pre-releases: releases/latest
-        # ignores pre-releases, which would break the stable download link (ADR 0009).
-        cmd.append("--latest")
+        # 0.x phase builds are normal releases labelled "(Preview)": releases/latest ignores pre-releases,
+        # which would break the stable download link (ADR 0009). Stage builds are real pre-releases, so the
+        # stable link and the updater (releases/latest/download/latest.json) stay on the last regular release.
+        cmd.append("--prerelease" if stage_of(version) is not None else "--latest")
         subprocess.run(cmd, check=True)
     else:
         edit = ["gh", "release", "edit", tag, "--notes-file", str(notes_file), "--title", title(tag, version)]
-        subprocess.run([*edit, "--prerelease=false", "--latest"], check=True)
+        flags = ["--prerelease=true"] if stage_of(version) is not None else ["--prerelease=false", "--latest"]
+        subprocess.run([*edit, *flags], check=True)
     subprocess.run(["gh", "release", "upload", tag, "--clobber", *map(str, assets)], check=True)
 
 

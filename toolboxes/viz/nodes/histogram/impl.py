@@ -26,6 +26,7 @@ RULE_NAMES = {
 }
 Y_TITLES = {"count": "Number of observations", "percent": "Percentage", "density": "Density"}
 CURVE_POINTS = 120
+CURVE_COLOURS = {"Kernel density": "#d55e00", "Normal": "#000000"}
 MAX_BARS = 1000
 
 
@@ -122,6 +123,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     y_scale = params.get("y_scale") or "count"
     width = float(edges[1] - edges[0])
     equal_width = bool(np.allclose(np.diff(edges), width))
+    few_bins = counts.size <= 12
 
     labels = get_meta(df)["labels"]
     var_title = labels.get(column) or column
@@ -131,9 +133,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
 
     # bars: one series per group (same edges), y in the chosen unit
     groups: list[tuple[str, np.ndarray]] = [("", values)]
+    names: list[str] = []
     if group:
         g = df.loc[keep, group]
         groups = [(str(lv), values[(g == lv).to_numpy()]) for lv in level_order(g.dropna())]
+        names = [name for name, _ in groups]
         if g.isna().any():
             ctx.warn(f"{int(g.isna().sum())} row(s) with a missing '{group}' are left out of the groups.")
     rows: list[dict[str, Any]] = []
@@ -175,7 +179,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
             "x": {
                 "field": "bin_start",
                 "type": "quantitative",
-                "bin": {"binned": True, "step": width} if equal_width else {"binned": True},
+                # a tick per interval only when there are few; otherwise round ticks stay readable
+                "bin": {"binned": True, "step": width} if equal_width and few_bins else {"binned": True},
                 "title": x_title,
                 **({"axis": axis} if axis else {}),
             },
@@ -197,6 +202,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     layers = [bars]
     kinds = ["bar"]
     if curves:
+        present = [c for c in CURVE_COLOURS if any(r["curve"] == c for r in curves)]
         kinds.append("curve")
         layers.append(
             {
@@ -209,7 +215,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
                         "field": "curve",
                         "type": "nominal",
                         "title": None,
-                        "scale": {"domain": ["Kernel density", "Normal"], "range": ["#d55e00", "#000000"]},
+                        "scale": {"domain": present, "range": [CURVE_COLOURS[c] for c in present]},
+                        "legend": {"orient": "bottom"},
                     },
                     "detail": {"field": group} if group else {"value": 1},
                 },
@@ -244,17 +251,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "usermeta": {"statflow": {"n": int(values.size), "caption": f"{note} {caption}".strip()}},
     }
     if group:
-        spec["width"] = 220
-        spec["height"] = 160
-        spec["facet"] = {"field": group, "type": "nominal", "title": labels.get(group) or group}
-        spec["columns"] = 3
+        # one panel per group, stacked with a shared x axis (easiest to compare; fits a narrow panel)
+        del spec["width"], spec["height"]
+        spec["facet"] = {
+            "row": {"field": group, "type": "nominal", "title": labels.get(group) or group, "sort": names}
+        }
+        bars["encoding"]["y"]["title"] = None  # one y title per panel does not fit; it goes in the subtitle
+        subtitle = f"{y_title} by {labels.get(group) or group}"
+        title_spec["subtitle"] = f"{subtitle} · {caption}" if caption else subtitle
         # a faceted chart needs one dataset: tag rows by layer and let each layer filter its own
         combined: list[dict[str, Any]] = []
         for kind, layer in zip(kinds, layers, strict=True):
             combined += [{**row, "_layer": kind} for row in layer.pop("data")["values"]]
             layer["transform"] = [{"filter": {"field": "_layer", "equal": kind}}]
         spec["data"] = {"values": combined}
-        spec["spec"] = {"layer": layers}
+        spec["spec"] = {"width": 240, "height": 100, "layer": layers}
     elif len(layers) == 1:
         spec.update(layers[0])
     else:

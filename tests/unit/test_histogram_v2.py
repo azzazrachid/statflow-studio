@@ -58,7 +58,7 @@ def test_y_scales_and_overlays():
 def test_groups_share_edges_and_one_dataset():
     out, _ = _run({"column": "study_hours", "group": "track", "mean_line": True})
     spec = out["chart"]
-    assert spec["facet"]["field"] == "track"
+    assert spec["facet"]["row"]["field"] == "track" and spec["spec"]["width"] == 240
     rows = spec["data"]["values"]
     bars = [r for r in rows if r["_layer"] == "bar"]
     starts = {g: [r["bin_start"] for r in bars if r["track"] == g] for g in {r["track"] for r in bars}}
