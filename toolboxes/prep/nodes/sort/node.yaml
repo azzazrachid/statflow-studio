@@ -29,3 +29,4 @@ code_template:
   r: |-
     {{ out }} <- {{ inp }}[order({% for b in by %}{{ inp }}[[{{ b | r }}]], {% endfor %}decreasing = {{ descending | r }}), , drop = FALSE]
 citations: []
+columns: {rule: passthrough}

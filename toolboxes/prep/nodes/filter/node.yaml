@@ -37,3 +37,4 @@ code_template:
     rownames({{ out }}) <- NULL
     cat(nrow({{ out }}), "of", nrow({{ inp }}), "rows kept\n")
 citations: []
+columns: {rule: passthrough}

@@ -181,6 +181,46 @@
     "menu": {
       "type": "string",
       "description": "Classic-menu path, e.g. 'Analyse/Compare means'."
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint"
+      }
+    },
+    "columns": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the main table output's columns relate to the input (column propagation, ADR 0025).",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "passthrough",
+            "reader",
+            "unknown"
+          ]
+        },
+        "adds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Parameters naming added columns."
+        },
+        "selects": {
+          "type": "string",
+          "description": "Parameter listing the kept columns."
+        },
+        "drops": {
+          "type": "string",
+          "description": "Parameter listing dropped columns."
+        },
+        "suffix": {
+          "type": "object",
+          "description": "{param: suffix}: new columns named <column><suffix> for each column in param."
+        }
+      }
     }
   },
   "$defs": {
@@ -239,7 +279,8 @@
             "file",
             "column",
             "columns",
-            "level"
+            "level",
+            "color"
           ]
         },
         "label": {
@@ -255,9 +296,13 @@
         "level": {
           "type": "string",
           "enum": [
-            "beginner",
-            "expert"
-          ]
+            "essential",
+            "standard",
+            "advanced",
+            "expert",
+            "beginner"
+          ],
+          "description": "essential: on the node · standard: inspector · advanced: collapsed · expert: Expert mode. 'beginner' is read as essential (ADR 0023)."
         },
         "options": {
           "type": "array",
@@ -312,6 +357,63 @@
         "levels_from": {
           "type": "string",
           "description": "For a 'level' parameter: the column parameter whose values are offered."
+        },
+        "impact": {
+          "type": "string",
+          "enum": [
+            "cosmetic",
+            "analytical",
+            "data",
+            "structural"
+          ],
+          "description": "What a change does: cosmetic (looks), analytical (method options), data (changes rows/values), structural."
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other words for this parameter (command parser, AI)."
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "percent",
+            "fraction",
+            "count",
+            "px",
+            "seconds"
+          ],
+          "description": "How typed values are read: percent accepts '25%' or 25; fraction accepts '25%' or 0.25."
+        },
+        "step": {
+          "type": "number"
+        },
+        "affects_cache": {
+          "type": "boolean",
+          "description": "false: changing it re-renders without recomputing (cosmetic chart options)."
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "require",
+        "message"
+      ],
+      "properties": {
+        "when": {
+          "type": "object",
+          "description": "Parameter values that trigger the rule, e.g. {penalty: [l1]}."
+        },
+        "require": {
+          "type": "object",
+          "description": "Values the other parameters must then have, e.g. {solver: [liblinear, saga]}."
+        },
+        "message": {
+          "type": "string"
         }
       }
     }

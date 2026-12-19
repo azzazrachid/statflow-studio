@@ -93,78 +93,33 @@ class NodeManifest:
         return self._module
 
     def resolve_params(self, params: dict[str, Any] | None) -> dict[str, Any]:
-        """Fill defaults, coerce simple types and validate. Unknown parameters are rejected."""
+        """Fill defaults and coerce types; the first validation error is raised (ADR 0025)."""
+        from statflow_core.nodes.validation import coerce, validate_params
+
+        issues = [i for i in validate_params(self, params) if i.severity == "error"]
+        if issues:
+            raise issue_error(self, issues[0])
         params = dict(params or {})
-        known = {p["id"]: p for p in self.parameters}
-        unknown = set(params) - set(known)
-        if unknown:
-            raise NodeError(
-                f"Unknown parameter(s): {', '.join(sorted(unknown))}",
-                why=f"Node {self.id} v{self.version} does not define them.",
-                fix="Remove them, or update the node.",
-                code="unknown_parameter",
-            )
-        resolved: dict[str, Any] = {}
-        for pid, spec in known.items():
-            value = params.get(pid, spec.get("default"))
-            if value in (None, "") and spec.get("required"):
-                raise NodeError(
-                    f"'{spec['label']}' is required.",
-                    why=f"{self.data['name']} cannot run without it.",
-                    fix=f"Choose a value for '{spec['label']}' in the inspector.",
-                    code="missing_parameter",
-                )
-            resolved[pid] = _coerce(spec, value)
-        return resolved
+        return {p["id"]: coerce(p, params.get(p["id"], p.get("default"))) for p in self.parameters}
 
 
-def _coerce(spec: dict[str, Any], value: Any) -> Any:
-    if value is None:
-        return None
-    ptype = spec["type"]
-    label = spec["label"]
-    try:
-        if ptype == "integer":
-            if isinstance(value, bool):
-                raise ValueError
-            value = int(value)
-        elif ptype == "number":
-            value = float(value)
-        elif ptype == "boolean":
-            if isinstance(value, str):
-                value = value.strip().lower() in {"1", "true", "yes", "on"}
-            else:
-                value = bool(value)
-        elif ptype == "columns":
-            if isinstance(value, str):
-                value = [v.strip() for v in value.split(",") if v.strip()]
-            value = [str(v) for v in value]
-        elif ptype in {"string", "file", "column", "enum", "level"}:
-            value = str(value)
-    except (TypeError, ValueError) as exc:
-        raise NodeError(
-            f"'{label}' has an invalid value: {value!r}",
-            why=f"A {ptype} is expected.",
-            fix=f"Enter a valid {ptype}.",
-            code="invalid_parameter",
-        ) from exc
-    if ptype == "enum" and spec.get("options") and value not in [str(o) for o in spec["options"]]:
-        raise NodeError(
-            f"'{label}' must be one of {spec['options']}",
-            why=f"{value!r} is not an allowed choice.",
-            fix="Pick one of the listed options.",
-            code="invalid_parameter",
-        )
-    if ptype in {"integer", "number"}:
-        lo, hi = spec.get("minimum"), spec.get("maximum")
-        if (lo is not None and value < lo) or (hi is not None and value > hi):
-            raise NodeError(
-                f"'{label}' must be between {lo} and {hi}",
-                why=f"{value} is out of range.",
-                fix="Enter a value inside the allowed range.",
-                code="invalid_parameter",
-            )
-    return value
+ISSUE_CODES = {"unknown": "unknown_parameter", "required": "missing_parameter"}
+
+
+def issue_error(manifest: NodeManifest, issue: Any) -> NodeError:
+    """A validation issue as the NodeError the UI already knows how to show."""
+    fixes = {
+        "unknown": "Remove it, or update the node.",
+        "required": "Choose a value in the inspector.",
+        "column_missing": "Pick one of the columns of the data in the inspector.",
+        "column_kind": "Pick a column of the right kind, or convert it with Convert types.",
+    }
+    return NodeError(
+        issue.message,
+        why=f"{manifest.data['name']} checks its settings before running.",
+        fix=fixes.get(issue.code, "Change the value in the inspector."),
+        code=ISSUE_CODES.get(issue.code, "invalid_parameter"),
+    )
 
 
 def load_manifest(path: Path) -> NodeManifest:

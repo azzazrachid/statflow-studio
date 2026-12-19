@@ -37,6 +37,12 @@ class RunRequest(BaseModel):
     language: str = "en"  # language of result sentences
 
 
+class NodeRequest(BaseModel):
+    workflow: Workflow
+    node_id: str
+    params: dict[str, Any] | None = None  # proposed parameters (default: the node's current ones)
+
+
 class SaveRequest(BaseModel):
     path: str
     project: ProjectFile
@@ -89,8 +95,52 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
     @app.get("/api/nodes")
     def nodes(language: str = "en") -> list[dict[str, Any]]:
         from statflow_core.nodes.i18n import localized_manifest
+        from statflow_core.nodes.validation import effective_impact, effective_level
 
-        return [localized_manifest(m, language) for m in registry.all()]
+        out = []
+        for m in registry.all():
+            data = localized_manifest(m, language)
+            for spec in data.get("parameters", []):
+                spec["level"] = effective_level(spec)  # v1 levels mapped (ADR 0023)
+                spec["impact"] = effective_impact(spec, data["category"])
+            out.append(data)
+        return out
+
+    @app.post("/api/workflow/columns")
+    def workflow_columns(req: NodeRequest) -> dict[str, Any]:
+        """Columns arriving at each input of a node, before the analysis runs (ADR 0025)."""
+        from statflow_core.graph.propagation import input_columns
+
+        try:
+            return {"ports": input_columns(executor, req.workflow, req.node_id)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
+
+    @app.post("/api/nodes/validate")
+    def validate_node(req: NodeRequest) -> dict[str, Any]:
+        """All problems with a node's parameters (the same engine as runs, AI and parser use)."""
+        from statflow_core.graph.propagation import input_columns
+        from statflow_core.nodes.validation import ColumnInfo, validate_params
+        from statflow_core.project.migrations import migrate_workflow
+
+        wf, _ = migrate_workflow(req.workflow, registry)
+        try:
+            node = wf.node(req.node_id)
+            manifest = registry.get(node.type)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=f"Unknown node {exc}") from exc
+        ports = input_columns(executor, wf, req.node_id)
+        columns = {
+            port: {
+                c["name"]: ColumnInfo(c["name"], c["kind"], len(c.get("levels") or []) or 10_000)
+                for c in cols
+            }
+            for port, cols in ports.items()
+            if cols is not None
+        }
+        params = req.params if req.params is not None else node.params
+        issues = validate_params(manifest, params, columns)
+        return {"issues": [i.to_dict() for i in issues], "ports": ports}
 
     @app.post("/api/workflow/validate")
     def validate(req: RunRequest) -> dict[str, Any]:
@@ -106,8 +156,12 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
             results = executor.run(req.workflow, req.targets, language=req.language)
         except (WorkflowError, KeyError) as exc:
             raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
+        from statflow_core.project.migrations import migrate_workflow
+
+        _, migrated = migrate_workflow(req.workflow, registry)
         return {
             "results": {k: r.to_dict() for k, r in results.items()},
+            "migrated": migrated,  # nodes whose parameters were brought up to date (ADR 0023)
             "cache": {
                 "hits": executor.cache.hits,
                 "misses": executor.cache.misses,

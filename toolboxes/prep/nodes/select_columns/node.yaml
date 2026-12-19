@@ -36,3 +36,4 @@ code_template:
     names({{ out }})[match({{ rename_map.keys() | list | r }}, names({{ out }}))] <- {{ rename_map.values() | list | r }}
     {% endif %}
 citations: []
+columns: {selects: keep, drops: drop}

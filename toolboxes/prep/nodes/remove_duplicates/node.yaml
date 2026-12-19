@@ -36,3 +36,4 @@ code_template:
     {{ out }} <- {{ inp }}[!duplicated({{ inp }}{% if columns %}[{{ columns | r }}]{% endif %}, fromLast = {{ (keep == 'last') | r }}), , drop = FALSE]
     cat(nrow({{ inp }}) - nrow({{ out }}), "duplicate row(s) removed\n")
 citations: []
+columns: {rule: passthrough}

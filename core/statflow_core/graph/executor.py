@@ -148,6 +148,9 @@ class Executor:
     ) -> dict[str, NodeResult]:
         """Run (or reuse) every wanted node; sentences are rendered in ``language`` (cache is neutral)."""
         order = self.validate(workflow)
+        from statflow_core.project.migrations import migrate_workflow
+
+        workflow, _ = migrate_workflow(workflow, self.registry)  # old parameters → current (ADR 0023)
         wanted = ancestors(workflow, targets) if targets else set(order)
         incoming: dict[str, dict[str, tuple[str, str]]] = defaultdict(dict)
         for e in workflow.edges:
@@ -250,6 +253,10 @@ class Executor:
             if link is not None:
                 inputs[port["id"]] = results[link[0]].outputs[link[1]]
 
+        problem = _column_problem(manifest, params, inputs)
+        if problem is not None:
+            return NodeResult(node_id, "error", hash=h, error=problem.to_dict())
+
         ctx = NodeContext(
             node_id=node_id, manifest_dir=manifest.directory, data_dir=user_data_dir(), manifest=manifest.data
         )
@@ -292,6 +299,30 @@ class Executor:
             info=dict(ctx.extra),
             template_values=ctx.template_values,
         )
+
+
+def _column_problem(
+    manifest: NodeManifest, params: dict[str, Any], inputs: dict[str, Any]
+) -> NodeError | None:
+    """Check column parameters against the real input tables (the validation engine, ADR 0025)."""
+    from statflow_core.nodes.manifest import issue_error
+    from statflow_core.nodes.validation import columns_of, validate_params
+
+    ports = {
+        str(s["from_input"])
+        for s in manifest.parameters
+        if s["type"] in ("column", "columns") and s.get("from_input")
+    }
+    tables = {p: inputs[p] for p in ports if isinstance(inputs.get(p), pd.DataFrame)}
+    if not tables:
+        return None
+    columns = {p: columns_of(df) for p, df in tables.items()}
+    issues = [
+        i
+        for i in validate_params(manifest, params, columns)
+        if i.severity == "error" and i.code in ("column_missing", "column_kind")
+    ]
+    return issue_error(manifest, issues[0]) if issues else None
 
 
 def _ms(t0: float) -> float:

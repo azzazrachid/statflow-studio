@@ -18,6 +18,7 @@ class WorkflowNode(BaseModel):
     params: dict[str, Any] = Field(default_factory=dict)
     position: Position = Field(default_factory=Position)
     label: str | None = None
+    version: str | None = Field(default=None, description="Node version of the params (ADR 0023)")
 
 
 class WorkflowEdge(BaseModel):
