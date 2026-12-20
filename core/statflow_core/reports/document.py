@@ -241,9 +241,12 @@ def build_document(
     script: dict[str, str] | None = None,
     project_dir: Path | None = None,
     diagram: bool = True,
+    debates: list[dict[str, Any]] | None = None,
 ) -> Document:
     """Arrange executed results into a report. ``outline`` (Report tab) orders sections and adds the
-    author's text; ``script`` ({name, sha256}) is cited in the reproducibility appendix."""
+    author's text; ``script`` ({name, sha256}) is cited in the reproducibility appendix; ``debates`` (the
+    multi-agent debates the user kept) are reproduced in the appendix."""
+    from statflow_core.reports import debates as deb
     from statflow_core.reports import reproducibility as rep
 
     wf = workflow if isinstance(workflow, Workflow) else Workflow.model_validate(workflow)
@@ -456,6 +459,11 @@ def build_document(
                 Block("heading", rep.t(lang, "script"), 2),
                 Block("paragraph", rep.t(lang, "script_text", name=script["name"], sha=script["sha256"])),
             ]
+        kept = deb.blocks(debates or [], lang)
+        if kept:
+            out += kept
+            if deb.has_model_messages(debates or []) and kept[0].text not in ai_sections:
+                ai_sections.append(kept[0].text)
         return out
 
     def text_blocks(item: dict[str, Any], section: str) -> list[Block]:

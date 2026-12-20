@@ -73,6 +73,16 @@ def _matches(o: MethodOption, method: str | None) -> bool:
     return bool(method) and method in (o.id, o.node)
 
 
+def current(messages: list[AgentMessage]) -> list[AgentMessage]:
+    """The messages that count: rules messages all count (each states computed facts); a role's model
+    messages are replaced by its latest one, so a later round can change a position or drop an objection."""
+    latest: dict[str, int] = {}
+    for i, m in enumerate(messages):
+        if m.source == "model":
+            latest[m.role] = i
+    return [m for i, m in enumerate(messages) if m.source != "model" or latest[m.role] == i]
+
+
 def decide(
     plan: Plan,
     base: Recommendation,
@@ -80,6 +90,7 @@ def decide(
     evaluate: Callable[[Plan], Recommendation],
     lang: str = "en",
 ) -> dict[str, Any]:
+    messages = current(messages)
     variants: dict[str, tuple[list[Any], Recommendation]] = {"base": ([], base)}
     for m in messages:
         if m.plan_changes and m.evidence and m.stance in ("propose", "support"):

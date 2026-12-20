@@ -69,8 +69,14 @@ class ModelAgent:
         return reply.text or ""
 
     def act(
-        self, ledger: Ledger, transcript: list[AgentMessage], round_: int, names: dict[str, str]
+        self,
+        ledger: Ledger,
+        transcript: list[AgentMessage],
+        round_: int,
+        names: dict[str, str],
+        position: dict[str, Any] | None = None,
     ) -> AgentMessage | None:
+        """One message for this round; from round 2 on, ``position`` is the Moderator's interim decision."""
         role = ROLES[self.role]
         kb = [f.ref.removeprefix("kb:") for f in ledger.by_source("advisor") if f.ref.startswith("kb:")]
         methods = ", ".join(kb)
@@ -83,6 +89,7 @@ class ModelAgent:
         so_far = [
             {
                 "role": m.role,
+                "round": m.round,
                 "stance": m.stance,
                 "method": m.method,
                 "claim": m.claim,
@@ -95,8 +102,17 @@ class ModelAgent:
             self.guard.tool_content("facts", ledger.for_model())
             + "\n"
             + self.guard.tool_content("messages_so_far", so_far)
-            + f"\nRound {round_}. Give your message as the {names.get(self.role, self.role)}."
         )
+        if position is not None:
+            content += (
+                "\n"
+                + self.guard.tool_content("moderator_position", position)
+                + f"\nRound {round_}. Answer the open points as the {names.get(self.role, self.role)}: keep "
+                "your position, change it citing evidence, or withdraw an objection by leaving it out. "
+                "Do not repeat earlier messages."
+            )
+        else:
+            content += f"\nRound {round_}. Give your message as the {names.get(self.role, self.role)}."
         messages: list[dict[str, Any]] = [{"role": "user", "content": content}]
         refs, allowed = ledger.refs(), ledger.numbers()
         text = ""

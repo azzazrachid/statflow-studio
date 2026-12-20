@@ -34,6 +34,7 @@ class ReportRequest(BaseModel):
     path: str | None = None  # write the file here (desktop); otherwise the bytes are returned
     outline: dict[str, Any] | None = None  # Report tab: sections, chosen results, the author's text
     include_script: bool = True  # export the Python script with the report and cite it in the appendix
+    debates: list[dict[str, Any]] = Field(default_factory=list)  # multi-agent debates kept for the report
 
 
 class CodeRequest(BaseModel):
@@ -89,6 +90,7 @@ def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
         charts=req.charts,
         outline=req.outline,
         script=script,
+        debates=req.debates,
     )
     data = render(doc, req.format, req.theme)
     name = _safe_name(req.title, req.format)

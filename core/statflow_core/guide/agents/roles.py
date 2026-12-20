@@ -235,10 +235,13 @@ def methodologist(led: Ledger, rec: Any, lang: str) -> AgentMessage:
     )
 
 
-def assumption_checker(led: Ledger, rec: Any, lang: str) -> list[AgentMessage]:
+def assumption_checker(
+    led: Ledger, rec: Any, lang: str, *, prefix: str = "", changes: list[Any] | None = None, round_: int = 1
+) -> list[AgentMessage]:
+    """Checks of the first three options; with ``prefix``/``changes``, of a plan variant an agent proposed."""
     out = []
     for o in rec.options[:3]:
-        checks = [f for f in led.by_source("check") if f.ref.startswith(f"check:{o.id}:")]
+        checks = [f for f in led.by_source("check") if f.ref.startswith(f"{prefix}check:{o.id}:")]
         if not checks:
             out.append(
                 AgentMessage(
@@ -246,7 +249,9 @@ def assumption_checker(led: Ledger, rec: Any, lang: str) -> list[AgentMessage]:
                     stance="inform",
                     claim=t(lang, "checks_none", method=o.name),
                     method=o.id,
-                    evidence=[f"kb:{o.id}"],
+                    plan_changes=changes or [],
+                    round=round_,
+                    evidence=[f"{prefix}kb:{o.id}"],
                     confidence=1.0,
                 )
             )
@@ -259,6 +264,8 @@ def assumption_checker(led: Ledger, rec: Any, lang: str) -> list[AgentMessage]:
                 stance="oppose" if red else "support",
                 claim=t(lang, "checks_red" if red else "checks_ok", method=o.name, items=items),
                 method=o.id,
+                plan_changes=changes or [],
+                round=round_,
                 evidence=[f.ref for f in checks],
                 confidence=1.0,
                 objections=[

@@ -146,10 +146,20 @@ def check_message(
         errors.append("These numbers are not in the facts: " + ", ".join(bad[:8]))
     if errors:
         return None, errors
+    for o in msg.objections:
+        if o.code and ":" in o.code and o.code.split(":", 1)[0] in ("rule", "design"):
+            msg.adjusted.append(f"objection code '{o.code}' read as '{o.code.split(':', 1)[1]}'")
+            o.code = o.code.split(":", 1)[1]  # a fact reference used as a code: the same point as the fact
     cited = [r.removeprefix("kb:") for r in msg.evidence if r.startswith("kb:")]
     if msg.stance in ("propose", "support", "oppose") and not msg.method and len(cited) == 1:
         msg.method = cited[0]
         msg.adjusted.append(f"method taken from the one knowledge-base entry cited: {cited[0]}")
+    if msg.stance in ("propose", "support"):
+        for o in msg.objections:
+            if o.severity == "blocker" and (o.target is None or o.target == msg.method):
+                # proposing a method while saying it gives a wrong result is a caveat, not a veto
+                o.severity = "warning"
+                msg.adjusted.append("blocker recorded as a warning: the same message supports the method")
     if msg.stance in ("propose", "support", "oppose") and not msg.method and not msg.plan_changes:
         # a position without a method cannot count for consensus: keep the arguments, as information
         msg.adjusted.append(f"stance '{msg.stance}' recorded as 'inform': no method or plan change named")

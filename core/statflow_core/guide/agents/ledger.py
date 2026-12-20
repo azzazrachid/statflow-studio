@@ -125,21 +125,7 @@ def build_ledger(
     if plan.predictors:
         led.add("plan:predictors", "plan predictors", list(plan.predictors), "plan")
     led.add("plan:observational", "the data are observational", plan.observational, "plan")
-    for o in rec.options:
-        led.add(
-            f"kb:{o.id}",
-            f"knowledge base method {o.name}",
-            {"node": o.node, "status": o.status, "recommended": o.recommended, "reason": o.reason},
-            "advisor",
-        )
-        for chk in o.checks:
-            cid = chk.get("id") or _slug(chk.get("label", ""))
-            led.add(
-                f"check:{o.id}:{cid}",
-                f"{o.name}: {chk.get('label', cid)}",
-                {"status": chk.get("status"), "detail": chk.get("detail", "")},
-                "check",
-            )
+    add_options(led, rec)
     for p in rec.problems:
         led.add(f"advisor:problem:{_slug(p)}", "advisor problem", p, "advisor")
     for r in rules or []:
@@ -150,3 +136,22 @@ def build_ledger(
         values = {k: v for k, v in rep.values.items() if isinstance(v, int | float | str)}
         led.add(f"node:{nid}", f"result of {nid}: {rep.method}", {"answer": rep.answer, **values}, "node")
     return led
+
+
+def add_options(led: Ledger, rec: Any, prefix: str = "") -> None:
+    """The Advisor's options and their checks; ``prefix`` marks a plan variant (``variant:<key>:``)."""
+    for o in rec.options:
+        led.add(
+            f"{prefix}kb:{o.id}",
+            f"knowledge base method {o.name}",
+            {"node": o.node, "status": o.status, "recommended": o.recommended, "reason": o.reason},
+            "advisor",
+        )
+        for chk in o.checks:
+            cid = chk.get("id") or _slug(chk.get("label", ""))
+            led.add(
+                f"{prefix}check:{o.id}:{cid}",
+                f"{o.name}: {chk.get('label', cid)}",
+                {"status": chk.get("status"), "detail": chk.get("detail", "")},
+                "check",
+            )

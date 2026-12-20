@@ -14,6 +14,7 @@ from statflow_core.advisor.engine import recommend
 from statflow_core.advisor.plan import Plan
 from statflow_core.advisor.profile import profile
 from statflow_core.api.app import create_app
+from statflow_core.graph import Workflow
 from statflow_core.guide import GuideSession
 from statflow_core.guide.agents import run_debate
 from statflow_core.guide.agents.ledger import build_ledger, design_flags
@@ -315,3 +316,193 @@ def test_api_runs_rules_only_and_refuses_without_data(executor):
         == 422
     )
     assert {r["id"] for r in c.get("/api/agents/roles").json()["roles"]} >= {"moderator", "econometrician"}
+
+
+# ---------------------------------------------------------------- Stage 2: rounds
+class ByRole:
+    """Scripted provider answering per role (read from the system prompt); records what each role saw."""
+
+    name, model, leaves_machine = "script", "test", False
+
+    def __init__(self, script: dict[str, list[Any]]) -> None:
+        self.script = {k: list(v) for k, v in script.items()}
+        self.seen: list[tuple[str, str]] = []
+
+    def chat(self, system, messages, tools, **_kw):
+        role = next(r for r in self.script if f"You are the {r}" in system)
+        self.seen.append((role, json.dumps(messages, default=str)))
+        queue = self.script[role]
+        return Reply(json.dumps(queue.pop(0) if len(queue) > 1 else queue[0]))
+
+
+SUPPORT = {
+    "stance": "support",
+    "claim": "Welch's t-test fits.",
+    "method": "welch_t",
+    "evidence": ["kb:welch_t"],
+    "confidence": 0.8,
+}
+BLOCK = {
+    "stance": "oppose",
+    "claim": "Self-selection into tutoring biases the comparison.",
+    "method": "welch_t",
+    "evidence": ["plan:observational"],
+    "confidence": 0.7,
+    "objections": [
+        {
+            "text": "Self-selection into tutoring.",
+            "severity": "blocker",
+            "code": "selection",
+            "target": "welch_t",
+        }
+    ],
+}
+Q = "Do students with tutoring get better final grades?"
+
+
+def _roles(p):
+    return {"data_analyst": p, "methodologist": p, "critical_reviewer": p}
+
+
+def test_a_withdrawn_objection_ends_the_debate_in_round_two(executor):
+    p = ByRole({"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [BLOCK, SUPPORT]})
+    d = run_debate(session(executor), Q, _roles(p))
+    assert [r["agreement"] for r in d.rounds_log] == ["disputed", "consensus"]
+    assert d.rounds == 2 and d.stop_reason == "consensus" and d.card["agreement"] == "consensus"
+    assert d.card["unresolved"] == []  # the latest message of each role counts
+    round2 = [seen for role, seen in p.seen if role == "Critical Reviewer"][1]
+    assert "moderator_position" in round2 and "Self-selection" in round2
+    assert {m.round for m in d.messages} == {1, 2}
+
+
+def test_a_round_that_changes_nothing_stops_the_debate(executor):
+    p = ByRole({"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [BLOCK]})
+    d = run_debate(session(executor), Q, _roles(p))
+    assert d.rounds == 2 and d.stop_reason == "no_change"
+    assert d.card["agreement"] == "disputed" and d.card["unresolved"][0]["code"] == "selection"
+    assert d.card["method"]["id"] == "welch_t"  # the method is still the Advisor's; the blocker stays visible
+
+
+def test_debates_never_exceed_three_rounds(executor):
+    flip = [BLOCK, SUPPORT | {"stance": "propose", "method": "mann_whitney", "evidence": ["kb:mann_whitney"]}]
+    p = ByRole(
+        {"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [*flip, BLOCK, *flip]}
+    )
+    d = run_debate(session(executor), Q, _roles(p))
+    assert d.rounds == 3 and d.stop_reason == "max_rounds" and len(d.rounds_log) == 3
+    one = run_debate(
+        session(executor),
+        Q,
+        _roles(ByRole({"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [BLOCK]})),
+        max_rounds=1,
+    )
+    assert one.rounds == 1 and one.stop_reason == "max_rounds"
+
+
+def test_plan_variants_are_checked_by_the_advisor_in_the_next_round(executor):
+    variant = {
+        "stance": "propose",
+        "claim": "Compare by gender instead.",
+        "plan_changes": [{"field": "group", "value": "gender"}],
+        "evidence": ["profile:n_rows"],
+        "confidence": 0.6,
+    }
+    p = ByRole({"Data Analyst": [variant], "Methodologist": [SUPPORT], "Critical Reviewer": [SUPPORT]})
+    d = run_debate(session(executor), Q, _roles(p))
+    checks = [m for m in d.messages if m.role == "assumption_checker" and m.round == 2]
+    assert checks and all(c.plan_changes[0].value == "gender" for c in checks)
+    assert all(
+        r.startswith("variant:group=gender:") and r in d.ledger.refs() for c in checks for r in c.evidence
+    )
+    alt = [a for a in d.card["alternatives"] if a["plan"] == "group=gender"]
+    assert alt and "assumption_checker" in alt[0]["supporters"] + d.card["method"]["supporters"]
+    assert d.card["method"]["plan"] == "base"  # more support for the original question keeps it
+
+
+def test_rules_only_debates_stop_after_one_round(executor):
+    d = run_debate(session(executor), Q)
+    assert d.rounds == 1 and d.stop_reason == "consensus"
+    dd = d.to_dict()
+    assert dd["rounds_log"][0]["round"] == 1 and dd["max_rounds"] == 3
+
+
+def test_streamed_debate_sends_messages_rounds_then_the_card(executor):
+    c = TestClient(create_app(token=""))
+    body = {"workflow": WF, "question": Q, "provider": "off", "turn_id": "t1"}
+    with c.stream("POST", "/api/agents/recommend/stream", json=body) as r:
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    kinds = [e["type"] for e in events]
+    assert kinds[0] == "start" and kinds[-1] == "done" and "round" in kinds
+    assert kinds.count("message") == len(events[-1]["result"]["messages"])
+    assert events[-1]["result"]["stop_reason"] == "consensus"
+
+
+def test_a_cancelled_debate_stops_between_turns_and_says_so(executor):
+    import threading
+
+    stop = threading.Event()
+    stop.set()
+    p = ByRole({"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [BLOCK]})
+    d = run_debate(session(executor), Q, _roles(p), cancel=stop)
+    assert d.stop_reason == "cancelled" and d.model_calls == 0 and d.card["method"]["id"] == "welch_t"
+
+
+def test_kept_debates_are_reproduced_in_the_report_appendix_with_ai_marked(executor):
+    from statflow_core.reports.document import build_document
+    from statflow_core.reports.render import render
+
+    p = ByRole({"Data Analyst": [SUPPORT], "Methodologist": [SUPPORT], "Critical Reviewer": [BLOCK, SUPPORT]})
+    d = run_debate(session(executor), Q, _roles(p)).to_dict() | {"model": "test"}
+    node = d["card"]["change_set"]["changes"][0]["node"]
+    target = node["inputs"][0]["target_port"]
+    wf = {
+        "nodes": [*WF["nodes"], {"id": "tt", "type": node["type"], "params": node["params"]}],
+        "edges": [{"source": "read", "source_port": "table", "target": "tt", "target_port": target}],
+    }
+    results = executor.run(Workflow.model_validate(wf))
+    doc = build_document(wf, results, debates=[d], diagram=False)
+    texts = [b.text for b in doc.blocks] + [i for b in doc.blocks for i in b.items]
+    assert "Method decisions (multi-agent debate)" in texts and f"Question: {Q}" in texts
+    assert any(x.startswith("Round 2 · Critical Reviewer (AI, support welch_t)") for x in texts)
+    assert any("[evidence: kb:welch_t]" in x for x in texts)
+    ai = next(
+        b for b in doc.blocks if b.kind == "paragraph" and "Method decisions" in b.text and b.style != "muted"
+    )
+    assert ai is not None  # the "Use of AI assistance" statement names the debate
+    fr = build_document(wf, results, debates=[d], diagram=False, language="fr")
+    assert any(b.text == "Choix de la méthode (débat multi-agents)" for b in fr.blocks)
+    assert render(doc, "docx", "apa")[:2] == b"PK"
+    rules_only = run_debate(session(executor), Q).to_dict()
+    plain = build_document(wf, results, debates=[rules_only], diagram=False)
+    assert not any("Method decisions" in b.text and b.kind == "paragraph" for b in plain.blocks)
+
+
+def test_a_message_cannot_veto_the_method_it_proposes_and_fact_refs_are_read_as_codes():
+    # seen with qwen2.5:3b: "propose welch_t" with an untargeted blocker repeating a computed warning
+    refs, allowed = {"kb:welch_t", "rule:causal_language"}, set()
+    msg, errors = check_message(
+        {
+            "stance": "propose",
+            "claim": "Welch's t-test fits, but the data are observational.",
+            "evidence": ["kb:welch_t", "rule:causal_language"],
+            "confidence": 0.8,
+            "objections": [
+                {"text": "No causal claim.", "severity": "blocker"},
+                {
+                    "text": "Causal wording.",
+                    "severity": "blocker",
+                    "code": "rule:causal_language",
+                    "target": "mann_whitney",
+                },
+            ],
+        },
+        role="methodologist",
+        round_=1,
+        source="model",
+        refs=refs,
+        allowed=allowed,
+    )
+    assert errors == [] and msg is not None and msg.method == "welch_t"
+    assert [o.severity for o in msg.objections] == ["warning", "blocker"]  # a blocker on another method stays
+    assert msg.objections[1].code == "causal_language"
+    assert any("recorded as a warning" in a for a in msg.adjusted)
