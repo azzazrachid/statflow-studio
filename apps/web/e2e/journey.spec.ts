@@ -67,7 +67,9 @@ test("questionnaire template runs and the report dialog creates a Word file", as
   await page.getByTestId("template-questionnaire").click();
   await expect(page.locator('[data-testid="node-rel_sat"]')).toContainText(/α|alpha|\d/);
   await page.getByTestId("share").click();
-  const download = page.waitForEvent("download");
+  const download = page.waitForEvent("download", {
+    predicate: (d) => d.suggestedFilename().endsWith(".docx"),
+  });
   await page.getByTestId("export-report").click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.docx$/);
@@ -95,7 +97,9 @@ test("usability gate path: raw questionnaire file → Flow Guide → Word report
   await expect(page.getByTestId("guide-message")).toContainText("α");
 
   await page.getByTestId("share").click();
-  const download = page.waitForEvent("download");
+  const download = page.waitForEvent("download", {
+    predicate: (d) => d.suggestedFilename().endsWith(".docx"),
+  });
   await page.getByTestId("export-report").click();
   expect((await download).suggestedFilename()).toMatch(/\.docx$/);
   const seconds = (Date.now() - start) / 1000;
@@ -201,7 +205,9 @@ test("Story Mode follows the audience and the dashboard flags a zoomed bar axis"
   await page.getByTestId("audience-public").click();
   await expect(page.getByTestId("story-section-evidence")).not.toContainText("Assumption checks");
   await expect(preview).toContainText("cases");
-  const download = page.waitForEvent("download");
+  const download = page.waitForEvent("download", {
+    predicate: (d) => d.suggestedFilename().endsWith(".html"),
+  });
   await page.getByTestId("story-export").click();
   expect((await download).suggestedFilename()).toMatch(/\.html$/);
 
@@ -262,7 +268,9 @@ test("the report keeps its content in every look; the chosen look is remembered"
   await page.getByTestId("share").click();
   await page.getByTestId("export-format").selectOption("html");
   await page.getByTestId("export-theme").getByText("Corporate").click();
-  const download = page.waitForEvent("download");
+  const download = page.waitForEvent("download", {
+    predicate: (d) => d.suggestedFilename().endsWith(".html"),
+  });
   await page.getByTestId("export-report").click();
   const file = await (await download).path();
   const { readFileSync } = await import("node:fs");

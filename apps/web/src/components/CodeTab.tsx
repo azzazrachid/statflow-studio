@@ -376,7 +376,7 @@ function LoadTable({
     () =>
       nodes.filter(
         (n) =>
-          results[n.id]?.status === "done" &&
+          ["done", "cached"].includes(results[n.id]?.status ?? "") &&
           (manifests[n.data.type]?.outputs ?? []).some((o) => o.type === "table"),
       ),
     [nodes, results, manifests],
