@@ -22,6 +22,15 @@ def _watch_stdin() -> None:
             pass
     except Exception:
         pass
+    try:  # consoles and the coding agent are child processes: stop them with the engine
+        from statflow_core.workspace.agent import AGENTS
+        from statflow_core.workspace.session import MANAGER
+
+        MANAGER.stop_all()
+        for ws_id in list(AGENTS.sessions):
+            AGENTS.stop(ws_id)
+    except Exception:
+        pass
     os._exit(0)
 
 
@@ -32,7 +41,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--exit-on-stdin-eof", action="store_true")
     parser.add_argument("--log-level", default="warning")
     parser.add_argument("--version", action="store_true")
+    parser.add_argument("--kernel", action="store_true", help="run the code workspace's Python console")
     args = parser.parse_args(argv)
+
+    if args.kernel:
+        from statflow_core.workspace.kernel import main as kernel_main
+
+        kernel_main()
+        return
 
     from statflow_core import __version__
 

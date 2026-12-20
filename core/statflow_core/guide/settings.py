@@ -24,6 +24,10 @@ DEFAULTS: dict[str, Any] = {
     "tool_mode": "auto",  # auto: tool calling if the model has it, else JSON output, else StatFlow's rules
     "auto_approve": False,  # plans wait for the user's approval by default (§9)
     "allow_rows": False,  # the model gets metadata and summaries only
+    # code workspace agent (ADR 0029): OpenCode is an optional external tool
+    "opencode_path": "",  # empty: look on the PATH
+    "opencode_model": "",  # e.g. ollama/qwen2.5:7b or opencode/deepseek-v4.1-flash-free
+    "opencode_hosted_consent": False,  # the user agreed that hosted models receive the agent's requests
 }
 FORBIDDEN = {"api_key", "key", "token", "secret"}
 
