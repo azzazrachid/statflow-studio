@@ -1,5 +1,27 @@
 # Progress
 
+## Multi-agent Method Advisor — Stage 2: debate and recommendation card (v0.6.0-2, pre-release)
+Started 2026-12-20 ("continue"); completed 2026-12-20.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Up to 3 rounds; stop on agreement / no change / limit; latest message per role counts; Moderator's open points sent to model roles | ✅ |
+| 2 | Plan changes proposed with evidence evaluated by the Advisor, checks reported by the Assumption Checker in the next round | ✅ |
+| 3 | Streaming endpoint (messages as agents speak), cancel between turns returning a card marked stopped | ✅ |
+| 4 | `/debate` in the assistant, recommendation card (method, agreement, checks, warnings, unresolved, for/against, alternatives), Apply as change set, debate collapsed with evidence values | ✅ |
+| 5 | Debates kept with the project (`ui.debates`) and reproduced in the report appendix, AI messages marked, en/fr/ar | ✅ |
+| 6 | Tutorial with screenshots, Stage 2 demo transcripts | ✅ |
+
+### Measured results (real runs; developer PC 8 cores, 7.7 GB RAM, no GPU)
+| Metric | Result |
+|---|---|
+| Rules-only debates (3 questions, en/fr) | 0.03–0.15 s; 1 round; stopped by consensus |
+| qwen2.5:3b, causal question | 3 runs: 1 round in 129 s and in 216 s (4 model calls, consensus); 1 run went 3 rounds in 506 s (12 calls, stopped at the limit, card "disputed", method still Welch's t-test) |
+| Problem found in the 3-round run | model agents proposed the t-test and attached an untargeted blocker repeating the computed causal warning → never resolvable. Now read as a warning (recorded on the message); objection codes written as fact refs read as rule ids. Unit test reproduces it; the later run did not produce blockers, so the fix was not exercised by a model run |
+| Python tests | 668 passed, 1 skipped; coverage 90 % (18 tests in `test_agents.py`) |
+| Web | Vitest 78 passed; lint clean; Playwright: 2 new tests (`e2e/agents.spec.ts`) pass. Full suite: three full runs each had one different timing failure (template run wait, under memory pressure: 0.5 GB free); every failed test passed on rerun |
+| Identical results | `tests/regression` green |
+
 ## Multi-agent Method Advisor — Stage 1: agent framework (v0.6.0-1, pre-release)
 Plan approved 2026-12-20 ("ok"; Stage 7 of the next phase paused); completed 2026-12-20.
 Plan: `docs/plans/multi-agent.md`; ADRs 0028 (accepted), 0029 (proposed).

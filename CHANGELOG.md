@@ -5,6 +5,32 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0-2] — 2026-12-20 — Multi-agent Method Advisor, Stage 2 "debate and recommendation card" (pre-release)
+
+### Added
+- **`/debate <question>` in the assistant (Preview):** agents' messages appear as they speak; the
+  **recommendation card** shows the method with its traffic light, agreement, assumption checks,
+  warnings, unresolved points, arguments for and against, and alternatives (methods outside the knowledge
+  base labelled as such). **Apply** is the usual change set card (review, confirm, one undo step).
+  The full debate is collapsed under the card, by round, with Rules/AI labels and cited evidence (hover
+  shows the computed value); rejected messages are listed. Stop ends the debate between agent turns and
+  returns the card marked "stopped by you".
+- **Debate rounds** (engine): up to three; stops on agreement with nothing unresolved, when a round
+  changes no position, or at the limit. Model agents see the Moderator's open points; a role's latest
+  message replaces its earlier ones. Plan changes proposed with evidence are evaluated by the Advisor and
+  their checks reported by the Assumption Checker in the next round.
+- **Report:** kept debates (`ui.debates`, saved with the project; untick on the card or remove in the
+  Report tab) are reproduced in the appendix (question, card, how it ended, every message with evidence;
+  AI messages marked; the "Use of AI assistance" statement mentions them). en/fr/ar.
+- `POST /api/agents/recommend/stream` (server-sent events; cancel with `/api/guide/cancel`),
+  `max_rounds` on both endpoints.
+- Tutorial *Let several agents debate the method* with screenshots; Stage 2 demo transcripts.
+
+### Changed
+- Model messages: a blocker objection against the method the same message proposes is recorded as a
+  warning, and an objection code written as a fact reference (`rule:…`) is read as the rule id; both are
+  noted on the message. Found in a real qwen2.5:3b run that went three rounds for this reason alone.
+
 ## [0.6.0-1] — 2026-12-20 — Multi-agent Method Advisor, Stage 1 "agent framework" (pre-release)
 
 ### Added
