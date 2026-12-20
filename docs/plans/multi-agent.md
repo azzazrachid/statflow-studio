@@ -58,3 +58,7 @@ button stays on the last regular release).
    custom node with parameters and seed.
 
 Each stage: tests, docs with screenshots, pre-release, then stop for "continue".
+
+**Update 2026-12-20:** at the user's request, the OpenCode study (start of Stage 5) was done after Stage 2.
+Findings and the proposed integration are in ADR 0029 (optional external tool driven over ACP, isolated,
+every write approved). Workspace code waits for approval of ADR 0029; Stage 3 is next otherwise.
