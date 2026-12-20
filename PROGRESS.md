@@ -1,5 +1,31 @@
 # Progress
 
+## Multi-agent phase — code workspace with the optional OpenCode agent (v0.6.0-3, pre-release)
+Started 2026-12-20 (the user asked for the best decision for low-RAM PCs and suggested OpenCode); completed
+2026-12-21. Done ahead of Stage 3 at the user's request; ADR 0029 accepted.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Code tab: editor, Python console (own process, idle stop), R through the user's Rscript, variables, plots, workspace files | ✅ |
+| 2 | Load the table of any executed node into the console (cached results reused) | ✅ |
+| 3 | Save code as a custom node: chosen constants become parameters, random seed | ✅ |
+| 4 | OpenCode agent over ACP: isolated settings, every change and command approved (no "always"), data files blocked below "full", consent for hosted models (withdrawable), data terms per model, version gate ≥ 2.6 | ✅ |
+| 5 | matplotlib in the desktop engine (Agg only) so console plots work in the installed app | ✅ |
+| 6 | Tutorial with screenshots, ADR 0029 implementation notes | ✅ |
+
+### Measured results (real runs; developer PC 8 cores, 7.7 GB RAM, no GPU)
+| Metric | Result |
+|---|---|
+| OpenCode 2.6.6 memory | 381–551 MB idle, 411–613 MB peak (3 processes) |
+| Agent through the StatFlow API, `deepseek-v4.1-flash-free` | approved write + end of turn in 9.4–10.1 s; a second refining edit is asked separately; read of a CSV denied at "metadata" sharing, model said so (no leak) |
+| Agent through the UI (Playwright, real OpenCode) | consent → approval card with the file content (relative path) → file listed in the workspace; 35–50 s for the whole test including start |
+| Frozen engine | first Python run with a plot 5.5 s; node table loaded (mean 12.202 matches pandas); R sd(1,5,9) = 4; save as node; agent started with 11 models |
+| Found and fixed | the user's npm OpenCode 1.19.3 uses another config format (ask rules could be ignored) → refused; colour codes in `--version`; full user path in cards → relative; OpenCode's own default model could bypass consent → model required; "cached" results not offered for loading |
+| Python tests | 687 passed, 1 skipped; coverage 89 % (`test_workspace.py` 19 tests, fake ACP server) |
+| Web | Vitest 83 passed; lint clean. Playwright 40 tests: new `e2e/workspace.spec.ts` passes (with axe). Two full runs had one timing failure each under memory pressure (node still "Running" after 30 s; assistant offline status), both passed on rerun. Report tests now wait for the report download itself (the export also downloads its script since Stage 6) |
+| Installer | setup 112,874,156 bytes (+7.0 MB vs v0.6.0-2: matplotlib); frozen engine smoke test OK, cold start 6.66 s |
+| Identical results | `tests/regression` green |
+
 ## Multi-agent Method Advisor — Stage 2: debate and recommendation card (v0.6.0-2, pre-release)
 Started 2026-12-20 ("continue"); completed 2026-12-20.
 

@@ -74,7 +74,8 @@ people with enough RAM who want nothing to leave their PC.
 
 ## Consequences
 
-- Installer size and licences are unchanged; there is no fork to maintain.
+- OpenCode adds nothing to the installer and there is no fork to maintain. Keeping matplotlib for console
+  plots added 7.0 MB to the setup file (105.9 MB in v0.6.0-2, 112.9 MB in v0.6.0-3).
 - OpenCode's churn is contained to one adapter, pinned to a tested version range, with a spike-based test
   that runs when OpenCode is installed.
 - With small local models, the Agent action will often fail or loop. StatFlow must show that honestly
