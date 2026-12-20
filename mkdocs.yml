@@ -68,6 +68,7 @@ nav:
       - Predict with logistic regression: how-to/predict.md
       - See the code behind a step: how-to/code-inspector.md
       - The assistant and the bottom panel: how-to/assistant.md
+      - Change nodes by typing: how-to/node-interaction.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
@@ -80,6 +81,7 @@ nav:
       - Code parity: benchmarks/parity.md
       - Performance: benchmarks/performance.md
       - Flow Guide evaluation: benchmarks/guide_eval_2026-12-19_off.md
+      - AI action evaluation: benchmarks/ai_actions.md
   - Developers:
       - Development setup: developer/setup.md
       - Writing a node: developer/node-contract.md

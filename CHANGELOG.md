@@ -5,6 +5,39 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-5] — 2026-12-20 — Next phase, Stage 5 "node interaction" (pre-release)
+
+### Added
+- **References in the assistant box**:
+  - **@** lists the nodes (fuzzy search, arrow keys, hovering outlines the node); duplicates read
+    *Histogram (final_grade)* / *Histogram (age)*; mentions are stored as stable node ids;
+  - **@node.column** for a variable, **#node** for a result, **/** for commands;
+  - natural phrases (*the histogram of age*, *all charts*, *the node after cleaning*, *everything upstream
+    of the regression*), in English, French and Arabic.
+  - A phrase that fits several nodes is never guessed: the assistant asks, with a button per node.
+- **Typed commands understood without a model** (deterministic parser): settings by name, label or alias
+  (en/fr/ar), numbers with units and percentages, fraction words, on/off words with negations, option
+  names in every language, colour names from a colour-blind-safe palette, quoted text. Mode switches a
+  setting needs are added and marked. A command that is only partly understood changes nothing.
+- **Diff cards** for every change, typed or proposed by a model: before → after per setting, validity,
+  impact (*cosmetic*, *analytical*, *changes the data*, *changes the workflow*), rows before and after and
+  the steps that run again for data changes, **Apply** (a confirmation for data and workflow changes),
+  **Edit** (checked again by the engine), **Reject**, **Undo**. One history step per change set, with
+  its author (you, assistant, command) on each setting.
+- After a cosmetic change, an offer to apply the same to the other nodes of that kind (a new card).
+- Optional *apply cosmetic changes directly* setting (off by default).
+- **Slash commands**: `/explain`, `/check-assumptions`, `/suggest-next`, `/fix-issues`, `/describe-data`,
+  `/report`, `/undo`.
+- Assistant tools `get_workflow`, `get_node`, `propose_changes`; `POST /api/changes/validate`. The model
+  can only propose changes to the nodes the user referred to, and can no longer set parameters of nodes
+  already on the canvas directly.
+- **AI action evaluation**: `tests/ai_actions/` (72 instructions with expected changes, including
+  ambiguous ones and ones that must change nothing) and `scripts/ai_actions/run.py` for AI off, Ollama,
+  OpenAI-compatible and Claude, with or without the parser → `docs/benchmarks/ai_actions.md`.
+- Parameter aliases (en/fr/ar) for bar chart, box plot, filter, missing values, outliers, correlation,
+  one-way ANOVA, histogram and logistic regression.
+- Docs: *Change nodes by typing* tutorial with screenshots; ADR 0025 updated.
+
 ## [0.5.0-4] — 2026-12-20 — Next phase, Stage 4 "assistant and providers" (pre-release)
 
 ### Added

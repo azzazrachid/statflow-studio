@@ -1,5 +1,33 @@
 # Progress
 
+## Next phase — Stage 5: node interaction (v0.5.0-5, pre-release)
+Started 2026-12-20 after "continue" on the Stage 4 summary; completed 2026-12-20.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | `@` / `#` / `/` references with autocomplete (fuzzy, keyboard, hover outlines the node), stable ids, duplicate labels told apart; natural phrases in en/fr/ar | ✅ |
+| 2 | Resolver: never guesses — a phrase that fits several nodes gives a question with a button per node | ✅ |
+| 3 | Context tools `get_workflow`, `get_node`, `propose_changes`; the model can change only referenced nodes and can no longer set parameters of existing nodes directly | ✅ |
+| 4 | Change sets validated as a whole (stale, unknown, invalid, not referenced, structural), implied mode switches, impact levels, rows before/after for data changes | ✅ |
+| 5 | Diff cards: Apply (second confirmation for data and structure), Edit (re-validated), Reject, Undo; one history step with actor; "apply the same to the other …" offer; optional auto-apply for cosmetic changes | ✅ |
+| 6 | Deterministic alias/unit parser (numbers, %, fractions, negations, options in three languages, colour names, quoted text); declines when partly understood | ✅ |
+| 7 | Slash commands `/explain`, `/check-assumptions`, `/suggest-next`, `/fix-issues`, `/describe-data`, `/report`, `/undo` | ✅ |
+| 8 | `tests/ai_actions/` 72 cases (≥ 60) + `scripts/ai_actions/run.py` | ✅ |
+| 9 | Flagship examples with a cloud model | Not run: no cloud API key on the development PC (the run script supports `--provider anthropic` and `openai`) |
+
+### Measured results (real runs, developer PC: 8 cores, 7.7 GB RAM, no discrete GPU)
+| Metric | Result |
+|---|---|
+| AI action evaluation, AI off (parser) | 69/72 passed; correct node 94.8 %, parameters 94.8 % (100 % / 100 % on the 55 of 58 it answered); 0 unauthorized; ambiguous asked 100 %; questions left alone 100 %. Declined A14, A15, D08 (plain language) |
+| Local model + parser (qwen2.5:3b via Ollama, CPU) | 72/72 passed; correct node 100 %, parameters 100 %; 0 unauthorized; ambiguous asked 100 %; the three cases the parser declines solved by the model in 16–41 s |
+| Local model alone (`--no-parser`) | 44/72 passed; correct node 60.3 %, parameters 51.7 % (100 % / 85.7 % on the 35 it answered); 0 unauthorized; ambiguous asked 100 %. Both flagship examples fail with the 3B model alone (C01: colour and grid right, bins missed). An earlier run of the same model, before the prompt changes of this stage, gave 54/72: runs of a 3B model vary |
+| Flagship examples | pass with AI off and with the local model + parser, in the unit tests, the evaluation, Playwright and on the frozen engine |
+| §11 gates (AI off and local + parser) | 0 unauthorized ✅, ambiguous ≥ 90 % ✅, node ≥ 95 % and parameters ≥ 90 %: ✅ with the local model + parser, ✅ on answered cases with AI off (94.8 % overall, because 3 plain-language cases are declined) |
+| Python tests | 622 passed, 1 skipped; coverage 90 % (31 new tests in `test_node_interaction.py` and `tests/ai_actions`) |
+| Identical results | `tests/regression` green (aliases are metadata; no node version changed) |
+| Web tests | Vitest 70 passed (12 new); Playwright e2e 34 passed (3 new, incl. an axe scan of the diff card) |
+| Frozen core | 333 MB uncompressed; smoke test OK (cold start 7.6 s); parser change set and `/api/changes/validate` answered by the frozen engine |
+
 ## Next phase — Stage 4: assistant and providers (v0.5.0-4, pre-release)
 Started 2026-12-19 after "continue" on the Stage 3 summary; completed 2026-12-20.
 

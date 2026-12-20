@@ -8,7 +8,9 @@ Next phase (brief `STATFLOW_NEXT_PHASE_PROMPT_v2.md`, plan `docs/plans/next-phas
 schema v2, validation engine, migrations, column propagation), Stage 2 done (v0.5.0-2: redesigned nodes, run
 policy, look-only re-render, provenance, logistic Predict mode), Stage 3 done (v0.5.0-3: code inspector,
 tested equivalence, parity suite, custom nodes), Stage 4 done (v0.5.0-4: bottom dock, model selector,
-OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, streaming). Next: Stage 5.
+OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, streaming), Stage 5 done (v0.5.0-5:
+@/#// references, change sets with diff cards and impact levels, deterministic command parser,
+`tests/ai_actions/` 72 cases). Next: Stage 6.
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -27,7 +29,9 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   guide/         tools (GuideSession), agent (deterministic + model loop, history, grounded streaming, cancel),
                  grounding, providers (Ollama, OpenAI-compatible, Claude: chat/stream/health/capabilities),
                  modes (tools / JSON / parser), privacy (sharing levels, PII masking, <data> wrapping),
-                 budget (token budget), hardware (RAM/VRAM, Ollama sizes and pull), settings (ADR 0015, 0026)
+                 budget (token budget), hardware (RAM/VRAM, Ollama sizes and pull), settings (ADR 0015, 0026),
+                 references (@/#// and natural phrases → node ids or a question), commands (deterministic
+                 parser), changeset (validator, ADR 0025), interact (clarify / slash commands / parser fast path)
   reports/       document model, render (docx/html/pdf, Noto fonts, Arabic RTL), interpret (ADR 0016)
   codegen/       workflow → Python/R/Quarto (templates in scripts/codegen/templates_source.py)
   nodes/i18n.py  node translations: <node dir>/i18n/{fr,ar}.yaml merged into manifests; results re-rendered
@@ -78,6 +82,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Web e2e | `pnpm --filter web e2e` (first time: `pnpm --filter web exec playwright install chromium`) |
 | Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`) |
 | Identical-results baseline | `tests/regression/baseline.json` from 167d4cd; regenerate only on purpose (`python -m tests.regression.snapshot`) |
+| AI action evaluation | `uv run python scripts/ai_actions/run.py --provider off\|ollama\|openai\|anthropic [--model M] [--no-parser]` → docs/benchmarks/ai_actions.md |
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
 | Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |
 | Reference report | `uv run python scripts/metrics/reference_report.py` → docs/benchmarks/reference_validation.md |
@@ -124,6 +129,9 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   Free text from the workflow (node ids, labels) never goes into the system prompt unsanitised.
   Web: dock layout lives in `store/dock.ts` (localStorage), the conversation in project `ui.conversation`
   (saved only with `ui.keepConversation`).
+- Node edits from the assistant or typed commands are change sets: never apply them in the backend; the UI
+  applies a validated set with `applyChangeSet` (one history step, actor ai/parser/user). Give parameters
+  `aliases` (fr/ar words welcome) so the parser understands them; add AI action cases for new behaviour.
 - Ask before system-level installs or downloads > 200 MB.
 
 ## Decisions (ADRs in docs/decisions/)
