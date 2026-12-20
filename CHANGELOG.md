@@ -5,6 +5,54 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-6] — 2026-12-20 — Next phase, Stage 6 "statistical assistance and reports" (pre-release)
+
+### Added
+- **"Is this method appropriate?"** (*Is logistic regression appropriate?*, *La régression logistique
+  est-elle adaptée ?*, *@ttest is it appropriate?*): a card with the checks computed on the data the step
+  reads, with green/amber/red/grey lights. It also shows the knowledge base's view and alternatives
+  labelled *in the knowledge base* or *not in knowledge base*. Nothing changes; *Add these checks to the
+  canvas* opens a change set to confirm.
+- **Check a logistic regression** node (`stats.logistic_checks`) with eight checks: outcome balance,
+  events per variable, separation, VIF, missing values, Box–Tidwell linearity of the logit, Cook's
+  distance, and independence (with an optional cluster column). R reference case
+  `node_logistic_checks_mtcars`.
+- **Workflow explanation** between two steps (rows and columns before → after each step) and
+  **troubleshooting** (*Why is my regression failing?*): the error, its cause and fix, upstream causes, and
+  a change set that resets out-of-range settings.
+- **Warnings instead of actions** for requests that would mislead: removing values to reach
+  significance, many tests without correction (with the computed family-wise risk), and causal claims
+  from observational data. In English, French and Arabic.
+- **Batch consistency**: *Apply the APA theme to all charts* gives one change set, one confirmation and
+  one Undo. Charts have a look-only **Theme** setting (Standard, APA, Minimal).
+- Change sets can **add a node** (`add_node`, structural, with its connections), validated like any other
+  change.
+- **Report tab** in the bottom panel: arrange results into Introduction, Data, Methods, Results,
+  Discussion, References and Appendix by dragging or from the keyboard. Write your own text, or
+  **Draft with AI** (results only, numbers checked, marked *AI draft* until you review it). The outline is
+  saved with the project and used by the export.
+- **Reports**:
+  - an automatic **methods section**: data file with SHA-256, preparation steps with rows before → after,
+    methods with the options you changed, assumption checks, corrections, software versions;
+  - **APA-numbered tables and figures** (*Table 1*, *Figure 1*);
+  - a **reproducibility appendix**: workflow diagram, settings that differ from the defaults, data file
+    hashes, session, and the exported Python script with its SHA-256, written next to the report;
+  - a **Use of AI assistance** statement when AI drafts were used.
+- `POST /api/guide/draft`; `outline` and `include_script` on `POST /api/export/report`.
+- AI action evaluation: 11 new cases (assistance, unsound requests, batch theme), with a `warn:`
+  expectation → 83 cases.
+- Docs: tutorials *Check a method and fix a failing step* and *Build a report*, with screenshots; ADR 0027.
+
+### Changed
+- Command palette: names that start with what you type come first (*logistic* → *Logistic regression*
+  before *Check a logistic regression*).
+- Identical-results test: nodes added to test workflows are allowed; every baseline node must still exist
+  and match.
+
+### Known limits
+- AI drafts: numbers are checked, but not claims such as which group is higher. qwen2.5:3b reversed
+  a direction in our test with every number correct. Drafts stay marked until the author reviews them.
+
 ## [0.5.0-5] — 2026-12-20 — Next phase, Stage 5 "node interaction" (pre-release)
 
 ### Added

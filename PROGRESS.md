@@ -1,5 +1,34 @@
 # Progress
 
+## Next phase — Stage 6: statistical assistance and reports (v0.5.0-6, pre-release)
+Started 2026-12-20 after "continue" on the Stage 5 summary; completed 2026-12-20.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Appropriateness checks through executed check nodes: `stats.logistic_checks` (outcome balance, EPV, separation, VIF, missing, Box–Tidwell, Cook's distance, independence) with an R reference case; other methods use their own assumption checks; green/amber/red/grey card; Advisor view; alternatives labelled "in the knowledge base" / "not in knowledge base"; no silent changes; optional `add_node` change set | ✅ |
+| 2 | Workflow explanation between nodes (rows/columns before → after) | ✅ |
+| 3 | Troubleshooting ("Why is my regression failing?"): error, cause, fix, upstream causes, reset of out-of-range settings as a change set | ✅ |
+| 4 | Warnings instead of actions for p-hacking, many uncorrected tests (computed family-wise risk), causal claims (en/fr/ar) | ✅ |
+| 5 | Batch consistency ("Apply the APA theme to all charts"): one change set, one confirmation, one Undo; look-only chart theme | ✅ |
+| 6 | Report tab: outline (Introduction, Data, Methods, Results, Discussion, References, Appendix), drag and keyboard, author text, Draft with AI (marked until reviewed), saved in the project | ✅ |
+| 7 | Automatic methods section (file + SHA-256, prep steps with rows before → after, options, checks, corrections, versions + APA citations); APA-numbered tables and figures; docx/PDF/HTML | ✅ |
+| 8 | Reproducibility appendix (steps, workflow diagram, non-default settings, data hashes, session, script name + SHA-256 written next to the report); AI-assistance statement | ✅ |
+| 9 | AI drafts check claims (directions), not only numbers | Open: numbers are grounded; qwen2.5:3b reversed a group direction with correct numbers. Drafts stay marked until reviewed; the UI and docs say so |
+
+### Measured results (real runs, developer PC: 8 cores, 7.7 GB RAM, no discrete GPU)
+| Metric | Result |
+|---|---|
+| Acceptance: "Is logistic regression appropriate?" | AI off, customer churn template: 8 checks computed (7 green, 1 grey: independence needs a cluster column), knowledge-base view, "Nothing was changed", no change set until *Add these checks* is confirmed; unit, AI action (H01, H02) and Playwright tests |
+| Acceptance: Word report | generated in en/fr/ar with outline, methods, numbered tables/figures and appendix (unit tests open the .docx and count tables and pictures); HTML export from the Report tab in Playwright |
+| R reference: `node_logistic_checks_mtcars` | n 32, events 14, EPV 4.67, VIF (mpg 5.77, hp 2.52, wt 4.05), Box–Tidwell p (.415, .186, .157), max Cook's D 6.49 — match R 4.6.2 |
+| AI action evaluation, AI off | 80/83 passed; correct node 95.1 %, parameters 95.1 % (100 % / 100 % on the 58 of 61 answered); 0 unauthorized; ambiguous asked 100 %; questions, assistance and warnings left alone 100 % |
+| Local model + parser (qwen2.5:3b via Ollama, CPU) | 83/83 passed; 0 unauthorized |
+| AI draft, real run (qwen2.5:3b) | 0 ungrounded sentences in 2 drafts (35 numbers checked); one draft reversed which group scored higher (see #9) |
+| Python tests | 650 passed, 1 skipped; coverage 90 % (17 in `test_stage6.py`, 11 new report tests) |
+| Identical results | `tests/regression` green (chart theme is look-only; no node version changed) |
+| Web tests | Vitest 74 passed (4 new); Playwright e2e 37 passed (3 new, axe scans of the checks card and the Report tab) |
+| Frozen core | 333 MB uncompressed; smoke test OK (cold start 7.7 s); a report exported by the frozen engine has the workflow diagram (drawn with Pillow: matplotlib is not in the frozen build), numbered figures, SHA-256, settings table, AI-draft marking and the script |
+
 ## Next phase — Stage 5: node interaction (v0.5.0-5, pre-release)
 Started 2026-12-20 after "continue" on the Stage 4 summary; completed 2026-12-20.
 
