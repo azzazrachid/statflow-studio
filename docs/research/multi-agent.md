@@ -1,9 +1,10 @@
 # Multi-agent Method Advisor (Preview)
 
-!!! note "Preview — Stage 1 of 5"
-    The framework works and is tested; it is reachable through the engine API
-    (`POST /api/agents/recommend`). The recommendation card in the assistant, the debate rounds and the
-    configuration screen come in Stages 2 and 3 ([plan](../plans/multi-agent.md)).
+!!! note "Preview — Stage 2 of 5"
+    You can run a debate from the assistant with `/debate <question>`
+    ([tutorial](../how-to/multi-agent-debate.md)). The engine API is `POST /api/agents/recommend` (and
+    `/recommend/stream`). Setting up a model per agent, presets and a time and cost estimate come in
+    Stage 3 ([plan](../plans/multi-agent.md)).
 
 In multi-agent mode, specialised agents discuss which statistical method suits your question. They
 argue; StatFlow computes; the Method Advisor has the final word ([ADR 0028](../decisions/0028-multi-agent-method-advisor.md)).
@@ -38,6 +39,12 @@ of their own.
   oppose it with evidence, and the Advisor's own choice wins ties. **A majority alone never decides.** In
   the tests, four agents pushing Pearson's correlation, which has a red check, do not change the
   recommendation (Spearman), and the card shows the disagreement.
+- **Rounds.** A debate has at most three rounds. After each round the Moderator decides; the debate
+  stops when everyone who took a position agrees and nothing is unresolved, or when a round changes
+  nobody's position. In the next round, the agents with a model see the Moderator's open points; a
+  role's latest message replaces its earlier ones, so an objection can be answered and withdrawn. When an
+  agent proposes a change to the plan with evidence, the Advisor evaluates the changed plan and the
+  Assumption Checker reports its checks in the next round.
 - **Warnings and unresolved points** stay on the card. Methods outside the knowledge base are listed as
   *not in knowledge base*, never recommended.
 - **Apply** is a change set that adds the recommended node; you confirm it. Agents never change nodes.

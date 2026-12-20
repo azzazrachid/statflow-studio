@@ -15,8 +15,9 @@ path, troubleshooting, unsound-request warnings, batch theme, `add_node` change 
 automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Stage 7 paused.
 Multi-agent phase (brief: the user's "Multi-Agent Method Advisor & AI Code Workspace" prompt, plan
 `docs/plans/multi-agent.md`, ADR 0028/0029; versions `0.6.0-N` / core `0.6.0aN`): Stage 1 done (v0.6.0-1:
-agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`). Next: Stage 2 (debate
-rounds, recommendation card, history/report).
+agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`), Stage 2 done (v0.6.0-2:
+up to 3 rounds, `/debate` + recommendation card, `ui.debates` in the report appendix). Next: Stage 3
+(configuration: modes, auto setup, presets, model per agent, time/cost estimate).
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -142,7 +143,8 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   wraps them in `<data>`); new tools must return metadata only unless the sharing level allows rows.
   Free text from the workflow (node ids, labels) never goes into the system prompt unsanitised.
   Web: dock layout lives in `store/dock.ts` (localStorage), the conversation in project `ui.conversation`
-  (saved only with `ui.keepConversation`), the report outline in `ui.report` (`components/ReportTab.tsx`).
+  (saved only with `ui.keepConversation`), the report outline in `ui.report` (`components/ReportTab.tsx`),
+  kept multi-agent debates in `ui.debates` (always saved; report appendix via `reports/debates.py`).
 - Node edits from the assistant or typed commands are change sets: never apply them in the backend; the UI
   applies a validated set with `applyChangeSet` (one history step, actor ai/parser/user). Give parameters
   `aliases` (fr/ar words welcome) so the parser understands them; add AI action cases for new behaviour.

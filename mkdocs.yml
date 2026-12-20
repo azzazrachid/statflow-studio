@@ -71,6 +71,7 @@ nav:
       - Change nodes by typing: how-to/node-interaction.md
       - Check a method and fix a failing step: how-to/statistical-assistance.md
       - Build a report: how-to/report-builder.md
+      - Let several agents debate the method (Preview): how-to/multi-agent-debate.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
@@ -93,7 +94,8 @@ nav:
       - Decisions (ADRs): decisions/README.md
   - Research:
       - Multi-agent Method Advisor (Preview): research/multi-agent.md
-      - Multi-agent demo transcripts: research/agents_stage1_demo.md
+      - Multi-agent demo transcripts (Stage 1): research/agents_stage1_demo.md
+      - Multi-agent demo transcripts (Stage 2): research/agents_stage2_demo.md
       - Inspiration: research/INSPIRATION.md
       - Design rationale: research/DESIGN_RATIONALE.md
       - Reference notes: research/REFERENCE_NOTES.md
