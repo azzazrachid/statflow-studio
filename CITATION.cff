@@ -3,7 +3,7 @@ message: "If you use StatFlow Studio in your research, please cite it as below."
 title: "StatFlow Studio: AI-guided visual workflows for reproducible data analysis"
 type: software
 authors:
-  - name: "StatFlow Studio contributors"
+  - name: "AZZAZ Rachid , Kabouche Manel, StatFlow Studio contributors"
 version: 0.4.0
 date-released: "2026-12-19"
 license: AGPL-3.0-or-later
