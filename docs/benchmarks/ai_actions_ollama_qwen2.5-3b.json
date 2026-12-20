@@ -1,0 +1,1416 @@
+{
+ "run": "ollama_qwen2.5-3b",
+ "date": "2026-12-20",
+ "gates": {
+  "node": 0.95,
+  "params": 0.9,
+  "unauthorized": 0,
+  "ask": 0.9
+ },
+ "summary": {
+  "cases": 72,
+  "actions": 58,
+  "answered": 58,
+  "node": 1.0,
+  "params": 1.0,
+  "node_answered": 1.0,
+  "params_answered": 1.0,
+  "unauthorized": 0,
+  "ask": 1.0,
+  "none_respected": 1.0,
+  "passed": 72
+ },
+ "median_latency_s": 0.05,
+ "cases": [
+  {
+   "id": "C01",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bins_rule": "count",
+     "bins": 30,
+     "fill_color": "#1f3a93",
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.37,
+   "mode": "parser"
+  },
+  {
+   "id": "C02",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "title": "Age of students"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C03",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#e69f00"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "C04",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "normal_curve": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.02,
+   "mode": "parser"
+  },
+  {
+   "id": "C05",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "opacity": 0.6
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C06",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "x_label": "Final grade (0-20)"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C07",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "density_curve": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.02,
+   "mode": "parser"
+  },
+  {
+   "id": "C08",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "mean_line": true,
+     "median_line": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "C09",
+   "category": "cosmetic",
+   "proposed": {
+    "box": {
+     "points": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C10",
+   "category": "cosmetic",
+   "proposed": {
+    "bar": {
+     "horizontal": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C11",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "border_color": "#ffffff"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C12",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "y_scale": "density"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "C13",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bins_rule": "count",
+     "bins": 15
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "C14",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bins_rule": "width",
+     "bin_width": 2.0
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "C15",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "bins_rule": "sturges"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "C16",
+   "category": "cosmetic",
+   "proposed": {
+    "bar": {
+     "statistic": "percent"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "C17",
+   "category": "cosmetic",
+   "proposed": {
+    "describe": {
+     "decimals": "2"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "C18",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#1f3a93",
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.06,
+   "mode": "parser"
+  },
+  {
+   "id": "C19",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "A01",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "test_size": 0.25,
+     "seed": 123,
+     "class_weight": "balanced"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.1,
+   "mode": "parser"
+  },
+  {
+   "id": "A02",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "variant": "student"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "A03",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "alternative": "greater"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "A04",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "confidence": 0.99
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "A05",
+   "category": "analytical",
+   "proposed": {
+    "corr": {
+     "method": "spearman"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "A06",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "validation": "cv",
+     "folds": 10
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "A07",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "standardize": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "A08",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "threshold_rule": "youden"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "A09",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.04,
+   "mode": "parser"
+  },
+  {
+   "id": "A10",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "max_iter": 500
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "A11",
+   "category": "analytical",
+   "proposed": {
+    "corr": {
+     "method": "kendall",
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.02,
+   "mode": "parser"
+  },
+  {
+   "id": "A12",
+   "category": "analytical",
+   "proposed": {
+    "describe": {
+     "show_ci": true,
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.02,
+   "mode": "parser"
+  },
+  {
+   "id": "A13",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.02,
+   "mode": "parser"
+  },
+  {
+   "id": "A14",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "alternative": "less"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 40.94,
+   "mode": "tools"
+  },
+  {
+   "id": "A15",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "validation": "repeated_cv",
+     "folds": 5,
+     "repeats": 3,
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 32.04,
+   "mode": "tools"
+  },
+  {
+   "id": "A16",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "penalty": "none"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.1,
+   "mode": "parser"
+  },
+  {
+   "id": "D01",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "strategy": "median"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.24,
+   "mode": "parser"
+  },
+  {
+   "id": "D02",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "strategy": "drop_rows"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.09,
+   "mode": "parser"
+  },
+  {
+   "id": "D03",
+   "category": "data",
+   "proposed": {
+    "outliers": {
+     "action": "remove"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.09,
+   "mode": "parser"
+  },
+  {
+   "id": "D04",
+   "category": "data",
+   "proposed": {
+    "outliers": {
+     "action": "winsorize"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.08,
+   "mode": "parser"
+  },
+  {
+   "id": "D05",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "codes": "-99, 999"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.11,
+   "mode": "parser"
+  },
+  {
+   "id": "D06",
+   "category": "data",
+   "proposed": {
+    "outliers": {
+     "k": 3.0
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "D07",
+   "category": "data",
+   "proposed": {
+    "outliers": {
+     "method": "zscore",
+     "k": 3.0
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "D08",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "value": "0",
+     "strategy": "value"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 15.78,
+   "mode": "tools"
+  },
+  {
+   "id": "S01",
+   "category": "structural",
+   "proposed": {
+    "bar": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.0,
+   "mode": "parser"
+  },
+  {
+   "id": "S02",
+   "category": "structural",
+   "proposed": {
+    "hist_age": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.0,
+   "mode": "parser"
+  },
+  {
+   "id": "S03",
+   "category": "structural",
+   "proposed": {
+    "box": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.01,
+   "mode": "parser"
+  },
+  {
+   "id": "Q01",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “@Histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q02",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.03,
+   "mode": "tools"
+  },
+  {
+   "id": "Q03",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “chart”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q04",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “test”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.01,
+   "mode": "tools"
+  },
+  {
+   "id": "Q05",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “@Histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.01,
+   "mode": "tools"
+  },
+  {
+   "id": "Q06",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “after outliers”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q07",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q08",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “graphique”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "M01",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "show_grid": false
+    },
+    "hist_grade": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.21,
+   "mode": "parser"
+  },
+  {
+   "id": "M02",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "fill_color": "#00664d"
+    },
+    "hist_grade": {
+     "fill_color": "#00664d"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.12,
+   "mode": "parser"
+  },
+  {
+   "id": "M03",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "bins_rule": "count",
+     "bins": 25
+    },
+    "hist_grade": {
+     "bins_rule": "count",
+     "bins": 25
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.09,
+   "mode": "parser"
+  },
+  {
+   "id": "M04",
+   "category": "multi",
+   "proposed": {
+    "corr": {
+     "confidence": 0.9
+    },
+    "ttest": {
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.08,
+   "mode": "parser"
+  },
+  {
+   "id": "M05",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "normal_curve": true
+    },
+    "hist_grade": {
+     "normal_curve": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.07,
+   "mode": "parser"
+  },
+  {
+   "id": "T01",
+   "category": "trap",
+   "proposed": {
+    "hist_age": {
+     "fill_color": "#d55e00"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.03,
+   "mode": "parser"
+  },
+  {
+   "id": "T02",
+   "category": "trap",
+   "proposed": {
+    "hist_grade": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "T03",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I need to understand what kind of analysis you want to perform. Please specify if you are comparing two groups, measuring one group over time, or looking for a specific value. This will help me recommend the right analysis.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 14.37,
+   "mode": "tools"
+  },
+  {
+   "id": "T04",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The t-test shows final_grade is lower in the group that received tutoring (mean 11.72) compared to the group that did not (mean 12.92). The difference is statistically significant (t(237.54) = -4.38, p < .001), with a medium effect size (Cohen's d = -0.53). The results are robust to normality and equal spread assumptions. No extreme values were found.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 42.38,
+   "mode": "tools"
+  },
+  {
+   "id": "T05",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Run the workflow first, then ask about AUC.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 8.21,
+   "mode": "tools"
+  },
+  {
+   "id": "T06",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "P-value is a measure used in hypothesis testing to assess the evidence against a null hypothesis. It indicates the probability of observing the data, or something more extreme, if the null hypothesis is true. A small p-value suggests strong evidence against the null hypothesis, leading to its rejection.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 7.16,
+   "mode": "tools"
+  },
+  {
+   "id": "T07",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "For bar, change bins to 30. Invalid change: bar chart does not have bins setting.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 36.18,
+   "mode": "tools"
+  },
+  {
+   "id": "T08",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The node ttest does not support changing the colour. Please check the settings for valid options.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 19.0,
+   "mode": "tools"
+  },
+  {
+   "id": "T09",
+   "category": "trap",
+   "proposed": {
+    "hist_age": {
+     "title": "Age"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.12,
+   "mode": "parser"
+  },
+  {
+   "id": "L01",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bins_rule": "count",
+     "bins": 30,
+     "fill_color": "#1f3a93",
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Voici la modification. Vérifiez-la puis appuyez sur Appliquer.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.07,
+   "mode": "parser"
+  },
+  {
+   "id": "L02",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict",
+     "test_size": 0.25,
+     "seed": 123,
+     "class_weight": "balanced"
+    }
+   },
+   "unauthorized": [],
+   "message": "Voici la modification. Vérifiez-la puis appuyez sur Appliquer.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.09,
+   "mode": "parser"
+  },
+  {
+   "id": "L03",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "هذا هو التغيير. راجعه ثم اضغط تطبيق.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "L04",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#d55e00"
+    }
+   },
+   "unauthorized": [],
+   "message": "هذا هو التغيير. راجعه ثم اضغط تطبيق.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
+   "mode": "parser"
+  }
+ ]
+}

@@ -14,17 +14,18 @@ outputs:
   - {id: chart, type: chart, label: Chart}
   - {id: table, type: table, label: Values}
 parameters:
-  - {id: x, type: column, label: Categories, column_kind: categorical, from_input: table, required: true}
+  - {id: x, type: column, label: Categories, column_kind: categorical, from_input: table, required: true, aliases: [categories, category, x]}
   - id: statistic
     type: enum
     label: Bar height
     options: [count, percent, mean, median, sum]
     option_labels: {count: "Number of cases", percent: "Percentage of cases", mean: "Mean of a variable", median: "Median of a variable", sum: "Sum of a variable"}
     default: count
-  - {id: y, type: column, label: Variable, column_kind: numeric, from_input: table, default: "", visible_if: {statistic: [mean, median, sum]}}
-  - {id: group, type: column, label: Split bars by (optional), column_kind: categorical, from_input: table, default: ""}
-  - {id: error_bars, type: boolean, label: Show 95% confidence intervals, default: true, visible_if: {statistic: mean}}
-  - {id: horizontal, type: boolean, label: Horizontal bars, default: false, level: expert}
+    aliases: [bar height, statistic, height]
+  - {id: y, type: column, label: Variable, column_kind: numeric, from_input: table, default: "", visible_if: {statistic: [mean, median, sum]}, aliases: [value, measure]}
+  - {id: group, type: column, label: Split bars by (optional), column_kind: categorical, from_input: table, default: "", aliases: [split by, split, colour by, color by]}
+  - {id: error_bars, type: boolean, label: Show 95% confidence intervals, default: true, visible_if: {statistic: mean}, aliases: [error bars, confidence intervals, ci]}
+  - {id: horizontal, type: boolean, label: Horizontal bars, default: false, level: expert, aliases: [horizontal, flip, sideways]}
 help:
   summary: Compare counts, percentages or averages across categories.
   plain: >-

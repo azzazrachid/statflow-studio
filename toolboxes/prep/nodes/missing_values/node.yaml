@@ -13,15 +13,16 @@ inputs:
 outputs:
   - {id: table, type: table, label: Data}
 parameters:
-  - {id: columns, type: columns, label: Variables, column_kind: any, from_input: table, default: [], description: Leave empty for all variables.}
-  - {id: codes, type: string, label: Codes that mean 'missing', default: "", placeholder: "-99, 999, n/a", description: "Turn these codes into real missing values first (like 'user missing' in SPSS)."}
+  - {id: columns, type: columns, label: Variables, column_kind: any, from_input: table, default: [], description: Leave empty for all variables., aliases: [variables, columns]}
+  - {id: codes, type: string, label: Codes that mean 'missing', default: "", placeholder: "-99, 999, n/a", description: "Turn these codes into real missing values first (like 'user missing' in SPSS).", aliases: [codes, missing codes]}
   - id: strategy
     type: enum
     label: Then
     options: [keep, drop_rows, mean, median, mode, value, flag]
     option_labels: {keep: "Keep missing values (only convert the codes)", drop_rows: "Remove rows with a missing value", mean: "Fill with the mean", median: "Fill with the median", mode: "Fill with the most common value", value: "Fill with a fixed value", flag: "Add a 'was missing' indicator column"}
     default: keep
-  - {id: value, type: string, label: Fixed value, default: "", visible_if: {strategy: value}}
+    aliases: [strategy, treatment, handle, imputation, impute]
+  - {id: value, type: string, label: Fixed value, default: "", visible_if: {strategy: value}, aliases: [fill value, fixed value, replacement]}
 help:
   summary: Mark codes like -99 as missing, then remove, fill or flag missing values.
   plain: >-

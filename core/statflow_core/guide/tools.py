@@ -24,7 +24,15 @@ from statflow_core.nodes import NodeError
 from statflow_core.nodes.registry import NodeRegistry
 from statflow_core.stats.report import Report
 
-READ_ONLY = {"profile_data", "propose_plan", "recommend_methods", "explain_result", "draft_story"}
+READ_ONLY = {
+    "profile_data",
+    "propose_plan",
+    "recommend_methods",
+    "explain_result",
+    "draft_story",
+    "get_workflow",
+    "get_node",
+}
 ANALYSIS_CATEGORIES = {"stats", "survey", "explore"}
 STEP_X = 300
 
@@ -135,6 +143,52 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Preview: suggest KPI tiles and charts for the analysed variables.",
         "input_schema": _obj({}),
     },
+    {
+        "name": "get_workflow",
+        "description": "The workflow on the canvas: each node's id, type, label, category, status and "
+        "warnings, and the connections. No data.",
+        "input_schema": _obj({}),
+    },
+    {
+        "name": "get_node",
+        "description": "One node in detail: every setting with its type, options, current value, default, "
+        "impact (cosmetic, analytical, data, structural) and aliases, the columns that reach it (names, "
+        "kinds) and a summary of its result when it has run. No rows.",
+        "input_schema": _obj({"node_id": {"type": "string"}}, ["node_id"]),
+    },
+    {
+        "name": "propose_changes",
+        "description": "Propose changes to nodes already on the canvas. Nothing changes until the user "
+        "presses Apply on the diff card. Each change is {node_id, param, to} (optionally 'from', the "
+        "current value), or a structural operation {op: remove_node, node_id} / {op: connect | disconnect, "
+        "source, source_port, target, target_port}. Change only the nodes the user referred to. Returns "
+        "the validation result; fix the problems it lists and propose again.",
+        "input_schema": _obj(
+            {
+                "intent": {"type": "string", "description": "The user's request in a few words"},
+                "changes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "node_id": {"type": "string"},
+                            "param": {"type": "string"},
+                            "to": {},
+                            "from": {},
+                            "op": {"type": "string", "enum": ["set", "remove_node", "connect", "disconnect"]},
+                            "source": {"type": "string"},
+                            "source_port": {"type": "string"},
+                            "target": {"type": "string"},
+                            "target_port": {"type": "string"},
+                        },
+                    },
+                    "minItems": 1,
+                },
+                "explanation": {"type": "string", "description": "One short sentence for the user"},
+            },
+            ["changes"],
+        ),
+    },
 ]
 TOOL_NAMES = {t["name"] for t in TOOLS}
 
@@ -162,6 +216,9 @@ class GuideSession:
     recommendation: dict[str, Any] | None = None
     results: dict[str, Any] = field(default_factory=dict)
     ran: bool = False
+    # nodes the user referred to (None: no limit); a change set outside them is refused (brief §4.4)
+    allowed_nodes: set[str] | None = None
+    change_set: dict[str, Any] | None = None  # the last valid proposal, shown as a diff card
     workflow_original: dict[str, Any] = field(default_factory=dict, init=False)
     _df: pd.DataFrame | None = None
     _profile: DataProfile | None = None
@@ -400,12 +457,112 @@ class GuideSession:
 
     def tool_set_parameters(self, node_id: str, params: dict[str, Any]) -> dict[str, Any]:
         node = self.node(node_id)
+        if any(n["id"] == node_id for n in self.workflow_original.get("nodes", [])):
+            raise ToolError(
+                f"'{node_id}' is already on the canvas: use propose_changes so the user can review it."
+            )
         merged = {**node.get("params", {}), **params}
         source = next((e["source"] for e in self.workflow["edges"] if e["target"] == node_id), None)
         self._validate(self.registry.get(node["type"]), merged, source)
         node["params"] = merged
         self.actions.append({"op": "set_parameters", "node_id": node_id, "params": dict(params)})
         return {"node_id": node_id, "params": merged}
+
+    def tool_get_workflow(self) -> dict[str, Any]:
+        statuses = {nid: r.status for nid, r in self.results.items()}
+        nodes = []
+        for n in self.workflow["nodes"]:
+            res = self.results.get(n["id"])
+            nodes.append(
+                {
+                    "id": n["id"],
+                    "type": n["type"],
+                    "label": n.get("label") or "",
+                    "category": self._category(n["type"]),
+                    "status": statuses.get(n["id"], "not run"),
+                    "warnings": list(getattr(res, "warnings", None) or [])[:5] if res is not None else [],
+                }
+            )
+        edges = [
+            {k: e[k] for k in ("source", "source_port", "target", "target_port")}
+            for e in self.workflow["edges"]
+        ]
+        return {"nodes": nodes, "edges": edges}
+
+    def tool_get_node(self, node_id: str) -> dict[str, Any]:
+        from statflow_core.graph.propagation import input_columns
+        from statflow_core.nodes.validation import effective_impact
+
+        node = self.node(node_id)
+        if node["type"] not in self.registry:
+            raise ToolError(f"'{node_id}' has an unknown type '{node['type']}'.")
+        manifest = self.registry.get(node["type"])
+        category = str(manifest.data.get("category", ""))
+        params = node.get("params") or {}
+        settings = []
+        for spec in manifest.parameters:
+            entry: dict[str, Any] = {
+                "param": spec["id"],
+                "label": spec.get("label") or spec["id"],
+                "type": spec["type"],
+                "current": params.get(spec["id"], spec.get("default")),
+                "default": spec.get("default"),
+                "impact": effective_impact(spec, category),
+            }
+            for key in ("options", "min", "max", "unit", "aliases", "visible_if"):
+                if spec.get(key) is not None:
+                    entry[key] = spec[key]
+            settings.append(entry)
+        try:
+            ports = input_columns(self.executor, Workflow.model_validate(self.workflow), node_id)
+            columns = {
+                port: [{"name": c["name"], "kind": c["kind"]} for c in cols]
+                for port, cols in ports.items()
+                if cols is not None
+            }
+        except Exception:  # an incomplete graph: no column information
+            columns = {}
+        out: dict[str, Any] = {
+            "id": node_id,
+            "type": node["type"],
+            "label": node.get("label") or manifest.data.get("name"),
+            "settings": settings,
+            "columns": columns,
+        }
+        res = self.results.get(node_id)
+        rep = next((v for v in (res.outputs.values() if res else []) if isinstance(v, Report)), None)
+        if rep is not None:
+            out["result"] = {"answer": rep.answer, "values": rep.values}
+        return out
+
+    def tool_propose_changes(
+        self, changes: list[dict[str, Any]], intent: str = "", explanation: str = ""
+    ) -> dict[str, Any]:
+        from statflow_core.guide.changeset import ChangeSetValidator
+
+        # models often write the node type ("prep.missing_values") for the id: map it when exactly one
+        # referenced node has that type; anything else is left for the validator to refuse
+        ids = {n["id"] for n in self.workflow_original.get("nodes", [])}
+        for ch in changes if isinstance(changes, list) else []:
+            nid = ch.get("node_id") if isinstance(ch, dict) else None
+            if isinstance(nid, str) and nid not in ids:
+                same = [
+                    n["id"]
+                    for n in self.workflow_original.get("nodes", [])
+                    if n["type"] == nid and (self.allowed_nodes is None or n["id"] in self.allowed_nodes)
+                ]
+                if len(same) == 1:
+                    ch["node_id"] = same[0]
+        result = ChangeSetValidator(self.executor).validate(
+            self.workflow_original,
+            {"intent": intent or self.question, "changes": changes, "explanation": explanation},
+            self.allowed_nodes,
+        )
+        brief = {k: v for k, v in result.items() if k != "workflow"}
+        if result["valid"]:
+            self.change_set = brief
+            return {"status": "proposed", "detail": "The user sees a diff card and decides.", **brief}
+        return {"status": "invalid", "issues": result["issues"], "changes": result["changes"]}
 
     def tool_run_workflow(self) -> dict[str, Any]:
         if not self.auto_approve:

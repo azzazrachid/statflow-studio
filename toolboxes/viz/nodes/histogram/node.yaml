@@ -62,7 +62,7 @@ parameters:
     maximum: 200
     visible_if: {bins_rule: count}
     level: essential
-    aliases: [bins, bars, number of bins, number of bars]
+    aliases: [bins, bars, number of bins, number of bars, intervalles, barres, nombre de barres, فئات, أعمدة]
   - id: bin_width
     type: number
     label: Bar width
@@ -87,7 +87,7 @@ parameters:
     default: false
     level: standard
     affects_cache: false
-    aliases: [kde, density curve, smooth curve]
+    aliases: [kde, density curve, smooth curve, courbe de densité, منحنى الكثافة]
   - id: normal_curve
     type: boolean
     label: Normal curve (same mean and SD)
@@ -95,21 +95,21 @@ parameters:
     default: false
     level: standard
     affects_cache: false
-    aliases: [normal curve, normal distribution, gaussian]
+    aliases: [normal curve, normal distribution, gaussian, courbe normale, المنحنى الطبيعي]
   - id: fill_color
     type: color
     label: Bar colour
     default: "#0072b2"
     level: essential
     affects_cache: false
-    aliases: [colour, color, fill, bar colour, bar color]
+    aliases: [colour, color, fill, bar colour, bar color, couleur, لون]
   - id: border_color
     type: color
     label: Border colour
     default: "#ffffff"
     level: advanced
     affects_cache: false
-    aliases: [border, outline, edge colour, edge color]
+    aliases: [border, outline, edge colour, edge color, bordure, contour, لون الحدود]
   - id: opacity
     type: number
     label: Opacity
@@ -119,7 +119,7 @@ parameters:
     step: 0.05
     level: advanced
     affects_cache: false
-    aliases: [opacity, transparency, alpha]
+    aliases: [opacity, transparency, alpha, opacité, transparence, شفافية]
   - id: title
     type: string
     label: Title
@@ -127,7 +127,7 @@ parameters:
     default: ""
     level: essential
     affects_cache: false
-    aliases: [title, heading]
+    aliases: [title, heading, titre, عنوان]
   - id: x_label
     type: string
     label: X axis label
@@ -149,7 +149,7 @@ parameters:
     default: true
     level: standard
     affects_cache: false
-    aliases: [grid, gridlines, grid lines]
+    aliases: [grid, gridlines, grid lines, grille, quadrillage, شبكة, الشبكة]
   - id: mean_line
     type: boolean
     label: Line at the mean

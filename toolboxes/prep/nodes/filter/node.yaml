@@ -13,8 +13,8 @@ inputs:
 outputs:
   - {id: table, type: table, label: Filtered data}
 parameters:
-  - {id: condition, type: string, label: Keep rows where, required: true, multiline: true, placeholder: "age >= 18 and track == \"science\""}
-  - {id: invert, type: boolean, label: Remove these rows instead, default: false}
+  - {id: condition, type: string, label: Keep rows where, required: true, multiline: true, placeholder: "age >= 18 and track == \"science\"", aliases: [condition, where, rows where]}
+  - {id: invert, type: boolean, label: Remove these rows instead, default: false, aliases: [invert, remove instead, exclude]}
 help:
   summary: Keep only the rows that meet a condition, e.g. adults only, or one study track.
   plain: >-

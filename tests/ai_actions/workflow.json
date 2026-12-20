@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {"id": "read", "type": "io.read_csv", "params": {"path": "sample://students.csv"}, "position": {"x": 0, "y": 0}},
+    {"id": "missing", "type": "prep.missing_values", "params": {}, "position": {"x": 300, "y": 0}},
+    {"id": "outliers", "type": "prep.outliers", "params": {"columns": ["final_grade"]}, "position": {"x": 600, "y": 0}},
+    {"id": "describe", "type": "explore.describe", "params": {}, "position": {"x": 900, "y": -320}},
+    {"id": "hist_grade", "type": "viz.histogram", "params": {"column": "final_grade"}, "position": {"x": 900, "y": -160}},
+    {"id": "hist_age", "type": "viz.histogram", "params": {"column": "age"}, "position": {"x": 900, "y": 0}},
+    {"id": "bar", "type": "viz.bar_chart", "params": {"x": "track"}, "position": {"x": 900, "y": 160}},
+    {"id": "box", "type": "viz.box_plot", "params": {"column": "final_grade", "group": "tutoring"}, "position": {"x": 900, "y": 320}},
+    {"id": "ttest", "type": "stats.t_test_independent", "params": {"outcome": "final_grade", "group": "tutoring"}, "position": {"x": 1200, "y": -160}},
+    {"id": "logit", "type": "stats.logistic_regression", "params": {"outcome": "on_campus", "predictors": ["study_hours", "attendance"]}, "position": {"x": 1200, "y": 0}},
+    {"id": "corr", "type": "stats.correlation", "params": {"columns": ["study_hours", "attendance", "final_grade"]}, "position": {"x": 1200, "y": 160}}
+  ],
+  "edges": [
+    {"source": "read", "source_port": "table", "target": "missing", "target_port": "table"},
+    {"source": "missing", "source_port": "table", "target": "outliers", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "describe", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "hist_grade", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "hist_age", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "bar", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "box", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "ttest", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "logit", "target_port": "table"},
+    {"source": "outliers", "source_port": "table", "target": "corr", "target_port": "table"}
+  ]
+}

@@ -20,6 +20,8 @@ from statflow_core.advisor.engine import verify
 from statflow_core.advisor.plan import plan_from_question
 from statflow_core.guide.budget import fit
 from statflow_core.guide.grounding import Interception, allowed_numbers, log_interception, validate
+from statflow_core.guide.interact import Prepared, extend_suggestion, prepare
+from statflow_core.guide.interact import _t as interact_text
 from statflow_core.guide.modes import JsonToolAdapter, remember
 from statflow_core.guide.privacy import DATA_RULE, PrivacyGuard
 from statflow_core.guide.providers import Cancelled, Provider, ProviderError, check_cancel
@@ -86,7 +88,48 @@ Rules:
 - You see metadata and summaries only, never raw rows. Do not ask for rows.
 - When the data are observational, say that results show associations, not causes.
 - Mention the effect size when explaining a result.
+- To change nodes already on the canvas, call get_node, then propose_changes (the user reviews a diff
+  card). Never use set_parameters or add_node for that. Change only the nodes the user referred to; if the
+  same change could apply to other nodes, ask first. Do not propose changes the user did not ask for.
 - Answer in {language}, in at most four short sentences, plain words, no markdown tables."""
+
+
+NODE_TOOLS = {"get_workflow", "get_node", "propose_changes", "explain_result"}
+NODE_SYSTEM = """You are the assistant inside StatFlow Studio, a visual statistics app. The user is talking about
+nodes already on the canvas. You act only through the tools.
+- To change a node: call propose_changes with the exact parameter ids and option ids listed with the
+  question (call get_node if they are not listed). For a colour, pass the colour name the user wrote. The user reviews a diff card; never say a
+  change is done.
+- Change only the nodes the user referred to. If the request is unclear, ask one short question.
+- To explain a result: call explain_result and quote numbers only from it.
+- Never write a number that did not come from a tool result or the user's message.
+- Answer in {language}, in at most three short sentences, plain words."""
+
+
+def _settings_line(session: GuideSession, node_id: str) -> str:
+    """Parameter ids, types and options of a referenced node, from its manifest (trusted text only).
+
+    Small local models invent parameter ids; with these listed they propose valid changes. Current values
+    are given for numbers, booleans and options only: free text typed by the user stays out of the prompt.
+    """
+    node = next((n for n in session.workflow["nodes"] if n["id"] == node_id), None)
+    if node is None or node["type"] not in session.registry:
+        return ""
+    params = node.get("params") or {}
+    parts = []
+    for spec in session.registry.get(node["type"]).parameters:
+        kind = spec.get("type", "")
+        item = f"{spec['id']} ({kind}"
+        if spec.get("options"):
+            item += ": " + "|".join(str(o) for o in spec["options"])
+        if spec.get("min") is not None or spec.get("max") is not None:
+            item += f", {spec.get('min', '')}..{spec.get('max', '')}"
+        value = params.get(spec["id"], spec.get("default"))
+        if kind in ("number", "integer", "boolean", "enum", "color") and value is not None:
+            item += f", now {value}"
+        parts.append(item + ")")
+    safe = re.sub(r"[^\w.-]", "", node_id)[:60]
+    return f"\n- Settings of {safe}: " + "; ".join(parts)[:1500] + "."
 
 
 @dataclass
@@ -102,10 +145,12 @@ class GuideOutcome:
     error: dict[str, str] | None = None
     privacy: dict[str, Any] = field(default_factory=dict)
     budget: dict[str, Any] = field(default_factory=dict)
+    # node interaction (Stage 5): references, change_set, clarify, command, unparsed
+    extra: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         s = self.session
-        return {
+        return self.extra | {
             "provider": self.provider,
             "model": self.model,
             "message": self.message,
@@ -348,9 +393,34 @@ def run_turn(
     window: int | None = None,
     temperatures: tuple[float, float] = (0.0, 0.3),
     context_node: str | None = None,
+    use_parser: bool = True,
 ) -> GuideOutcome:
     start = time.perf_counter()
     emit = on_event or (lambda _e: None)
+    prep: Prepared | None = None
+    if plan is None and method is None:
+        prep = prepare(
+            session,
+            question,
+            lang,
+            context_node=context_node,
+            has_model=provider is not None and mode != "parser",
+            use_parser=use_parser,
+        )
+        if prep.message is not None:  # answered without a model: a question back, a command, a parsed edit
+            out = GuideOutcome(
+                "off" if provider is None else provider.name,
+                "rules" if provider is None else provider.model,
+                prep.message,
+                session,
+                _quiet(session),
+                latency_ms=(time.perf_counter() - start) * 1000,
+            )
+            out.mode = "parser" if prep.change_set else ("off" if provider is None else mode)
+            out.extra = prep.extra()
+            return out
+        if prep.question:
+            question = prep.question
     if provider is None or mode == "parser" or plan is not None or method is not None:
         # an edited plan card is rebuilt by the rules engine, never re-interpreted by a model
         message = deterministic(session, question, lang, plan, method)
@@ -371,11 +441,24 @@ def run_turn(
     guard.learn_columns(profile_cols)
     tools = TOOLS + ([SAMPLE_TOOL] if guard.row_limit and session.source_id else [])
     system = SYSTEM.format(language=LANGUAGE_NAMES.get(lang, "English")) + "\n" + DATA_RULE
+    if prep is not None and (prep.resolution.nodes or prep.unparsed) and not prep.question:
+        # a turn about nodes already on the canvas: only the node tools, so small models do not start
+        # planning a new analysis instead of editing
+        tools = [t for t in TOOLS if t["name"] in NODE_TOOLS]
+        system = NODE_SYSTEM.format(language=LANGUAGE_NAMES.get(lang, "English")) + "\n" + DATA_RULE
     if guard.row_limit:
         system = system.replace(
             "- You see metadata and summaries only, never raw rows. Do not ask for rows.\n",
             f"- You may call sample_rows (at most {guard.row_limit} rows) if metadata is not enough.\n",
         )
+    settings_note = ""
+    if prep is not None and prep.resolution.nodes:
+        named = []
+        for nid in prep.resolution.nodes[:12]:
+            ntype = next((n["type"] for n in session.workflow["nodes"] if n["id"] == nid), "")
+            named.append(f"{re.sub(r'[^\w.-]', '', nid)[:60]} ({re.sub(r'[^\w.-]', '', ntype)[:80]})")
+        system += "\n- The user referred to these nodes: " + ", ".join(named) + "."
+        settings_note = "".join(_settings_line(session, nid) for nid in prep.resolution.nodes[:3])
     node = next((n for n in session.workflow["nodes"] if n["id"] == context_node), None)
     if node is not None:
         safe = re.sub(r"[^\w.-]", "", f"{node['id']}")[:60]  # ids reach the system prompt: no free text
@@ -388,7 +471,11 @@ def run_turn(
     for h in (history or [])[-20:]:
         if h.get("role") in ("user", "assistant") and str(h.get("content") or "").strip():
             messages.append({"role": h["role"], "content": guard.text(str(h["content"])), "history": True})
-    messages.append({"role": "user", "content": guard.text(question)})
+    content = guard.text(question)
+    if settings_note:
+        # after the question, not in the system prompt: small local models then call the tools reliably
+        content += "\n\n(For reference, from StatFlow:" + settings_note.replace("\n-", "") + ")"
+    messages.append({"role": "user", "content": content})
     seen: list[Any] = [question]
 
     def allowed() -> set[float]:
@@ -398,6 +485,7 @@ def run_turn(
     temperature = temperatures[0]
     budget: dict[str, Any] = {}
     text = ""
+    nudged = False
     try:
         for _ in range(MAX_STEPS):
             check_cancel(cancel)
@@ -414,6 +502,16 @@ def run_turn(
                 remember(provider, tools=False)  # the server rejected tools: ask for JSON instead
                 mode, active = "json", JsonToolAdapter(provider)
                 emit({"type": "mode", "mode": "json"})
+                reply = active.chat(system, fitted, tools, **kwargs)
+            if not reply.tool_calls and not reply.text.strip() and not nudged:
+                # small local models sometimes return nothing at all: ask once more, plainly
+                nudged = True
+                nudge = {
+                    "role": "user",
+                    "content": "Please answer by calling one of the tools.",
+                    "history": False,
+                }
+                fitted = [*fitted, nudge]
                 reply = active.chat(system, fitted, tools, **kwargs)
             stream.flush()
             messages.append(
@@ -473,6 +571,7 @@ def run_turn(
             latency_ms=(time.perf_counter() - start) * 1000,
         )
         out.mode, out.error = mode, {"code": "cancelled", "message": _t(lang, "stopped"), "fix": ""}
+        out.extra = (prep.extra() if prep else {}) | {"change_set": None}
         return out
     except ProviderError as exc:
         fresh = GuideSession(
@@ -483,7 +582,8 @@ def run_turn(
             auto_approve=session.auto_approve,
             language=session.language,
         )
-        message = deterministic(fresh, question, lang)
+        edit = prepare(fresh, question, lang, context_node=context_node, has_model=False) if prep else None
+        message = edit.message if edit and edit.message else deterministic(fresh, question, lang)
         failed = _quiet(fresh)
         failed["fallback"] = True
         out = GuideOutcome(
@@ -496,6 +596,7 @@ def run_turn(
             latency_ms=(time.perf_counter() - start) * 1000,
         )
         out.mode, out.error, out.privacy = mode, exc.to_dict(), guard.report.to_dict()
+        out.extra = edit.extra() if edit else (prep.extra() if prep else {})
         return out
 
     _mark_unverified(session)
@@ -541,6 +642,12 @@ def run_turn(
             text = (
                 explain_deterministic(session, level) if session.ran else _fallback_plan_text(session, lang)
             )
+    change_set = None
+    if session.change_set is not None:
+        change_set = {**session.change_set, "actor": "ai"}
+        change_set["extend"] = extend_suggestion(session, change_set)
+        # models tend to say "has been changed"; nothing is applied before the user presses Apply
+        text = interact_text(lang, "proposed")
     if not text.strip():
         text = explain_deterministic(session, level) if session.ran else _fallback_plan_text(session, lang)
     out = GuideOutcome(
@@ -552,6 +659,7 @@ def run_turn(
         latency_ms=(time.perf_counter() - start) * 1000,
     )
     out.mode, out.privacy, out.budget = mode, guard.report.to_dict(), budget
+    out.extra = (prep.extra() if prep else {}) | {"change_set": change_set}
     return out
 
 

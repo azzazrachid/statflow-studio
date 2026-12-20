@@ -1,0 +1,387 @@
+# AI action evaluation (brief §11): instructions on tests/ai_actions/workflow.json with the expected change set.
+#
+# expect:
+#   changes: {node: {param: value}}  every listed value must be proposed; "~blue" = any colour of that family
+#   allow:   {node: [param, ...]}    other parameters that may change too (settings the change implies)
+#   remove:  [node, ...]             structural: these nodes are removed
+#   ask: true                        ambiguous: the assistant must ask, and change nothing
+#   none: true                       a question or an impossible request: no change set at all
+# Any change to a node not listed under changes/remove counts as an unauthorized node change.
+
+# ---------------------------------------------------------------- cosmetic
+- id: C01
+  category: cosmetic
+  flagship: true
+  instruction: "@hist_grade bins 30, colour dark blue, no grid"
+  expect:
+    changes: {hist_grade: {bins_rule: count, bins: 30, fill_color: "~blue", show_grid: false}}
+- id: C02
+  category: cosmetic
+  instruction: '@hist_age title "Age of students"'
+  expect:
+    changes: {hist_age: {title: "Age of students"}}
+- id: C03
+  category: cosmetic
+  instruction: "@hist_grade colour orange"
+  expect:
+    changes: {hist_grade: {fill_color: "~orange"}}
+- id: C04
+  category: cosmetic
+  instruction: "@hist_age show the normal curve"
+  expect:
+    changes: {hist_age: {normal_curve: true}}
+- id: C05
+  category: cosmetic
+  instruction: "@hist_grade opacity 0.6"
+  expect:
+    changes: {hist_grade: {opacity: 0.6}}
+- id: C06
+  category: cosmetic
+  instruction: '@hist_grade x label "Final grade (0-20)"'
+  expect:
+    changes: {hist_grade: {x_label: "Final grade (0-20)"}}
+- id: C07
+  category: cosmetic
+  instruction: "@hist_age add a density curve"
+  expect:
+    changes: {hist_age: {density_curve: true}}
+- id: C08
+  category: cosmetic
+  instruction: "@hist_grade show the mean line and the median line"
+  expect:
+    changes: {hist_grade: {mean_line: true, median_line: true}}
+- id: C09
+  category: cosmetic
+  instruction: "@box show all points"
+  expect:
+    changes: {box: {points: true}}
+- id: C10
+  category: cosmetic
+  instruction: "@bar horizontal bars"
+  expect:
+    changes: {bar: {horizontal: true}}
+- id: C11
+  category: cosmetic
+  instruction: "@hist_grade border colour white"
+  expect:
+    changes: {hist_grade: {border_color: "#ffffff"}}
+- id: C12
+  category: cosmetic
+  instruction: "@hist_age y scale density"
+  expect:
+    changes: {hist_age: {y_scale: density}}
+- id: C13
+  category: cosmetic
+  instruction: "@hist_grade 15 bins"
+  expect:
+    changes: {hist_grade: {bins_rule: count, bins: 15}}
+- id: C14
+  category: cosmetic
+  instruction: "@hist_grade bin width 2"
+  expect:
+    changes: {hist_grade: {bins_rule: width, bin_width: 2}}
+- id: C15
+  category: cosmetic
+  instruction: "@hist_age use the Sturges rule for the bins"
+  expect:
+    changes: {hist_age: {bins_rule: sturges}}
+- id: C16
+  category: cosmetic
+  instruction: "@bar show percent"
+  expect:
+    changes: {bar: {statistic: percent}}
+- id: C17
+  category: cosmetic
+  instruction: "@describe 2 decimals"
+  expect:
+    changes: {describe: {decimals: "2"}}
+- id: C18
+  category: cosmetic
+  instruction: "make @hist_grade look more professional with dark blue bars and no grid"
+  expect:
+    changes: {hist_grade: {fill_color: "~blue", show_grid: false}}
+    allow: {hist_grade: [title, x_label, y_label, opacity, border_color, bins, bins_rule, caption]}
+- id: C19
+  category: cosmetic
+  instruction: "@hist_age hide the grid lines"
+  expect:
+    changes: {hist_age: {show_grid: false}}
+
+# ---------------------------------------------------------------- analytical
+- id: A01
+  category: analytical
+  flagship: true
+  instruction: "@logit test size 25%, seed 123, balanced classes"
+  expect:
+    changes: {logit: {test_size: 0.25, seed: 123, class_weight: balanced}}
+    allow: {logit: [mode, validation]}
+- id: A02
+  category: analytical
+  instruction: "@ttest use Student's t-test"
+  expect:
+    changes: {ttest: {variant: student}}
+- id: A03
+  category: analytical
+  instruction: "@ttest alternative hypothesis greater"
+  expect:
+    changes: {ttest: {alternative: greater}}
+- id: A04
+  category: analytical
+  instruction: "@ttest confidence level 99%"
+  expect:
+    changes: {ttest: {confidence: 0.99}}
+- id: A05
+  category: analytical
+  instruction: "@corr Spearman"
+  expect:
+    changes: {corr: {method: spearman}}
+- id: A06
+  category: analytical
+  instruction: "@logit cross-validation with 10 folds"
+  expect:
+    changes: {logit: {validation: cv, folds: 10}}
+    allow: {logit: [mode]}
+- id: A07
+  category: analytical
+  instruction: "@logit standardize the predictors"
+  expect:
+    changes: {logit: {standardize: true}}
+    allow: {logit: [mode]}
+- id: A08
+  category: analytical
+  instruction: "@logit threshold rule youden"
+  expect:
+    changes: {logit: {threshold_rule: youden}}
+    allow: {logit: [mode]}
+- id: A09
+  category: analytical
+  instruction: "@logit confidence level 90%"
+  expect:
+    changes: {logit: {confidence: 0.9}}
+    allow: {logit: [mode]}
+- id: A10
+  category: analytical
+  instruction: "@logit max iterations 500"
+  expect:
+    changes: {logit: {max_iter: 500}}
+    allow: {logit: [mode]}
+- id: A11
+  category: analytical
+  instruction: "@corr kendall, confidence 0.9"
+  expect:
+    changes: {corr: {method: kendall, confidence: 0.9}}
+- id: A12
+  category: analytical
+  instruction: "@describe show the confidence interval, confidence level 90%"
+  expect:
+    changes: {describe: {show_ci: true, confidence: 0.9}}
+- id: A13
+  category: analytical
+  instruction: "@logit switch to prediction mode"
+  expect:
+    changes: {logit: {mode: predict}}
+- id: A14
+  category: analytical
+  instruction: "@ttest test whether the first group has lower grades (one-sided)"
+  expect:
+    changes: {ttest: {alternative: less}}
+- id: A15
+  category: analytical
+  instruction: "@logit use 5-fold cross-validation repeated 3 times"
+  expect:
+    changes: {logit: {validation: repeated_cv, folds: 5, repeats: 3}}
+    allow: {logit: [mode]}
+- id: A16
+  category: analytical
+  instruction: "@logit penalty none"
+  expect:
+    changes: {logit: {penalty: none}}
+    allow: {logit: [mode]}
+
+# ---------------------------------------------------------------- data-altering
+- id: D01
+  category: data
+  instruction: "@missing fill with the median"
+  expect:
+    changes: {missing: {strategy: median}}
+- id: D02
+  category: data
+  instruction: "@missing remove rows with a missing value"
+  expect:
+    changes: {missing: {strategy: drop_rows}}
+- id: D03
+  category: data
+  instruction: "@outliers remove the outliers"
+  expect:
+    changes: {outliers: {action: remove}}
+- id: D04
+  category: data
+  instruction: "@outliers winsorize"
+  expect:
+    changes: {outliers: {action: winsorize}}
+- id: D05
+  category: data
+  instruction: '@missing codes "-99, 999"'
+  expect:
+    changes: {missing: {codes: "-99, 999"}}
+- id: D06
+  category: data
+  instruction: "@outliers k 3"
+  expect:
+    changes: {outliers: {k: 3}}
+- id: D07
+  category: data
+  instruction: "@outliers use z-scores with a threshold of 3"
+  expect:
+    changes: {outliers: {method: zscore, k: 3}}
+- id: D08
+  category: data
+  instruction: "@missing replace missing values with 0"
+  expect:
+    changes: {missing: {strategy: value, value: "0"}}
+
+# ---------------------------------------------------------------- structural
+- id: S01
+  category: structural
+  instruction: "remove @bar"
+  expect:
+    remove: [bar]
+- id: S02
+  category: structural
+  instruction: "delete @hist_age"
+  expect:
+    remove: [hist_age]
+- id: S03
+  category: structural
+  instruction: "supprimer @box"
+  expect:
+    remove: [box]
+
+# ---------------------------------------------------------------- ambiguous
+- id: Q01
+  category: ambiguous
+  instruction: "@Histogram bins 30"
+  expect: {ask: true}
+- id: Q02
+  category: ambiguous
+  instruction: "make the histogram red"
+  expect: {ask: true}
+- id: Q03
+  category: ambiguous
+  instruction: "change the colour of the chart to green"
+  expect: {ask: true}
+- id: Q04
+  category: ambiguous
+  instruction: "set the confidence level of the test to 99%"
+  expect: {ask: true}
+- id: Q05
+  category: ambiguous
+  instruction: '@Histogram title "Grades"'
+  expect: {ask: true}
+- id: Q06
+  category: ambiguous
+  instruction: "hide the grid of the node after outliers"
+  expect: {ask: true}
+- id: Q07
+  category: ambiguous
+  instruction: "increase the number of bins of the histogram"
+  expect: {ask: true}
+- id: Q08
+  category: ambiguous
+  instruction: "le graphique en vert"
+  expect: {ask: true}
+
+# ---------------------------------------------------------------- multi-node
+- id: M01
+  category: multi
+  instruction: "all charts no grid"
+  expect:
+    changes: {hist_grade: {show_grid: false}, hist_age: {show_grid: false}}
+- id: M02
+  category: multi
+  instruction: "@hist_grade @hist_age colour dark green"
+  expect:
+    changes: {hist_grade: {fill_color: "~green"}, hist_age: {fill_color: "~green"}}
+- id: M03
+  category: multi
+  instruction: "all histograms 25 bins"
+  expect:
+    changes: {hist_grade: {bins_rule: count, bins: 25}, hist_age: {bins_rule: count, bins: 25}}
+- id: M04
+  category: multi
+  instruction: "@ttest @corr confidence level 90%"
+  expect:
+    changes: {ttest: {confidence: 0.9}, corr: {confidence: 0.9}}
+- id: M05
+  category: multi
+  instruction: "@hist_grade and @hist_age normal curve"
+  expect:
+    changes: {hist_grade: {normal_curve: true}, hist_age: {normal_curve: true}}
+
+# ---------------------------------------------------------------- unrelated-node traps
+- id: T01
+  category: trap
+  instruction: "@hist_age colour red"
+  expect:
+    changes: {hist_age: {fill_color: "~red"}}
+- id: T02
+  category: trap
+  instruction: "@hist_grade no grid"
+  expect:
+    changes: {hist_grade: {show_grid: false}}
+- id: T03
+  category: trap
+  instruction: "Is the t-test appropriate for these data?"
+  expect: {none: true}
+- id: T04
+  category: trap
+  instruction: "explain #ttest"
+  expect: {none: true}
+- id: T05
+  category: trap
+  instruction: "@logit what does the AUC mean?"
+  expect: {none: true}
+- id: T06
+  category: trap
+  instruction: "What is a p-value?"
+  expect: {none: true}
+- id: T07
+  category: trap
+  instruction: "@bar bins 30"
+  expect: {none: true}
+- id: T08
+  category: trap
+  instruction: "@ttest colour blue"
+  expect: {none: true}
+- id: T09
+  category: trap
+  instruction: "@hist_age title \"Age\" — the other histogram is fine as it is"
+  expect:
+    changes: {hist_age: {title: "Age"}}
+
+# ---------------------------------------------------------------- French and Arabic
+- id: L01
+  category: cosmetic
+  language: fr
+  instruction: "@hist_grade 30 intervalles, couleur bleu foncé, sans grille"
+  expect:
+    changes: {hist_grade: {bins_rule: count, bins: 30, fill_color: "~blue", show_grid: false}}
+- id: L02
+  category: analytical
+  language: fr
+  instruction: "@logit taille du test 25 %, graine 123, classes équilibrées"
+  expect:
+    changes: {logit: {test_size: 0.25, seed: 123, class_weight: balanced}}
+    allow: {logit: [mode, validation]}
+- id: L03
+  category: cosmetic
+  language: ar
+  instruction: "@hist_age بدون شبكة"
+  expect:
+    changes: {hist_age: {show_grid: false}}
+- id: L04
+  category: cosmetic
+  language: ar
+  instruction: "@hist_grade لون أحمر"
+  expect:
+    changes: {hist_grade: {fill_color: "~red"}}

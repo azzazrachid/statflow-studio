@@ -23,6 +23,7 @@ parameters:
     option_labels: {auto: "Automatic — Welch when the spread differs (recommended)", classic: "Classic F-test (equal spread)", welch: "Welch's ANOVA (unequal spread)"}
     default: auto
     level: expert
+    aliases: [variant, version]
   - id: post_hoc
     type: enum
     label: Which groups differ? (post hoc)
@@ -30,6 +31,7 @@ parameters:
     option_labels: {auto: "Automatic (Tukey, or Games–Howell with unequal spread)", tukey: "Tukey HSD", games_howell: "Games–Howell", none: "None"}
     default: auto
     level: expert
+    aliases: [post hoc, post-hoc, posthoc, pairwise]
 assumptions: [independence, normality, equal_variances]
 alternative_if_violated: [stats.kruskal_wallis]
 help:

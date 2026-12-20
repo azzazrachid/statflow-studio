@@ -14,9 +14,9 @@ outputs:
   - {id: chart, type: chart, label: Chart}
   - {id: table, type: table, label: Box statistics}
 parameters:
-  - {id: column, type: column, label: Variable, column_kind: numeric, from_input: table, required: true}
-  - {id: group, type: column, label: Compare groups (optional), column_kind: categorical, from_input: table, default: ""}
-  - {id: points, type: boolean, label: Show all points, default: false}
+  - {id: column, type: column, label: Variable, column_kind: numeric, from_input: table, required: true, aliases: [variable, column]}
+  - {id: group, type: column, label: Compare groups (optional), column_kind: categorical, from_input: table, default: "", aliases: [group, groups, compare]}
+  - {id: points, type: boolean, label: Show all points, default: false, aliases: [points, dots, show points, all points]}
 help:
   summary: Compare the spread of a numeric variable between groups — median, quartiles and unusual values.
   plain: >-

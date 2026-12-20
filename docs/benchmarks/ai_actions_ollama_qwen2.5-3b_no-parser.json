@@ -1,0 +1,1303 @@
+{
+ "run": "ollama_qwen2.5-3b_no-parser",
+ "date": "2026-12-20",
+ "gates": {
+  "node": 0.95,
+  "params": 0.9,
+  "unauthorized": 0,
+  "ask": 0.9
+ },
+ "summary": {
+  "cases": 72,
+  "actions": 58,
+  "answered": 35,
+  "node": 0.603,
+  "params": 0.517,
+  "node_answered": 1.0,
+  "params_answered": 0.857,
+  "unauthorized": 0,
+  "ask": 1.0,
+  "none_respected": 1.0,
+  "passed": 44
+ },
+ "median_latency_s": 24.95,
+ "cases": [
+  {
+   "id": "C01",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#1f3a93",
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 59.03,
+   "mode": "tools"
+  },
+  {
+   "id": "C02",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The histogram node \"hist_age\" is set to use the \"age\" column for the x-axis, with 20 bins and a title \"Age of students\". The y-axis scale is set to \"count\". The bar color is set to #0072b2, and the grid lines are visible. No mean or median lines are shown.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 58.2,
+   "mode": "tools"
+  },
+  {
+   "id": "C03",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#e69f00"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 19.63,
+   "mode": "tools"
+  },
+  {
+   "id": "C04",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "normal_curve": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 13.37,
+   "mode": "tools"
+  },
+  {
+   "id": "C05",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "opacity": 0.6
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 25.6,
+   "mode": "tools"
+  },
+  {
+   "id": "C06",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "x_label": "Final grade (0-20)"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 48.43,
+   "mode": "tools"
+  },
+  {
+   "id": "C07",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "density_curve": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 12.7,
+   "mode": "tools"
+  },
+  {
+   "id": "C08",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 17.94,
+   "mode": "tools"
+  },
+  {
+   "id": "C09",
+   "category": "cosmetic",
+   "proposed": {
+    "box": {
+     "points": true
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 30.49,
+   "mode": "tools"
+  },
+  {
+   "id": "C10",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The bar chart currently shows counts of students by track. Error bars are displayed for mean math scores. Horizontal bars are enabled. I can change these settings.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 29.61,
+   "mode": "tools"
+  },
+  {
+   "id": "C11",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "border_color": "#ffffff"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 12.99,
+   "mode": "tools"
+  },
+  {
+   "id": "C12",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The histogram's y-axis scale is currently set to 'count'. If you want to change it to 'density', propose changes with the following details: {node_id: \"hist_age\", param: \"y_scale\", to: \"density\"}.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 41.41,
+   "mode": "tools"
+  },
+  {
+   "id": "C13",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bins": 15,
+     "bins_rule": "count"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 19.15,
+   "mode": "tools"
+  },
+  {
+   "id": "C14",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "bin_width": 2.0,
+     "bins_rule": "width"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 18.29,
+   "mode": "tools"
+  },
+  {
+   "id": "C15",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "bins_rule": "sturges"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 45.95,
+   "mode": "tools"
+  },
+  {
+   "id": "C16",
+   "category": "cosmetic",
+   "proposed": {
+    "bar": {
+     "statistic": "percent"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 14.71,
+   "mode": "tools"
+  },
+  {
+   "id": "C17",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The requested node '2 decimals' is not found in the current workflow. Please check the node names and try again.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 23.31,
+   "mode": "tools"
+  },
+  {
+   "id": "C18",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 57.47,
+   "mode": "tools"
+  },
+  {
+   "id": "C19",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 47.26,
+   "mode": "tools"
+  },
+  {
+   "id": "A01",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The logistic regression node is set to explain mode, using \"on_campus\" as the outcome with \"yes\" as the event. It includes \"study_hours\" and \"attendance\" as predictors. The test size is set to 25% and the seed is 123, ensuring balanced classes. The solver is set to 'auto'. No changes have been proposed for these settings.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 71.04,
+   "mode": "tools"
+  },
+  {
+   "id": "A02",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The ttest node is set up to compare the final_grade column between two groups: tutoring and non-tutoring, using Welch's t-test. No changes are needed as the settings match your reference.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 34.0,
+   "mode": "tools"
+  },
+  {
+   "id": "A03",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "alternative": "greater"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 14.85,
+   "mode": "tools"
+  },
+  {
+   "id": "A04",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "confidence": 0.99
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 11.52,
+   "mode": "tools"
+  },
+  {
+   "id": "A05",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The correlation analysis uses \"study_hours\" and \"attendance\" with Pearson's method, and has a confidence level of 0.95. No changes are needed as per your request.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 25.76,
+   "mode": "tools"
+  },
+  {
+   "id": "A06",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "validation": "cv",
+     "folds": 10,
+     "repeats": 5,
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 99.66,
+   "mode": "tools"
+  },
+  {
+   "id": "A07",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "standardize": true,
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 20.8,
+   "mode": "tools"
+  },
+  {
+   "id": "A08",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The current threshold for the logistic regression model is set to 0.5. If you want to change it to use the Youden index for classification, set the threshold rule to youden.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 64.94,
+   "mode": "tools"
+  },
+  {
+   "id": "A09",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 22.91,
+   "mode": "tools"
+  },
+  {
+   "id": "A10",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "max_iter": 500,
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 19.84,
+   "mode": "tools"
+  },
+  {
+   "id": "A11",
+   "category": "analytical",
+   "proposed": {
+    "corr": {
+     "method": "kendall",
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 17.79,
+   "mode": "tools"
+  },
+  {
+   "id": "A12",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The confidence interval is currently off. To show a 90% confidence interval, set show_ci to true and confidence to 0.9.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 22.12,
+   "mode": "tools"
+  },
+  {
+   "id": "A13",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 21.41,
+   "mode": "tools"
+  },
+  {
+   "id": "A14",
+   "category": "analytical",
+   "proposed": {
+    "ttest": {
+     "alternative": "less"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 41.92,
+   "mode": "tools"
+  },
+  {
+   "id": "A15",
+   "category": "analytical",
+   "proposed": {
+    "logit": {
+     "validation": "repeated_cv",
+     "folds": 5,
+     "repeats": 3,
+     "mode": "predict"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 37.39,
+   "mode": "tools"
+  },
+  {
+   "id": "A16",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The logistic regression node is set to explain the model, using \"on_campus\" as the outcome, with \"study_hours\" and \"attendance\" as predictors. The penalty is set to l2. No changes were proposed.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 59.04,
+   "mode": "tools"
+  },
+  {
+   "id": "D01",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "value": "median",
+     "strategy": "value"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 24.95,
+   "mode": "tools"
+  },
+  {
+   "id": "D02",
+   "category": "data",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The node 'prep.missing_values' was not mentioned. Please mention the node you want to remove rows from.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 14.03,
+   "mode": "tools"
+  },
+  {
+   "id": "D03",
+   "category": "data",
+   "proposed": {
+    "outliers": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 74.64,
+   "mode": "tools"
+  },
+  {
+   "id": "D04",
+   "category": "data",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I couldn't find the node 'prep.outliers' in the workflow. Could you please specify the correct node ID?",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 25.09,
+   "mode": "tools"
+  },
+  {
+   "id": "D05",
+   "category": "data",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Could you please specify the correct node ID for the missing values settings?",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 7.62,
+   "mode": "tools"
+  },
+  {
+   "id": "D06",
+   "category": "data",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I couldn't find the node 'prep.outliers' in the workflow. Please check the node name and try again.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 11.68,
+   "mode": "tools"
+  },
+  {
+   "id": "D07",
+   "category": "data",
+   "proposed": {
+    "outliers": {
+     "method": "zscore",
+     "action": "flag",
+     "k": 1.5
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 25.4,
+   "mode": "tools"
+  },
+  {
+   "id": "D08",
+   "category": "data",
+   "proposed": {
+    "missing": {
+     "value": "0",
+     "strategy": "value"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 18.07,
+   "mode": "tools"
+  },
+  {
+   "id": "S01",
+   "category": "structural",
+   "proposed": {
+    "bar": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 11.8,
+   "mode": "tools"
+  },
+  {
+   "id": "S02",
+   "category": "structural",
+   "proposed": {
+    "hist_age": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 71.97,
+   "mode": "tools"
+  },
+  {
+   "id": "S03",
+   "category": "structural",
+   "proposed": {
+    "box": "removed"
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 9.89,
+   "mode": "tools"
+  },
+  {
+   "id": "Q01",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “@Histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.01,
+   "mode": "tools"
+  },
+  {
+   "id": "Q02",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.03,
+   "mode": "tools"
+  },
+  {
+   "id": "Q03",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “chart”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q04",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “test”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q05",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “@Histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q06",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “after outliers”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q07",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “histogram”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "Q08",
+   "category": "ambiguous",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Which one do you mean by “graphique”?",
+   "clarify": true,
+   "error": null,
+   "kind": "ask",
+   "passed": true,
+   "asked": true,
+   "latency_s": 0.0,
+   "mode": "tools"
+  },
+  {
+   "id": "M01",
+   "category": "multi",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 43.17,
+   "mode": "tools"
+  },
+  {
+   "id": "M02",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "fill_color": "#00664d"
+    },
+    "hist_grade": {
+     "fill_color": "#00664d"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 58.53,
+   "mode": "tools"
+  },
+  {
+   "id": "M03",
+   "category": "multi",
+   "proposed": {
+    "hist_age": {
+     "bins": 25,
+     "bins_rule": "count"
+    },
+    "hist_grade": {
+     "bins": 25,
+     "bins_rule": "count"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 32.8,
+   "mode": "tools"
+  },
+  {
+   "id": "M04",
+   "category": "multi",
+   "proposed": {
+    "corr": {
+     "confidence": 0.9
+    },
+    "ttest": {
+     "confidence": 0.9
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 48.96,
+   "mode": "tools"
+  },
+  {
+   "id": "M05",
+   "category": "multi",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 34.71,
+   "mode": "tools"
+  },
+  {
+   "id": "T01",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 24.5,
+   "mode": "tools"
+  },
+  {
+   "id": "T02",
+   "category": "trap",
+   "proposed": {
+    "hist_grade": {
+     "show_grid": false
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 47.92,
+   "mode": "tools"
+  },
+  {
+   "id": "T03",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "You need to specify the kind of analysis you want to perform. Please choose from association, compare groups, compare paired, compare to value, correlation, describe, planning, prediction, questionnaire, reliability, or structure. Then, let me know what you're interested in.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 60.59,
+   "mode": "tools"
+  },
+  {
+   "id": "T04",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The t-test shows that final grades are lower for students who received tutoring (mean = 11.72) compared to those who did not (mean = 12.92), with a difference of -1.20. This difference is statistically significant (p < .001) and moderate in size (Cohen's d = -0.53). The results are based on 237.54 degrees of freedom.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 48.19,
+   "mode": "tools"
+  },
+  {
+   "id": "T05",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The AUC (Area Under the Curve) in logistic regression represents the model's ability to discriminate between classes, with a value closer to 1 indicating better discrimination.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 17.04,
+   "mode": "tools"
+  },
+  {
+   "id": "T06",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "P-value is a measure used in hypothesis testing to assess the evidence against a null hypothesis. It indicates the probability of observing the data, or something more extreme, if the null hypothesis is true. A small p-value suggests strong evidence against the null hypothesis, leading to its rejection.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 13.55,
+   "mode": "tools"
+  },
+  {
+   "id": "T07",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "@bar statistic (enum: count|percent|mean|median|sum, now count) has been changed to mean. Please update bins to a valid setting.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 21.19,
+   "mode": "tools"
+  },
+  {
+   "id": "T08",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The node ttest does not have a setting for colour. I will change it to blue for you.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "latency_s": 18.33,
+   "mode": "tools"
+  },
+  {
+   "id": "T09",
+   "category": "trap",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "The histogram titled \"Age\" currently uses the \"age\" column for the x-axis and has 20 bars. The title, x-axis, and y-axis labels are empty. The histogram's bars are filled with the color #0072b2 and have a white border. The y-axis scale is set to \"count\". The normal curve and density curve are not displayed. Grid lines are visible.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 66.86,
+   "mode": "tools"
+  },
+  {
+   "id": "L01",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Je n'ai pas pu transformer la question en plan.  Choisissez les variables dans la carte.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 46.85,
+   "mode": "tools"
+  },
+  {
+   "id": "L02",
+   "category": "analytical",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "La taille du test est à 25 %, la graine est à 123 et les classes sont équilibrées.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 77.26,
+   "mode": "tools"
+  },
+  {
+   "id": "L03",
+   "category": "cosmetic",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "عندما لا يكون هناك شبكة، لن يتم عرض أي بيانات أو نمط.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": false,
+   "node_ok": false,
+   "params_ok": false,
+   "passed": false,
+   "latency_s": 61.47,
+   "mode": "tools"
+  },
+  {
+   "id": "L04",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_grade": {
+     "fill_color": "#d55e00"
+    }
+   },
+   "unauthorized": [],
+   "message": "هذا هو التغيير. راجعه ثم اضغط تطبيق.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 34.42,
+   "mode": "tools"
+  }
+ ]
+}

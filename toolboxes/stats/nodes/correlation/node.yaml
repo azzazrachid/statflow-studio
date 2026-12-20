@@ -14,14 +14,15 @@ outputs:
   - {id: report, type: report_block, label: Result}
   - {id: table, type: table, label: Correlation matrix}
 parameters:
-  - {id: columns, type: columns, label: Variables (two or more), column_kind: numeric, from_input: table, default: []}
+  - {id: columns, type: columns, label: Variables (two or more), column_kind: numeric, from_input: table, default: [], aliases: [variables, columns]}
   - id: method
     type: enum
     label: Type of correlation
     options: [pearson, spearman, kendall]
     option_labels: {pearson: "Pearson (straight-line relationship)", spearman: "Spearman (ranks; any steady increase or decrease)", kendall: "Kendall's tau-b (ranks; many ties)"}
     default: pearson
-  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert}
+    aliases: [method, coefficient, type]
+  - {id: confidence, type: number, label: Confidence level, default: 0.95, minimum: 0.5, maximum: 0.999, level: expert, aliases: [confidence, confidence level, ci level]}
 assumptions: [linearity, normality]
 alternative_if_violated: [stats.correlation]
 help:

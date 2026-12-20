@@ -41,6 +41,13 @@ class RunRequest(BaseModel):
     force: list[str] | None = None  # nodes the user ran explicitly (▶)
 
 
+class ChangeSetRequest(BaseModel):
+    workflow: Workflow
+    change_set: dict[str, Any]
+    allowed_nodes: list[str] | None = None  # nodes the user referred to; others are refused
+    impact_summary: bool = True  # rows/columns before and after for data-altering changes
+
+
 class NodeRequest(BaseModel):
     workflow: Workflow
     node_id: str
@@ -188,6 +195,22 @@ def create_app(registry: NodeRegistry | None = None, token: str | None = None) -
             if issues:
                 out[node.id] = issues
         return {"issues": out}
+
+    @app.post("/api/changes/validate")
+    def changes_validate(req: ChangeSetRequest) -> dict[str, Any]:
+        """Validate a change set as a whole against the workflow as it is now (brief §4.3, ADR 0025).
+
+        Manual edits from the diff card, the parser and the assistant all go through this one check."""
+        from statflow_core.guide.changeset import ChangeSetValidator
+        from statflow_core.project.migrations import migrate_workflow
+
+        wf, _ = migrate_workflow(req.workflow, registry)
+        allowed = set(req.allowed_nodes) if req.allowed_nodes is not None else None
+        result = ChangeSetValidator(executor).validate(
+            wf.model_dump(mode="json"), req.change_set, allowed, impact_summary=req.impact_summary
+        )
+        result.pop("workflow", None)
+        return result
 
     @app.post("/api/nodes/code")
     def node_code_view(req: NodeRequest) -> dict[str, Any]:

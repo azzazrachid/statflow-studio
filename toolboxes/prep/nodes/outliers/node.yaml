@@ -13,20 +13,22 @@ inputs:
 outputs:
   - {id: table, type: table, label: Data}
 parameters:
-  - {id: columns, type: columns, label: Variables, column_kind: numeric, from_input: table, default: []}
+  - {id: columns, type: columns, label: Variables, column_kind: numeric, from_input: table, default: [], aliases: [variables, columns]}
   - id: method
     type: enum
     label: How to find outliers
     options: [iqr, zscore]
     option_labels: {iqr: "Box-plot rule (beyond k × IQR from the quartiles)", zscore: "More than k standard deviations from the mean"}
     default: iqr
-  - {id: k, type: number, label: k, default: 1.5, minimum: 0.5, maximum: 10, description: "1.5 = usual box-plot rule, 3 = only extreme values (IQR); 3 for z-scores."}
+    aliases: [method, rule, detection]
+  - {id: k, type: number, label: k, default: 1.5, minimum: 0.5, maximum: 10, description: "1.5 = usual box-plot rule, 3 = only extreme values (IQR); 3 for z-scores.", aliases: [k, multiplier, threshold]}
   - id: action
     type: enum
     label: What to do with them
     options: [flag, missing, remove, winsorize]
     option_labels: {flag: "Only mark them (add a column)", missing: "Make them missing", remove: "Remove those rows", winsorize: "Pull them back to the limit (winsorize)"}
     default: flag
+    aliases: [action, treatment, what to do]
 help:
   summary: Find values far from the rest, then mark, remove or limit them.
   plain: >-

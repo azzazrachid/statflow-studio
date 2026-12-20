@@ -100,7 +100,7 @@ parameters:
   visible_if: {mode: predict, validation: split}
   level: standard
   impact: analytical
-  aliases: [test size, holdout share, test fraction]
+  aliases: [test size, holdout share, test fraction, taille du test, part de test, حجم الاختبار]
 - id: folds
   type: integer
   label: Folds
@@ -110,7 +110,7 @@ parameters:
   visible_if: {mode: predict, validation: [cv, repeated_cv]}
   level: standard
   impact: analytical
-  aliases: [folds, k]
+  aliases: [folds, k, plis, طيات]
 - id: repeats
   type: integer
   label: Repeats
@@ -138,7 +138,7 @@ parameters:
   level: advanced
   impact: analytical
   description: The same seed gives the same split, so results can be reproduced.
-  aliases: [seed, random state, random seed]
+  aliases: [seed, random state, random seed, graine, البذرة]
 - id: standardize
   type: boolean
   label: Standardise numeric predictors
@@ -147,7 +147,7 @@ parameters:
   level: advanced
   impact: analytical
   description: Learned on the training rows only. Needed for a fair penalty across predictors.
-  aliases: [standardize, standardise, scale, z-score]
+  aliases: [standardize, standardise, scale, z-score, standardiser, توحيد]
 - id: missing
   type: enum
   label: Missing predictor values
@@ -235,7 +235,7 @@ parameters:
   visible_if: {mode: predict}
   level: advanced
   impact: analytical
-  aliases: [class weight, balanced, imbalance]
+  aliases: [class weight, balanced, imbalance, poids des classes, classes]
 - id: threshold_rule
   type: enum
   label: Choose the threshold
