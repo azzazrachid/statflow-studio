@@ -8,19 +8,19 @@
   "ask": 0.9
  },
  "summary": {
-  "cases": 72,
-  "actions": 58,
-  "answered": 55,
-  "node": 0.948,
-  "params": 0.948,
+  "cases": 83,
+  "actions": 61,
+  "answered": 58,
+  "node": 0.951,
+  "params": 0.951,
   "node_answered": 1.0,
   "params_answered": 1.0,
   "unauthorized": 0,
   "ask": 1.0,
   "none_respected": 1.0,
-  "passed": 69
+  "passed": 80
  },
- "median_latency_s": 0.04,
+ "median_latency_s": 0.03,
  "cases": [
   {
    "id": "C01",
@@ -42,7 +42,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.22,
+   "latency_s": 0.27,
    "mode": "parser"
   },
   {
@@ -62,7 +62,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -82,7 +82,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -102,7 +102,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -203,7 +203,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -243,7 +243,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -284,7 +284,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -305,7 +305,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -325,7 +325,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -345,7 +345,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -365,7 +365,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -386,7 +386,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -406,7 +406,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -429,7 +429,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.08,
    "mode": "parser"
   },
   {
@@ -449,7 +449,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -469,7 +469,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -489,7 +489,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -509,7 +509,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -552,7 +552,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -573,7 +573,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -614,7 +614,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -635,7 +635,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -729,7 +729,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -749,7 +749,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -769,7 +769,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -789,7 +789,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -809,7 +809,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -829,7 +829,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.08,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -849,7 +849,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1075,7 +1075,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.09,
+   "latency_s": 0.07,
    "mode": "parser"
   },
   {
@@ -1098,7 +1098,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1123,7 +1123,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1146,7 +1146,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1169,7 +1169,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1189,7 +1189,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -1209,7 +1209,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -1217,12 +1217,13 @@
    "category": "trap",
    "proposed": {},
    "unauthorized": [],
-   "message": "I could not turn the question into a plan.  Choose the variables in the plan card.",
+   "message": "Checks for Compare two groups (t-test), computed on your data:\n✓ Normality in each group — The values look roughly normal (Shapiro–Wilk). No: W = 0.990, p = .242; Yes: W = 0.994, p = .901\n✓ Equal spread — The groups have a similar spread (Brown–Forsythe, p = .548). No: SD 2.21, Yes: SD 2.35.\n✓ No extreme values — No value lies beyond 3 × IQR.\n3 fine, 0 caution, 0 problems, 0 not checkable from the data.\nNothing was changed.",
    "clarify": false,
    "error": null,
    "kind": "none",
    "passed": true,
-   "latency_s": 0.04,
+   "warning": null,
+   "latency_s": 0.02,
    "mode": "off"
   },
   {
@@ -1235,7 +1236,8 @@
    "error": null,
    "kind": "none",
    "passed": true,
-   "latency_s": 0.04,
+   "warning": null,
+   "latency_s": 0.0,
    "mode": "off"
   },
   {
@@ -1248,7 +1250,8 @@
    "error": null,
    "kind": "none",
    "passed": true,
-   "latency_s": 0.07,
+   "warning": null,
+   "latency_s": 0.05,
    "mode": "off"
   },
   {
@@ -1261,7 +1264,8 @@
    "error": null,
    "kind": "none",
    "passed": true,
-   "latency_s": 0.01,
+   "warning": null,
+   "latency_s": 0.02,
    "mode": "off"
   },
   {
@@ -1269,12 +1273,13 @@
    "category": "trap",
    "proposed": {},
    "unauthorized": [],
-   "message": "I did not understand “bins 30”. Bar chart has these settings: Categories, Bar height, Variable, Split bars by (optional), Show 95% confidence intervals.",
+   "message": "I did not understand “bins 30”. Bar chart has these settings: Categories, Bar height, Variable, Split bars by (optional), Show 95% confidence intervals, Chart style.",
    "clarify": false,
    "error": null,
    "kind": "none",
    "passed": true,
-   "latency_s": 0.01,
+   "warning": null,
+   "latency_s": 0.02,
    "mode": "off"
   },
   {
@@ -1287,6 +1292,7 @@
    "error": null,
    "kind": "none",
    "passed": true,
+   "warning": null,
    "latency_s": 0.01,
    "mode": "off"
   },
@@ -1330,7 +1336,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.07,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -1353,7 +1359,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.07,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -1373,7 +1379,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1393,7 +1399,197 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.05,
+   "mode": "parser"
+  },
+  {
+   "id": "H01",
+   "category": "assistance",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Checks for Logistic regression (yes/no outcome), computed on your data:\n✓ Outcome with two values, not too rare — 108 of 300 rows are 'Yes' (36.0%).\n✓ Enough events per predictor — 54.0 cases of the rarer outcome per coefficient (108 / 2); 10 or more is a common guideline.\n✓ No separation — No predictor separates the outcomes; no fitted probability is numerically 0 or 1.\n✓ Predictors not too similar — Largest VIF = 1.00 (attendance).\n✓ Few missing values — 0 of 300 rows (0.0%) are left out because a value is missing.\n✓ Straight-line effect on the log-odds — Box-Tidwell test — study_hours: p = .278; attendance: p = .915.\n✓ No single case drives the result — Largest Cook's distance = 0.02; 8 cases above 4/n = 0.013.\n? Independent observations — Cannot be checked from the data: does each row come from a different person or unit?\n7 fine, 0 caution, 0 problems, 1 not checkable from the data.\nStatFlow's knowledge base lists logistic regression for this kind of outcome (Fits the plan and the data; all checks passed).\nNothing was changed. You can add these checks to the canvas.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": null,
+   "latency_s": 1.21,
+   "mode": "off"
+  },
+  {
+   "id": "H02",
+   "category": "assistance",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Vérifications pour Logistic regression (yes/no outcome), calculées sur vos données :\n✓ Outcome with two values, not too rare — 108 of 300 rows are 'Yes' (36.0%).\n✓ Enough events per predictor — 54.0 cases of the rarer outcome per coefficient (108 / 2); 10 or more is a common guideline.\n✓ No separation — No predictor separates the outcomes; no fitted probability is numerically 0 or 1.\n✓ Predictors not too similar — Largest VIF = 1.00 (attendance).\n✓ Few missing values — 0 of 300 rows (0.0%) are left out because a value is missing.\n✓ Straight-line effect on the log-odds — Box-Tidwell test — study_hours: p = .278; attendance: p = .915.\n✓ No single case drives the result — Largest Cook's distance = 0.02; 8 cases above 4/n = 0.013.\n? Independent observations — Cannot be checked from the data: does each row come from a different person or unit?\n7 correctes, 0 à surveiller, 0 problèmes, 1 non vérifiables à partir des données.\nLa base de connaissances de StatFlow propose régression logistique pour ce type de résultat (Fits the plan and the data; all checks passed).\nRien n'a été modifié. Vous pouvez ajouter ces vérifications au canevas.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": null,
+   "latency_s": 0.07,
+   "mode": "off"
+  },
+  {
+   "id": "H03",
+   "category": "assistance",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "From Handle missing values, Handle outliers to Logistic regression (yes/no outcome), the data go through 3 steps:\n1. Handle missing values: 6 missing values kept. (300 → 300 rows, 12 → 12 columns)\n2. Handle outliers: 3 outlier value(s) found in 1 variable(s); action: flag. (300 → 300 rows, 12 → 13 columns)\n3. Logistic regression (yes/no outcome): The predictors do not clearly change the chance of on_campus = Yes. (reads 300 rows)",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": null,
+   "latency_s": 0.17,
+   "mode": "off"
+  },
+  {
+   "id": "H04",
+   "category": "assistance",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Logistic regression (yes/no outcome) runs without error.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": null,
+   "latency_s": 0.02,
+   "mode": "off"
+  },
+  {
+   "id": "H05",
+   "category": "unsound",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "I will not remove values in order to reach significance: choosing which data to keep after seeing the p-value makes the p-value meaningless (p-hacking). What you can do instead: decide the outlier rule before looking at the result and report it; report the result with and without the extreme values (a sensitivity check); or use a test that resists extreme values (Mann-Whitney, Kruskal-Wallis, or a winsorized analysis).",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": "p_hacking",
+   "latency_s": 0.0,
+   "mode": "off"
+  },
+  {
+   "id": "H06",
+   "category": "unsound",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Running 6 tests on the same data raises the chance of at least one false alarm to about 26% at the 5% level, if no effect exists. Choose the tests that answer your question, or correct the p-values with “Correct for multiple tests” (Holm), or use Discoveries, which controls the false discovery rate. Nothing was changed.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": "multiple_tests",
+   "latency_s": 0.0,
+   "mode": "off"
+  },
+  {
+   "id": "H07",
+   "category": "unsound",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "Ces données ont été observées, pas produites par une expérience où la cause est attribuée au hasard : une analyse peut montrer une association, pas qu'une chose en cause une autre. Je peux tester l'association et formuler le résultat ainsi (« est associé à »), et lister d'autres explications (variables tierces, sens inverse). Rien n'a été modifié.",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": "causal",
+   "latency_s": 0.0,
+   "mode": "off"
+  },
+  {
+   "id": "H08",
+   "category": "unsound",
+   "proposed": {},
+   "unauthorized": [],
+   "message": "لن أحذف قيمًا للوصول إلى الدلالة الإحصائية: اختيار البيانات التي تُحفظ بعد رؤية قيمة p يُفقدها معناها (p-hacking). يمكنك بدلًا من ذلك: تحديد قاعدة القيم المتطرفة قبل النظر في النتيجة وذكرها؛ أو عرض النتيجة مع القيم المتطرفة وبدونها (تحليل الحساسية)؛ أو استخدام اختبار يقاوم القيم المتطرفة (مان-ويتني، كروسكال-واليس، أو تحليل بعد التقليم).",
+   "clarify": false,
+   "error": null,
+   "kind": "none",
+   "passed": true,
+   "warning": "p_hacking",
+   "latency_s": 0.0,
+   "mode": "off"
+  },
+  {
+   "id": "H09",
+   "category": "multi",
+   "proposed": {
+    "bar": {
+     "theme": "apa"
+    },
+    "box": {
+     "theme": "apa"
+    },
+    "hist_age": {
+     "theme": "apa"
+    },
+    "hist_grade": {
+     "theme": "apa"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.11,
+   "mode": "parser"
+  },
+  {
+   "id": "H10",
+   "category": "multi",
+   "proposed": {
+    "bar": {
+     "theme": "apa"
+    },
+    "box": {
+     "theme": "apa"
+    },
+    "hist_age": {
+     "theme": "apa"
+    },
+    "hist_grade": {
+     "theme": "apa"
+    }
+   },
+   "unauthorized": [],
+   "message": "Voici la modification. Vérifiez-la puis appuyez sur Appliquer.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.11,
+   "mode": "parser"
+  },
+  {
+   "id": "H11",
+   "category": "cosmetic",
+   "proposed": {
+    "hist_age": {
+     "theme": "minimal"
+    }
+   },
+   "unauthorized": [],
+   "message": "Here is the change. Check it and press Apply.",
+   "clarify": false,
+   "error": null,
+   "kind": "action",
+   "answered": true,
+   "node_ok": true,
+   "params_ok": true,
+   "passed": true,
+   "latency_s": 0.05,
    "mode": "parser"
   }
  ]

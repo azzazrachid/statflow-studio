@@ -82,12 +82,16 @@ def _html_block(b: Block, theme: Theme) -> str:
         )
         note = f'<p class="note">{e(b.note)}</p>' if b.note else ""
         return (
-            f"<table><caption>{e(b.text)}</caption><thead><tr>{head}</tr></thead>"
+            f"<table><caption>{f'<b>{e(b.label)}</b><br>' if b.label else ''}<i>{e(b.text)}</i></caption>"
+            f"<thead><tr>{head}</tr></thead>"
             f"<tbody>{body}</tbody></table>{note}"
         )
     if b.kind == "image":
         data = base64.b64encode(b.image).decode()
-        return f'<img alt="{e(b.text)}" src="data:image/png;base64,{data}">'
+        img = f'<img alt="{e(b.text)}" src="data:image/png;base64,{data}">'
+        if not b.label:
+            return img
+        return f"<figure><figcaption><b>{e(b.label)}</b><br><i>{e(b.text)}</i></figcaption>{img}</figure>"
     if b.kind == "check":
         color = _status_color(b.status, theme)
         return (
@@ -194,6 +198,10 @@ def to_docx(doc: Document, theme: Theme | None = None) -> bytes:
                     p.paragraph_format.first_line_indent = Inches(-0.5)
                 paragraphs.append(p)
         elif b.kind == "table":
+            if b.label:
+                lab = d.add_paragraph()
+                lab.add_run(b.label).bold = True
+                paragraphs.append(lab)
             cap = d.add_paragraph()
             cap.add_run(b.text).italic = True
             paragraphs.append(cap)
@@ -232,6 +240,12 @@ def to_docx(doc: Document, theme: Theme | None = None) -> bytes:
                 note.add_run(b.note).font.size = Pt(9)
                 paragraphs.append(note)
         elif b.kind == "image":
+            if b.label:
+                lab = d.add_paragraph()
+                lab.add_run(b.label).bold = True
+                cap = d.add_paragraph()
+                cap.add_run(b.text).italic = True
+                paragraphs += [lab, cap]
             d.add_picture(io.BytesIO(b.image), width=Inches(6))
         elif b.kind == "check":
             p = d.add_paragraph()
@@ -306,6 +320,8 @@ def to_pdf(doc: Document, theme: Theme | None = None) -> bytes:
                 text(prefix + item, 9.5 if b.style == "references" else 10.5, gap=0.8)
             pdf.ln(1.5)
         elif b.kind == "table":
+            if b.label:
+                text(b.label, 10, "B", gap=0.2)
             text(b.text, 10, "I", gap=0.5)
             pdf.set_font(main, "", 8.5)
             pdf.set_text_color(*theme.text)
@@ -330,6 +346,9 @@ def to_pdf(doc: Document, theme: Theme | None = None) -> bytes:
                 text(b.note, 8.5, "I", theme.muted, gap=1)
             pdf.ln(2)
         elif b.kind == "image":
+            if b.label:
+                text(b.label, 10, "B", gap=0.2)
+                text(b.text, 10, "I", gap=0.5)
             pdf.image(io.BytesIO(b.image), w=min(width, 160), x=pdf.l_margin + (width - min(width, 160)) / 2)
             pdf.ln(3)
         elif b.kind == "check":

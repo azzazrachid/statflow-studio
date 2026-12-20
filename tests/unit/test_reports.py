@@ -99,7 +99,8 @@ def test_every_format_renders(results, lang, fmt):
 
         d = Document(io.BytesIO(data))
         text = "\n".join(p.text for p in d.paragraphs)
-        assert "Rapport é تقرير" in text and len(d.tables) >= 2 and len(d.inline_shapes) == 1
+        # the chart and the workflow diagram
+        assert "Rapport é تقرير" in text and len(d.tables) >= 2 and len(d.inline_shapes) == 2
     else:
         assert data.startswith(b"%PDF-") and len(data) > 5000
 
@@ -152,3 +153,103 @@ def test_unknown_theme_is_refused(results):
     )
     ok = c.post("/api/export/report", json={"workflow": WF, "format": "html", "theme": "corporate"})
     assert ok.status_code == 200
+
+
+# ---------------------------------------------------------------- Stage 6: methods, appendix, outline
+def _text(doc) -> str:
+    return "\n".join([b.text for b in doc.blocks] + [i for b in doc.blocks for i in b.items])
+
+
+def test_methods_section_is_built_from_the_run(results):
+    import hashlib
+
+    from statflow_core.paths import sample_data_dir
+
+    doc = build_document(WF, results)
+    text = _text(doc)
+    sha = hashlib.sha256((sample_data_dir() / "students.csv").read_bytes()).hexdigest()
+    rows_after = len(results["f"].outputs["table"])
+    assert f"students.csv (300 rows, 12 variables; SHA-256 {sha[:16]})" in text
+    assert f"300 → {rows_after} rows" in text  # the filter, with the rows it removed
+    assert "Assumption checks for" in text and results["tt"].outputs["report"].method in text
+    assert "(green)" not in text and "(amber)" not in text  # status words, not codes
+
+
+def test_tables_and_figures_are_numbered_and_the_appendix_reproduces(results):
+    doc = build_document(WF, results, charts={"box": [_png()]}, script={"name": "a.py", "sha256": "ab" * 32})
+    tables = [b.label for b in doc.blocks if b.kind == "table"]
+    figures = [b.label for b in doc.blocks if b.kind == "image"]
+    assert tables == [f"Table {i}" for i in range(1, len(tables) + 1)]
+    assert figures == ["Figure 1", "Figure 2"]  # the chart, then the workflow diagram
+    text = _text(doc)
+    for heading in ("Workflow diagram", "Settings of each step", "Data files", "Session", "Script"):
+        assert heading in text
+    settings = next(b for b in doc.blocks if b.text == "Settings that differ from the defaults")
+    assert any(r[2] == "age >= 19" for r in settings.rows)
+    assert "a.py (SHA-256 " + "ab" * 32 in text and "statsmodels" in text
+
+
+def test_outline_orders_sections_and_marks_ai_drafts(results):
+    outline = {
+        "sections": [
+            {"kind": "intro", "items": [{"type": "text", "text": "Why tutoring matters."}]},
+            {"kind": "results", "items": [{"type": "node", "node_id": "tt", "parts": ["answer", "tables"]}]},
+            {"kind": "discussion", "items": [{"type": "text", "text": "A careful reading.", "ai": True}]},
+            {"kind": "appendix", "items": [{"type": "auto"}]},
+        ]
+    }
+    doc = build_document(WF, results, outline=outline, diagram=False)
+    headings = [b.text for b in doc.blocks if b.kind == "heading" and b.level == 1]
+    assert headings == ["Introduction", "Results", "Discussion", "Appendix: workflow steps"]
+    text = _text(doc)
+    tt = results["tt"].outputs["report"]
+    assert tt.answer in text and tt.technical not in text  # only the parts the author chose
+    assert results["an"].outputs["report"].answer not in text  # not dragged into the outline
+    assert "[AI draft — not yet reviewed by the author] A careful reading." in text
+    assert "drafted with AI assistance and reviewed by the author" in text and "Discussion" in text
+    outline["sections"][2]["items"][0]["reviewed"] = True
+    reviewed = _text(build_document(WF, results, outline=outline, diagram=False))
+    assert "[AI draft" not in reviewed and "A careful reading." in reviewed
+
+
+@pytest.mark.parametrize("lang", ["fr", "ar"])
+def test_appendix_and_methods_are_translated(results, lang):
+    doc = build_document(WF, results, language=lang, diagram=False)
+    text = _text(doc)
+    assert ("SHA-256" in text) and ("Session" in text if lang == "fr" else "الجلسة" in text)
+
+
+def test_export_writes_the_script_next_to_the_report_and_cites_it(odd_dir):
+    import hashlib
+
+    c = TestClient(create_app(token=""))
+    target = odd_dir / "rapport é.html"
+    body = c.post(
+        "/api/export/report", json={"workflow": WF, "format": "html", "path": str(target), "title": "Étude"}
+    ).json()
+    script = odd_dir / "Étude.py"
+    assert body["script_path"] == str(script) and script.is_file()
+    sha = hashlib.sha256(script.read_bytes()).hexdigest()
+    assert sha in target.read_text(encoding="utf-8")  # the appendix cites the exact file
+    body = {"workflow": WF, "format": "html", "include_script": False}
+    browser = c.post("/api/export/report", json=body).json()
+    assert "script" not in browser
+
+
+def test_tutorial_example_is_the_real_output(results):
+    # docs/how-to/report-builder.md quotes this sentence; keep them in step
+    text = _text(build_document(WF, results, diagram=False))
+    assert "Filter rows (Keep rows where: age >= 19): 300 → 277 rows, 12 → 12 variables." in text
+
+
+def test_workflow_diagram_needs_no_matplotlib(results, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "matplotlib", None)  # excluded from the frozen engine
+    doc = build_document(WF, results)
+    figure = next(
+        b
+        for b in doc.blocks
+        if b.kind == "image" and b.text == "The analysis workflow, from the data to the results"
+    )
+    assert figure.image.startswith(b"\x89PNG") and figure.label == "Figure 1"

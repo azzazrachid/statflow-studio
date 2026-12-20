@@ -25,7 +25,7 @@ from statflow_core.nodes.validation import (
 )
 
 IMPACTS = ("cosmetic", "analytical", "data", "structural")
-STRUCTURAL_OPS = ("remove_node", "connect", "disconnect")
+STRUCTURAL_OPS = ("add_node", "remove_node", "connect", "disconnect")
 
 
 def max_impact(levels: list[str]) -> str:
@@ -123,6 +123,7 @@ class ChangeSetValidator:
         out_changes: list[dict[str, Any]] = []
         impacts: list[str] = []
         touched: set[str] = set()
+        added: set[str] = set()
 
         raw = change_set.get("changes") or []
         if not raw:
@@ -134,12 +135,21 @@ class ChangeSetValidator:
             if op in STRUCTURAL_OPS:
                 impacts.append("structural")
                 entry["impact"] = "structural"
-                problem = self._structural(after, nodes, ch, op)
+                problem = self._structural(after, nodes, entry, op)
                 if problem:
                     issues.append(ChangeIssue(i, "structural", problem))
-                if allowed_nodes is not None:
-                    for nid in {str(ch.get(k)) for k in ("node_id", "source", "target") if ch.get(k)}:
-                        if nid not in allowed_nodes:
+                if op == "add_node" and not problem:
+                    added.add(str(entry["node"]["id"]))
+                    touched.add(str(entry["node"]["id"]))
+                if allowed_nodes is not None and op != "add_node":
+                    # a new node may read from any node; everything else must have been referred to
+                    keys = (
+                        ("target",)
+                        if op == "connect" and str(ch.get("target")) in added
+                        else ("node_id", "source", "target")
+                    )
+                    for nid in {str(ch.get(k)) for k in keys if ch.get(k)}:
+                        if nid not in allowed_nodes and nid not in added:
                             issues.append(ChangeIssue(i, "not_referenced", f"'{nid}' was not mentioned."))
                 touched |= {str(ch.get(k)) for k in ("node_id", "target") if ch.get(k)}
                 out_changes.append(entry)
@@ -283,6 +293,48 @@ class ChangeSetValidator:
     def _structural(
         self, wf: dict[str, Any], nodes: dict[str, dict[str, Any]], ch: dict[str, Any], op: str
     ) -> str | None:
+        if op == "add_node":
+            raw_spec = ch.get("node")
+            spec: dict[str, Any] = raw_spec if isinstance(raw_spec, dict) else {}
+            ntype = str(spec.get("type") or "")
+            if ntype not in self.registry:
+                return f"There is no node type '{ntype}'."
+            nid = str(spec.get("id") or "")
+            if not nid or nid in nodes:
+                stem = ntype.split(".")[-1]
+                nid = next(f"{stem}_{i}" for i in range(1, 1000) if f"{stem}_{i}" not in nodes)
+            node = {
+                "id": nid,
+                "type": ntype,
+                "version": self.registry.get(ntype).data.get("version"),
+                "params": dict(spec.get("params") or {}),
+                "position": spec.get("position") or {"x": 0, "y": 0},
+            }
+            if spec.get("label"):
+                node["label"] = str(spec["label"])[:80]
+            ch["node"] = node
+            ch["label"] = self.registry.get(ntype).data.get("name", ntype)
+            wf["nodes"].append(node)
+            nodes[nid] = node
+            inputs = [i for i in spec.get("inputs") or [] if isinstance(i, dict)]
+            for k, inp in enumerate(inputs):
+                if str(inp.get("source")) not in nodes:
+                    return f"There is no node '{inp.get('source')}' to read from."
+                wf["edges"].append(
+                    {
+                        "id": f"e_{inp['source']}_{nid}_{k}",
+                        "source": str(inp["source"]),
+                        "source_port": str(inp.get("source_port") or "table"),
+                        "target": nid,
+                        "target_port": str(inp.get("target_port") or "table"),
+                    }
+                )
+            node["inputs"] = inputs
+            try:
+                self.executor.validate(Workflow.model_validate(wf))
+            except Exception as exc:
+                return f"This node cannot be connected that way: {str(exc).strip(chr(39))}"
+            return None
         if op == "remove_node":
             nid = str(ch.get("node_id"))
             if nid not in nodes:

@@ -62,6 +62,16 @@ class KeyRequest(BaseModel):
     provider: KeyProvider = "anthropic"
 
 
+class DraftRequest(BaseModel):
+    workflow: Workflow
+    section: str = "discussion"  # intro | results | discussion
+    question: str = ""
+    language: str = "en"
+    provider: str | None = None
+    sharing: str = "metadata"
+    source_id: str | None = None
+
+
 class CancelRequest(BaseModel):
     turn_id: str
 
@@ -195,6 +205,30 @@ def explain(req: ExplainRequest, request: Request) -> dict[str, Any]:
         "story": draft_story(session) if session.source_id else [],
         "pitfalls": session.pitfalls(),
     }
+
+
+@router.post("/draft")
+def draft(req: DraftRequest, request: Request) -> dict[str, Any]:
+    """Drafting help for a report section: grounded numbers only, always returned as a draft."""
+    from statflow_core.guide.draft import SECTIONS, draft_section
+
+    if req.section not in SECTIONS:
+        raise HTTPException(status_code=422, detail=f"section must be one of {', '.join(SECTIONS)}")
+    if req.sharing not in SHARING_LEVELS:
+        raise HTTPException(status_code=422, detail=f"sharing must be one of {', '.join(SHARING_LEVELS)}")
+    try:
+        provider = make_provider(_config(req.provider))
+    except ProviderError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if provider is None:
+        raise HTTPException(status_code=409, detail="Drafting needs a model: choose one in AI settings.")
+    session = _session(request, req.workflow, req.source_id, False, req.language)
+    session.question = req.question
+    guard = PrivacyGuard(getattr(provider, "leaves_machine", False), req.sharing)
+    try:
+        return draft_section(session, req.section, provider, req.language, guard)
+    except ProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 # ----------------------------------------------------------------------------- providers

@@ -12,9 +12,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from statflow_core.graph import Workflow
+from statflow_core.guide import assist
 from statflow_core.guide.changeset import ChangeSetValidator
 from statflow_core.guide.commands import parse
-from statflow_core.guide.references import Resolution, entries, norm, resolve
+from statflow_core.guide.references import Resolution, candidates, entries, norm, resolve
 from statflow_core.guide.tools import GuideSession, ToolError
 from statflow_core.nodes.validation import validate_params
 
@@ -107,6 +108,8 @@ class Prepared:
     unparsed: list[str] = field(default_factory=list)
     question: str | None = None  # rewritten question for the model (slash commands)
     actor: str = "ai"
+    checks: dict[str, Any] | None = None  # appropriateness card (Stage 6)
+    warning: str | None = None  # p_hacking | multiple_tests | causal
 
     def extra(self) -> dict[str, Any]:
         return {
@@ -115,6 +118,8 @@ class Prepared:
             "clarify": self.clarify,
             "command": self.command,
             "unparsed": self.unparsed,
+            "checks": self.checks,
+            "warning": self.warning,
         }
 
 
@@ -204,6 +209,22 @@ def prepare(
         targets = [context_node]  # "bins 30" with the histogram selected
     session.allowed_nodes = set(targets) | ({context_node} if context_node and res.nodes else set()) or None
 
+    # statistical assistance first: a misleading request is answered with a warning, never an action
+    warned = assist.unsound(session, question, lang)
+    if warned is not None:
+        prep.warning, prep.message = warned
+        return prep
+    if assist.BETWEEN.search(question.strip()) and not res.command:
+        text = assist.path(session, question, lang)
+        if text is not None:
+            prep.message = text
+            return prep
+    low = norm(question)
+    if (assist.APPROPRIATE.search(low) or assist.TROUBLE.search(low)) and not res.command:
+        done = _assistance(session, prep, question, lang, targets, labels)
+        if done is not None:
+            return done
+
     if res.ambiguous:
         first = res.ambiguous[0]
         prep.clarify = first
@@ -255,6 +276,69 @@ def prepare(
                 node=labels.get(node, node),
                 settings=_settings_hint(session, node),
             )
+    return prep
+
+
+def _assistance(
+    session: GuideSession,
+    prep: Prepared,
+    question: str,
+    lang: str,
+    targets: list[str],
+    labels: dict[str, str],
+) -> Prepared | None:
+    """ "Is logistic regression appropriate?" and "why is my regression failing?" (brief §4.5, §7)."""
+    low = norm(question)
+    kind = assist.method_type(question)
+    trouble = bool(assist.TROUBLE.search(low)) and not assist.APPROPRIATE.search(low)
+    # any referenced node can fail; appropriateness is about analyses
+    nodes = [
+        t for t in targets if trouble or session._category(session.node(t)["type"]) in ("stats", "survey")
+    ]
+    if not nodes and kind:
+        nodes = assist.method_nodes(session, kind)
+    if not nodes:  # "my regression", "the test": group words
+        nodes = [
+            i
+            for i in candidates(question, session.workflow, session.registry)
+            if session._category(session.node(i)["type"]) in ("stats", "survey")
+        ]
+    if trouble and not nodes:
+        nodes = assist.failing_nodes(session)
+        if not nodes:
+            prep.message = assist._t(lang, "trouble_none")
+            return prep
+    if not nodes:
+        if kind:
+            manifest = session.registry.get(kind) if kind in session.registry else None
+            name = str(manifest.data.get("name", kind)) if manifest else kind.split(".")[-1].replace("_", " ")
+            prep.message = assist._t(lang, "appr_no_node", method=name.split(" (")[0])
+        else:
+            prep.message = assist._t(lang, "appr_which")
+        return prep
+    if len(nodes) > 1:
+        by_id = {e.id: e for e in entries(session.workflow, session.registry)}
+        prep.clarify = {
+            "phrase": question.strip()[:60],
+            "choices": [by_id[i].to_dict() for i in nodes if i in by_id],
+        }
+        prep.message = _t(lang, "which", phrase=prep.clarify["phrase"])
+        return prep
+    node_id = nodes[0]
+    session.allowed_nodes = {node_id}
+    if trouble:
+        out = assist.troubleshoot(session, node_id, lang)
+        prep.message = out["message"]
+        if out["changes"]:
+            change_set = _validated(session, out["changes"], question, "ai")
+            prep.change_set = change_set if change_set["valid"] else None
+        return prep
+    out = assist.appropriateness(session, node_id, lang)
+    prep.message = out["message"]
+    prep.checks = out["checks"]
+    if prep.checks and prep.checks.get("add"):
+        offer = _validated(session, [prep.checks["add"]], question, "ai")
+        prep.checks["add"] = offer if offer["valid"] else None
     return prep
 
 

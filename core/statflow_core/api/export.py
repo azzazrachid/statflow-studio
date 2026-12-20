@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import re
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,8 @@ class ReportRequest(BaseModel):
         default_factory=dict
     )  # node id -> PNG images (base64) rendered by the UI
     path: str | None = None  # write the file here (desktop); otherwise the bytes are returned
+    outline: dict[str, Any] | None = None  # Report tab: sections, chosen results, the author's text
+    include_script: bool = True  # export the Python script with the report and cite it in the appendix
 
 
 class CodeRequest(BaseModel):
@@ -65,6 +68,17 @@ def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
         results = executor.run(req.workflow, language=req.language)
     except (WorkflowError, KeyError) as exc:
         raise HTTPException(status_code=422, detail=str(exc).strip("'\"")) from exc
+    script: dict[str, str] | None = None
+    if req.include_script:
+        try:
+            code = codegen.export(req.workflow, "python", title=req.title)
+            script = {
+                "name": codegen.file_name(req.title, "python"),
+                "sha256": hashlib.sha256(code.encode("utf-8")).hexdigest(),
+                "content": code,
+            }
+        except (WorkflowError, KeyError, ValueError):
+            script = None  # a workflow the exporter cannot write: the report still comes out
     doc = build_document(
         req.workflow,
         results,
@@ -73,12 +87,26 @@ def export_report(req: ReportRequest, request: Request) -> dict[str, Any]:
         language=req.language,
         level=req.level,
         charts=req.charts,
+        outline=req.outline,
+        script=script,
     )
     data = render(doc, req.format, req.theme)
     name = _safe_name(req.title, req.format)
     if req.path:
-        return {"path": _write(req.path, data), "filename": name, "bytes": len(data)}
-    return {"filename": name, "mime": FORMATS[req.format], "content_base64": base64.b64encode(data).decode()}
+        out: dict[str, Any] = {"path": _write(req.path, data), "filename": name, "bytes": len(data)}
+        if script:  # next to the report, as the appendix says
+            out["script_path"] = _write(
+                str(Path(req.path).with_name(script["name"])), script["content"].encode("utf-8")
+            )
+        return out
+    result: dict[str, Any] = {
+        "filename": name,
+        "mime": FORMATS[req.format],
+        "content_base64": base64.b64encode(data).decode(),
+    }
+    if script:
+        result["script"] = {"filename": script["name"], "content": script["content"]}
+    return result
 
 
 @router.post("/code")

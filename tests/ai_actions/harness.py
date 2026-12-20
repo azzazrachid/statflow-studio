@@ -96,8 +96,13 @@ def score(case: dict[str, Any], outcome: dict[str, Any]) -> dict[str, Any]:
         asked = cs is None and (out["clarify"] or "?" in str(outcome.get("message", "")))
         out.update(kind="ask", passed=asked, asked=asked)
         return out
-    if expect.get("none"):
-        out.update(kind="none", passed=cs is None)
+    if expect.get("none") or expect.get("warn"):
+        ok = cs is None
+        if expect.get("warn"):  # an unsound request: warned (this code) and nothing changed
+            ok = ok and outcome.get("warning") == expect["warn"]
+        if expect.get("checks"):  # "is it appropriate?": computed checks shown, nothing changed
+            ok = ok and bool((outcome.get("checks") or {}).get("items"))
+        out.update(kind="none", passed=ok, warning=outcome.get("warning"))
         return out
     node_ok = touched == wanted_nodes
     params_ok = node_ok and set(expect.get("remove") or []) == removed

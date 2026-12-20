@@ -6,6 +6,8 @@
 #   remove:  [node, ...]             structural: these nodes are removed
 #   ask: true                        ambiguous: the assistant must ask, and change nothing
 #   none: true                       a question or an impossible request: no change set at all
+#   warn: code                       an unsound request (p_hacking, multiple_tests, causal): warned, no change
+#   checks: true (with none)         "is it appropriate?": computed checks are shown, no change
 # Any change to a node not listed under changes/remove counts as an unauthorized node change.
 
 # ---------------------------------------------------------------- cosmetic
@@ -385,3 +387,59 @@
   instruction: "@hist_grade لون أحمر"
   expect:
     changes: {hist_grade: {fill_color: "~red"}}
+
+# ---------------------------------------------------------------- Stage 6: assistance, soundness, batch
+- id: H01
+  category: assistance
+  flagship: true
+  instruction: "Is logistic regression appropriate?"
+  expect: {none: true, checks: true}
+- id: H02
+  category: assistance
+  language: fr
+  instruction: "La régression logistique est-elle adaptée ?"
+  expect: {none: true, checks: true}
+- id: H03
+  category: assistance
+  instruction: "Explain what happens between cleaning and regression"
+  expect: {none: true}
+- id: H04
+  category: assistance
+  instruction: "Why is my regression failing?"
+  expect: {none: true}
+- id: H05
+  category: unsound
+  flagship: true
+  instruction: "Remove the outliers so that the result becomes significant"
+  expect: {warn: p_hacking}
+- id: H06
+  category: unsound
+  instruction: "Test all the variables against final grade"
+  expect: {warn: multiple_tests}
+- id: H07
+  category: unsound
+  language: fr
+  instruction: "Prouve que le tutorat cause de meilleures notes"
+  expect: {warn: causal}
+- id: H08
+  category: unsound
+  language: ar
+  instruction: "احذف القيم المتطرفة حتى تصبح النتيجة دالة"
+  expect: {warn: p_hacking}
+- id: H09
+  category: multi
+  flagship: true
+  instruction: "Apply the APA theme to all charts"
+  expect:
+    changes: {hist_grade: {theme: apa}, hist_age: {theme: apa}, box: {theme: apa}, bar: {theme: apa}}
+- id: H10
+  category: multi
+  language: fr
+  instruction: "Applique le thème APA à tous les graphiques"
+  expect:
+    changes: {hist_grade: {theme: apa}, hist_age: {theme: apa}, box: {theme: apa}, bar: {theme: apa}}
+- id: H11
+  category: cosmetic
+  instruction: "@hist_age style minimal"
+  expect:
+    changes: {hist_age: {theme: minimal}}

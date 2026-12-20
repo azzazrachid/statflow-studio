@@ -328,3 +328,29 @@ def resolve(text: str, workflow: dict[str, Any], registry: NodeRegistry) -> Reso
     if res.results and not res.nodes and not res.command:
         res.command = "explain"  # "#ttest_1" alone, or "explain #ttest_1"
     return res
+
+
+def candidates(phrase: str, workflow: dict[str, Any], registry: NodeRegistry) -> list[str]:
+    """Every node a short phrase can mean ("cleaning", "the regression", "@hist_1"), in workflow order.
+
+    Unlike :func:`resolve`, no article is needed and several matches are all returned: the caller
+    (for example a path "between cleaning and regression") decides what to do with a group.
+    """
+    nodes = entries(workflow, registry)
+    ids = [e.id for e in nodes]
+    explicit = [m.group(2).strip('"') for m in MENTION.finditer(phrase) if m.group(1) == "@"]
+    found = [i for i in ids if i in {x.split(".")[0] for x in explicit}]
+    if found:
+        return found
+    low = norm(phrase)
+    for p, kind in _phrases(nodes):
+        if not re.search(rf"(?<!\w){re.escape(p)}(?!\w)", low):
+            continue
+        if kind in ("name", "plural"):
+            key = p[:-1] if kind == "plural" else p
+            cands = [e.id for e in nodes if key in e.names]
+        else:
+            cands = [e.id for e in nodes if _group_match(p, e)]
+        if cands:
+            return cands
+    return []
