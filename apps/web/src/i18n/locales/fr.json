@@ -958,7 +958,8 @@
       "data": "Données",
       "issues": "Problèmes",
       "history": "Historique",
-      "report": "Rapport"
+      "report": "Rapport",
+      "code": "Code"
     },
     "goTo": "Aller au nœud",
     "noIssues": "Aucun problème trouvé.",
@@ -1240,5 +1241,98 @@
     "writing": "{{name}} écrit (tour {{round}})…",
     "deciding": "Le modérateur pèse les messages…",
     "stopping": "Arrêt après le tour de l'agent en cours…"
+  },
+  "workspace": {
+    "preview": "Aperçu",
+    "language": "Langage",
+    "rMissing": "R (non installé)",
+    "rMissingLong": "R n’est pas installé sur cet ordinateur. Installez R depuis cran.r-project.org, puis redémarrez StatFlow.",
+    "file": "Fichier",
+    "save": "Enregistrer",
+    "saved": "{{path}} enregistré.",
+    "run": "Exécuter",
+    "running": "Exécution…",
+    "reset": "Redémarrer",
+    "resetDone": "Console redémarrée : variables effacées.",
+    "saveNode": "Enregistrer comme nœud",
+    "loadingEditor": "Chargement de l’éditeur…",
+    "editor": "Éditeur de script",
+    "panels": "Panneaux de l’espace de code",
+    "side": {
+      "console": "Console",
+      "variables": "Variables",
+      "plots": "Graphiques",
+      "agent": "Agent"
+    },
+    "plotAlt": "Graphique {{n}}",
+    "noPlots": "Les graphiques produits par votre code apparaissent ici.",
+    "consoleEmpty": "Exécutez du code pour voir sa sortie ici. La console démarre à la première utilisation et s’arrête après 10 minutes d’inactivité pour libérer la mémoire.",
+    "restarted": "La console a redémarré : les variables précédentes ont disparu.",
+    "noVariables": "Aucune variable pour l’instant.",
+    "var": {
+      "name": "Nom",
+      "type": "Type",
+      "size": "Taille",
+      "value": "Valeur"
+    },
+    "loadTable": "Charger la table dans df",
+    "loadTableHint": "Placer la table d’un nœud déjà exécuté dans la console sous le nom df.",
+    "loadTableNone": "Exécutez d’abord un nœud qui produit une table.",
+    "loaded": "{{name}} : {{rows}} lignes × {{columns}} colonnes chargées.",
+    "node": {
+      "hint": "Le nœud reçoit la table entrante dans df et transmet result (ou df). Les constantes choisies deviennent des paramètres ; la graine rend les nombres aléatoires reproductibles.",
+      "name": "Nom du nœud",
+      "seed": "Graine aléatoire",
+      "params": "Paramètres",
+      "noConstants": "Aucune constante de premier niveau (comme seuil = 60) à transformer en paramètre.",
+      "submit": "Enregistrer le nœud",
+      "close": "Fermer",
+      "saved": "« {{name}} » enregistré dans vos nœuds personnalisés.",
+      "add": "Ajouter au canevas"
+    },
+    "agent": {
+      "loading": "Recherche d’OpenCode…",
+      "missingTitle": "OpenCode n’est pas installé",
+      "missingBody": "L’agent de code utilise OpenCode, un outil libre et gratuit (licence MIT, environ 130 Mo). Installez-le depuis opencode.ai, puis vérifiez à nouveau.",
+      "missingWhy": "Tout le reste de cet onglet fonctionne sans lui.",
+      "recheck": "Vérifier à nouveau",
+      "untested": "version non testée avec StatFlow",
+      "start": "Démarrer l’agent",
+      "starting": "Démarrage…",
+      "model": "Modèle",
+      "chooseModel": "Choisir un modèle",
+      "showAll": "Afficher tous les modèles",
+      "terms": {
+        "local": "sur ce PC",
+        "zero_retention": "hébergé, sans conservation",
+        "check_terms": "hébergé, voir les conditions"
+      },
+      "termsLong": {
+        "local": "Ce modèle tourne sur ce PC : rien n’en sort.",
+        "zero_retention": "Modèle hébergé : votre demande et les fichiers que l’agent lit ou écrit lui sont envoyés. Ses conditions officielles indiquent ni conservation ni entraînement (vérifié le {{date}}).",
+        "check_terms": "Modèle hébergé dont le fournisseur peut conserver vos demandes ou s’en servir pour l’entraînement. Lisez ses conditions avant d’envoyer quoi que ce soit de personnel ou de confidentiel."
+      },
+      "dataDenied": "Les fichiers de données ne peuvent pas être lus avec votre niveau de partage actuel.",
+      "consentTitle": "Envoyer les demandes à un modèle hébergé ?",
+      "consentBody": "Votre demande, ainsi que les fichiers de l’espace que l’agent lit ou écrit, seront envoyés au fournisseur du modèle par Internet. Les fichiers de données restent bloqués sauf si le partage est réglé sur Complet. Vous pouvez le retirer à tout moment dans ce panneau.",
+      "agree": "J’accepte",
+      "decline": "Annuler",
+      "hint": "Demandez une modification, par exemple : écris une fonction qui signale les valeurs aberrantes de df. Chaque modification de fichier et chaque commande attend votre accord.",
+      "done": "Terminé ({{reason}}).",
+      "ask": {
+        "edit": "L’agent veut modifier un fichier",
+        "execute": "L’agent veut exécuter une commande",
+        "read": "L’agent veut lire un fichier"
+      },
+      "decided": "Répondu.",
+      "allowOnce": "Autoriser une fois",
+      "refuse": "Refuser",
+      "placeholder": "Demandez à l’agent de code…",
+      "send": "Envoyer",
+      "stop": "Arrêter",
+      "unsupportedTitle": "OpenCode {{version}} est trop ancien pour StatFlow",
+      "unsupportedBody": "StatFlow a besoin d’OpenCode 2.6 ou d’une version 2.x plus récente : les versions plus anciennes utilisent un autre format de réglages, et StatFlow ne pourrait pas les obliger à demander avant de modifier des fichiers. Mettez-le à jour (par exemple avec : opencode upgrade), puis vérifiez à nouveau.",
+      "withdraw": "Retirer le consentement aux modèles hébergés"
+    }
   }
 }

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  Code2,
   Crosshair,
   Database,
   FileText,
@@ -23,6 +24,7 @@ import { useWorkflow, type FlowNode } from "../store/workflow";
 import { HistoryPanel } from "./HistoryPanel";
 import { MathText } from "./MathText";
 import { nodeName } from "./nodeMeta";
+import { CodeTab } from "./CodeTab";
 import { ReportTab } from "./ReportTab";
 import { PreviewView, TableView } from "./ResultView";
 
@@ -33,6 +35,7 @@ const ICONS: Record<DockTab, typeof Sparkles> = {
   data: Database,
   issues: ListChecks,
   report: FileText,
+  code: Code2,
   history: History,
 };
 
@@ -416,6 +419,7 @@ export function Dock({
           {d.tab === "data" && <DataTab />}
           {d.tab === "issues" && <IssuesTab issues={issues} />}
           {d.tab === "report" && <ReportTab onExport={onExport} />}
+          {d.tab === "code" && <CodeTab dark={dark} />}
           {d.tab === "history" && <HistoryPanel docked />}
         </div>
       )}

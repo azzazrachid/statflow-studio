@@ -958,7 +958,8 @@
       "data": "Data",
       "issues": "Issues",
       "history": "History",
-      "report": "Report"
+      "report": "Report",
+      "code": "Code"
     },
     "goTo": "Go to node",
     "noIssues": "No problems found.",
@@ -1240,5 +1241,98 @@
     "writing": "{{name}} is writing (round {{round}})…",
     "deciding": "The Moderator is weighing the messages…",
     "stopping": "Stopping after the current agent's turn…"
+  },
+  "workspace": {
+    "preview": "Preview",
+    "language": "Language",
+    "rMissing": "R (not installed)",
+    "rMissingLong": "R is not installed on this computer. Install R from cran.r-project.org, then restart StatFlow.",
+    "file": "File",
+    "save": "Save",
+    "saved": "Saved {{path}}.",
+    "run": "Run",
+    "running": "Running…",
+    "reset": "Restart",
+    "resetDone": "Console restarted: variables cleared.",
+    "saveNode": "Save as node",
+    "loadingEditor": "Loading the editor…",
+    "editor": "Script editor",
+    "panels": "Workspace panels",
+    "side": {
+      "console": "Console",
+      "variables": "Variables",
+      "plots": "Plots",
+      "agent": "Agent"
+    },
+    "plotAlt": "Plot {{n}}",
+    "noPlots": "Plots made by your code appear here.",
+    "consoleEmpty": "Run code to see its output here. The console starts on first use and stops after 10 idle minutes to free memory.",
+    "restarted": "The console was restarted: earlier variables are gone.",
+    "noVariables": "No variables yet.",
+    "var": {
+      "name": "Name",
+      "type": "Type",
+      "size": "Size",
+      "value": "Value"
+    },
+    "loadTable": "Load table as df",
+    "loadTableHint": "Put the table of a node that has run into the console as df.",
+    "loadTableNone": "Run a node with a table first.",
+    "loaded": "{{name}}: {{rows}} rows × {{columns}} columns loaded.",
+    "node": {
+      "hint": "The node receives the incoming table as df and passes on result (or df). Chosen constants become parameters; the seed makes random numbers repeat.",
+      "name": "Node name",
+      "seed": "Random seed",
+      "params": "Parameters",
+      "noConstants": "No top-level constants (like threshold = 60) to turn into parameters.",
+      "submit": "Save node",
+      "close": "Close",
+      "saved": "Saved “{{name}}” in your custom nodes.",
+      "add": "Add to canvas"
+    },
+    "agent": {
+      "loading": "Checking for OpenCode…",
+      "missingTitle": "OpenCode is not installed",
+      "missingBody": "The coding agent uses OpenCode, a free open-source tool (MIT licence, about 130 MB). Install it from opencode.ai, then check again.",
+      "missingWhy": "Everything else in this tab works without it.",
+      "recheck": "Check again",
+      "untested": "version not tested with StatFlow",
+      "start": "Start agent",
+      "starting": "Starting…",
+      "model": "Model",
+      "chooseModel": "Choose a model",
+      "showAll": "Show all models",
+      "terms": {
+        "local": "on this PC",
+        "zero_retention": "hosted, no retention",
+        "check_terms": "hosted, check terms"
+      },
+      "termsLong": {
+        "local": "This model runs on this PC: nothing leaves it.",
+        "zero_retention": "Hosted model: your request and the files the agent reads or writes are sent to it. Its official terms say no retention and no training (checked {{date}}).",
+        "check_terms": "Hosted model whose provider may keep your requests or use them for training. Read its terms before sending anything personal or confidential."
+      },
+      "dataDenied": "Data files cannot be read at your current sharing level.",
+      "consentTitle": "Send requests to a hosted model?",
+      "consentBody": "Your request, and the workspace files the agent reads or writes, will be sent to the model's provider over the internet. Data files stay blocked unless sharing is set to Full. You can withdraw it at any time in this panel.",
+      "agree": "I agree",
+      "decline": "Cancel",
+      "hint": "Ask for a change, for example: write a function that flags outliers in df. Every file change and command waits for your approval.",
+      "done": "Finished ({{reason}}).",
+      "ask": {
+        "edit": "The agent wants to change a file",
+        "execute": "The agent wants to run a command",
+        "read": "The agent wants to read a file"
+      },
+      "decided": "Answered.",
+      "allowOnce": "Allow once",
+      "refuse": "Refuse",
+      "placeholder": "Ask the coding agent…",
+      "send": "Send",
+      "stop": "Stop",
+      "unsupportedTitle": "OpenCode {{version}} is too old for StatFlow",
+      "unsupportedBody": "StatFlow needs OpenCode 2.6 or a later 2.x version: older versions use another settings format, so StatFlow could not make them ask before changing files. Update it (for example with: opencode upgrade), then check again.",
+      "withdraw": "Withdraw consent for hosted models"
+    }
   }
 }

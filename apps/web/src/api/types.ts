@@ -595,6 +595,9 @@ export interface GuideSettings {
   tool_mode: "auto" | "tools" | "json" | "parser";
   auto_approve: boolean;
   allow_rows: boolean;
+  opencode_path: string;
+  opencode_model: string;
+  opencode_hosted_consent: boolean;
   has_key: boolean;
   has_keys: { anthropic: boolean; openai: boolean };
 }
@@ -809,3 +812,58 @@ export interface CodeView {
     citations: string[];
   };
 }
+
+// ----------------------------------------------------------------------------- code workspace (ADR 0029)
+export type WsLanguage = "python" | "r";
+export interface WsVariable {
+  name: string;
+  type: string;
+  shape: string;
+  preview: string;
+}
+export interface WsRunResult {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  error: string | null;
+  plots: string[];
+  vars: WsVariable[];
+  restarted?: boolean;
+  code?: string;
+}
+export interface WsStatus {
+  folder: string;
+  python_running: boolean;
+  rscript: string | null;
+  opencode: { found: boolean; path?: string; version?: string; tested?: boolean; supported?: boolean };
+  opencode_model: string;
+  hosted_consent: boolean;
+  agent_running: boolean;
+  terms_checked: string;
+}
+export interface WsFile {
+  path: string;
+  size: number;
+  text: boolean;
+}
+export interface WsConstant {
+  name: string;
+  value: string | number | boolean;
+  type: "string" | "integer" | "number" | "boolean";
+  line: number;
+}
+export type ModelTerms = "local" | "zero_retention" | "check_terms";
+export interface AgentModel {
+  id: string;
+  name: string;
+  terms: ModelTerms;
+}
+export type AgentEvent =
+  | { type: "text"; text: string }
+  | { type: "tool"; id: string; title: string; kind: string; status: string }
+  | { type: "tool_update"; id: string; status: string }
+  | { type: "permission"; id: string; kind: string; title: string; detail: unknown }
+  | { type: "permission_done"; id: string; allowed: boolean }
+  | { type: "usage"; usage: Record<string, unknown> }
+  | { type: "done"; stop_reason: string; usage?: Record<string, number> }
+  | { type: "error"; message: string };

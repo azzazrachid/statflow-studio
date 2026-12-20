@@ -1,6 +1,14 @@
 import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  AgentEvent,
+  AgentModel,
+  WsLanguage,
+  WsConstant,
+  WsFile,
+  WsRunResult,
+  WsStatus,
+  WsVariable,
   ChangeEntry,
   DebateEvent,
   SavedDebate,
@@ -335,6 +343,66 @@ export const api = {
     request<{ mission_id: string; steps: (boolean | null)[] }>("/api/academy/check", {
       method: "POST",
       body: JSON.stringify({ mission_id, workflow }),
+    }),
+  // code workspace (ADR 0029)
+  wsStatus: (ws: string) => request<WsStatus>(`/api/workspace/status?ws=${encodeURIComponent(ws)}`),
+  wsRun: (ws: string, language: WsLanguage, code: string) =>
+    request<WsRunResult>("/api/workspace/run", {
+      method: "POST",
+      body: JSON.stringify({ ws, language, code }),
+    }),
+  wsLoad: (ws: string, language: WsLanguage, workflow: Workflow, node_id: string, name: string) =>
+    request<{ name: string; rows: number; columns: number; vars: WsVariable[] }>("/api/workspace/load", {
+      method: "POST",
+      body: JSON.stringify({ ws, language, workflow, node_id, name }),
+    }),
+  wsReset: (ws: string, language: WsLanguage) =>
+    request<{ reset: boolean }>("/api/workspace/reset", {
+      method: "POST",
+      body: JSON.stringify({ ws, language }),
+    }),
+  wsStop: (ws: string) =>
+    request<{ stopped: boolean }>("/api/workspace/stop", { method: "POST", body: JSON.stringify({ ws }) }),
+  wsFiles: (ws: string) =>
+    request<{ folder: string; files: WsFile[] }>(`/api/workspace/files?ws=${encodeURIComponent(ws)}`),
+  wsReadFile: (ws: string, path: string) =>
+    request<{ path: string; content: string }>(
+      `/api/workspace/file?ws=${encodeURIComponent(ws)}&path=${encodeURIComponent(path)}`,
+    ),
+  wsWriteFile: (ws: string, path: string, content: string) =>
+    request<{ path: string }>("/api/workspace/file", {
+      method: "PUT",
+      body: JSON.stringify({ ws, path, content }),
+    }),
+  wsConstants: (code: string) =>
+    request<{ constants: WsConstant[] }>("/api/workspace/constants", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    }),
+  wsSaveNode: (body: { name: string; code: string; params: string[]; seed: number; summary?: string }) =>
+    request<{ type: string; name: string; params: string[] }>("/api/workspace/save-node", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  agentStart: (ws: string, model: string, sharing: SharingLevel) =>
+    request<{ models: AgentModel[]; model: string }>("/api/workspace/agent/start", {
+      method: "POST",
+      body: JSON.stringify({ ws, model, sharing }),
+    }),
+  agentStream: (
+    body: { ws: string; model: string; sharing: SharingLevel; prompt: string },
+    onEvent: (e: AgentEvent) => void,
+    signal?: AbortSignal,
+  ) => streamEvents<AgentEvent>("/api/workspace/agent/stream", body, onEvent, signal),
+  agentDecide: (ws: string, id: string, allow: boolean) =>
+    request<{ decided: boolean }>("/api/workspace/agent/decide", {
+      method: "POST",
+      body: JSON.stringify({ ws, id, allow }),
+    }),
+  agentCancel: (ws: string) =>
+    request<{ cancelled: boolean }>("/api/workspace/agent/cancel", {
+      method: "POST",
+      body: JSON.stringify({ ws }),
     }),
   guideSettings: () => request<GuideSettings>("/api/guide/settings"),
   saveGuideSettings: (changes: Partial<GuideSettings>) =>
