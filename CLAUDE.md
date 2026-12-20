@@ -12,7 +12,11 @@ OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, str
 @/#// references, change sets with diff cards and impact levels, deterministic command parser,
 `tests/ai_actions/` 72 cases), Stage 6 done (v0.5.0-6: appropriateness checks via check nodes, workflow
 path, troubleshooting, unsound-request warnings, batch theme, `add_node` change sets, Report tab with outline,
-automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Next: Stage 7.
+automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Stage 7 paused.
+Multi-agent phase (brief: the user's "Multi-Agent Method Advisor & AI Code Workspace" prompt, plan
+`docs/plans/multi-agent.md`, ADR 0028/0029; versions `0.6.0-N` / core `0.6.0aN`): Stage 1 done (v0.6.0-1:
+agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`). Next: Stage 2 (debate
+rounds, recommendation card, history/report).
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -35,7 +39,9 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  references (@/#// and natural phrases → node ids or a question), commands (deterministic
                  parser), changeset (validator, ADR 0025), interact (clarify / slash commands / parser fast path),
                 assist (appropriateness via check nodes, path, troubleshoot, unsound warnings; ADR 0027),
-                draft (AI report paragraphs: results only, grounded, always drafts)
+                draft (AI report paragraphs: results only, grounded, always drafts),
+                agents/ (multi-agent: schema, ledger, roles with rules parts, model agents, moderator, run;
+                ADR 0028 — agents cite ledger refs only, the Advisor gates the decision)
   reports/       document model (+ optional outline from project `ui.report`), render (docx/html/pdf, Noto
                  fonts, Arabic RTL, APA Table/Figure labels), interpret (ADR 0016), reproducibility (methods
                  from the run, SHA-256, settings table, workflow diagram via matplotlib, session; ADR 0027)
@@ -88,6 +94,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Web e2e | `pnpm --filter web e2e` (first time: `pnpm --filter web exec playwright install chromium`) |
 | Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`) |
 | Identical-results baseline | `tests/regression/baseline.json` from 167d4cd; regenerate only on purpose (`python -m tests.regression.snapshot`) |
+| Multi-agent demo | `uv run python scripts/agents/demo.py --provider off\|ollama [--model M] [--only N]` → docs/research/agents_stage1_demo.md |
 | AI action evaluation | `uv run python scripts/ai_actions/run.py --provider off\|ollama\|openai\|anthropic [--model M] [--no-parser]` → docs/benchmarks/ai_actions.md |
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
 | Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |
@@ -153,4 +160,4 @@ number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Pha
 0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet ·
 0023 parameter schema v2 + migrations · 0024 executed and equivalent code (implemented Stage 3) · 0025 validation engine, change
 sets, column propagation · 0026 providers and Predict mode · 0027 assistance from executed checks, report
-outline, AI drafts marked
+outline, AI drafts marked · 0028 multi-agent Method Advisor · 0029 code workspace (proposed)

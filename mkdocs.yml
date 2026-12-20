@@ -92,6 +92,8 @@ nav:
       - Usability gate protocol: usability/questionnaire-gate.md
       - Decisions (ADRs): decisions/README.md
   - Research:
+      - Multi-agent Method Advisor (Preview): research/multi-agent.md
+      - Multi-agent demo transcripts: research/agents_stage1_demo.md
       - Inspiration: research/INSPIRATION.md
       - Design rationale: research/DESIGN_RATIONALE.md
       - Reference notes: research/REFERENCE_NOTES.md
