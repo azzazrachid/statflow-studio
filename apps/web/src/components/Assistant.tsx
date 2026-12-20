@@ -35,6 +35,7 @@ import { downloadText } from "../lib/platform";
 import { useDock } from "../store/dock";
 import { useWorkflow } from "../store/workflow";
 import { ChangeSetCard } from "./ChangeSetCard";
+import { ChecksCard } from "./ChecksCard";
 import { nodeLabel } from "./Dock";
 import { GlossaryText } from "./Glossary";
 import { LEVELS, Option, PitfallList, PlanCard, Story, useDataColumns } from "./GuidePanel";
@@ -494,6 +495,8 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
             model: r.model,
             ...(cs ? { changeSet: cs, status } : {}),
             ...(r.clarify ? { clarify: r.clarify } : {}),
+            ...(r.checks ? { checks: r.checks } : {}),
+            ...(r.warning ? { warning: r.warning } : {}),
           });
         if (r.error) reloadStatus();
       }
@@ -517,8 +520,9 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
           c.op === "set"
             ? `${c.label ?? c.param}: ${fmtValue(c.from)} → ${fmtValue(c.to)}`
             : t(`assistant.change.op.${c.op}`, {
-                source: c.source ?? "",
+                source: c.source ?? c.node?.inputs?.[0]?.source ?? "",
                 target: c.target ?? c.node_id ?? "",
+                name: c.label ?? c.node?.type ?? "",
               }),
         )
         .join("; ");
@@ -682,7 +686,25 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
               dir="auto"
               data-testid={i === lastAssistant ? "guide-message" : undefined}
             >
-              <MessageText text={x.content} />
+              {x.warning && (
+                <p
+                  className="mb-1 flex items-center gap-1 text-xs font-medium text-[var(--color-warn-text,var(--color-err-text))]"
+                  data-testid="assistant-warning"
+                  data-code={x.warning}
+                >
+                  <AlertTriangle size={13} aria-hidden />
+                  {t(`assistant.warning.${x.warning}`)}
+                </p>
+              )}
+              {x.checks ? (
+                <ChecksCard
+                  data={x.checks}
+                  added={!!x.changeSet}
+                  onAdd={() => x.checks?.add && updateTurn(i, x.checks.add, "pending")}
+                />
+              ) : (
+                <MessageText text={x.content} />
+              )}
               {x.clarify && (
                 <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={t("assistant.choose")}>
                   {x.clarify.choices.map((c) => (

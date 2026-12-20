@@ -108,7 +108,7 @@ function useLevel(): [number, (n: number) => void] {
   ];
 }
 
-const LIGHT: Record<AssumptionCheck["status"], string> = {
+export const LIGHT: Record<AssumptionCheck["status"], string> = {
   green: "bg-[var(--color-ok)]",
   amber: "bg-[var(--color-warn)]",
   red: "bg-[var(--color-err)]",

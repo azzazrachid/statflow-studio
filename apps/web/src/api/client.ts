@@ -11,7 +11,9 @@ import type {
   StoryInput,
   Mission,
   CodeLanguage,
+  DraftResult,
   ExportResult,
+  ReportOutline,
   GlossaryTerm,
   GuideResponse,
   GuideSettings,
@@ -339,7 +341,14 @@ export const api = {
     theme: string;
     charts: Record<string, string[]>;
     path?: string;
+    outline?: ReportOutline;
   }) => request<ExportResult>("/api/export/report", { method: "POST", body: JSON.stringify(body) }),
+  draftSection: (body: {
+    workflow: Workflow;
+    section: "intro" | "results" | "discussion";
+    language: string;
+    sharing?: string;
+  }) => request<DraftResult>("/api/guide/draft", { method: "POST", body: JSON.stringify(body) }),
   exportCode: (body: {
     workflow: Workflow;
     language: CodeLanguage;

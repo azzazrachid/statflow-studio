@@ -2,7 +2,7 @@ import { Code2, FileDown, Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
-import type { CodeLanguage, ReportFormat } from "../api/types";
+import type { CodeLanguage, ReportFormat, ReportOutline } from "../api/types";
 import { chartImages, downloadBase64 } from "../lib/charts";
 import { downloadText, isTauri, pickSaveAs } from "../lib/platform";
 import { academyEvent } from "../store/academy";
@@ -62,11 +62,16 @@ export function ExportDialog({
         theme,
         charts,
         ...(path ? { path } : {}),
+        ...(s.ui.report ? { outline: s.ui.report as ReportOutline } : {}),
       });
       if (res.content_base64)
         downloadBase64(res.filename, res.content_base64, res.mime ?? "application/octet-stream");
+      // the reproducibility appendix cites this script: give it to the user with the report
+      if (res.script) downloadText(res.script.filename, res.script.content, "text/x-python");
       s.setJourney({ shared: true });
-      setMsg(t("export.done", { name: res.path ?? res.filename }));
+      const name = res.path ?? res.filename;
+      const script = res.script_path ?? res.script?.filename;
+      setMsg(script ? t("export.doneWithScript", { name, script }) : t("export.done", { name }));
     } catch (e) {
       setMsg(e instanceof ApiError ? e.message : String(e));
     } finally {
@@ -220,6 +225,11 @@ export function ExportDialog({
                 </div>
               </fieldset>
               <p className="text-xs text-muted">{t("export.reportHint")}</p>
+              {!!s.ui.report && (
+                <p className="text-xs text-muted" data-testid="export-outline">
+                  {t("export.usesOutline")}
+                </p>
+              )}
               <button
                 type="button"
                 className="btn btn-primary w-full justify-center"

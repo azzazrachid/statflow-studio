@@ -58,7 +58,10 @@ export const CLASSIC_MENUS: { id: string; groups: { id: string; nodes: string[] 
         nodes: ["stats.mann_whitney", "stats.wilcoxon", "stats.kruskal_wallis", "stats.chi_square"],
       },
       { id: "correlate", nodes: ["stats.correlation"] },
-      { id: "regression", nodes: ["stats.linear_regression", "stats.logistic_regression"] },
+      {
+        id: "regression",
+        nodes: ["stats.linear_regression", "stats.logistic_regression", "stats.logistic_checks"],
+      },
       { id: "scale", nodes: ["survey.reliability", "survey.efa"] },
       { id: "other", nodes: ["stats.power", "stats.adjust_p"] },
     ],

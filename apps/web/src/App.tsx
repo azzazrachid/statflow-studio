@@ -690,6 +690,7 @@ export default function App() {
             assistant={
               <Assistant onSettings={() => setAiSettings(true)} onReport={() => setExportTab("report")} />
             }
+            onExport={() => setExportTab("report")}
           />
         </div>
         <Inspector dark={dark} />

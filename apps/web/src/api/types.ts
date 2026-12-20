@@ -296,6 +296,9 @@ export interface GuideResponse {
   /** Node interaction (Stage 5): a validated change set to review, a question back, a slash command. */
   change_set?: ChangeSet | null;
   clarify?: Clarify | null;
+  /** Statistical assistance (Stage 6): appropriateness checks, and a warning instead of an action. */
+  checks?: ChecksCardData | null;
+  warning?: "p_hacking" | "multiple_tests" | "causal" | null;
   command?: SlashCommand | null;
   references?: References;
   unparsed?: string[];
@@ -305,8 +308,18 @@ export type Impact = "cosmetic" | "analytical" | "data" | "structural";
 export type ChangeActor = "user" | "ai" | "parser";
 export type SlashCommand =
   "explain" | "check-assumptions" | "suggest-next" | "fix-issues" | "describe-data" | "report" | "undo";
+/** A node added by a change set (``add_node``), with the connections that feed it. */
+export interface NewNodeSpec {
+  id?: string;
+  type: string;
+  params?: Record<string, unknown>;
+  position?: { x: number; y: number };
+  label?: string;
+  inputs?: { source: string; source_port?: string; target_port?: string }[];
+}
 export interface ChangeEntry {
-  op: "set" | "remove_node" | "connect" | "disconnect";
+  op: "set" | "add_node" | "remove_node" | "connect" | "disconnect";
+  node?: NewNodeSpec;
   node_id?: string;
   param?: string;
   label?: string;
@@ -392,6 +405,26 @@ export interface ChatTurn {
   changeSet?: ChangeSet;
   status?: "pending" | "applied" | "rejected";
   clarify?: Clarify;
+  checks?: ChecksCardData;
+  warning?: string;
+}
+export interface ChecksCardData {
+  node_id: string;
+  method: string;
+  title: string;
+  answer: string;
+  items: {
+    id: string;
+    label: string;
+    status: "green" | "amber" | "red" | "grey";
+    detail: string;
+    fix?: string;
+  }[];
+  counts: Record<"green" | "amber" | "red" | "grey", number>;
+  advisor: string;
+  alternatives: { name: string; verified: boolean; available: boolean; because: string }[];
+  /** A validated change set that adds the check node to the canvas (offered, never applied by itself). */
+  add: ChangeSet | null;
 }
 export type GuideStreamEvent =
   | { type: "start"; turn_id: string }
@@ -475,6 +508,34 @@ export interface ExportResult {
   bytes?: number;
   mime?: string;
   content_base64?: string;
+  script_path?: string;
+  script?: { filename: string; content: string };
+}
+
+// ---- Stage 6: report builder ---------------------------------------------------------------------
+export type ReportSectionKind =
+  "summary" | "intro" | "data" | "methods" | "results" | "discussion" | "references" | "appendix";
+export type ReportPart = "answer" | "explanation" | "technical" | "tables" | "charts" | "checks" | "warnings";
+export type ReportItem =
+  | { type: "auto" }
+  | { type: "node"; node_id: string; parts?: ReportPart[] }
+  | { type: "text"; text: string; ai?: boolean; reviewed?: boolean };
+export interface ReportSection {
+  kind: ReportSectionKind;
+  title?: string;
+  items: ReportItem[];
+}
+export interface ReportOutline {
+  sections: ReportSection[];
+}
+export interface DraftResult {
+  section: string;
+  text: string;
+  draft: boolean;
+  removed: number;
+  retried: boolean;
+  provider: string;
+  model: string;
 }
 
 // ---- Phase 3: discoveries ------------------------------------------------------------------------

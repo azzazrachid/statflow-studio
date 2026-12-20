@@ -591,7 +591,9 @@
       "apa": "Times, black, APA tables",
       "corporate": "Blue headings, shaded tables",
       "minimal": "Grey, light lines"
-    }
+    },
+    "doneWithScript": "Saved: {{name}} and the script {{script}} it cites",
+    "usesOutline": "Uses the outline from the Report tab."
   },
   "history": {
     "title": "History",
@@ -955,7 +957,8 @@
       "results": "Results",
       "data": "Data",
       "issues": "Issues",
-      "history": "History"
+      "history": "History",
+      "report": "Report"
     },
     "goTo": "Go to node",
     "noIssues": "No problems found.",
@@ -1112,11 +1115,71 @@
       "op": {
         "remove_node": "Remove this step",
         "connect": "Connect {{source}} → {{target}}",
-        "disconnect": "Disconnect {{source}} → {{target}}"
+        "disconnect": "Disconnect {{source}} → {{target}}",
+        "add_node": "Add {{name}}, reading from {{source}}"
       },
       "done": "Changed: {{changes}}.",
       "extendIntent": "{{intent}} (other nodes)",
-      "extendAsk": "The same change for the other nodes:"
+      "extendAsk": "The same change for the other nodes:",
+      "newNode": "New node"
+    },
+    "checks": {
+      "title": "Checks for {{method}}",
+      "alternatives": "Alternatives to consider",
+      "verified": "in the knowledge base",
+      "unverified": "not in knowledge base",
+      "available": "available in StatFlow",
+      "nothingChanged": "Nothing was changed.",
+      "add": "Add these checks to the canvas"
+    },
+    "warning": {
+      "p_hacking": "Not done: this would make the result misleading",
+      "multiple_tests": "Caution: many tests",
+      "causal": "Caution: association, not cause"
+    }
+  },
+  "reportBuilder": {
+    "available": "Results to add",
+    "noResults": "Run the workflow to add its results here.",
+    "addTo": "Add to section",
+    "addNamed": "Add {{name}} to the report",
+    "hint": "Drag a result into a section, or choose a section and press +. Data, methods, references and the appendix are written from the run.",
+    "outline": "Report outline",
+    "reset": "Back to automatic",
+    "export": "Export report…",
+    "draft": "Draft with AI",
+    "draftHint": "A model drafts this section from the results only (no rows). The text stays marked as an AI draft until you review it.",
+    "draftEmpty": "The model returned no text that could be checked against the results.",
+    "drafted": "Draft added ({{model}}). Sentences with numbers not in the results removed: {{removed}}. Numbers are checked, claims are not: check each direction (which group is higher) before marking it reviewed.",
+    "addText": "Text",
+    "emptyWritten": "Empty: add text, drop a result or draft with AI.",
+    "emptyAuto": "Not included.",
+    "aiDraft": "AI draft — not reviewed",
+    "aiReviewed": "AI-assisted, reviewed",
+    "markReviewed": "I have reviewed this text",
+    "textFor": "Text for {{section}}",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "sections": {
+      "summary": "Key findings",
+      "intro": "Introduction",
+      "data": "Data",
+      "methods": "Methods",
+      "results": "Results",
+      "discussion": "Discussion",
+      "references": "References",
+      "appendix": "Appendix"
+    },
+    "auto": {
+      "summary": "The answer of each analysis (automatic)",
+      "intro": "Automatic",
+      "data": "Data source, rows and preparation steps (automatic)",
+      "methods": "Methods: file fingerprint, cleaning steps, options, checks, corrections, software (automatic)",
+      "results": "All results, in workflow order (automatic)",
+      "discussion": "Automatic",
+      "references": "References for the methods and software (automatic)",
+      "appendix": "Reproducibility: steps, diagram, settings, data hashes, session, script (automatic)"
     }
   }
 }

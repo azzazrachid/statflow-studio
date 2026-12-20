@@ -591,7 +591,9 @@
       "apa": "Times, noir, tableaux APA",
       "corporate": "Titres bleus, tableaux ombrés",
       "minimal": "Gris, traits légers"
-    }
+    },
+    "doneWithScript": "Enregistré : {{name}} et le script {{script}} qu'il cite",
+    "usesOutline": "Utilise le plan de l'onglet Rapport."
   },
   "history": {
     "title": "Historique",
@@ -955,7 +957,8 @@
       "results": "Résultats",
       "data": "Données",
       "issues": "Problèmes",
-      "history": "Historique"
+      "history": "Historique",
+      "report": "Rapport"
     },
     "goTo": "Aller au nœud",
     "noIssues": "Aucun problème trouvé.",
@@ -1112,11 +1115,71 @@
       "op": {
         "remove_node": "Supprimer cette étape",
         "connect": "Connecter {{source}} → {{target}}",
-        "disconnect": "Déconnecter {{source}} → {{target}}"
+        "disconnect": "Déconnecter {{source}} → {{target}}",
+        "add_node": "Ajouter {{name}}, à partir de {{source}}"
       },
       "done": "Modifié : {{changes}}.",
       "extendIntent": "{{intent}} (autres nœuds)",
-      "extendAsk": "La même modification pour les autres nœuds :"
+      "extendAsk": "La même modification pour les autres nœuds :",
+      "newNode": "Nouveau nœud"
+    },
+    "checks": {
+      "title": "Vérifications pour {{method}}",
+      "alternatives": "Alternatives à envisager",
+      "verified": "dans la base de connaissances",
+      "unverified": "hors base de connaissances",
+      "available": "disponible dans StatFlow",
+      "nothingChanged": "Rien n'a été modifié.",
+      "add": "Ajouter ces vérifications au canevas"
+    },
+    "warning": {
+      "p_hacking": "Non fait : le résultat serait trompeur",
+      "multiple_tests": "Attention : nombreux tests",
+      "causal": "Attention : association, pas cause"
+    }
+  },
+  "reportBuilder": {
+    "available": "Résultats à ajouter",
+    "noResults": "Exécutez le workflow pour ajouter ses résultats ici.",
+    "addTo": "Ajouter à la section",
+    "addNamed": "Ajouter {{name}} au rapport",
+    "hint": "Glissez un résultat dans une section, ou choisissez une section et appuyez sur +. Données, méthodes, références et annexe sont rédigées à partir de l'exécution.",
+    "outline": "Plan du rapport",
+    "reset": "Revenir à l'automatique",
+    "export": "Exporter le rapport…",
+    "draft": "Rédiger avec l'IA",
+    "draftHint": "Un modèle rédige cette section à partir des résultats seulement (aucune ligne). Le texte reste marqué comme brouillon IA tant que vous ne l'avez pas relu.",
+    "draftEmpty": "Le modèle n'a renvoyé aucun texte vérifiable par rapport aux résultats.",
+    "drafted": "Brouillon ajouté ({{model}}). Phrases retirées car leurs nombres ne figurent pas dans les résultats : {{removed}}. Les nombres sont vérifiés, pas les affirmations : vérifiez chaque sens (quel groupe est plus élevé) avant de le marquer comme relu.",
+    "addText": "Texte",
+    "emptyWritten": "Vide : ajoutez du texte, déposez un résultat ou rédigez avec l'IA.",
+    "emptyAuto": "Non inclus.",
+    "aiDraft": "Brouillon IA — non relu",
+    "aiReviewed": "Assisté par IA, relu",
+    "markReviewed": "J'ai relu ce texte",
+    "textFor": "Texte pour {{section}}",
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Retirer",
+    "sections": {
+      "summary": "Principaux résultats",
+      "intro": "Introduction",
+      "data": "Données",
+      "methods": "Méthodes",
+      "results": "Résultats",
+      "discussion": "Discussion",
+      "references": "Références",
+      "appendix": "Annexe"
+    },
+    "auto": {
+      "summary": "La réponse de chaque analyse (automatique)",
+      "intro": "Automatique",
+      "data": "Source des données, lignes et étapes de préparation (automatique)",
+      "methods": "Méthodes : empreinte du fichier, nettoyage, options, vérifications, corrections, logiciels (automatique)",
+      "results": "Tous les résultats, dans l'ordre du workflow (automatique)",
+      "discussion": "Automatique",
+      "references": "Références des méthodes et logiciels (automatique)",
+      "appendix": "Reproductibilité : étapes, schéma, réglages, empreintes des données, session, script (automatique)"
     }
   }
 }

@@ -181,11 +181,13 @@ export function ChangeSetCard(props: {
                   type="button"
                   className="font-medium underline-offset-2 hover:underline"
                   onClick={() => {
-                    const id = c.node_id ?? c.target;
+                    const id = c.node_id ?? c.target ?? c.node?.id;
                     if (id) useDock.getState().centreOn(id);
                   }}
                 >
-                  {label(c.node_id ?? c.target)}
+                  {c.op === "add_node" && !s.nodes.some((n) => n.id === c.node?.id)
+                    ? t("assistant.change.newNode")
+                    : label(c.node_id ?? c.target ?? c.node?.id)}
                 </button>
               </td>
               {c.op === "set" ? (
@@ -221,8 +223,9 @@ export function ChangeSetCard(props: {
               ) : (
                 <td colSpan={3} className="align-top">
                   {t(`assistant.change.op.${c.op}`, {
-                    source: label(c.source),
+                    source: label(c.source ?? c.node?.inputs?.[0]?.source),
                     target: label(c.target),
+                    name: c.label ?? c.node?.type,
                   })}
                 </td>
               )}

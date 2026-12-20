@@ -1,11 +1,11 @@
 /**
- * Bottom dock (brief §2): Assistant, Results, Data, Issues and History tabs under the canvas. Its size,
+ * Bottom dock (brief §2): Assistant, Results, Data, Issues, Report and History tabs under the canvas. Its size,
  * open state, tab and layout preset are remembered on this computer (never in the project file).
  */
 import { create } from "zustand";
 
-export type DockTab = "assistant" | "results" | "data" | "issues" | "history";
-export const DOCK_TABS: DockTab[] = ["assistant", "results", "data", "issues", "history"];
+export type DockTab = "assistant" | "results" | "data" | "issues" | "report" | "history";
+export const DOCK_TABS: DockTab[] = ["assistant", "results", "data", "issues", "report", "history"];
 export type LayoutPreset = "beginner" | "analyst" | "expert";
 
 export const MIN_HEIGHT = 160;

@@ -749,6 +749,36 @@ export const useWorkflow = create<State>((set, get) => {
                 }
               : n,
           );
+        } else if (c.op === "add_node" && c.node?.type) {
+          const spec = c.node;
+          const m = get().manifests[spec.type];
+          const id = spec.id && !nodes.some((n) => n.id === spec.id) ? spec.id : newId(spec.type, nodes);
+          nodes = [
+            ...nodes,
+            {
+              id,
+              type: "statflow",
+              position: spec.position ?? { x: 0, y: 0 },
+              data: {
+                type: spec.type,
+                params: { ...(m ? paramDefaults(m) : {}), ...(spec.params ?? {}) },
+                version: m?.version,
+                ...(spec.label ? { label: spec.label } : {}),
+              },
+            },
+          ];
+          for (const [k, inp] of (spec.inputs ?? []).entries()) {
+            edges = addEdge(
+              {
+                id: `e_${inp.source}_${id}_${k}`,
+                source: inp.source,
+                sourceHandle: inp.source_port ?? "table",
+                target: id,
+                targetHandle: inp.target_port ?? "table",
+              },
+              edges,
+            );
+          }
         } else if (c.op === "remove_node" && c.node_id) {
           removed.add(c.node_id);
         } else if (c.op === "connect" && c.source && c.target) {

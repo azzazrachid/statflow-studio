@@ -26,6 +26,15 @@ export function matches(query: string, text: string): boolean {
   return words.every((w) => hay.includes(w));
 }
 
+/** Order of matches: a label that starts with the query, then one with a word that does, then the rest. */
+export function rank(query: string, label: string): number {
+  const q = fold(query).trim();
+  const l = fold(label);
+  if (!q) return 0;
+  if (l.startsWith(q)) return 0;
+  return l.split(/[\s(/·-]+/).some((w) => w.startsWith(q)) ? 1 : 2;
+}
+
 /**
  * Ctrl+K command palette and "/" quick-add (§5.8). In "add" mode only nodes are listed; they are added
  * after the selected node (or the data) and connected automatically.
@@ -61,7 +70,12 @@ export function CommandPalette(props: {
     [s.manifests, t],
   );
   const all = props.mode === "add" ? nodeCommands : [...props.commands, ...nodeCommands];
-  const shown = all.filter((c) => !q || matches(q, `${c.label} ${c.hint ?? ""}`)).slice(0, 40);
+  const shown = all
+    .filter((c) => !q || matches(q, `${c.label} ${c.hint ?? ""}`))
+    .map((c, i) => ({ c, i, r: rank(q, c.label) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i) // stable: same rank keeps the usual order
+    .map((x) => x.c)
+    .slice(0, 40);
 
   const choose = (c: Command | undefined) => {
     if (!c) return;

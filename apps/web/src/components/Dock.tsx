@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Crosshair,
   Database,
+  FileText,
   History,
   ListChecks,
   Play,
@@ -22,6 +23,7 @@ import { useWorkflow, type FlowNode } from "../store/workflow";
 import { HistoryPanel } from "./HistoryPanel";
 import { MathText } from "./MathText";
 import { nodeName } from "./nodeMeta";
+import { ReportTab } from "./ReportTab";
 import { PreviewView, TableView } from "./ResultView";
 
 type TablePreview = Extract<Preview, { kind: "table" }>;
@@ -30,6 +32,7 @@ const ICONS: Record<DockTab, typeof Sparkles> = {
   results: SquareChartGantt,
   data: Database,
   issues: ListChecks,
+  report: FileText,
   history: History,
 };
 
@@ -315,7 +318,15 @@ function ResizeHandle() {
   );
 }
 
-export function Dock({ dark, assistant }: { dark: boolean; assistant: ReactNode }) {
+export function Dock({
+  dark,
+  assistant,
+  onExport,
+}: {
+  dark: boolean;
+  assistant: ReactNode;
+  onExport: () => void;
+}) {
   const { t } = useTranslation();
   const d = useDock();
   const issues = useIssues();
@@ -404,6 +415,7 @@ export function Dock({ dark, assistant }: { dark: boolean; assistant: ReactNode 
           {d.tab === "results" && <ResultsTab dark={dark} />}
           {d.tab === "data" && <DataTab />}
           {d.tab === "issues" && <IssuesTab issues={issues} />}
+          {d.tab === "report" && <ReportTab onExport={onExport} />}
           {d.tab === "history" && <HistoryPanel docked />}
         </div>
       )}
