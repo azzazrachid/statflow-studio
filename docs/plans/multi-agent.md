@@ -64,3 +64,9 @@ Findings and the proposed integration are in ADR 0029 (optional external tool dr
 every write approved). ADR 0029 was accepted the same day (the user asked for the best decision for low-RAM PCs). The code
 workspace with the optional OpenCode Agent is therefore the next stage (v0.6.0-3), before configuration
 and the benchmark.
+
+## Update 2026-12-21: code workspace released ahead of Stage 3
+
+The code workspace with the optional OpenCode agent shipped as v0.6.0-3 (ADR 0029, accepted). Stage 3
+(configuration) is next and should include the agent settings: OpenCode path, default model, and the
+low-RAM suggestion of a hosted model with no retention. Stage 4 (benchmark) follows.

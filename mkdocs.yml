@@ -72,6 +72,7 @@ nav:
       - Check a method and fix a failing step: how-to/statistical-assistance.md
       - Build a report: how-to/report-builder.md
       - Let several agents debate the method (Preview): how-to/multi-agent-debate.md
+      - Write code in the code workspace (Preview): how-to/code-workspace.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md

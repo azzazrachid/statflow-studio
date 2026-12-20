@@ -85,6 +85,31 @@ people with enough RAM who want nothing to leave their PC.
 - Free hosted models can disappear or change terms. The Agent must handle a missing model with a clear
   message, and paid or bring-your-own-key providers remain possible through OpenCode.
 
+## Implementation (v0.6.0-3)
+
+- `core/statflow_core/workspace/`: `kernel.py` (Python console, own process, `statflow-core --kernel`),
+  `session.py` (one console per workspace, 5-minute run limit, stopped after 10 idle minutes), `rrun.py`
+  (the user's Rscript; the session persists in `.RData`, so no R process stays in memory), `agent.py`
+  (OpenCode over ACP). API: `/api/workspace/*`. UI: the **Code** dock tab (`CodeTab.tsx`, `AgentPanel.tsx`).
+- Workspace folders: `<data folder>/workspace/<id>`, one per project (`ui.workspaceId`).
+- Save as node: `nodes/custom.py` `from_code` writes a custom node. The input is `df` and the output is
+  `result` (or `df`). Chosen top-level constants become parameters and their code lines are commented out,
+  and a `seed` parameter seeds `random` and NumPy.
+- OpenCode version gate: 2.6 or a later 2.x version. Older versions read another config format, so the ask
+  rules could be ignored. The user's npm-installed 1.19.3 showed this and is refused with an update message.
+  Later 2.x versions run with an "untested" notice.
+- Permission cards show paths relative to the workspace, so the user name in the full path is not shown.
+  The cards carry the change content (`rawInput.content` or the command), which answers the open point
+  about diff content above. A rule also denies edits to `opencode.json*`.
+- The agent refuses prompts until a model is chosen. Without one, OpenCode picks its own default, which
+  may be hosted and would bypass consent. Consent can be withdrawn in the panel.
+- matplotlib is now included in the frozen engine (Agg backend only; Tk and Qt backends excluded), so
+  console plots work in the installed app.
+- Measured through the StatFlow API with OpenCode 2.6.6 and `deepseek-v4.1-flash-free`: an approved
+  write and the end of the turn arrived in 9.4–10.1 s. A data file read was denied at the "metadata" level,
+  and the model said so instead of answering. In the frozen engine, the first Python run (start plus plot)
+  took 5.5 s.
+
 ## Alternatives considered
 
 - **Bundle OpenCode:** +262 MB per install for a feature many users won't use. Rejected.
