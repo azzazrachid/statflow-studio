@@ -2,7 +2,7 @@ import { Code2, FileDown, Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
-import type { CodeLanguage, ReportFormat, ReportOutline } from "../api/types";
+import type { CodeLanguage, ReportFormat, ReportOutline, SavedDebate } from "../api/types";
 import { chartImages, downloadBase64 } from "../lib/charts";
 import { downloadText, isTauri, pickSaveAs } from "../lib/platform";
 import { academyEvent } from "../store/academy";
@@ -63,6 +63,9 @@ export function ExportDialog({
         charts,
         ...(path ? { path } : {}),
         ...(s.ui.report ? { outline: s.ui.report as ReportOutline } : {}),
+        ...(Array.isArray(s.ui.debates) && s.ui.debates.length
+          ? { debates: s.ui.debates as SavedDebate[] }
+          : {}),
       });
       if (res.content_base64)
         downloadBase64(res.filename, res.content_base64, res.mime ?? "application/octet-stream");

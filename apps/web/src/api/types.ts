@@ -307,7 +307,14 @@ export interface GuideResponse {
 export type Impact = "cosmetic" | "analytical" | "data" | "structural";
 export type ChangeActor = "user" | "ai" | "parser";
 export type SlashCommand =
-  "explain" | "check-assumptions" | "suggest-next" | "fix-issues" | "describe-data" | "report" | "undo";
+  | "explain"
+  | "check-assumptions"
+  | "suggest-next"
+  | "fix-issues"
+  | "describe-data"
+  | "report"
+  | "undo"
+  | "debate";
 /** A node added by a change set (``add_node``), with the connections that feed it. */
 export interface NewNodeSpec {
   id?: string;
@@ -407,7 +414,114 @@ export interface ChatTurn {
   clarify?: Clarify;
   checks?: ChecksCardData;
   warning?: string;
+  /** A multi-agent debate (Preview, ADR 0028): the recommendation card and the full transcript. */
+  debate?: SavedDebate;
 }
+
+// ----------------------------------------------------------------------------- multi-agent (ADR 0028)
+export type AgentStance = "propose" | "support" | "oppose" | "inform";
+export interface AgentObjection {
+  text: string;
+  severity: "note" | "warning" | "blocker";
+  code?: string | null;
+  target?: string | null;
+}
+export interface AgentMessage {
+  role: string;
+  name: string;
+  round: number;
+  source: "rules" | "model";
+  stance: AgentStance;
+  claim: string;
+  method?: string | null;
+  plan_changes: { field: string; value: unknown }[];
+  evidence: string[];
+  confidence: number;
+  objections: AgentObjection[];
+  adjusted: string[];
+}
+export interface DebateFact {
+  ref: string;
+  label: string;
+  value: unknown;
+  source: string;
+}
+export type Light = "green" | "amber" | "red" | "grey";
+export interface RecommendationData {
+  summary: string;
+  method: {
+    id: string;
+    node: string;
+    name: string;
+    params: Record<string, unknown>;
+    status: Light;
+    reason: string;
+    plan: string;
+    plan_changes: { field: string; value: unknown }[];
+    supporters: string[];
+    opposers: string[];
+  } | null;
+  checks: { id: string; label: string; status: Light; detail: string }[];
+  alternatives: {
+    id: string | null;
+    name: string;
+    node: string | null;
+    status: Light;
+    verified: boolean;
+    plan: string;
+    supporters: string[];
+  }[];
+  arguments_for: { role: string; text: string; evidence?: string[] }[];
+  arguments_against: { role: string; text: string }[];
+  unresolved: { role: string; text: string; code?: string | null }[];
+  warnings: { code: string; text: string; role: string }[];
+  agreement: "consensus" | "disputed" | "none";
+  change_set: ChangeSet | null;
+}
+export type DebateStop = "consensus" | "no_change" | "max_rounds" | "rules_only" | "no_method" | "cancelled";
+export interface Debate {
+  question: string;
+  plan: Record<string, unknown>;
+  mode: "rules" | "model";
+  roles: { id: string; name: string }[];
+  messages: AgentMessage[];
+  dropped: { role: string; round: number; errors: string[]; reply: string }[];
+  card: RecommendationData;
+  evidence: DebateFact[];
+  rounds: number;
+  max_rounds: number;
+  stop_reason: DebateStop;
+  rounds_log: {
+    round: number;
+    method: string | null;
+    agreement: string;
+    unresolved: number;
+    messages: number;
+  }[];
+  seconds: number;
+  model_calls: number;
+  provider?: string | null;
+  model?: string | null;
+}
+/** A debate kept with the project (`ui.debates`): reproduced in the report appendix. */
+export interface SavedDebate extends Debate {
+  id: string;
+  at: number;
+}
+export type DebateEvent =
+  | { type: "start"; turn_id: string }
+  | { type: "message"; message: AgentMessage }
+  | { type: "thinking"; role: string; name: string; round: number }
+  | {
+      type: "round";
+      round: number;
+      method: string | null;
+      agreement: string;
+      unresolved: number;
+      messages: number;
+    }
+  | { type: "done"; result: Debate }
+  | { type: "error"; message: string };
 export interface ChecksCardData {
   node_id: string;
   method: string;

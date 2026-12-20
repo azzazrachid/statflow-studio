@@ -18,6 +18,9 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type {
+  AgentMessage,
+  Debate,
+  SavedDebate,
   ChangeSet,
   ChatTurn,
   GuideResponse,
@@ -36,6 +39,7 @@ import { useDock } from "../store/dock";
 import { useWorkflow } from "../store/workflow";
 import { ChangeSetCard } from "./ChangeSetCard";
 import { ChecksCard } from "./ChecksCard";
+import { RecommendationCard } from "./RecommendationCard";
 import { nodeLabel } from "./Dock";
 import { GlossaryText } from "./Glossary";
 import { LEVELS, Option, PitfallList, PlanCard, Story, useDataColumns } from "./GuidePanel";
@@ -57,6 +61,7 @@ const DOT: Record<ProviderStatus["status"], string> = {
   off: "bg-[var(--border-strong,#9ca3af)]",
 };
 const NO_TURNS: ChatTurn[] = [];
+const NO_DEBATES: SavedDebate[] = [];
 // "sample" sharing asks once per session (brief §3.3); the answer is not saved anywhere
 let sampleAllowedThisSession = false;
 
@@ -402,7 +407,11 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
   const [extras, setExtras] = useState<{ story: StoryPart[]; pitfalls: Pitfall[] } | null>(null);
   const [useContext, setUseContext] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const turnRef = useRef<{ id: string; abort: AbortController } | null>(null);
+  const [live, setLive] = useState<AgentMessage[] | null>(null);
+  const [writing, setWriting] = useState<{ name: string; round: number } | null>(null);
+  const kept = useWorkflow((st) => (st.ui.debates as SavedDebate[] | undefined) ?? NO_DEBATES);
+  const turnRef = useRef<{ id: string; abort: AbortController; soft?: boolean } | null>(null);
+  const [stopping, setStopping] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const hasData = useMemo(
@@ -424,9 +433,76 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
   const addTurns = (...more: ChatTurn[]) =>
     setTurns([...((useWorkflow.getState().ui.conversation as ChatTurn[] | undefined) ?? []), ...more]);
 
+  /** Keep a debate for the report appendix (`ui.debates`, saved with the project) or take it out. */
+  const keepDebate = (debate: SavedDebate, keep: boolean) => {
+    const all = (useWorkflow.getState().ui.debates as SavedDebate[] | undefined) ?? [];
+    const rest = all.filter((d) => d.id !== debate.id);
+    s.setUi({ debates: keep ? [...rest, debate] : rest });
+  };
+
+  /** "/debate <question>" (Preview, ADR 0028): agents discuss the method; the Advisor has the final word. */
+  const debate = async (question_: string, typed: string) => {
+    addTurns({ role: "user", content: typed, at: Date.now() });
+    setQuestion("");
+    if (!question_) {
+      addTurns({ role: "assistant", content: t("agents.needQuestion"), at: Date.now() });
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setRes(null);
+    setLive([]);
+    setWriting(null);
+    const id = crypto.randomUUID?.() ?? String(Date.now());
+    const abort = new AbortController();
+    turnRef.current = { id, abort, soft: true };
+    setStopping(false);
+    try {
+      let result: Debate | null = null;
+      await api.agentsDebateStream(
+        { workflow: s.toWorkflow(), question: question_, language: i18n.language, sharing, turn_id: id },
+        (e) => {
+          if (e.type === "message") {
+            setLive((x) => [...(x ?? []), e.message]);
+            setWriting(null);
+          } else if (e.type === "thinking") setWriting({ name: e.name, round: e.round });
+          else if (e.type === "error") setError(e.message);
+          else if (e.type === "done") result = e.result;
+        },
+        abort.signal,
+      );
+      if (result) {
+        const r: Debate = result;
+        const saved: SavedDebate = { ...r, id, at: Date.now() };
+        keepDebate(saved, true); // in the report appendix unless the user unticks it
+        s.setJourney({ question: question_ });
+        const cs = r.card.change_set;
+        addTurns({
+          role: "assistant",
+          content: r.card.summary,
+          at: Date.now(),
+          provider: r.provider ?? "off",
+          model: r.model ?? undefined,
+          debate: saved,
+          ...(cs ? { changeSet: { ...cs, actor: "ai" as const }, status: "pending" as const } : {}),
+        });
+      }
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+      setLive(null);
+      setWriting(null);
+      setStopping(false);
+      turnRef.current = null;
+    }
+  };
+
   const ask = async (opts: { plan?: Plan; method?: string; text?: string } = {}) => {
     const q = (opts.text ?? question).trim() || (opts.plan || opts.method ? s.question : "");
     if (!q || busy) return;
+    const slash = /^\/debate(?:\s+([\s\S]*))?$/.exec(q);
+    if (slash && !opts.plan && !opts.method) return debate((slash[1] ?? "").trim() || s.question || "", q);
     const history = turns.map((x) => ({ role: x.role, content: x.content }));
     const fresh = !opts.plan && !opts.method;
     setBusy(true);
@@ -568,7 +644,9 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
     const turn = turnRef.current;
     if (!turn) return;
     void api.guideCancel(turn.id).catch(() => undefined);
-    turn.abort.abort();
+    // a debate stops between two agent turns and still returns its card (marked "stopped by you")
+    if (turn.soft) setStopping(true);
+    else turn.abort.abort();
   };
 
   const approve = async () => {
@@ -696,7 +774,13 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
                   {t(`assistant.warning.${x.warning}`)}
                 </p>
               )}
-              {x.checks ? (
+              {x.debate ? (
+                <RecommendationCard
+                  debate={x.debate}
+                  inReport={kept.some((d) => d.id === x.debate!.id)}
+                  onReport={(keep) => keepDebate(x.debate!, keep)}
+                />
+              ) : x.checks ? (
                 <ChecksCard
                   data={x.checks}
                   added={!!x.changeSet}
@@ -754,7 +838,29 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
                   ))}
                 </ul>
               )}
-              {draft ? (
+              {live ? (
+                <div data-testid="debate-live">
+                  <ul className="space-y-0.5 text-xs">
+                    {live.map((m, i) => (
+                      <li key={i} dir="auto">
+                        <span className="font-medium">{m.name}</span>
+                        <span className="text-muted">
+                          {" "}
+                          ({t("agents.round", { n: m.round })}, {t(`agents.source.${m.source}`)}):
+                        </span>{" "}
+                        {m.claim}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-muted">
+                    {stopping
+                      ? t("agents.stopping")
+                      : writing
+                        ? t("agents.writing", { name: writing.name, round: writing.round })
+                        : t("agents.deciding")}
+                  </p>
+                </div>
+              ) : draft ? (
                 <p className="whitespace-pre-line" dir="auto">
                   {draft}
                 </p>

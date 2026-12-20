@@ -1069,7 +1069,8 @@
       "fix-issues": "Corriger les réglages non valides",
       "describe-data": "Décrire les données",
       "report": "Ouvrir le rapport",
-      "undo": "Annuler la dernière modification"
+      "undo": "Annuler la dernière modification",
+      "debate": "Débattre de la méthode avec plusieurs agents (Aperçu)"
     },
     "impact": {
       "cosmetic": "Apparence",
@@ -1180,6 +1181,64 @@
       "discussion": "Automatique",
       "references": "Références des méthodes et logiciels (automatique)",
       "appendix": "Reproductibilité : étapes, schéma, réglages, empreintes des données, session, script (automatique)"
-    }
+    },
+    "debates": "Choix de méthode",
+    "removeDebate": "Retirer « {{question}} » du rapport",
+    "debatesHint": "Les débats multi-agents sont reproduits en annexe ; les messages d'IA y sont signalés."
+  },
+  "agents": {
+    "title": "Recommandation (multi-agents)",
+    "preview": "Aperçu",
+    "agreement": {
+      "consensus": "Accord",
+      "disputed": "Désaccord",
+      "none": "Pas de recommandation"
+    },
+    "checks": "Vérification des conditions",
+    "unresolved": "Points non résolus",
+    "for": "Arguments pour",
+    "against": "Arguments contre",
+    "noneAgainst": "Aucun.",
+    "alternatives": "Autres méthodes",
+    "notInKb": "absente de la base de connaissances de StatFlow",
+    "planChanged": "Avec un plan modifié : {{changes}}",
+    "show_one": "Afficher le débat ({{count}} message)",
+    "show_other": "Afficher le débat ({{count}} messages)",
+    "round": "Tour {{n}}",
+    "source": {
+      "rules": "Règles",
+      "model": "IA"
+    },
+    "stance": {
+      "propose": "propose",
+      "support": "soutient",
+      "oppose": "s'oppose à",
+      "inform": "informe"
+    },
+    "severity": {
+      "note": "Remarque",
+      "warning": "Avertissement",
+      "blocker": "Bloquant"
+    },
+    "evidence": "Preuves citées",
+    "adjusted": "Ajusté par StatFlow : {{text}}",
+    "dropped": "Message rejeté de {{role}} (tour {{round}}) : {{errors}}",
+    "stop": {
+      "consensus": "tous d'accord",
+      "no_change": "un tour n'a rien changé",
+      "max_rounds": "limite de tours atteinte",
+      "rules_only": "agents à règles seuls",
+      "no_method": "aucune méthode ne passe",
+      "cancelled": "arrêté par vous"
+    },
+    "footer_one": "{{count}} tour · {{reason}} · {{seconds}} s",
+    "footer_other": "{{count}} tours · {{reason}} · {{seconds}} s",
+    "rulesOnly": "Règles seules (sans modèle d'IA)",
+    "model": "Modèle : {{model}}",
+    "inReport": "Inclure dans l'annexe du rapport",
+    "needQuestion": "Écrivez une question après /debate, par exemple : /debate Les élèves avec tutorat ont-ils de meilleures notes ?",
+    "writing": "{{name}} écrit (tour {{round}})…",
+    "deciding": "Le modérateur pèse les messages…",
+    "stopping": "Arrêt après le tour de l'agent en cours…"
   }
 }

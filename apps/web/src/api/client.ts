@@ -2,6 +2,8 @@ import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
   ChangeEntry,
+  DebateEvent,
+  SavedDebate,
   ChangeSet,
   CodeView,
   ChartWarning,
@@ -232,6 +234,20 @@ export const api = {
     request<GuideResponse>("/api/guide/ask", { method: "POST", body: JSON.stringify(body) }),
   guideAskStream: (body: GuideAskBody, onEvent: (e: GuideStreamEvent) => void, signal?: AbortSignal) =>
     streamEvents<GuideStreamEvent>("/api/guide/ask/stream", body, onEvent, signal),
+  /** Multi-agent debate (Preview): messages stream in as agents speak; cancel with guideCancel(turn_id). */
+  agentsDebateStream: (
+    body: {
+      workflow: Workflow;
+      question: string;
+      language: string;
+      sharing: SharingLevel;
+      turn_id: string;
+      plan?: Plan | null;
+      provider?: string;
+    },
+    onEvent: (e: DebateEvent) => void,
+    signal?: AbortSignal,
+  ) => streamEvents<DebateEvent>("/api/agents/recommend/stream", body, onEvent, signal),
   guideCancel: (turn_id: string) =>
     request<{ cancelled: boolean }>("/api/guide/cancel", {
       method: "POST",
@@ -342,6 +358,7 @@ export const api = {
     charts: Record<string, string[]>;
     path?: string;
     outline?: ReportOutline;
+    debates?: SavedDebate[];
   }) => request<ExportResult>("/api/export/report", { method: "POST", body: JSON.stringify(body) }),
   draftSection: (body: {
     workflow: Workflow;

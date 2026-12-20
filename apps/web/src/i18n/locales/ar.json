@@ -1069,7 +1069,8 @@
       "fix-issues": "أصلح الإعدادات غير الصالحة",
       "describe-data": "صف البيانات",
       "report": "افتح التقرير",
-      "undo": "تراجع عن آخر تغيير"
+      "undo": "تراجع عن آخر تغيير",
+      "debate": "مناقشة الطريقة مع عدة وكلاء (معاينة)"
     },
     "impact": {
       "cosmetic": "شكلي",
@@ -1180,6 +1181,64 @@
       "discussion": "تلقائي",
       "references": "مراجع الطرق والبرمجيات (تلقائي)",
       "appendix": "قابلية الإعادة: الخطوات، المخطط، الإعدادات، بصمات البيانات، الجلسة، البرنامج النصي (تلقائي)"
-    }
+    },
+    "debates": "اختيارات الطريقة",
+    "removeDebate": "إزالة «{{question}}» من التقرير",
+    "debatesHint": "تُنسخ نقاشات الوكلاء في الملحق مع تمييز رسائل الذكاء الاصطناعي."
+  },
+  "agents": {
+    "title": "التوصية (متعدد الوكلاء)",
+    "preview": "معاينة",
+    "agreement": {
+      "consensus": "اتفاق",
+      "disputed": "خلاف",
+      "none": "لا توصية"
+    },
+    "checks": "فحص الشروط",
+    "unresolved": "نقاط غير محسومة",
+    "for": "حجج مؤيدة",
+    "against": "حجج معارضة",
+    "noneAgainst": "لا شيء.",
+    "alternatives": "بدائل",
+    "notInKb": "غير موجودة في قاعدة معرفة StatFlow",
+    "planChanged": "بخطة معدّلة: {{changes}}",
+    "show_one": "عرض النقاش ({{count}} رسالة)",
+    "show_other": "عرض النقاش ({{count}} رسائل)",
+    "round": "الجولة {{n}}",
+    "source": {
+      "rules": "قواعد",
+      "model": "ذكاء اصطناعي"
+    },
+    "stance": {
+      "propose": "يقترح",
+      "support": "يؤيد",
+      "oppose": "يعارض",
+      "inform": "يُعلم"
+    },
+    "severity": {
+      "note": "ملاحظة",
+      "warning": "تحذير",
+      "blocker": "مانع"
+    },
+    "evidence": "الأدلة المستشهد بها",
+    "adjusted": "عدّله StatFlow: {{text}}",
+    "dropped": "رسالة مرفوضة من {{role}} (الجولة {{round}}): {{errors}}",
+    "stop": {
+      "consensus": "اتفق الجميع",
+      "no_change": "جولة لم تغيّر شيئًا",
+      "max_rounds": "بلغ حد الجولات",
+      "rules_only": "وكلاء القواعد فقط",
+      "no_method": "لا طريقة تنجح",
+      "cancelled": "أوقفته أنت"
+    },
+    "footer_one": "{{count}} جولة · {{reason}} · {{seconds}} ث",
+    "footer_other": "{{count}} جولات · {{reason}} · {{seconds}} ث",
+    "rulesOnly": "قواعد فقط (بدون نموذج ذكاء اصطناعي)",
+    "model": "النموذج: {{model}}",
+    "inReport": "تضمين في ملحق التقرير",
+    "needQuestion": "اكتب سؤالًا بعد /debate، مثلًا: /debate هل يحصل الطلاب الذين يتلقون دروسًا خصوصية على درجات أفضل؟",
+    "writing": "{{name}} يكتب (الجولة {{round}})…",
+    "deciding": "المنسّق يزن الرسائل…",
+    "stopping": "سيتوقف بعد انتهاء دور الوكيل الحالي…"
   }
 }

@@ -8,13 +8,16 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
-import type { ReportItem, ReportOutline, ReportSection, ReportSectionKind } from "../api/types";
+import type { ReportItem, ReportOutline, ReportSection, ReportSectionKind, SavedDebate } from "../api/types";
 import { useWorkflow } from "../store/workflow";
 import { nodeLabel } from "./Dock";
+
+const NO_DEBATES: SavedDebate[] = [];
 
 /** Sections the author writes; the others are built from the run (data, methods, references, appendix). */
 const WRITTEN: ReportSectionKind[] = ["intro", "results", "discussion"];
@@ -77,6 +80,7 @@ export function ReportTab({ onExport }: { onExport: () => void }) {
   const results = useWorkflow((s) => s.results);
   const manifests = useWorkflow((s) => s.manifests);
   const stored = useWorkflow((s) => s.ui.report as ReportOutline | undefined);
+  const debates = useWorkflow((s) => (s.ui.debates as SavedDebate[] | undefined) ?? NO_DEBATES);
   const setUi = useWorkflow((s) => s.setUi);
   const outline = stored ?? defaultOutline();
   const [target, setTarget] = useState<Record<string, number>>({});
@@ -187,6 +191,36 @@ export function ReportTab({ onExport }: { onExport: () => void }) {
           ))}
         </ul>
         <p className="mt-2 text-xs text-muted">{t("reportBuilder.hint")}</p>
+        {debates.length > 0 && (
+          <section className="mt-3" data-testid="report-debates">
+            <h3 className="mb-1 text-xs font-semibold uppercase text-muted">{t("reportBuilder.debates")}</h3>
+            <ul className="space-y-1">
+              {debates.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex items-start gap-1 rounded border border-base px-1.5 py-1 text-xs"
+                >
+                  <span className="min-w-0 flex-1 break-words" dir="auto">
+                    {d.question}
+                    <span className="block text-muted">
+                      {d.card.method?.name ?? t("agents.agreement.none")}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn !px-1.5 !py-0.5"
+                    onClick={() => setUi({ debates: debates.filter((x) => x.id !== d.id) })}
+                    aria-label={t("reportBuilder.removeDebate", { question: d.question })}
+                    data-testid={`report-debate-remove-${d.id}`}
+                  >
+                    <X size={12} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-muted">{t("reportBuilder.debatesHint")}</p>
+          </section>
+        )}
       </aside>
 
       <div className="min-h-0 space-y-2 overflow-auto pe-1">

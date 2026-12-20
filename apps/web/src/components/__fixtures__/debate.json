@@ -1,0 +1,408 @@
+{
+  "question": "Is final grade related to study hours?",
+  "plan": {
+    "question": "Is final grade related to study hours?",
+    "goal": "correlation",
+    "outcome": "study_hours",
+    "group": "",
+    "predictors": ["final_grade"],
+    "variables": [],
+    "items": [],
+    "scales": {},
+    "first": "",
+    "second": "",
+    "mu": null,
+    "design": "independent",
+    "observational": true,
+    "causal_words": [],
+    "confidence": "high",
+    "notes": [
+      "'final_grade' recognised in the question (by name).",
+      "'study_hours' recognised in the question (by name)."
+    ]
+  },
+  "mode": "rules",
+  "roles": [
+    {
+      "id": "data_analyst",
+      "name": "Data Analyst"
+    },
+    {
+      "id": "methodologist",
+      "name": "Methodologist"
+    },
+    {
+      "id": "assumption_checker",
+      "name": "Assumption Checker"
+    },
+    {
+      "id": "critical_reviewer",
+      "name": "Critical Reviewer"
+    },
+    {
+      "id": "moderator",
+      "name": "Moderator"
+    }
+  ],
+  "messages": [
+    {
+      "role": "data_analyst",
+      "round": 1,
+      "source": "rules",
+      "stance": "inform",
+      "claim": "The data have 300 rows. study_hours is scale with 0 missing values and 144 distinct values; final_grade is scale with 6 missing values and 245 distinct values.",
+      "method": null,
+      "plan_changes": [],
+      "evidence": [
+        "profile:n_rows",
+        "profile:study_hours:measure",
+        "profile:study_hours:missing",
+        "profile:study_hours:unique",
+        "profile:final_grade:measure",
+        "profile:final_grade:missing",
+        "profile:final_grade:unique"
+      ],
+      "confidence": 1.0,
+      "objections": [],
+      "adjusted": [],
+      "name": "Data Analyst"
+    },
+    {
+      "role": "methodologist",
+      "round": 1,
+      "source": "rules",
+      "stance": "propose",
+      "claim": "The knowledge base lists Spearman rank correlation for this plan: Recommended instead of Pearson correlation because a check failed (extreme values). Other methods in the knowledge base for this plan: Pearson correlation.",
+      "method": "spearman",
+      "plan_changes": [],
+      "evidence": ["kb:spearman", "plan:goal", "plan:design"],
+      "confidence": 0.8,
+      "objections": [],
+      "adjusted": [],
+      "name": "Methodologist"
+    },
+    {
+      "role": "assumption_checker",
+      "round": 1,
+      "source": "rules",
+      "stance": "inform",
+      "claim": "Spearman rank correlation has no assumption checks to compute for this plan.",
+      "method": "spearman",
+      "plan_changes": [],
+      "evidence": ["kb:spearman"],
+      "confidence": 1.0,
+      "objections": [],
+      "adjusted": [],
+      "name": "Assumption Checker"
+    },
+    {
+      "role": "assumption_checker",
+      "round": 1,
+      "source": "rules",
+      "stance": "oppose",
+      "claim": "Checks for Pearson correlation: Roughly normal variables amber; Extreme values red. A check failed, so Pearson correlation should not be used as is.",
+      "method": "pearson",
+      "plan_changes": [],
+      "evidence": ["check:pearson:normality_pair", "check:pearson:no_extreme_values_pair"],
+      "confidence": 1.0,
+      "objections": [
+        {
+          "text": "Pearson correlation: Extreme values: Some values lie far from the rest (beyond 3 × IQR) — study_hours: 3. Check they are not data-entry errors.",
+          "severity": "blocker",
+          "code": "failed_check",
+          "target": "pearson"
+        }
+      ],
+      "adjusted": [],
+      "name": "Assumption Checker"
+    },
+    {
+      "role": "critical_reviewer",
+      "round": 1,
+      "source": "rules",
+      "stance": "inform",
+      "claim": "I found no p-hacking request, causal wording, small sample or uncorrected multiple testing in this plan.",
+      "method": null,
+      "plan_changes": [],
+      "evidence": [],
+      "confidence": 0.7,
+      "objections": [],
+      "adjusted": [],
+      "name": "Critical Reviewer"
+    }
+  ],
+  "dropped": [],
+  "card": {
+    "summary": "Recommended: Spearman rank correlation. Recommended instead of Pearson correlation because a check failed (extreme values). All agents that took a position agree.",
+    "method": {
+      "id": "spearman",
+      "node": "stats.correlation",
+      "name": "Spearman rank correlation",
+      "params": {
+        "columns": ["study_hours", "final_grade"],
+        "method": "spearman"
+      },
+      "status": "green",
+      "reason": "Recommended instead of Pearson correlation because a check failed (extreme values).",
+      "plan": "base",
+      "plan_changes": [],
+      "supporters": ["methodologist"],
+      "opposers": []
+    },
+    "checks": [],
+    "alternatives": [
+      {
+        "id": "pearson",
+        "name": "Pearson correlation",
+        "node": "stats.correlation",
+        "status": "red",
+        "verified": true,
+        "plan": "base",
+        "supporters": []
+      }
+    ],
+    "arguments_for": [
+      {
+        "role": "methodologist",
+        "text": "The knowledge base lists Spearman rank correlation for this plan: Recommended instead of Pearson correlation because a check failed (extreme values). Other methods in the knowledge base for this plan: Pearson correlation.",
+        "evidence": ["kb:spearman", "plan:goal", "plan:design"]
+      }
+    ],
+    "arguments_against": [],
+    "unresolved": [],
+    "warnings": [],
+    "agreement": "consensus",
+    "change_set": {
+      "valid": true,
+      "intent": "Add Spearman rank correlation",
+      "explanation": "",
+      "impact": "structural",
+      "declared_impact": null,
+      "changes": [
+        {
+          "op": "add_node",
+          "node": {
+            "id": "correlation_1",
+            "type": "stats.correlation",
+            "version": "1.0.0",
+            "params": {
+              "columns": ["study_hours", "final_grade"],
+              "method": "spearman"
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "inputs": [
+              {
+                "source": "read",
+                "source_port": "table",
+                "target_port": "table"
+              }
+            ]
+          },
+          "impact": "structural",
+          "label": "Correlation",
+          "ok": true
+        }
+      ],
+      "issues": [],
+      "downstream": [],
+      "summary": {},
+      "workflow": {
+        "nodes": [
+          {
+            "id": "read",
+            "type": "io.read_csv",
+            "params": {
+              "path": "sample://students.csv"
+            }
+          },
+          {
+            "id": "correlation_1",
+            "type": "stats.correlation",
+            "version": "1.0.0",
+            "params": {
+              "columns": ["study_hours", "final_grade"],
+              "method": "spearman"
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "inputs": [
+              {
+                "source": "read",
+                "source_port": "table",
+                "target_port": "table"
+              }
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "e_read_correlation_1_0",
+            "source": "read",
+            "source_port": "table",
+            "target": "correlation_1",
+            "target_port": "table"
+          }
+        ]
+      }
+    }
+  },
+  "evidence": [
+    {
+      "ref": "profile:n_rows",
+      "label": "rows in the data",
+      "value": 300,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:study_hours:measure",
+      "label": "study_hours: level of measurement",
+      "value": "scale",
+      "source": "profile"
+    },
+    {
+      "ref": "profile:study_hours:missing",
+      "label": "study_hours: missing values",
+      "value": 0,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:study_hours:unique",
+      "label": "study_hours: distinct values",
+      "value": 144,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:study_hours:mean",
+      "label": "study_hours: mean",
+      "value": 12.9773,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:study_hours:sd",
+      "label": "study_hours: standard deviation",
+      "value": 6.4936,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:final_grade:measure",
+      "label": "final_grade: level of measurement",
+      "value": "scale",
+      "source": "profile"
+    },
+    {
+      "ref": "profile:final_grade:missing",
+      "label": "final_grade: missing values",
+      "value": 6,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:final_grade:unique",
+      "label": "final_grade: distinct values",
+      "value": 245,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:final_grade:mean",
+      "label": "final_grade: mean",
+      "value": 12.2021,
+      "source": "profile"
+    },
+    {
+      "ref": "profile:final_grade:sd",
+      "label": "final_grade: standard deviation",
+      "value": 2.3374,
+      "source": "profile"
+    },
+    {
+      "ref": "plan:goal",
+      "label": "plan goal",
+      "value": "correlation",
+      "source": "plan"
+    },
+    {
+      "ref": "plan:design",
+      "label": "plan design",
+      "value": "independent",
+      "source": "plan"
+    },
+    {
+      "ref": "plan:outcome",
+      "label": "plan outcome",
+      "value": "study_hours",
+      "source": "plan"
+    },
+    {
+      "ref": "plan:predictors",
+      "label": "plan predictors",
+      "value": ["final_grade"],
+      "source": "plan"
+    },
+    {
+      "ref": "plan:observational",
+      "label": "the data are observational",
+      "value": true,
+      "source": "plan"
+    },
+    {
+      "ref": "kb:spearman",
+      "label": "knowledge base method Spearman rank correlation",
+      "value": {
+        "node": "stats.correlation",
+        "status": "green",
+        "recommended": true,
+        "reason": "Recommended instead of Pearson correlation because a check failed (extreme values)."
+      },
+      "source": "advisor"
+    },
+    {
+      "ref": "kb:pearson",
+      "label": "knowledge base method Pearson correlation",
+      "value": {
+        "node": "stats.correlation",
+        "status": "red",
+        "recommended": false,
+        "reason": ""
+      },
+      "source": "advisor"
+    },
+    {
+      "ref": "check:pearson:normality_pair",
+      "label": "Pearson correlation: Roughly normal variables",
+      "value": {
+        "status": "amber",
+        "detail": "The values are not perfectly normal, but the groups are large (n ≥ 30), so the result stays reliable. study_hours: W = 0.659, p < .001; final_grade: W = 0.995, p = .491"
+      },
+      "source": "check"
+    },
+    {
+      "ref": "check:pearson:no_extreme_values_pair",
+      "label": "Pearson correlation: Extreme values",
+      "value": {
+        "status": "red",
+        "detail": "Some values lie far from the rest (beyond 3 × IQR) — study_hours: 3. Check they are not data-entry errors."
+      },
+      "source": "check"
+    }
+  ],
+  "rounds": 1,
+  "max_rounds": 3,
+  "stop_reason": "consensus",
+  "rounds_log": [
+    {
+      "round": 1,
+      "method": "spearman",
+      "agreement": "consensus",
+      "unresolved": 0,
+      "messages": 5
+    }
+  ],
+  "seconds": 0.09,
+  "model_calls": 0,
+  "id": "d1",
+  "at": 0
+}

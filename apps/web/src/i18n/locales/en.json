@@ -1069,7 +1069,8 @@
       "fix-issues": "Fix invalid settings",
       "describe-data": "Describe the data",
       "report": "Open the report",
-      "undo": "Undo the last change"
+      "undo": "Undo the last change",
+      "debate": "Debate the method with several agents (Preview)"
     },
     "impact": {
       "cosmetic": "Cosmetic",
@@ -1180,6 +1181,64 @@
       "discussion": "Automatic",
       "references": "References for the methods and software (automatic)",
       "appendix": "Reproducibility: steps, diagram, settings, data hashes, session, script (automatic)"
-    }
+    },
+    "debates": "Method decisions",
+    "removeDebate": "Take “{{question}}” out of the report",
+    "debatesHint": "Multi-agent debates are reproduced in the appendix, with AI messages marked."
+  },
+  "agents": {
+    "title": "Recommendation (multi-agent)",
+    "preview": "Preview",
+    "agreement": {
+      "consensus": "Agreement",
+      "disputed": "Disagreement",
+      "none": "No recommendation"
+    },
+    "checks": "Assumption checks",
+    "unresolved": "Unresolved",
+    "for": "Arguments for",
+    "against": "Arguments against",
+    "noneAgainst": "None raised.",
+    "alternatives": "Alternatives",
+    "notInKb": "not in StatFlow's knowledge base",
+    "planChanged": "With a changed plan: {{changes}}",
+    "show_one": "Show the debate ({{count}} message)",
+    "show_other": "Show the debate ({{count}} messages)",
+    "round": "Round {{n}}",
+    "source": {
+      "rules": "Rules",
+      "model": "AI"
+    },
+    "stance": {
+      "propose": "proposes",
+      "support": "supports",
+      "oppose": "opposes",
+      "inform": "informs"
+    },
+    "severity": {
+      "note": "Note",
+      "warning": "Warning",
+      "blocker": "Blocker"
+    },
+    "evidence": "Evidence cited",
+    "adjusted": "Adjusted by StatFlow: {{text}}",
+    "dropped": "Rejected message from {{role}} (round {{round}}): {{errors}}",
+    "stop": {
+      "consensus": "everyone agreed",
+      "no_change": "a round changed nothing",
+      "max_rounds": "round limit reached",
+      "rules_only": "rules agents only",
+      "no_method": "no method passes",
+      "cancelled": "stopped by you"
+    },
+    "footer_one": "{{count}} round · {{reason}} · {{seconds}} s",
+    "footer_other": "{{count}} rounds · {{reason}} · {{seconds}} s",
+    "rulesOnly": "Rules only (no AI model)",
+    "model": "Model: {{model}}",
+    "inReport": "Include in the report appendix",
+    "needQuestion": "Type a question after /debate, for example: /debate Do students with tutoring get better final grades?",
+    "writing": "{{name}} is writing (round {{round}})…",
+    "deciding": "The Moderator is weighing the messages…",
+    "stopping": "Stopping after the current agent's turn…"
   }
 }
