@@ -61,4 +61,6 @@ Each stage: tests, docs with screenshots, pre-release, then stop for "continue".
 
 **Update 2026-12-20:** at the user's request, the OpenCode study (start of Stage 5) was done after Stage 2.
 Findings and the proposed integration are in ADR 0029 (optional external tool driven over ACP, isolated,
-every write approved). Workspace code waits for approval of ADR 0029; Stage 3 is next otherwise.
+every write approved). ADR 0029 was accepted the same day (the user asked for the best decision for low-RAM PCs). The code
+workspace with the optional OpenCode Agent is therefore the next stage (v0.6.0-3), before configuration
+and the benchmark.

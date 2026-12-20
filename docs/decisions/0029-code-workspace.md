@@ -1,6 +1,7 @@
 # 0029 — AI code workspace and OpenCode
 
-**Status.** Proposed: the study is done (2026-12-20) and waits for approval before any workspace code.
+**Status.** Accepted (2026-12-20). The user asked for the best decision for PCs with little RAM and suggested
+OpenCode; the measurements below led to the decision.
 
 ## Context
 
@@ -23,12 +24,23 @@ Facts below come from the official repository and documentation, and from a spik
 | Embedding | `opencode acp` speaks the Agent Client Protocol (JSON-RPC over stdin/stdout): `initialize` answered in 0.9 s; sessions, streamed updates, tool calls, token usage and permission requests all came through. No network port. There is also an HTTP server with a TypeScript client, but by default the CLI uses a background service that keeps running. | spike, docs |
 | Isolation from the user's own OpenCode | Setting `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `XDG_STATE_HOME` for the child process moves its config, data, cache and state to a folder we choose; the user's `~/.config/opencode` (present on this PC) was not used. Temporary files still go to `%TEMP%\opencode`. | `opencode debug paths`, spike |
 | Approvals | **File writes are allowed by default**: in one run the model wrote files 43 times without any request. With `edit`/`write` rules set to `ask`, OpenCode sent `session/request_permission` (options: allow once, allow always, reject once); rejecting it prevented the write. OpenCode writes files itself, not through ACP's file methods, so the permission request is the only place to stop a change. | spike |
-| Shell commands | A `shell` rule set to `ask` is documented. Not exercised: the model never called the shell. | docs only |
+| Shell commands | With `shell` set to `ask`, running a command sent a permission request of kind `execute` showing the exact command line. | spike (hosted model) |
 | Local models | Ollama models are discovered without setup (qwen2.5:3b appeared in the session's model list). | spike |
 | Quality with qwen2.5:3b | Run 1: answered in prose and used no tools (167 s). Run 2, told to use the tools: 43 write calls, the first a correct `trimmed_mean`, then it kept overwriting it with unrelated code, and it had not finished after 9.5 minutes. Run 3: one write request, rejected by our client (80 s). **A 3B local model is not usable for agentic coding.** Larger local models (7B+ coder models) and cloud models were not tested: not enough free RAM or disk on this PC, and no cloud key. | spike |
+| RAM used by OpenCode | 381–551 MB idle (3 processes, measured twice), 411–613 MB peak during a session. No local model is loaded. | spike, psutil |
+| Hosted models without an account | 9 free OpenCode models were offered with no sign-in. `deepseek-v4.1-flash-free` produced the right edit request in 2.6 s. When allowed, it wrote a correct `trimmed_mean` (independent check: 3.0 and 4.5) and asked before running the test command, all in 11.5 s (14k input tokens). | spike |
+| Hosted model privacy | Official terms: hosted in the US and EU, zero retention and no training, except listed models. Several free models keep data or use it for training (Big Pickle, Tidepool, Iceman, Flint, Muse Ember, SubQ Savant, the NVIDIA trial endpoints). The list changes over time. | official docs (`console/models`) |
 | Network | OpenCode reads a model catalogue from models.dev; whether it works fully offline was not checked. Sharing can be disabled in config. | docs |
 
-## Decision (proposed)
+## Why OpenCode suits PCs with little RAM
+
+A useful coding model does not fit on such PCs: the 3B model that does fit (about 2 GB) failed every coding
+task in our tests and took minutes. Through OpenCode, a hosted model did the same task correctly in seconds,
+while OpenCode itself used about 0.4–0.6 GB. On low-RAM PCs, OpenCode with a hosted model is the only
+setup we measured that gives working AI coding help. Local models through OpenCode stay available for
+people with enough RAM who want nothing to leave their PC.
+
+## Decision
 
 1. **Optional external tool: not bundled, not forked.** StatFlow finds `opencode` on the PATH or at a path
    the user chooses, and shows its version. The settings link to the official download page; any download
@@ -51,6 +63,14 @@ Facts below come from the official repository and documentation, and from a spik
    through StatFlow's existing "Edit as custom node" path, which records the parameters and the seed, and
    validates the node.
 6. **No mock UI.** If OpenCode is not installed, the Agent action says so and explains how to install it.
+7. **Low-RAM defaults.** StatFlow starts OpenCode only when the Agent is used and stops it after a few idle
+   minutes, so its 0.4–0.6 GB is returned. On PCs where a local model would not fit, the setup suggests a
+   hosted model.
+8. **Hosted models need informed consent.** The first time, StatFlow says what leaves the PC (the
+   request, and the workspace files the agent reads or writes; never data files below the "full" sharing
+   level) and where it goes. Free models are shown with their data terms. By default only models whose
+   official terms say zero retention and no training are suggested, and the list is dated and checked
+   against OpenCode's privacy page in each StatFlow release.
 
 ## Consequences
 
@@ -60,8 +80,10 @@ Facts below come from the official repository and documentation, and from a spik
 - With small local models, the Agent action will often fail or loop. StatFlow must show that honestly
   (time limit, stop button, every write needing approval), and the documentation must say which models
   worked in our tests.
-- Still to verify before release: the `shell` approval path, offline behaviour, the change content inside
-  permission requests (needed for a diff card), and at least one larger local model and one cloud model.
+- Still to verify before release: offline behaviour, the change content inside permission requests
+  (needed for a diff card), and a larger local model on a PC with enough RAM.
+- Free hosted models can disappear or change terms. The Agent must handle a missing model with a clear
+  message, and paid or bring-your-own-key providers remain possible through OpenCode.
 
 ## Alternatives considered
 

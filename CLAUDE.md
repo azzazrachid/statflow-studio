@@ -162,4 +162,4 @@ number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Pha
 0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet ·
 0023 parameter schema v2 + migrations · 0024 executed and equivalent code (implemented Stage 3) · 0025 validation engine, change
 sets, column propagation · 0026 providers and Predict mode · 0027 assistance from executed checks, report
-outline, AI drafts marked · 0028 multi-agent Method Advisor · 0029 code workspace (proposed)
+outline, AI drafts marked · 0028 multi-agent Method Advisor · 0029 code workspace: OpenCode as optional external tool over ACP
