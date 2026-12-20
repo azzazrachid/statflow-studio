@@ -10,7 +10,9 @@ policy, look-only re-render, provenance, logistic Predict mode), Stage 3 done (v
 tested equivalence, parity suite, custom nodes), Stage 4 done (v0.5.0-4: bottom dock, model selector,
 OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, streaming), Stage 5 done (v0.5.0-5:
 @/#// references, change sets with diff cards and impact levels, deterministic command parser,
-`tests/ai_actions/` 72 cases). Next: Stage 6.
+`tests/ai_actions/` 72 cases), Stage 6 done (v0.5.0-6: appropriateness checks via check nodes, workflow
+path, troubleshooting, unsound-request warnings, batch theme, `add_node` change sets, Report tab with outline,
+automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Next: Stage 7.
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -31,8 +33,12 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  modes (tools / JSON / parser), privacy (sharing levels, PII masking, <data> wrapping),
                  budget (token budget), hardware (RAM/VRAM, Ollama sizes and pull), settings (ADR 0015, 0026),
                  references (@/#// and natural phrases → node ids or a question), commands (deterministic
-                 parser), changeset (validator, ADR 0025), interact (clarify / slash commands / parser fast path)
-  reports/       document model, render (docx/html/pdf, Noto fonts, Arabic RTL), interpret (ADR 0016)
+                 parser), changeset (validator, ADR 0025), interact (clarify / slash commands / parser fast path),
+                assist (appropriateness via check nodes, path, troubleshoot, unsound warnings; ADR 0027),
+                draft (AI report paragraphs: results only, grounded, always drafts)
+  reports/       document model (+ optional outline from project `ui.report`), render (docx/html/pdf, Noto
+                 fonts, Arabic RTL, APA Table/Figure labels), interpret (ADR 0016), reproducibility (methods
+                 from the run, SHA-256, settings table, workflow diagram via matplotlib, session; ADR 0027)
   codegen/       workflow → Python/R/Quarto (templates in scripts/codegen/templates_source.py)
   nodes/i18n.py  node translations: <node dir>/i18n/{fr,ar}.yaml merged into manifests; results re-rendered
                  from NodeResult.template_values in the requested language (ADR 0021)
@@ -46,7 +52,7 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  parameter lines; manifest `equivalence` claims (ADR 0024); nodes/custom.py "Edit as custom node"
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
-toolboxes: io (6 readers) · prep (14) · explore (5) · stats (13) · survey (5) · viz (4) — 47 nodes
+toolboxes: io (6 readers) · prep (14) · explore (5) · stats (14) · survey (5) · viz (4) — 48 nodes
 sample_data/    students.csv (Appendix B generator, unchanged, seed 2027), survey.csv
 tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios),
                 parity/ (generated Python/R code vs engine, cases.yaml; R runs when installed)
@@ -104,6 +110,7 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   Next-phase stage builds: app `0.5.0-N` (MSI needs a numeric pre-release), core `0.5.0aN`, tag `v0.5.0-N`,
   published as a GitHub pre-release (stable link and updater stay on the last regular release).
 - Parameters: give new ones `level` (essential/standard/advanced/expert), `impact`, `aliases`, `unit`.
+  Check nodes for a method: map it in `guide/assist.py` `CHECK_NODES`; card numbers only from node `values`.
   Look-only options: `affects_cache: false`; add `render(inputs, params, ctx, computed)` to the impl so they
   re-render a cached result (histogram). Heavy nodes: manifest `cost: heavy` (manual run policy waits for ▶).
   Equivalence: claim `exact`/`tolerance` in `equivalence:` only with a matching case in
@@ -128,7 +135,7 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   wraps them in `<data>`); new tools must return metadata only unless the sharing level allows rows.
   Free text from the workflow (node ids, labels) never goes into the system prompt unsanitised.
   Web: dock layout lives in `store/dock.ts` (localStorage), the conversation in project `ui.conversation`
-  (saved only with `ui.keepConversation`).
+  (saved only with `ui.keepConversation`), the report outline in `ui.report` (`components/ReportTab.tsx`).
 - Node edits from the assistant or typed commands are change sets: never apply them in the backend; the UI
   applies a validated set with `applyChangeSet` (one history step, actor ai/parser/user). Give parameters
   `aliases` (fr/ar words welcome) so the parser understands them; add AI action cases for new behaviour.
@@ -145,4 +152,5 @@ number grounding, keys in OS keychain) · 0016 reports + code export · 0017 Pha
 0020 story + dashboard · 0021 node translations (same template variables as English) ·
 0022 signed updater (key outside repo + GitHub secrets; opt-in checks), no code signing yet ·
 0023 parameter schema v2 + migrations · 0024 executed and equivalent code (implemented Stage 3) · 0025 validation engine, change
-sets, column propagation · 0026 providers and Predict mode
+sets, column propagation · 0026 providers and Predict mode · 0027 assistance from executed checks, report
+outline, AI drafts marked

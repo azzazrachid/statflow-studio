@@ -30,3 +30,4 @@ Short records of decisions that are hard to reverse (format: context → decisio
 | [0024](0024-executed-and-equivalent-code.md) | Executed code shown verbatim; tested equivalence levels | Accepted |
 | [0025](0025-validation-change-sets-propagation.md) | One validation engine, change sets, column propagation | Accepted |
 | [0026](0026-providers-and-predict-mode.md) | OpenAI-compatible provider; scikit-learn for Predict mode | Accepted |
+| [0027](0027-assistance-and-report-builder.md) | Statistical assistance from executed checks; report outline; AI drafts marked | Accepted |

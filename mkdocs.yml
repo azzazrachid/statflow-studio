@@ -69,6 +69,8 @@ nav:
       - See the code behind a step: how-to/code-inspector.md
       - The assistant and the bottom panel: how-to/assistant.md
       - Change nodes by typing: how-to/node-interaction.md
+      - Check a method and fix a failing step: how-to/statistical-assistance.md
+      - Build a report: how-to/report-builder.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
