@@ -23,6 +23,13 @@ parameters:
     label: Afficher les intervalles de confiance à 95 %
   horizontal:
     label: Barres horizontales
+  theme:
+    label: Style du graphique
+    description: APA retire le quadrillage et utilise des axes noirs et un texte sobre, comme les revues le demandent.
+    option_labels:
+      standard: Standard
+      apa: APA (style des revues)
+      minimal: Minimal
 help:
   summary: Comparer des effectifs, des pourcentages ou des moyennes entre catégories.
   plain: >-

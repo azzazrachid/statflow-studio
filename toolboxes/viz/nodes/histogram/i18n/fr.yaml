@@ -62,6 +62,13 @@ parameters:
     label: Note sous le titre
     description: Affichée sous le titre ; la note automatique (effectif, valeurs manquantes, règle) reste dans les
       détails du graphique.
+  theme:
+    label: Style du graphique
+    description: APA retire le quadrillage et utilise des axes noirs et un texte sobre, comme les revues le demandent.
+    option_labels:
+      standard: Standard
+      apa: APA (style des revues)
+      minimal: Minimal
 help:
   summary: Montrer comment se répartissent les valeurs d'une variable numérique.
   plain: >-

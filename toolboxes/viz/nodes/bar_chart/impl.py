@@ -10,7 +10,7 @@ from scipy import stats
 
 from statflow_core.nodes.types import NodeContext, NodeError
 from statflow_core.stats.columns import level_order, numeric, require
-from statflow_core.stats.palette import OKABE_ITO, SCHEMA
+from statflow_core.stats.palette import OKABE_ITO, SCHEMA, apply_theme
 
 TITLES = {
     "count": "Number of cases",
@@ -120,4 +120,4 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
     ctx.extra["interpretation"] = ctx.interpret(
         top=label(top), top_value=top["value"], bottom=label(bottom), bottom_value=bottom["value"]
     )
-    return {"chart": spec, "table": pd.DataFrame(rows)}
+    return {"chart": apply_theme(spec, params.get("theme")), "table": pd.DataFrame(rows)}

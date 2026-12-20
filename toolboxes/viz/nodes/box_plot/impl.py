@@ -9,7 +9,7 @@ import pandas as pd
 
 from statflow_core.nodes.types import NodeContext
 from statflow_core.stats.columns import complete, level_order, numeric, require
-from statflow_core.stats.palette import OKABE_ITO, SCHEMA
+from statflow_core.stats.palette import OKABE_ITO, SCHEMA, apply_theme
 
 
 def box_stats(name: str, x: np.ndarray) -> dict[str, Any]:
@@ -135,4 +135,4 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "usermeta": {"statflow": {"n": int(sum(len(v) for v in groups.values()))}},
     }
     ctx.extra["interpretation"] = ctx.interpret(groups=boxes)
-    return {"chart": spec, "table": pd.DataFrame(boxes)}
+    return {"chart": apply_theme(spec, params.get("theme")), "table": pd.DataFrame(boxes)}

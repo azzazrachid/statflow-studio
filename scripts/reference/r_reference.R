@@ -317,6 +317,24 @@ case("node_logistic_multiple_mtcars", "Logistic regression, mtcars: vs ~ mpg + a
      list("coef.mpg.b" = cf["mpg", 1], "coef.am.se" = cf["am", 2], "coef.am.p" = cf["am", 4], aic = AIC(g),
           accuracy = mean(pr == (mtcars$vs == 1))))
 
+# Logistic regression checks (Stage 6): VIF from lm R², Box-Tidwell terms added together, Cook's distance
+g <- glm(vs ~ mpg + hp + wt, family = binomial, data = mtcars, control = glm.control(epsilon = 1e-14, maxit = 100))
+vif1 <- function(f) 1 / (1 - summary(lm(f, data = mtcars))$r.squared)
+bt <- glm(vs ~ mpg + hp + wt + I(mpg * log(mpg)) + I(hp * log(hp)) + I(wt * log(wt)), family = binomial,
+          data = mtcars, control = glm.control(epsilon = 1e-14, maxit = 100))
+btc <- coef(summary(bt))
+cd <- cooks.distance(g)
+case("node_logistic_checks_mtcars", "Logistic regression checks, mtcars: vs ~ mpg + hp + wt",
+     "stats.logistic_checks", "mtcars.csv", "{outcome: vs, predictors: [mpg, hp, wt], event: '1'}",
+     paste("g <- glm(vs ~ mpg + hp + wt, binomial, control = glm.control(epsilon = 1e-14)); VIF = 1 / (1 - R^2) of",
+           "lm(x ~ other predictors); Box-Tidwell: glm(vs ~ mpg + hp + wt + I(x * log(x)) for all three); cooks.distance(g)"),
+     list(n = nrow(mtcars), n_event = sum(mtcars$vs == 1), epv = min(sum(mtcars$vs == 1), sum(mtcars$vs == 0)) / 3,
+          "vif.mpg" = vif1(mpg ~ hp + wt), "vif.hp" = vif1(hp ~ mpg + wt), "vif.wt" = vif1(wt ~ mpg + hp),
+          "box_tidwell.mpg.p" = btc["I(mpg * log(mpg))", 4], "box_tidwell.hp.p" = btc["I(hp * log(hp))", 4],
+          "box_tidwell.wt.p" = btc["I(wt * log(wt))", 4], cooks_max = max(cd),
+          cooks_over = sum(cd > 4 / nrow(mtcars))),
+     note = "VIF of the predictors (as the logistic regression node reports it). The three Box-Tidwell terms are added in one model.")
+
 pw <- power.t.test(delta = 0.5, sd = 1, power = 0.8, strict = TRUE)
 case("node_power_t_n", "Power analysis: sample size for a two-group t-test (d = 0.5, power 0.80)", "stats.power",
      "mtcars.csv", "{test: t_two, solve_for: n, effect: 0.5, power: 0.8, alpha: 0.05}",

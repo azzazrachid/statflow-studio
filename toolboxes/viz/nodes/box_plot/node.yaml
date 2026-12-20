@@ -17,6 +17,17 @@ parameters:
   - {id: column, type: column, label: Variable, column_kind: numeric, from_input: table, required: true, aliases: [variable, column]}
   - {id: group, type: column, label: Compare groups (optional), column_kind: categorical, from_input: table, default: "", aliases: [group, groups, compare]}
   - {id: points, type: boolean, label: Show all points, default: false, aliases: [points, dots, show points, all points]}
+  - id: theme
+    type: enum
+    label: Chart style
+    options: [standard, apa, minimal]
+    option_labels: {standard: Standard, apa: APA (journal style), minimal: Minimal}
+    default: standard
+    level: standard
+    impact: cosmetic
+    affects_cache: false
+    description: APA removes grid lines and uses black axes and plain text, as journals ask for figures.
+    aliases: [theme, style, chart style, look, thème, style du graphique, apparence, نمط, سمة, مظهر]
 help:
   summary: Compare the spread of a numeric variable between groups — median, quartiles and unusual values.
   plain: >-

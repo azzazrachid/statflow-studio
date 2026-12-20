@@ -17,6 +17,17 @@ parameters:
   - {id: y, type: column, label: Vertical axis (y), column_kind: numeric, from_input: table, required: true}
   - {id: color, type: column, label: Colour by (optional), column_kind: categorical, from_input: table, default: ""}
   - {id: trend, type: boolean, label: Show straight trend line, default: true}
+  - id: theme
+    type: enum
+    label: Chart style
+    options: [standard, apa, minimal]
+    option_labels: {standard: Standard, apa: APA (journal style), minimal: Minimal}
+    default: standard
+    level: standard
+    impact: cosmetic
+    affects_cache: false
+    description: APA removes grid lines and uses black axes and plain text, as journals ask for figures.
+    aliases: [theme, style, chart style, look, thème, style du graphique, apparence, نمط, سمة, مظهر]
 help:
   summary: Show how two numeric variables relate — each dot is one case.
   plain: >-

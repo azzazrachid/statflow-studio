@@ -172,6 +172,17 @@ parameters:
     level: advanced
     affects_cache: false
     aliases: [caption, note, footnote]
+  - id: theme
+    type: enum
+    label: Chart style
+    options: [standard, apa, minimal]
+    option_labels: {standard: Standard, apa: APA (journal style), minimal: Minimal}
+    default: standard
+    level: standard
+    impact: cosmetic
+    affects_cache: false
+    description: APA removes grid lines and uses black axes and plain text, as journals ask for figures.
+    aliases: [theme, style, chart style, look, thème, style du graphique, apparence, نمط, سمة, مظهر]
 help:
   summary: Show how the values of one numeric variable are distributed.
   plain: >-

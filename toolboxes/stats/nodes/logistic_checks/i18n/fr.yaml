@@ -1,0 +1,35 @@
+name: Vérifier une régression logistique
+inputs:
+  table: Données
+outputs:
+  report: Vérifications
+  table: Vérifications des prédicteurs
+parameters:
+  outcome:
+    label: Résultat (deux valeurs possibles)
+  event:
+    label: Quelle valeur est l'événement ?
+  predictors:
+    label: Prédicteurs
+  categorical:
+    label: Traiter comme des catégories
+  cluster:
+    label: Grappe (lignes d'une même personne, classe ou site)
+    description: Laissez vide si chaque ligne est une personne ou une unité différente.
+help:
+  summary: Avant de faire confiance à une régression logistique, vérifiez que les données s'y prêtent — huit vérifications avec feux.
+  plain: >-
+    La régression logistique demande assez de cas du résultat le plus rare par prédicteur, aucun prédicteur qui
+    sépare parfaitement les résultats, des prédicteurs qui ne se recopient pas, un effet en ligne droite des
+    prédicteurs numériques sur le log des cotes, aucun cas qui décide seul du résultat, et des lignes
+    indépendantes. Ce nœud calcule chaque vérification sur vos données ; il ne change rien.
+  when_to_use: Avant de rapporter une régression logistique, ou quand on demande à l'assistant si elle convient.
+  when_not_to_use: Pour un modèle prédictif jugé sur de nouveaux cas (mode Prédire), la performance sur les cas tenus à l'écart compte davantage.
+  example: on_campus s'explique-t-il par study_hours et attendance ? Vérifiez d'abord.
+interpretation_template:
+  answer: >-
+    {% if n_red %}{{ n_red }} des {{ n_checks }} vérifications montrent un problème pour une régression logistique de {{ outcome }} = {{ event }}{% if n_amber %}, et {{ n_amber }} appellent à la prudence{% endif %}.{% elif n_amber %}Aucune vérification ne montre de problème ; {{ n_amber }} sur {{ n_checks }} appellent à la prudence.{% else %}Toutes les vérifications calculables conviennent à une régression logistique de {{ outcome }} = {{ event }}.{% endif %}
+  explanation: >-
+    Le modèle utiliserait {{ n }} lignes dont {{ n_event }} cas de {{ event }} : {{ epv | num(1) }} cas du résultat le plus rare par coefficient.
+  technical: >-
+    n = {{ n }} ; événements = {{ n_event }} ; EPV = {{ epv | num(2) }}{% if cooks_max is defined %} ; D de Cook max. = {{ cooks_max | num(3) }}{% endif %}.

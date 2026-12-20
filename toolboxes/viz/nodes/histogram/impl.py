@@ -15,6 +15,7 @@ from pandas.api import types as ptypes
 from statflow_core.data.meta import get_meta
 from statflow_core.nodes.types import NodeContext, NodeError
 from statflow_core.stats.columns import level_order
+from statflow_core.stats.palette import apply_theme
 
 RULE_NAMES = {
     "auto": "automatic (larger of Sturges and Freedman–Diaconis)",
@@ -306,7 +307,7 @@ def render(
         spec["layer"] = layers
     if var_title != column:
         spec["usermeta"]["statflow"]["label"] = var_title
-    return {"chart": spec, "bins": table}
+    return {"chart": apply_theme(spec, params.get("theme")), "bins": table}
 
 
 def _curves(

@@ -196,6 +196,17 @@
     "id": "adj",
     "type": "stats.adjust_p",
     "params": {}
+   },
+   {
+    "id": "lchk",
+    "type": "stats.logistic_checks",
+    "params": {
+     "outcome": "on_campus",
+     "predictors": [
+      "study_hours",
+      "attendance"
+     ]
+    }
    }
   ],
   "edges": [
@@ -342,6 +353,12 @@
     "source_port": "report",
     "target": "adj",
     "target_port": "test_2"
+   },
+   {
+    "source": "read",
+    "source_port": "table",
+    "target": "lchk",
+    "target_port": "table"
    }
   ]
  },

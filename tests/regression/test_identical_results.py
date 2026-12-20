@@ -24,7 +24,9 @@ def test_same_workflows(current):
 @pytest.mark.parametrize("name", sorted(BASELINE))
 def test_identical_numbers_tables_and_sentences(current, name):
     before, now = BASELINE[name], current[name]
-    assert sorted(now) == sorted(before), "nodes changed"
+    # every node of the baseline is still there and identical; nodes added to the test workflows later
+    # (new node types need a run for their translations) are not part of the comparison
+    assert set(before) <= set(now), f"nodes missing: {sorted(set(before) - set(now))}"
     for node_id, old in before.items():
         new = now[node_id]
         assert new["status"] == old["status"], node_id

@@ -9,7 +9,7 @@ import pandas as pd
 
 from statflow_core.nodes.types import NodeContext
 from statflow_core.stats.columns import complete, level_order, numeric, require
-from statflow_core.stats.palette import OKABE_ITO, SCHEMA
+from statflow_core.stats.palette import OKABE_ITO, SCHEMA, apply_theme
 
 MAX_POINTS = 5000
 
@@ -80,4 +80,4 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: NodeContext) -> dic
         "usermeta": {"statflow": {"n": len(data)}},
     }
     ctx.extra["interpretation"] = ctx.interpret(n=len(data), slope=slope, r=r, x=x, y=y)
-    return {"chart": spec}
+    return {"chart": apply_theme(spec, params.get("theme"))}

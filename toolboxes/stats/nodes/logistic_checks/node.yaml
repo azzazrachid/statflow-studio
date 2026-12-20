@@ -1,0 +1,96 @@
+id: stats.logistic_checks
+name: Check a logistic regression
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: shield-check
+i18n: nodes.stats.logistic_checks
+menu: Analyse/Regression
+keywords: [assumptions, appropriate, separation, vif, multicollinearity, box-tidwell, cook, events per variable, epv]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Checks}
+  - {id: table, type: table, label: Predictor checks}
+parameters:
+- id: outcome
+  type: column
+  label: Outcome (two possible values)
+  column_kind: categorical
+  from_input: table
+  required: true
+  level: essential
+  aliases: [outcome, target, dependent variable, y]
+- id: event
+  type: level
+  label: Which value is the event?
+  levels_from: outcome
+  default: ''
+  level: standard
+  aliases: [event, positive class, success]
+- id: predictors
+  type: columns
+  label: Predictors
+  column_kind: any
+  from_input: table
+  default: []
+  level: essential
+  aliases: [predictors, features, independent variables, x]
+- id: categorical
+  type: columns
+  label: Treat as categories
+  column_kind: any
+  from_input: table
+  default: []
+  level: advanced
+  impact: analytical
+  aliases: [categorical, factors]
+- id: cluster
+  type: column
+  label: Cluster (rows from the same person, class or site)
+  column_kind: any
+  from_input: table
+  default: ''
+  level: standard
+  impact: analytical
+  description: Leave empty when every row is a different person or unit.
+  aliases: [cluster, id, subject, group id, repeated]
+help:
+  summary: Before trusting a logistic regression, check that the data suit it — eight checks with traffic lights.
+  plain: >-
+    Logistic regression needs enough cases of the rarer outcome for each predictor, no predictor that
+    separates the outcomes perfectly, predictors that are not near copies of each other, a straight-line
+    effect of numeric predictors on the log-odds, no single case that drives the result, and rows that do
+    not depend on each other. This node computes each check from your data; it changes nothing.
+  when_to_use: Before reporting a logistic regression, or when the assistant is asked whether it is appropriate.
+  when_not_to_use: For predictive models judged on new cases (Predict mode), the held-out performance matters more.
+  example: Is on_campus explained by study_hours and attendance? Check first.
+  glossary: [logistic_regression, multicollinearity, vif, odds_ratio]
+interpretation_template:
+  answer: >-
+    {% if n_red %}{{ n_red }} of {{ n_checks }} checks show a problem for a logistic regression of {{ outcome }} = {{ event }}{% if n_amber %}, and {{ n_amber }} call for caution{% endif %}.{% elif n_amber %}No check shows a problem; {{ n_amber }} of {{ n_checks }} call for caution.{% else %}All checks that can be computed are fine for a logistic regression of {{ outcome }} = {{ event }}.{% endif %}
+  explanation: >-
+    The model would use {{ n }} rows with {{ n_event }} cases of {{ event }}: {{ epv | num(1) }} cases of the rarer outcome per coefficient.
+  technical: >-
+    n = {{ n }}; events = {{ n_event }}; EPV = {{ epv | num(2) }}{% if cooks_max is defined %}; max Cook's D = {{ cooks_max | num(3) }}{% endif %}.
+code_template:
+  python: |-
+    import numpy as np
+    import statsmodels.api as sm
+    _d = {{ inp }}.dropna(subset={{ ([outcome] + predictors) | py }})
+    _y = (_d[{{ outcome | py }}].astype(str) == {{ (event or 'EVENT') | py }}).astype(float)
+    _X = sm.add_constant(pd.get_dummies(_d[{{ predictors | py }}], drop_first=True, dtype=float))
+    {{ out }} = sm.GLM(_y, _X, family=sm.families.Binomial()).fit()
+    print("events per coefficient:", min(_y.sum(), len(_y) - _y.sum()) / (_X.shape[1] - 1))
+    print("largest Cook's distance:", {{ out }}.get_influence().cooks_distance[0].max())
+  r: |-
+    .d <- na.omit({{ inp }}[c({{ ([outcome] + predictors) | r }})])
+    .d$.event <- as.integer(as.character(.d[[{{ outcome | r }}]]) == {{ (event or 'EVENT') | r }})
+    {{ out }} <- glm(.event ~ {{ predictors | join(' + ') }}, family = binomial, data = .d)
+    cat("events per coefficient:", min(sum(.d$.event), sum(1 - .d$.event)) / (length(coef({{ out }})) - 1), "\n")
+    cat("largest Cook's distance:", max(cooks.distance({{ out }})), "\n")
+citations:
+  - "Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology, 49(12), 1373–1379."
+  - "Box, G. E. P., & Tidwell, P. W. (1962). Transformation of the independent variables. Technometrics, 4(4), 531–550."
+  - "Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). Applied logistic regression (3rd ed.). Wiley."
