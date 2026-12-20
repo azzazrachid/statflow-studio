@@ -60,8 +60,8 @@ for line in sys.stdin:
                     "toolCall": {
                         "toolCallId": "t1",
                         "kind": "edit",
-                        "title": "notes.py",
-                        "rawInput": {"path": "notes.py", "content": "x = 1\n"},
+                        "title": str(folder / "notes.py"),
+                        "rawInput": {"path": str(folder / "notes.py"), "content": "x = 1\n"},
                     },
                     "options": [
                         {"optionId": "always", "kind": "allow_always", "name": "Always"},

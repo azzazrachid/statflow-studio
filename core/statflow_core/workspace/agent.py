@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import threading
@@ -27,6 +28,19 @@ from statflow_core.paths import user_data_dir
 
 PROTOCOL_VERSION = 1
 TESTED = ("2.6",)  # OpenCode versions this adapter was tested with (major.minor)
+# Older versions read another config format: the "ask" rules could be ignored and files written without
+# approval, so they are refused. Later 2.x versions run with an "untested" notice.
+MIN_VERSION = (2, 6)
+
+
+def _version(text: str) -> tuple[int, ...]:
+    parts = []
+    for piece in text.split(".")[:3]:
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts)
+
+
 IDLE_SECONDS = 5 * 60
 PERMISSION_TIMEOUT = 10 * 60
 DATA_FILES = (
@@ -59,6 +73,13 @@ def model_terms(model_id: str) -> str:
     return "check_terms"
 
 
+def parse_version(output: str) -> str:
+    """The version in ``opencode --version`` output, ignoring colour codes (``\x1b[2mv\x1b[0m2.6.6``)."""
+    clean = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", output)
+    m = re.search(r"(\d+\.\d+(?:\.\d+)?[0-9A-Za-z.+-]*)", clean)
+    return m.group(1) if m else ""
+
+
 def find_opencode(path: str = "") -> dict[str, Any]:
     exe = path if path and Path(path).is_file() else shutil.which("opencode")
     if not exe:
@@ -69,12 +90,20 @@ def find_opencode(path: str = "") -> dict[str, Any]:
             capture_output=True,
             text=True,
             timeout=30,
+            env={**os.environ, "NO_COLOR": "1"},
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        ).stdout.strip()
+        ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return {"found": False, "path": exe}
-    version = out.split()[-1].lstrip("v") if out else ""
-    return {"found": True, "path": exe, "version": version, "tested": version.startswith(TESTED)}
+    version = parse_version(out)
+    v = _version(version)
+    return {
+        "found": True,
+        "path": exe,
+        "version": version,
+        "tested": version.startswith(TESTED),
+        "supported": v[:1] == (MIN_VERSION[0],) and v[:2] >= MIN_VERSION,
+    }
 
 
 def isolated_env(base: Path | None = None) -> dict[str, str]:
@@ -262,8 +291,8 @@ class AgentSession:
         perm = Permission(
             msg["id"],
             tool.get("kind", ""),
-            tool.get("title", ""),
-            tool.get("rawInput") or tool.get("content"),
+            self._relative(tool.get("title", "")),
+            self._relative(tool.get("rawInput") or tool.get("content")),
             options,
         )
         self.permissions[key] = perm
@@ -292,6 +321,21 @@ class AgentSession:
             self._emit({"type": "permission_done", "id": key, "allowed": wanted == "allow_once"})
 
         threading.Thread(target=wait, daemon=True).start()
+
+    def _relative(self, value: Any) -> Any:
+        """Paths inside the workspace shown relative to it (shorter, and no user name in the card)."""
+        if isinstance(value, str):
+            for root in {str(self.folder), str(self.folder.resolve())}:
+                for form in (root, root.replace("\\", "/")):
+                    if value.startswith(form):
+                        return value[len(form) :].lstrip("\\/") or "."
+            return value
+        if isinstance(value, dict):
+            return {
+                k: self._relative(v) if k in ("path", "filePath", "file", "cwd") else v
+                for k, v in value.items()
+            }
+        return value
 
     def decide(self, key: str, allow: bool) -> bool:
         perm = self.permissions.get(key)

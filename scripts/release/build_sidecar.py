@@ -29,6 +29,7 @@ EXE = "statflow-core.exe" if sys.platform == "win32" else "statflow-core"
 # Node implementations are loaded at run time from toolboxes/ (data files to PyInstaller), and pandas
 # imports its file-format engines lazily, so PyInstaller cannot see these imports by itself.
 HIDDEN_IMPORTS = [
+    "matplotlib.backends.backend_agg",
     "openpyxl",
     "pyreadstat",
     "pyarrow",
@@ -84,7 +85,8 @@ COPY_METADATA = [
 
 EXCLUDES = [
     "tkinter",
-    "matplotlib",
+    "matplotlib.backends.backend_tkagg",  # matplotlib is kept (workspace plots, ADR 0029): files only
+    "matplotlib.backends.backend_qtagg",
     "IPython",
     "jupyter",
     "notebook",

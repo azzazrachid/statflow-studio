@@ -131,7 +131,7 @@ def load(req: LoadRequest, request: Request) -> dict[str, Any]:
     executor: Executor = request.app.state.executor
     results = executor.run(req.workflow, targets=[req.node_id])
     res = results.get(req.node_id)
-    if res is None or res.status != "done":
+    if res is None or res.status not in ("done", "cached"):
         raise HTTPException(status_code=409, detail="That node has no result yet: run it first.")
     tables = {k: v for k, v in res.outputs.items() if isinstance(v, pd.DataFrame)}
     if not tables:
@@ -253,6 +253,15 @@ def _agent(req: AgentStart) -> oc.AgentSession:
         raise HTTPException(
             status_code=409, detail={"code": "no_opencode", "message": "OpenCode is not installed."}
         )
+    if not info.get("supported"):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "unsupported_version",
+                "message": f"OpenCode {info.get('version') or '?'} is not supported: StatFlow needs 2.6 or a "
+                "later 2.x version, whose permission rules it can enforce. Update it: opencode upgrade.",
+            },
+        )
     model = req.model or cfg["opencode_model"]
     if model and oc.model_terms(model) != "local" and not cfg["opencode_hosted_consent"]:
         raise HTTPException(
@@ -275,6 +284,9 @@ def agent_start(req: AgentStart) -> dict[str, Any]:
 
 @router.post("/agent/stream")
 def agent_stream(req: AgentPrompt) -> StreamingResponse:
+    if not (req.model or guide_settings.load()["opencode_model"]):
+        # without a model OpenCode picks its own default, which may be hosted: the user chooses first
+        raise HTTPException(status_code=409, detail={"code": "no_model", "message": "Choose a model first."})
     session = _agent(req)
     events: queue.Queue[dict[str, Any]] = queue.Queue()
 

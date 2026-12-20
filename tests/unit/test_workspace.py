@@ -167,6 +167,8 @@ def test_api_load_node_table_into_python(ws):
     assert any(v["name"] == "students" and v["type"] == "DataFrame" for v in out["vars"])
     run = c.post("/api/workspace/run", json={"ws": ws, "code": "print(len(students))"}).json()
     assert run["stdout"] == "300\n"
+    again = c.post("/api/workspace/load", json={**body, "name": "s2"})  # the cached result is used
+    assert again.status_code == 200 and again.json()["rows"] == 300
 
 
 def test_api_save_node_registers_it():
@@ -185,13 +187,27 @@ def test_api_agent_needs_opencode_and_consent(ws, monkeypatch):
     monkeypatch.setattr(oc, "find_opencode", lambda path="": {"found": False})
     r = c.post("/api/workspace/agent/start", json={"ws": ws})
     assert r.status_code == 409 and r.json()["detail"]["code"] == "no_opencode"
-    monkeypatch.setattr(oc, "find_opencode", lambda path="": {"found": True, "path": "opencode"})
+    old = {"found": True, "path": "opencode", "version": "1.19.3", "supported": False}
+    monkeypatch.setattr(oc, "find_opencode", lambda path="": old)
+    r = c.post("/api/workspace/agent/start", json={"ws": ws, "model": "ollama/qwen2.5:7b"})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "unsupported_version"
+    ok = {"found": True, "path": "opencode", "version": "2.6.6", "supported": True}
+    monkeypatch.setattr(oc, "find_opencode", lambda path="": ok)
     r = c.post("/api/workspace/agent/start", json={"ws": ws, "model": "opencode/deepseek-v4.1-flash-free"})
     assert r.status_code == 409 and r.json()["detail"]["code"] == "consent_needed"
     assert c.get("/api/workspace/status", params={"ws": ws}).json()["hosted_consent"] is False
+    r = c.post("/api/workspace/agent/stream", json={"ws": ws, "prompt": "hi"})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "no_model"
 
 
 # -- OpenCode adapter ------------------------------------------------------------------------------------
+
+
+def test_version_support():
+    assert oc.parse_version("\x1b[2mv\x1b[0m\x1b[1m2.6.6\x1b[0m\n") == "2.6.6"
+    assert oc.parse_version("opencode 1.19.3") == "1.19.3" and oc.parse_version("") == ""
+    assert oc._version("2.6.6") == (2, 6, 6) and oc._version("v2.10.0-beta") == (2, 10, 0)
+    assert oc._version("1.19.3")[:2] < oc.MIN_VERSION
 
 
 def test_model_terms():
@@ -246,6 +262,7 @@ def test_acp_permission_is_asked_and_never_allow_always(odd_dir: Path, allow: bo
                 seen.append(e)
                 if e["type"] == "permission":
                     assert e["kind"] == "edit" and e["detail"]["content"] == "x = 1\n"
+                    assert e["detail"]["path"] == e["title"] == "notes.py"  # relative to the workspace
                     s.decide(e["id"], allow)
                 if e["type"] == "permission_done":
                     return
