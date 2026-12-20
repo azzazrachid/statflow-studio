@@ -80,7 +80,7 @@ export interface WorkflowNode {
 }
 
 /** A parameter set by the user or by the Flow Guide; parameters without an entry keep their default. */
-export type Provenance = Record<string, { by: "user" | "ai"; at: number }>;
+export type Provenance = Record<string, { by: "user" | "ai" | "parser"; at: number }>;
 
 export interface WorkflowEdge {
   id?: string;
@@ -293,6 +293,67 @@ export interface GuideResponse {
   error?: ProviderErrorInfo | null;
   privacy?: PrivacyReport | Record<string, never>;
   budget?: Record<string, unknown>;
+  /** Node interaction (Stage 5): a validated change set to review, a question back, a slash command. */
+  change_set?: ChangeSet | null;
+  clarify?: Clarify | null;
+  command?: SlashCommand | null;
+  references?: References;
+  unparsed?: string[];
+}
+
+export type Impact = "cosmetic" | "analytical" | "data" | "structural";
+export type ChangeActor = "user" | "ai" | "parser";
+export type SlashCommand =
+  "explain" | "check-assumptions" | "suggest-next" | "fix-issues" | "describe-data" | "report" | "undo";
+export interface ChangeEntry {
+  op: "set" | "remove_node" | "connect" | "disconnect";
+  node_id?: string;
+  param?: string;
+  label?: string;
+  from?: unknown;
+  to?: unknown;
+  current?: unknown;
+  impact?: Impact;
+  implied?: boolean;
+  ok?: boolean;
+  source?: string;
+  source_port?: string;
+  target?: string;
+  target_port?: string;
+}
+export interface ChangeIssue {
+  index: number | null;
+  code: string;
+  message: string;
+  severity: string;
+}
+/** A change set validated by the engine (ADR 0025): applied as one undoable step, never silently. */
+export interface ChangeSet {
+  valid: boolean;
+  intent: string;
+  explanation: string;
+  impact: Impact;
+  changes: ChangeEntry[];
+  issues: ChangeIssue[];
+  downstream: string[];
+  summary: Record<
+    string,
+    { rows_before: number; rows_after: number; cols_before: number; cols_after: number }
+  >;
+  actor?: ChangeActor;
+  extend?: { nodes: string[]; changes: { node_id: string; param: string; to: unknown }[] } | null;
+}
+export interface Clarify {
+  phrase: string;
+  choices: { id: string; type: string; label: string }[];
+}
+export interface References {
+  nodes: string[];
+  columns: { node_id: string; column: string }[];
+  results: string[];
+  command: SlashCommand | null;
+  ambiguous: Clarify[];
+  unknown: string[];
 }
 
 export type ProviderKind = "off" | "ollama" | "openai" | "anthropic";
@@ -327,6 +388,10 @@ export interface ChatTurn {
   at: number;
   provider?: string;
   model?: string;
+  /** A proposed change set and what the user did with it. */
+  changeSet?: ChangeSet;
+  status?: "pending" | "applied" | "rejected";
+  clarify?: Clarify;
 }
 export type GuideStreamEvent =
   | { type: "start"; turn_id: string }

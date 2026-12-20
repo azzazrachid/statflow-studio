@@ -67,24 +67,24 @@ function columnText(c: ColumnInfo): string {
   return c.label ? `${c.name} — ${c.label}` : c.name;
 }
 
-/** Who set this parameter: the user or the Flow Guide (with when); defaults show nothing. */
+/** Who set this parameter: the user, the assistant or a typed command (with when); defaults show nothing. */
 function ProvenanceMark({ nodeId, param }: { nodeId: string; param: string }) {
   const { t, i18n } = useTranslation();
   const mark = useWorkflow((s) => s.nodes.find((n) => n.id === nodeId)?.data.provenance?.[param]);
   if (!mark) return null;
   const when = new Date(mark.at).toLocaleString(i18n.language);
-  const text = t(mark.by === "ai" ? "provenance.ai" : "provenance.user", { when });
+  const text = t(`provenance.${mark.by}`, { when });
   return (
     <span
       className={`ms-1.5 rounded px-1 text-[9px] font-semibold uppercase ${
-        mark.by === "ai"
+        mark.by !== "user"
           ? "bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]"
           : "bg-[var(--surface-2)] text-muted"
       }`}
       title={text}
       data-testid={`provenance-${param}`}
     >
-      <span aria-hidden>{t(mark.by === "ai" ? "provenance.aiShort" : "provenance.userShort")}</span>
+      <span aria-hidden>{t(`provenance.${mark.by}Short`)}</span>
       <span className="sr-only">{text}</span>
     </span>
   );

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../i18n";
 import { api } from "../api/client";
-import type { GuideResponse, GuideStreamEvent, NodeResult, ProviderStatus } from "../api/types";
+import type { ChangeSet, GuideResponse, GuideStreamEvent, NodeResult, ProviderStatus } from "../api/types";
 import { MIN_HEIGHT, PRESETS, useDock } from "../store/dock";
 import { useWorkflow, type FlowNode } from "../store/workflow";
 import { Assistant, formatContext, splitNodeRefs } from "./Assistant";
@@ -237,5 +237,191 @@ describe("assistant conversation", () => {
     fireEvent.click(screen.getByTestId("guide-ask"));
     expect(await screen.findByTestId("privacy-note")).toHaveTextContent("emails: 2");
     expect(screen.getByTestId("privacy-note")).toHaveTextContent("Nom");
+  });
+});
+
+describe("node interaction", () => {
+  const HIST = {
+    id: "viz.histogram",
+    name: "Histogram",
+    category: "viz",
+    inputs: [],
+    outputs: [],
+    parameters: [
+      { id: "column", type: "column", label: "Variable" },
+      { id: "show_grid", type: "boolean", label: "Grid", default: true },
+    ],
+  };
+  const hist = (id: string, column: string): FlowNode => ({
+    id,
+    type: "statflow",
+    position: { x: 0, y: 0 },
+    data: { type: "viz.histogram", params: { column } },
+  });
+  const changeSet = (impact: "cosmetic" | "data" = "cosmetic"): ChangeSet => ({
+    valid: true,
+    intent: "@hist_1 no grid",
+    explanation: "",
+    impact,
+    actor: "parser",
+    changes: [
+      {
+        op: "set",
+        node_id: "hist_1",
+        param: "show_grid",
+        label: "Grid",
+        from: true,
+        to: false,
+        impact,
+        ok: true,
+      },
+    ],
+    issues: [],
+    downstream: impact === "data" ? ["hist_2"] : [],
+    summary: {},
+    extend: { nodes: ["hist_2"], changes: [{ node_id: "hist_2", param: "show_grid", to: false }] },
+  });
+
+  beforeEach(() => {
+    localStorage.clear();
+    useDock.setState({ autoCosmetic: false, pulse: [], highlight: null });
+    useWorkflow.setState({
+      nodes: [
+        node("read", { path: "sample://students.csv" }),
+        hist("hist_1", "final_grade"),
+        hist("hist_2", "age"),
+      ],
+      edges: [],
+      ui: {},
+      past: [],
+      future: [],
+      manifests: {
+        "io.read_csv": {
+          id: "io.read_csv",
+          name: "Read CSV",
+          category: "io",
+          inputs: [],
+          outputs: [],
+          parameters: [],
+        },
+        "viz.histogram": HIST,
+      } as never,
+    });
+    vi.restoreAllMocks();
+    vi.spyOn(api, "providerStatus").mockResolvedValue({
+      ...STATUS,
+      provider: "off",
+      status: "off",
+      mode: "off",
+    });
+    vi.spyOn(api, "providerModels").mockResolvedValue({ available: false, models: [] });
+  });
+
+  const askWith = async (result: GuideResponse, text = "@hist_1 no grid") => {
+    vi.spyOn(api, "guideAskStream").mockImplementation(async (_b, onEvent) => {
+      onEvent({ type: "done", result });
+    });
+    fireEvent.change(screen.getByTestId("guide-question"), { target: { value: text } });
+    fireEvent.click(screen.getByTestId("guide-ask"));
+  };
+
+  it("applies a change set as one undoable step and reports it", async () => {
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(response("Here is the change.", { change_set: changeSet(), mode: "parser" }));
+    expect(await screen.findByTestId("change-card")).toHaveAttribute("data-impact", "cosmetic");
+    expect(screen.getByTestId("change-impact")).toHaveTextContent("Cosmetic");
+    // nothing changes before Apply
+    expect(useWorkflow.getState().nodes[1].data.params.show_grid).toBeUndefined();
+    fireEvent.click(screen.getByTestId("change-apply"));
+    const n = useWorkflow.getState().nodes[1];
+    expect(n.data.params.show_grid).toBe(false);
+    expect(n.data.provenance?.show_grid?.by).toBe("parser");
+    expect(useWorkflow.getState().past.at(-1)).toMatchObject({
+      label: "change:@hist_1 no grid",
+      actor: "parser",
+    });
+    expect(useWorkflow.getState().nodes[2].data.params.show_grid).toBeUndefined(); // not the other one
+    expect(screen.getByTestId("guide-message")).toHaveTextContent("Changed: Grid: true → false");
+    // offered, never applied by itself
+    expect(screen.getByTestId("change-extend")).toHaveTextContent("Histogram (age)");
+    fireEvent.click(screen.getByTestId("change-undo"));
+    expect(useWorkflow.getState().nodes[1].data.params.show_grid).toBeUndefined();
+    expect(screen.getByTestId("change-card")).toHaveAttribute("data-status", "pending");
+  });
+
+  it("asks for confirmation before changing the data, and rejects cleanly", async () => {
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(response("Here is the change.", { change_set: changeSet("data") }));
+    fireEvent.click(await screen.findByTestId("change-apply"));
+    expect(screen.getByTestId("change-confirm-text")).toBeInTheDocument();
+    expect(useWorkflow.getState().nodes[1].data.params.show_grid).toBeUndefined();
+    fireEvent.click(screen.getByTestId("change-reject"));
+    expect(screen.getByTestId("change-rejected")).toBeInTheDocument();
+    expect(useWorkflow.getState().past).toHaveLength(0);
+  });
+
+  it("applies cosmetic changes directly when the user chose so", async () => {
+    useDock.getState().setAutoCosmetic(true);
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(response("Here is the change.", { change_set: changeSet() }));
+    expect(await screen.findByTestId("change-applied")).toBeInTheDocument();
+    expect(useWorkflow.getState().nodes[1].data.params.show_grid).toBe(false);
+  });
+
+  it("edits a proposal and checks it again with the engine", async () => {
+    const validate = vi.spyOn(api, "validateChanges").mockResolvedValue({
+      ...changeSet(),
+      changes: [{ ...changeSet().changes[0], to: true }],
+    });
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(response("Here is the change.", { change_set: changeSet() }));
+    fireEvent.click(await screen.findByTestId("change-edit"));
+    fireEvent.change(screen.getByTestId("change-edit-show_grid"), { target: { value: "yes" } });
+    fireEvent.click(screen.getByTestId("change-recheck"));
+    await waitFor(() => expect(validate).toHaveBeenCalled());
+    expect(validate.mock.calls[0][1].changes[0]).toMatchObject({ param: "show_grid", to: true });
+    expect(validate.mock.calls[0][2]).toEqual(["hist_1"]); // only the nodes of the proposal
+  });
+
+  it("asks which node when a reference is ambiguous, then re-asks with the choice", async () => {
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(
+      response("Which one do you mean by “@Histogram”?", {
+        clarify: {
+          phrase: "@Histogram",
+          choices: [
+            { id: "hist_1", type: "viz.histogram", label: "Histogram (final_grade)" },
+            { id: "hist_2", type: "viz.histogram", label: "Histogram (age)" },
+          ],
+        },
+      }),
+      "@Histogram no grid",
+    );
+    const calls: string[] = [];
+    vi.spyOn(api, "guideAskStream").mockImplementation(async (body, onEvent) => {
+      calls.push(body.question);
+      onEvent({ type: "done", result: response("Here is the change.", { change_set: changeSet() }) });
+    });
+    fireEvent.click(await screen.findByTestId("clarify-hist_2"));
+    await waitFor(() => expect(calls).toEqual(["@hist_2 no grid"]));
+  });
+
+  it("completes @ mentions with node labels and inserts the stable id", async () => {
+    render(<Assistant onSettings={() => undefined} />);
+    const box = screen.getByTestId("guide-question") as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: "@hist", selectionStart: 5 } });
+    const list = await screen.findByTestId("mention-list");
+    expect(list).toHaveTextContent("Histogram (final_grade)");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(useDock.getState().highlight).toBe("hist_2");
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(box.value).toBe("@hist_2 ");
+  });
+
+  it("runs /undo from the assistant", async () => {
+    const undo = vi.spyOn(useWorkflow.getState(), "undo");
+    render(<Assistant onSettings={() => undefined} />);
+    await askWith(response("Undoing the last change.", { command: "undo", provider: "off" }), "/undo");
+    await waitFor(() => expect(undo).toHaveBeenCalled());
   });
 });

@@ -9,6 +9,8 @@ import {
 import { create } from "zustand";
 import { api, ApiError } from "../api/client";
 import type {
+  ChangeActor,
+  ChangeSet,
   NodeCheck,
   NodeManifest,
   NodeResult,
@@ -41,7 +43,7 @@ export interface Snapshot {
   nodes: FlowNode[];
   edges: Edge[];
   label: string;
-  actor: "user" | "ai";
+  actor: ChangeActor;
   at: number;
 }
 
@@ -128,6 +130,8 @@ interface State {
   dismissToast: (id: number) => void;
   /** Replace the canvas with a workflow proposed by the Flow Guide, as one undoable AI step. */
   applyGuide: (workflow: Workflow, label: string) => void;
+  /** Apply a validated change set (assistant, parser or diff-card edit) as one undoable step. */
+  applyChangeSet: (changeSet: ChangeSet, actor: ChangeActor) => void;
   /** Incremented when the canvas should re-fit its view (project loaded, Guide applied a plan). */
   fitTick: number;
   /** Go back to the state before history entry ``index`` (itself an undoable step). */
@@ -246,7 +250,7 @@ function inputType(state: State, nodeId: string, port: string | null | undefined
 }
 
 export const useWorkflow = create<State>((set, get) => {
-  const snapshot = (coalesceKey?: string, label = "edit", actor: "user" | "ai" = "user") => {
+  const snapshot = (coalesceKey?: string, label = "edit", actor: ChangeActor = "user") => {
     const now = Date.now();
     if (coalesceKey && coalesceKey === lastCoalesceKey && now - lastCoalesceAt < 1500) {
       lastCoalesceAt = now;
@@ -722,6 +726,63 @@ export const useWorkflow = create<State>((set, get) => {
       }));
       set({ nodes, edges, fitTick: get().fitTick + 1 });
       void get().run();
+    },
+
+    applyChangeSet: (cs, actor) => {
+      snapshot(undefined, `change:${cs.intent}`, actor);
+      const at = Date.now();
+      let nodes = get().nodes;
+      let edges = get().edges;
+      const removed = new Set<string>();
+      for (const c of cs.changes) {
+        if (c.op === "set" && c.node_id && c.param) {
+          const param = c.param;
+          nodes = nodes.map((n) =>
+            n.id === c.node_id
+              ? {
+                  ...n,
+                  data: {
+                    ...n.data,
+                    params: { ...n.data.params, [param]: c.to },
+                    provenance: { ...n.data.provenance, [param]: { by: actor, at } },
+                  },
+                }
+              : n,
+          );
+        } else if (c.op === "remove_node" && c.node_id) {
+          removed.add(c.node_id);
+        } else if (c.op === "connect" && c.source && c.target) {
+          edges = addEdge(
+            {
+              id: `e_${c.source}_${c.target}_${c.target_port}`,
+              source: c.source,
+              sourceHandle: c.source_port,
+              target: c.target,
+              targetHandle: c.target_port,
+            },
+            edges.filter((e) => !(e.target === c.target && e.targetHandle === c.target_port)),
+          );
+        } else if (c.op === "disconnect") {
+          edges = edges.filter(
+            (e) =>
+              !(
+                e.source === c.source &&
+                e.sourceHandle === c.source_port &&
+                e.target === c.target &&
+                e.targetHandle === c.target_port
+              ),
+          );
+        }
+      }
+      const results = { ...get().results };
+      for (const id of removed) delete results[id];
+      set({
+        nodes: nodes.filter((n) => !removed.has(n.id)),
+        edges: edges.filter((e) => !removed.has(e.source) && !removed.has(e.target)),
+        results,
+        selectedId: removed.has(get().selectedId ?? "") ? null : get().selectedId,
+      });
+      get().scheduleRun();
     },
 
     restore: (index) => {

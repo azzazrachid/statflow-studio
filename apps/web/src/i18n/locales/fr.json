@@ -550,7 +550,8 @@
       "rule": "Estimation : un modèle a besoin de sa taille × {{factor}} plus {{working}} Go, en mémoire graphique ou dans {{share}} % de la mémoire de l'ordinateur.",
       "confirm": "Télécharger {{name}} ({{size}} Go) avec Ollama ?",
       "inUse": "Utilisé"
-    }
+    },
+    "autoCosmetic": "Appliquer les modifications d'apparence sans demander (elles restent annulables)"
   },
   "export": {
     "title": "Partager",
@@ -609,7 +610,9 @@
     "disconnect": "Connexion supprimée",
     "move": "Nœuds déplacés",
     "edit": "Modification",
-    "custom": "Copie personnalisée utilisée : {{name}}"
+    "custom": "Copie personnalisée utilisée : {{name}}",
+    "change": "Modifié : {{intent}}",
+    "byParser": "Par une commande tapée"
   },
   "wizard": {
     "title": "Bienvenue dans StatFlow Studio",
@@ -862,9 +865,11 @@
   },
   "provenance": {
     "user": "Réglé par vous ({{when}})",
-    "ai": "Réglé par le Flow Guide ({{when}})",
+    "ai": "Réglé par l'assistant ({{when}})",
     "userShort": "vous",
-    "aiShort": "IA"
+    "aiShort": "IA",
+    "parser": "Réglé par une commande tapée ({{when}})",
+    "parserShort": "cmd"
   },
   "connect": {
     "types": "Ces ports ne vont pas ensemble : une sortie {{out}} ne peut pas aller dans une entrée {{inp}}.",
@@ -1045,8 +1050,73 @@
       "explain_result": "Lecture des résultats…",
       "draft_story": "Rédaction du récit…",
       "suggest_dashboard": "Proposition d'un tableau de bord…",
-      "sample_rows": "Lecture de quelques lignes…"
+      "sample_rows": "Lecture de quelques lignes…",
+      "get_workflow": "Lecture du flux…",
+      "get_node": "Lecture des réglages du nœud…",
+      "propose_changes": "Préparation de la modification…"
     },
-    "modelMissing": "modèle non téléchargé"
+    "modelMissing": "modèle non téléchargé",
+    "placeholder": "Posez une question, ou tapez @ pour un nœud, # pour un résultat, / pour une commande",
+    "mentions": "Suggestions",
+    "choose": "Choisir un nœud",
+    "commands": {
+      "explain": "Expliquer un résultat",
+      "check-assumptions": "Afficher la vérification des conditions",
+      "suggest-next": "Proposer la suite",
+      "fix-issues": "Corriger les réglages non valides",
+      "describe-data": "Décrire les données",
+      "report": "Ouvrir le rapport",
+      "undo": "Annuler la dernière modification"
+    },
+    "impact": {
+      "cosmetic": "Apparence",
+      "analytical": "Méthode",
+      "data": "Modifie les données",
+      "structural": "Modifie le flux"
+    },
+    "impactHint": {
+      "cosmetic": "Change l'aspect d'un résultat ; les statistiques restent les mêmes.",
+      "analytical": "Change la méthode ; les résultats seront marqués comme modifiés.",
+      "data": "Change les lignes ou les valeurs analysées.",
+      "structural": "Ajoute, supprime ou reconnecte des étapes."
+    },
+    "change": {
+      "title": "Modification proposée",
+      "byAi": "proposée par l'assistant",
+      "byParser": "comprise depuis votre commande",
+      "node": "Nœud",
+      "setting": "Réglage",
+      "before": "Avant",
+      "after": "Après",
+      "valid": "Valide",
+      "implied": "nécessaire pour cette modification",
+      "newValue": "Nouvelle valeur pour {{name}}",
+      "ok": "Valide",
+      "invalid": "Non valide",
+      "rows": "{{name}} : {{before}} → {{after}} lignes, {{colsBefore}} → {{colsAfter}} colonnes.",
+      "removes": "Supprime {{names}} et ses connexions ({{count}}).",
+      "downstream": "Ces étapes seront relancées : {{names}}.",
+      "confirmData": "Cela change les données utilisées par {{count}} étapes suivantes. Confirmez pour appliquer.",
+      "confirmStructure": "Cela change le flux lui-même. Confirmez pour appliquer.",
+      "confirm": "Confirmer",
+      "apply": "Appliquer",
+      "edit": "Modifier",
+      "reject": "Refuser",
+      "check": "Vérifier",
+      "applied": "Appliquée",
+      "undo": "Annuler",
+      "rejected": "Non appliquée.",
+      "extend": "Appliquer la même chose aux {{count}} autres ({{names}}) ?",
+      "on": "oui",
+      "off": "non",
+      "op": {
+        "remove_node": "Supprimer cette étape",
+        "connect": "Connecter {{source}} → {{target}}",
+        "disconnect": "Déconnecter {{source}} → {{target}}"
+      },
+      "done": "Modifié : {{changes}}.",
+      "extendIntent": "{{intent}} (autres nœuds)",
+      "extendAsk": "La même modification pour les autres nœuds :"
+    }
   }
 }

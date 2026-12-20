@@ -550,7 +550,8 @@
       "rule": "Estimate: a model needs its size × {{factor}} plus {{working}} GB, in graphics memory or in {{share}} % of the computer's memory.",
       "confirm": "Download {{name}} ({{size}} GB) through Ollama?",
       "inUse": "In use"
-    }
+    },
+    "autoCosmetic": "Apply cosmetic changes without asking (they can still be undone)"
   },
   "export": {
     "title": "Share",
@@ -609,7 +610,9 @@
     "disconnect": "Removed a connection",
     "move": "Moved nodes",
     "edit": "Edit",
-    "custom": "Used a custom copy: {{name}}"
+    "custom": "Used a custom copy: {{name}}",
+    "change": "Changed: {{intent}}",
+    "byParser": "By a typed command"
   },
   "wizard": {
     "title": "Welcome to StatFlow Studio",
@@ -862,9 +865,11 @@
   },
   "provenance": {
     "user": "Set by you ({{when}})",
-    "ai": "Set by the Flow Guide ({{when}})",
+    "ai": "Set by the assistant ({{when}})",
     "userShort": "you",
-    "aiShort": "AI"
+    "aiShort": "AI",
+    "parser": "Set by a typed command ({{when}})",
+    "parserShort": "cmd"
   },
   "connect": {
     "types": "These ports do not fit: a {{out}} output cannot go into a {{inp}} input.",
@@ -1045,8 +1050,73 @@
       "explain_result": "Reading the results…",
       "draft_story": "Drafting the story…",
       "suggest_dashboard": "Suggesting a dashboard…",
-      "sample_rows": "Looking at a few rows…"
+      "sample_rows": "Looking at a few rows…",
+      "get_workflow": "Reading the workflow…",
+      "get_node": "Reading the node settings…",
+      "propose_changes": "Preparing the change…"
     },
-    "modelMissing": "model not downloaded"
+    "modelMissing": "model not downloaded",
+    "placeholder": "Ask a question, or type @ for a node, # for a result, / for a command",
+    "mentions": "Suggestions",
+    "choose": "Choose a node",
+    "commands": {
+      "explain": "Explain a result",
+      "check-assumptions": "Show the assumption checks",
+      "suggest-next": "Suggest next steps",
+      "fix-issues": "Fix invalid settings",
+      "describe-data": "Describe the data",
+      "report": "Open the report",
+      "undo": "Undo the last change"
+    },
+    "impact": {
+      "cosmetic": "Cosmetic",
+      "analytical": "Analytical",
+      "data": "Changes the data",
+      "structural": "Changes the workflow"
+    },
+    "impactHint": {
+      "cosmetic": "Changes how a result looks; statistics stay the same.",
+      "analytical": "Changes the method; results will be marked as changed.",
+      "data": "Changes which rows or values are analysed.",
+      "structural": "Adds, removes or reconnects steps."
+    },
+    "change": {
+      "title": "Proposed change",
+      "byAi": "proposed by the assistant",
+      "byParser": "understood from your command",
+      "node": "Node",
+      "setting": "Setting",
+      "before": "Before",
+      "after": "After",
+      "valid": "Valid",
+      "implied": "needed for this change",
+      "newValue": "New value for {{name}}",
+      "ok": "Valid",
+      "invalid": "Not valid",
+      "rows": "{{name}}: {{before}} → {{after}} rows, {{colsBefore}} → {{colsAfter}} columns.",
+      "removes": "Removes {{names}} and its connections ({{count}}).",
+      "downstream": "These steps will run again: {{names}}.",
+      "confirmData": "This changes the data used by {{count}} later steps. Confirm to apply.",
+      "confirmStructure": "This changes the workflow itself. Confirm to apply.",
+      "confirm": "Confirm",
+      "apply": "Apply",
+      "edit": "Edit",
+      "reject": "Reject",
+      "check": "Check",
+      "applied": "Applied",
+      "undo": "Undo",
+      "rejected": "Not applied.",
+      "extend": "Apply the same to the other {{count}} ({{names}})?",
+      "on": "on",
+      "off": "off",
+      "op": {
+        "remove_node": "Remove this step",
+        "connect": "Connect {{source}} → {{target}}",
+        "disconnect": "Disconnect {{source}} → {{target}}"
+      },
+      "done": "Changed: {{changes}}.",
+      "extendIntent": "{{intent}} (other nodes)",
+      "extendAsk": "The same change for the other nodes:"
+    }
   }
 }

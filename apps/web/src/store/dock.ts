@@ -19,6 +19,8 @@ export const PRESETS: Record<LayoutPreset, { tab: DockTab; share: number; open: 
   expert: { tab: "issues", share: 0.26, open: true },
 };
 
+const AUTO_KEY = "statflow.autoCosmetic";
+
 interface Saved {
   open: boolean;
   tab: DockTab;
@@ -45,6 +47,15 @@ interface DockState extends Saved {
   focusTick: number;
   /** A node the canvas should select and centre (clickable references, Issues "Go to node"). */
   centre: { id: string; tick: number } | null;
+  /** A node to outline on the canvas while a mention or suggestion is hovered. */
+  highlight: string | null;
+  /** Nodes the assistant is working on (pulsed on the canvas). */
+  pulse: string[];
+  /** Apply cosmetic change sets without the diff-card click (still one undoable step). */
+  autoCosmetic: boolean;
+  setHighlight: (id: string | null) => void;
+  setPulse: (ids: string[]) => void;
+  setAutoCosmetic: (on: boolean) => void;
   setOpen: (open: boolean) => void;
   toggle: () => void;
   show: (tab: DockTab) => void;
@@ -71,6 +82,15 @@ export const useDock = create<DockState>((set, get) => {
     ...load(),
     focusTick: 0,
     centre: null,
+    highlight: null,
+    pulse: [],
+    autoCosmetic: localStorage.getItem(AUTO_KEY) === "1",
+    setHighlight: (highlight) => set({ highlight }),
+    setPulse: (pulse) => set({ pulse }),
+    setAutoCosmetic: (on) => {
+      localStorage.setItem(AUTO_KEY, on ? "1" : "0");
+      set({ autoCosmetic: on });
+    },
     setOpen: (open) => update({ open }),
     toggle: () => update({ open: !get().open }),
     show: (tab) => update({ tab, open: true }),

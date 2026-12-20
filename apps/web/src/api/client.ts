@@ -1,6 +1,8 @@
 import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  ChangeEntry,
+  ChangeSet,
   CodeView,
   ChartWarning,
   DashboardData,
@@ -252,6 +254,16 @@ export const api = {
     request<{ issues: Record<string, ValidationIssue[]> }>("/api/workflow/issues", {
       method: "POST",
       body: JSON.stringify({ workflow }),
+    }),
+  /** Validate a change set as a whole (diff card edits, "apply to the others"); nothing is applied. */
+  validateChanges: (
+    workflow: Workflow,
+    changeSet: { intent: string; changes: Partial<ChangeEntry>[]; explanation?: string },
+    allowedNodes: string[] | null,
+  ) =>
+    request<ChangeSet>("/api/changes/validate", {
+      method: "POST",
+      body: JSON.stringify({ workflow, change_set: changeSet, allowed_nodes: allowedNodes }),
     }),
   guideExplain: (body: { workflow: Workflow; question: string; plan: Plan | null; level?: string }) =>
     request<{ message: string; story: StoryPart[]; pitfalls: Pitfall[] }>("/api/guide/explain", {

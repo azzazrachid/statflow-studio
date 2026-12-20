@@ -18,6 +18,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type {
+  ChangeSet,
   ChatTurn,
   GuideResponse,
   Pitfall,
@@ -29,13 +30,22 @@ import type {
   SharingLevel,
   StoryPart,
 } from "../api/types";
+import { mentionedIds } from "../lib/mentions";
 import { downloadText } from "../lib/platform";
 import { useDock } from "../store/dock";
 import { useWorkflow } from "../store/workflow";
+import { ChangeSetCard } from "./ChangeSetCard";
 import { nodeLabel } from "./Dock";
 import { GlossaryText } from "./Glossary";
 import { LEVELS, Option, PitfallList, PlanCard, Story, useDataColumns } from "./GuidePanel";
+import { MentionInput } from "./MentionInput";
 import { nodeName } from "./nodeMeta";
+
+function fmtValue(v: unknown): string {
+  if (Array.isArray(v)) return v.join(", ");
+  if (v === null || v === undefined || v === "") return "—";
+  return String(v);
+}
 
 const PROVIDERS: ProviderKind[] = ["off", "ollama", "openai", "anthropic"];
 const SHARING: SharingLevel[] = ["metadata", "sample", "full"];
@@ -76,14 +86,17 @@ function MessageText({ text }: { text: string }) {
   const { t } = useTranslation();
   const nodes = useWorkflow((s) => s.nodes);
   const manifests = useWorkflow((s) => s.manifests);
-  const parts = useMemo(
-    () =>
-      splitNodeRefs(
-        text,
-        nodes.map((n) => n.id),
-      ),
-    [text, nodes],
-  );
+  const parts = useMemo(() => {
+    const raw = splitNodeRefs(
+      text,
+      nodes.map((n) => n.id),
+    );
+    // "@hist_1" and "#ttest.result": the chip replaces the sigil
+    return raw.map((p, i) =>
+      !p.node && raw[i + 1]?.node && /[@#]$/.test(p.text) ? { ...p, text: p.text.slice(0, -1) } : p,
+    );
+  }, [text, nodes]);
+  const highlight = useDock((d) => d.setHighlight);
   return (
     <>
       {parts.map((p, i) =>
@@ -93,6 +106,10 @@ function MessageText({ text }: { text: string }) {
             type="button"
             className="rounded bg-[var(--color-accent-soft)] px-1 font-medium text-[var(--color-accent-text)] underline-offset-2 hover:underline"
             onClick={() => useDock.getState().centreOn(p.node!)}
+            onMouseEnter={() => highlight(p.node!)}
+            onMouseLeave={() => highlight(null)}
+            onFocus={() => highlight(p.node!)}
+            onBlur={() => highlight(null)}
             title={t("assistant.goToNode", {
               name: nodeLabel(
                 t,
@@ -102,7 +119,11 @@ function MessageText({ text }: { text: string }) {
             })}
             data-testid={`node-ref-${p.node}`}
           >
-            {p.text}
+            {nodeLabel(
+              t,
+              nodes.find((n) => n.id === p.node),
+              manifests,
+            )}
           </button>
         ) : (
           <Fragment key={i}>
@@ -361,7 +382,7 @@ function ErrorBox(props: {
 }
 
 // ----------------------------------------------------------------------------- assistant
-export function Assistant({ onSettings }: { onSettings: () => void }) {
+export function Assistant({ onSettings, onReport }: { onSettings: () => void; onReport?: () => void }) {
   const { t, i18n } = useTranslation();
   const s = useWorkflow();
   const columns = useDataColumns();
@@ -416,6 +437,12 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
       addTurns({ role: "user", content: q, at: Date.now() });
       setQuestion("");
     }
+    useDock.getState().setPulse(
+      mentionedIds(
+        q,
+        s.nodes.map((n) => n.id),
+      ),
+    );
     const id = crypto.randomUUID?.() ?? String(Date.now());
     const abort = new AbortController();
     turnRef.current = { id, abort };
@@ -450,6 +477,14 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
         setPlan(r.plan);
         s.setJourney({ question: q });
         if (r.ran) s.applyGuide(r.workflow, `ai:${q}`);
+        if (r.command === "undo") s.undo();
+        if (r.command === "report") onReport?.();
+        const cs = r.change_set ?? undefined;
+        let status: ChatTurn["status"] = cs ? "pending" : undefined;
+        if (cs && cs.valid && cs.impact === "cosmetic" && useDock.getState().autoCosmetic) {
+          s.applyChangeSet(cs, cs.actor ?? "ai"); // the user chose to apply cosmetic changes directly
+          status = "applied";
+        }
         if (r.message)
           addTurns({
             role: "assistant",
@@ -457,6 +492,8 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
             at: Date.now(),
             provider: r.provider,
             model: r.model,
+            ...(cs ? { changeSet: cs, status } : {}),
+            ...(r.clarify ? { clarify: r.clarify } : {}),
           });
         if (r.error) reloadStatus();
       }
@@ -465,8 +502,62 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
     } finally {
       setDraft("");
       setBusy(false);
+      useDock.getState().setPulse([]);
       turnRef.current = null;
     }
+  };
+
+  /** Update one turn (a diff card applied, rejected or edited); the assistant reports applied changes. */
+  const updateTurn = (index: number, cs: ChangeSet, status: NonNullable<ChatTurn["status"]>) => {
+    const all = (useWorkflow.getState().ui.conversation as ChatTurn[] | undefined) ?? [];
+    const next = all.map((x, i) => (i === index ? { ...x, changeSet: cs, status } : x));
+    if (status === "applied") {
+      const names = cs.changes
+        .map((c) =>
+          c.op === "set"
+            ? `${c.label ?? c.param}: ${fmtValue(c.from)} → ${fmtValue(c.to)}`
+            : t(`assistant.change.op.${c.op}`, {
+                source: c.source ?? "",
+                target: c.target ?? c.node_id ?? "",
+              }),
+        )
+        .join("; ");
+      next.push({
+        role: "assistant",
+        content: t("assistant.change.done", { changes: names }),
+        at: Date.now(),
+      });
+    }
+    setTurns(next);
+  };
+
+  /** "Apply the same colour to the 3 other charts?": a new change set, validated, shown as its own card. */
+  const extend = async (cs: ChangeSet) => {
+    if (!cs.extend) return;
+    try {
+      const next = await api.validateChanges(
+        s.toWorkflow(),
+        { intent: t("assistant.change.extendIntent", { intent: cs.intent }), changes: cs.extend.changes },
+        cs.extend.nodes,
+      );
+      addTurns({
+        role: "assistant",
+        content: t("assistant.change.extendAsk"),
+        at: Date.now(),
+        changeSet: { ...next, actor: cs.actor, extend: null },
+        status: "pending",
+      });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    }
+  };
+
+  /** A clarifying question answered by a click: the same request, with the chosen node mentioned. */
+  const choose = (index: number, id: string, phrase: string) => {
+    const all = (useWorkflow.getState().ui.conversation as ChatTurn[] | undefined) ?? [];
+    const original = [...all.slice(0, index)].reverse().find((x) => x.role === "user")?.content ?? "";
+    const text = phrase.startsWith("@") ? original.replace(phrase, `@${id}`) : `@${id} ${original}`;
+    void ask({ text });
   };
 
   const stop = () => {
@@ -591,7 +682,35 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
               dir="auto"
               data-testid={i === lastAssistant ? "guide-message" : undefined}
             >
-              {x.role === "assistant" ? <MessageText text={x.content} /> : x.content}
+              <MessageText text={x.content} />
+              {x.clarify && (
+                <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={t("assistant.choose")}>
+                  {x.clarify.choices.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="btn !py-0.5 text-xs"
+                      onClick={() => choose(i, c.id, x.clarify!.phrase)}
+                      onMouseEnter={() => useDock.getState().setHighlight(c.id)}
+                      onMouseLeave={() => useDock.getState().setHighlight(null)}
+                      disabled={busy}
+                      data-testid={`clarify-${c.id}`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {x.changeSet && (
+                <div className="mt-2 whitespace-normal">
+                  <ChangeSetCard
+                    changeSet={x.changeSet}
+                    status={x.status ?? "pending"}
+                    onChange={(cs, st) => updateTurn(i, cs, st)}
+                    onExtend={(cs) => void extend(cs)}
+                  />
+                </div>
+              )}
             </div>
             {x.role === "user" && (
               <User size={15} className="mt-1 shrink-0 text-muted" aria-label={t("assistant.you")} />
@@ -759,23 +878,13 @@ export function Assistant({ onSettings }: { onSettings: () => void }) {
           <label htmlFor="guide-question" className="sr-only">
             {t("guide.ask")}
           </label>
-          <textarea
-            id="guide-question"
+          <MentionInput
             ref={inputRef}
-            className="input min-h-10 flex-1 resize-y"
-            rows={2}
-            dir="auto"
             value={question}
-            placeholder={t("guide.placeholder")}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void ask();
-              }
-            }}
+            placeholder={t("assistant.placeholder")}
+            onChange={setQuestion}
+            onSubmit={() => void ask()}
             disabled={!hasData}
-            data-testid="guide-question"
           />
           {busy ? (
             <button type="button" className="btn" onClick={stop} data-testid="assistant-stop">

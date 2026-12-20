@@ -1,4 +1,4 @@
-import { Bot, History, RotateCcw, User, X } from "lucide-react";
+import { Bot, History, RotateCcw, User, Wand2, X } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { NodeManifest } from "../api/types";
@@ -18,6 +18,8 @@ export function describe(label: string, t: TFunction, manifests: Record<string, 
       return t("history.params", { id: arg });
     case "ai":
       return t("history.ai", { question: arg });
+    case "change":
+      return t("history.change", { intent: arg });
     case "fix":
       return t("history.fix");
     case "template":
@@ -61,7 +63,13 @@ export function HistoryPanel({ onClose, docked = false }: { onClose?: () => void
               key={`${i}-${h.at}`}
               className="group flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-[var(--surface-3)]"
             >
-              {h.actor === "ai" ? (
+              {h.actor === "parser" ? (
+                <Wand2
+                  size={13}
+                  className="mt-0.5 shrink-0 text-[var(--color-accent-text)]"
+                  aria-label={t("history.byParser")}
+                />
+              ) : h.actor === "ai" ? (
                 <Bot
                   size={13}
                   className="mt-0.5 shrink-0 text-[var(--color-accent-text)]"

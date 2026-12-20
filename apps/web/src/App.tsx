@@ -685,7 +685,12 @@ export default function App() {
               </div>
             )}
           </section>
-          <Dock dark={dark} assistant={<Assistant onSettings={() => setAiSettings(true)} />} />
+          <Dock
+            dark={dark}
+            assistant={
+              <Assistant onSettings={() => setAiSettings(true)} onReport={() => setExportTab("report")} />
+            }
+          />
         </div>
         <Inspector dark={dark} />
         <CodeInspector dark={dark} />

@@ -3,6 +3,24 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, type KeyProvider } from "../api/client";
 import type { GuideSettings, HardwareInfo, ProviderKind } from "../api/types";
+import { useDock } from "../store/dock";
+
+/** Cosmetic change sets (colours, titles, bins) applied without the diff-card click; off by default. */
+function AutoCosmetic() {
+  const { t } = useTranslation();
+  const on = useDock((d) => d.autoCosmetic);
+  return (
+    <label className="flex items-start gap-2 text-xs">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => useDock.getState().setAutoCosmetic(e.target.checked)}
+        data-testid="auto-cosmetic"
+      />
+      {t("ai.autoCosmetic")}
+    </label>
+  );
+}
 
 const GB = 1024 ** 3;
 export const gb = (bytes: number | null | undefined) => (bytes ? (bytes / GB).toFixed(1) : "?");
@@ -406,6 +424,8 @@ export function AISettings({ onClose }: { onClose: () => void }) {
                 <p className="text-xs text-muted">{t("ai.keyWhere")}</p>
               </div>
             )}
+
+            <AutoCosmetic />
 
             {cfg.provider !== "off" && (
               <details className="text-xs" data-testid="model-settings">

@@ -550,7 +550,8 @@
       "rule": "تقدير: يحتاج النموذج إلى حجمه × {{factor}} زائد {{working}} غيغابايت، في ذاكرة الرسوميات أو في {{share}} ٪ من ذاكرة الحاسوب.",
       "confirm": "تنزيل {{name}} ({{size}} غيغابايت) عبر Ollama؟",
       "inUse": "قيد الاستخدام"
-    }
+    },
+    "autoCosmetic": "طبّق التغييرات الشكلية دون سؤال (يمكن التراجع عنها دائماً)"
   },
   "export": {
     "title": "مشاركة",
@@ -609,7 +610,9 @@
     "disconnect": "أزيل اتصال",
     "move": "نُقلت العقد",
     "edit": "تعديل",
-    "custom": "استُخدمت نسخة مخصّصة: {{name}}"
+    "custom": "استُخدمت نسخة مخصّصة: {{name}}",
+    "change": "تغيّر: {{intent}}",
+    "byParser": "بأمر مكتوب"
   },
   "wizard": {
     "title": "مرحباً بك في StatFlow Studio",
@@ -862,9 +865,11 @@
   },
   "provenance": {
     "user": "ضبطتَه أنت ({{when}})",
-    "ai": "ضبطه Flow Guide ({{when}})",
+    "ai": "ضبطه المساعد ({{when}})",
     "userShort": "أنت",
-    "aiShort": "ذ.ا"
+    "aiShort": "ذ.ا",
+    "parser": "ضُبط بأمر مكتوب ({{when}})",
+    "parserShort": "أمر"
   },
   "connect": {
     "types": "هذان المنفذان غير متوافقين: لا يمكن توصيل مخرج {{out}} بمدخل {{inp}}.",
@@ -1045,8 +1050,73 @@
       "explain_result": "قراءة النتائج…",
       "draft_story": "صياغة القصة…",
       "suggest_dashboard": "اقتراح لوحة معلومات…",
-      "sample_rows": "الاطلاع على بعض الصفوف…"
+      "sample_rows": "الاطلاع على بعض الصفوف…",
+      "get_workflow": "قراءة سير العمل…",
+      "get_node": "قراءة إعدادات العقدة…",
+      "propose_changes": "تحضير التغيير…"
     },
-    "modelMissing": "النموذج غير مُنزَّل"
+    "modelMissing": "النموذج غير مُنزَّل",
+    "placeholder": "اطرح سؤالاً، أو اكتب @ لعقدة و# لنتيجة و/ لأمر",
+    "mentions": "اقتراحات",
+    "choose": "اختر عقدة",
+    "commands": {
+      "explain": "اشرح نتيجة",
+      "check-assumptions": "اعرض فحوص الشروط",
+      "suggest-next": "اقترح الخطوات التالية",
+      "fix-issues": "أصلح الإعدادات غير الصالحة",
+      "describe-data": "صف البيانات",
+      "report": "افتح التقرير",
+      "undo": "تراجع عن آخر تغيير"
+    },
+    "impact": {
+      "cosmetic": "شكلي",
+      "analytical": "منهجي",
+      "data": "يغيّر البيانات",
+      "structural": "يغيّر سير العمل"
+    },
+    "impactHint": {
+      "cosmetic": "يغيّر مظهر النتيجة؛ تبقى الإحصاءات نفسها.",
+      "analytical": "يغيّر الطريقة؛ ستُعلَّم النتائج على أنها تغيّرت.",
+      "data": "يغيّر الصفوف أو القيم التي تُحلَّل.",
+      "structural": "يضيف خطوات أو يحذفها أو يعيد وصلها."
+    },
+    "change": {
+      "title": "تغيير مقترح",
+      "byAi": "اقترحه المساعد",
+      "byParser": "فُهم من أمرك",
+      "node": "العقدة",
+      "setting": "الإعداد",
+      "before": "قبل",
+      "after": "بعد",
+      "valid": "صالح",
+      "implied": "لازم لهذا التغيير",
+      "newValue": "قيمة جديدة لـ {{name}}",
+      "ok": "صالح",
+      "invalid": "غير صالح",
+      "rows": "{{name}}: {{before}} ← {{after}} صفاً، {{colsBefore}} ← {{colsAfter}} عموداً.",
+      "removes": "يحذف {{names}} ووصلاته ({{count}}).",
+      "downstream": "ستُشغَّل هذه الخطوات من جديد: {{names}}.",
+      "confirmData": "يغيّر هذا البيانات التي تستعملها {{count}} من الخطوات اللاحقة. أكّد للتطبيق.",
+      "confirmStructure": "يغيّر هذا سير العمل نفسه. أكّد للتطبيق.",
+      "confirm": "تأكيد",
+      "apply": "تطبيق",
+      "edit": "تعديل",
+      "reject": "رفض",
+      "check": "تحقّق",
+      "applied": "طُبِّق",
+      "undo": "تراجع",
+      "rejected": "لم يُطبَّق.",
+      "extend": "تطبيق الشيء نفسه على الـ {{count}} الأخرى ({{names}})؟",
+      "on": "نعم",
+      "off": "لا",
+      "op": {
+        "remove_node": "احذف هذه الخطوة",
+        "connect": "صِل {{source}} ← {{target}}",
+        "disconnect": "افصل {{source}} ← {{target}}"
+      },
+      "done": "تغيّر: {{changes}}.",
+      "extendIntent": "{{intent}} (عقد أخرى)",
+      "extendAsk": "التغيير نفسه للعقد الأخرى:"
+    }
   }
 }

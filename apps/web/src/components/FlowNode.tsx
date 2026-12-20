@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NodeCheck, NodeResult, NodeStatus, ParameterSpec, Preview } from "../api/types";
+import { useDock } from "../store/dock";
 import { paramDefaults, useWorkflow, type FlowNode as FlowNodeT, type NodeDensity } from "../store/workflow";
 import { isVisible, ParamField } from "./Inspector";
 import { NodeCheckContext, uiLevel } from "./nodeCheck";
@@ -129,6 +130,8 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
   const manifest = useWorkflow((s) => s.manifests[data.type]);
   const result = useWorkflow((s) => s.results[id]);
   const running = useWorkflow((s) => s.running);
+  const highlighted = useDock((d) => d.highlight === id);
+  const pulsing = useDock((d) => d.pulse.includes(id));
   const density = useWorkflow((s) => (s.ui.nodeDensity as NodeDensity | undefined) ?? "standard");
   const check = useWorkflow((s) => (selected && s.selectedId === id ? s.selectedCheck : null)) ?? NO_CHECK;
   const runNode = useWorkflow((s) => s.runNode);
@@ -174,9 +177,13 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
     <div
       dir="auto"
       className={`surface ${width} rounded-xl border-2 shadow-sm ${style.ring} ${
-        selected ? "ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-[var(--surface-2)]" : ""
-      }`}
+        selected || highlighted
+          ? "ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-[var(--surface-2)]"
+          : ""
+      } ${pulsing ? "motion-safe:animate-pulse" : ""}`}
       data-testid={`node-${id}`}
+      data-highlight={highlighted || undefined}
+      data-pulse={pulsing || undefined}
       data-badge={badge}
     >
       {inputs.map((p, i) => (
