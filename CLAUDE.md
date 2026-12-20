@@ -16,8 +16,10 @@ automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cas
 Multi-agent phase (brief: the user's "Multi-Agent Method Advisor & AI Code Workspace" prompt, plan
 `docs/plans/multi-agent.md`, ADR 0028/0029; versions `0.6.0-N` / core `0.6.0aN`): Stage 1 done (v0.6.0-1:
 agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`), Stage 2 done (v0.6.0-2:
-up to 3 rounds, `/debate` + recommendation card, `ui.debates` in the report appendix). Next: Stage 3
-(configuration: modes, auto setup, presets, model per agent, time/cost estimate).
+up to 3 rounds, `/debate` + recommendation card, `ui.debates` in the report appendix), code workspace done
+ahead of order at the user's request (v0.6.0-3: Code tab, Python/R consoles, save as node, optional OpenCode
+agent over ACP; ADR 0029 accepted). Next: Stage 3 (configuration: modes, auto setup, presets, model per
+agent, time/cost estimate), then Stage 4 (benchmark).
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -43,6 +45,8 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                 draft (AI report paragraphs: results only, grounded, always drafts),
                 agents/ (multi-agent: schema, ledger, roles with rules parts, model agents, moderator, run;
                 ADR 0028 — agents cite ledger refs only, the Advisor gates the decision)
+  workspace/     code workspace (ADR 0029): kernel (Python console process, `--kernel`), session (idle stop),
+                 rrun (user's Rscript, .RData), agent (OpenCode over ACP: isolated XDG, ask rules, consent)
   reports/       document model (+ optional outline from project `ui.report`), render (docx/html/pdf, Noto
                  fonts, Arabic RTL, APA Table/Figure labels), interpret (ADR 0016), reproducibility (methods
                  from the run, SHA-256, settings table, workflow diagram via matplotlib, session; ADR 0027)
@@ -145,6 +149,9 @@ Frozen core: node impls load at run time, so libraries they use must be in `HIDD
   Web: dock layout lives in `store/dock.ts` (localStorage), the conversation in project `ui.conversation`
   (saved only with `ui.keepConversation`), the report outline in `ui.report` (`components/ReportTab.tsx`),
   kept multi-agent debates in `ui.debates` (always saved; report appendix via `reports/debates.py`).
+  Code workspace: `ui.workspaceId` names the folder `<data>/workspace/<id>`; the OpenCode agent never gets
+  "allow always", data files are denied below "full" sharing, hosted models need `opencode_hosted_consent`,
+  and only OpenCode ≥ 2.6 (2.x) is accepted (older config formats would ignore the ask rules).
 - Node edits from the assistant or typed commands are change sets: never apply them in the backend; the UI
   applies a validated set with `applyChangeSet` (one history step, actor ai/parser/user). Give parameters
   `aliases` (fr/ar words welcome) so the parser understands them; add AI action cases for new behaviour.

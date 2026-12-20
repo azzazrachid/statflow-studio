@@ -5,6 +5,28 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0-3] — 2026-12-21 — Code workspace with the optional OpenCode agent (pre-release)
+
+### Added
+- **Code tab (Preview):** script editor, Python or R console, variables, plots, workspace files. **Load
+  table as df** brings in the table of any node that has run (cached results reused). The Python console
+  runs in its own process, starts on first use and stops after 10 idle minutes; R uses the user's own
+  installation and keeps its session between runs without a resident process. A run is stopped after
+  5 minutes.
+- **Save as node:** the script becomes a custom node (input `df`, output `result`); chosen top-level
+  constants become parameters; a random seed makes results repeat.
+- **Coding agent (optional, ADR 0029):** OpenCode 2.6+ driven over ACP. StatFlow uses its own OpenCode
+  settings folder, never the user's. Every file change and command is an approval card (allow once or
+  refuse; no "always"). Data files are blocked below the "full" sharing level. Models are labelled
+  local, hosted without retention (official terms, dated) or hosted "check terms" (hidden by default).
+  Hosted models need consent, which can be withdrawn. OpenCode is stopped after 5 idle minutes.
+  Older OpenCode versions are refused with an update message.
+- `/api/workspace/*` endpoints; tutorial *Write code in the code workspace* with screenshots.
+
+### Changed
+- The desktop engine now includes matplotlib (Agg backend only) so console plots work in the installed app.
+- ADR 0029 accepted: OpenCode as an optional external tool, measured for low-RAM PCs.
+
 ## [0.6.0-2] — 2026-12-20 — Multi-agent Method Advisor, Stage 2 "debate and recommendation card" (pre-release)
 
 ### Added
