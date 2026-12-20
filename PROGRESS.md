@@ -1,5 +1,30 @@
 # Progress
 
+## Multi-agent Method Advisor — Stage 1: agent framework (v0.6.0-1, pre-release)
+Plan approved 2026-12-20 ("ok"; Stage 7 of the next phase paused); completed 2026-12-20.
+Plan: `docs/plans/multi-agent.md`; ADRs 0028 (accepted), 0029 (proposed).
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Message schema (JSON), evidence references, grounding, one retry then drop; charitable readings recorded | ✅ |
+| 2 | Evidence ledger: profile, plan, Advisor options and checks, rule findings, design signs, node results | ✅ |
+| 3 | Roles with rules parts (AI off works); Econometrician activated by computed design signs | ✅ |
+| 4 | Deterministic Assumption Checker (check nodes / Advisor checks) | ✅ |
+| 5 | Moderator: Advisor-gated consensus, majority never enough, plan changes evaluated by the Advisor, warnings / unresolved / unverified alternatives on the card, Apply as change set | ✅ |
+| 6 | Model agents over any provider (structured output), privacy guard, facts only | ✅ |
+| 7 | `POST /api/agents/recommend`, demo script and real transcripts | ✅ |
+| 8 | UI | Stage 2 (no mock UI before then) |
+
+### Measured results (real runs, developer PC: 8 cores, 7.7 GB RAM, no discrete GPU)
+| Metric | Result |
+|---|---|
+| Rules-only debates (sample data, 3 questions, en/fr) | 0.04–0.08 s each; Advisor's method reached with cited evidence; causal question adds the Econometrician and 2 warnings |
+| qwen2.5:3b, 4 model roles, causal question | 82–100 s per debate in the last two runs (4 model calls; earlier runs 266–332 s with retries). Early runs, before StatFlow kept method-less positions as information: 2 and then 4 of the 4 model messages rejected. Final run: all 4 accepted, 3 with the method read from the one cited knowledge-base entry; the messages largely repeat each other (see `docs/research/agents_stage1_demo.md`) |
+| Majority test | 4 model agents proposing Pearson (red check) do not change the recommendation (Spearman); agreement shown as disputed |
+| Python tests | 659 passed, 1 skipped; coverage 90 % overall, 93 % for `guide/agents` (9 new tests in `test_agents.py`) |
+| Identical results | `tests/regression` green (no node changed) |
+| Frozen core | 333 MB uncompressed; smoke test OK (cold start 7.5 s); `/api/agents/recommend` answered by the frozen engine (6 roles, Welch's t-test, 2 warnings, Apply offered). The first build attempt was stopped by Claude Code for low memory (0.8 GB free) and rerun |
+
 ## Next phase — Stage 6: statistical assistance and reports (v0.5.0-6, pre-release)
 Started 2026-12-20 after "continue" on the Stage 5 summary; completed 2026-12-20.
 

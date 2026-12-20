@@ -5,6 +5,30 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0-1] — 2026-12-20 — Multi-agent Method Advisor, Stage 1 "agent framework" (pre-release)
+
+### Added
+- **Multi-agent Method Advisor (Preview)**, engine side (`statflow_core.guide.agents`, ADR 0028):
+  - roles: Data Analyst, Methodologist, Assumption Checker (deterministic only), Econometrician (only when
+    the data or question show repeated units, time, a panel or a causal claim), Critical Reviewer and
+    Moderator. Each has a rules part built from computed facts, so the debate also works with AI off;
+  - an **evidence ledger** of every fact StatFlow computed (profile, plan, Advisor methods and checks, rule
+    findings, design signs, node results) with stable references that agents must cite;
+  - **checked messages**: JSON schema, evidence that resolves, grounded numbers; one retry with the
+    reasons, then dropped and listed; any charitable reading StatFlow applies is recorded on the message;
+  - a **Moderator** whose decision the Advisor gates: only Advisor-listed methods without red checks can
+    win; evidence-backed support breaks ties, the Advisor wins remaining ties, a majority alone never
+    decides; agent plan changes (with evidence) are evaluated by the Advisor; warnings, unresolved
+    blockers and methods outside the knowledge base stay on the card; Apply is a validated change set.
+- `POST /api/agents/recommend`, `GET /api/agents/roles`.
+- `scripts/agents/demo.py` and real demo transcripts (AI off and qwen2.5:3b) in
+  `docs/research/agents_stage1_demo.md`; docs page *Multi-agent Method Advisor (Preview)*; plan
+  `docs/plans/multi-agent.md`; ADR 0028 (accepted) and ADR 0029 (code workspace, proposed).
+
+### Known limits
+- No UI yet (Stage 2 adds the card and the debate rounds; Stage 3 the configuration).
+- With qwen2.5:3b the model messages pass the checks but mostly repeat each other (see the demo).
+
 ## [0.5.0-6] — 2026-12-20 — Next phase, Stage 6 "statistical assistance and reports" (pre-release)
 
 ### Added
