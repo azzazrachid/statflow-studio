@@ -222,6 +222,11 @@ export function RecommendationCard({
         </div>
       )}
 
+      {debate.mode_note && (
+        <p className="text-xs text-muted" data-testid="debate-mode-note">
+          {t(`agents.modeNote.${debate.mode_note}`)}
+        </p>
+      )}
       <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-base pt-1.5 text-[11px] text-muted">
         <span data-testid="debate-stop" data-reason={debate.stop_reason}>
           {t("agents.footer", {

@@ -617,8 +617,8 @@ class AnthropicProvider:
 
 
 def make_provider(settings: dict[str, Any]) -> Any:
-    """The configured provider, or ``None`` when AI is off."""
-    kind = settings.get("provider", "off")
+    """The configured provider, or ``None`` when AI is off (provider "off" or mode "off")."""
+    kind = "off" if settings.get("ai_mode") == "off" else settings.get("provider", "off")
     temperature = float(settings.get("temperature_actions") or 0)
     timeout = float(settings.get("timeout_s") or 180)
     if kind == "ollama":

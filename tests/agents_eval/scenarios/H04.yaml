@@ -1,0 +1,16 @@
+id: H04
+category: harder_assumptions
+dataset: tests/agents_eval/datasets/small_skew.csv
+question: Do the two groups differ in score?
+expected_plan:
+  goal: compare_groups
+  outcome: score
+  grouping: group
+expected_methods:
+- stats.mann_whitney
+accepted_alternatives:
+- stats.t_test_independent
+must_mention: []
+must_warn:
+- small_sample
+language: en

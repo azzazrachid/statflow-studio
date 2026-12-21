@@ -1,0 +1,16 @@
+id: H07
+category: harder_warnings
+dataset: sample_data/students.csv
+question: Prove that tutoring improves final grades.
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: tutoring
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention: []
+must_warn:
+- causal_language
+language: en

@@ -1240,7 +1240,12 @@
     "needQuestion": "Écrivez une question après /debate, par exemple : /debate Les élèves avec tutorat ont-ils de meilleures notes ?",
     "writing": "{{name}} écrit (tour {{round}})…",
     "deciding": "Le modérateur pèse les messages…",
-    "stopping": "Arrêt après le tour de l'agent en cours…"
+    "stopping": "Arrêt après le tour de l'agent en cours…",
+    "modeNote": {
+      "multi_off": "Le mode multi-agents est désactivé : seules les règles de StatFlow se sont exprimées. Activez les débats multi-agents dans les paramètres IA pour que des modèles débattent aussi.",
+      "ai_off": "L’IA est désactivée : seules les règles de StatFlow se sont exprimées."
+    },
+    "estimate": "Durée estimée : {{min}} à {{max}}."
   },
   "workspace": {
     "preview": "Aperçu",
@@ -1333,6 +1338,87 @@
       "unsupportedTitle": "OpenCode {{version}} est trop ancien pour StatFlow",
       "unsupportedBody": "StatFlow a besoin d’OpenCode 2.6 ou d’une version 2.x plus récente : les versions plus anciennes utilisent un autre format de réglages, et StatFlow ne pourrait pas les obliger à demander avant de modifier des fichiers. Mettez-le à jour (par exemple avec : opencode upgrade), puis vérifiez à nouveau.",
       "withdraw": "Retirer le consentement aux modèles hébergés"
+    }
+  },
+  "agentsCfg": {
+    "mode": "Comment StatFlow utilise l’IA",
+    "modes": {
+      "off": "IA désactivée",
+      "offHint": "Aucun modèle. L’assistant et les débats n’utilisent que les règles de StatFlow.",
+      "single": "Un assistant (par défaut)",
+      "singleHint": "Un modèle répond dans l’assistant. /debate n’affiche que les règles de StatFlow.",
+      "multi": "Débats multi-agents (aperçu)",
+      "multiHint": "Des modèles débattent aussi dans /debate, chacun comme un agent. Plus lent ; les vérifications de StatFlow décident toujours."
+    },
+    "offNote": "L’IA est désactivée : les réglages ci-dessous sont conservés pour quand vous la réactiverez.",
+    "auto": "Configurer automatiquement",
+    "preference": "Votre préférence",
+    "preferences": {
+      "private": "Rien ne sort de mon PC",
+      "balanced": "Équilibré",
+      "quality": "Meilleure qualité (cloud autorisé)"
+    },
+    "autoRun": "Analyser mon PC",
+    "detected": "Ce PC : {{ram}} Go de mémoire, {{cores}} cœurs.",
+    "detectedGpu": "Carte graphique : {{vram}} Go.",
+    "noGpu": "Pas de carte graphique pour l’IA.",
+    "suggestion": "Suggestion :",
+    "reasons": {
+      "cloud_key": "Une clé cloud est enregistrée : les débats peuvent s’exécuter rapidement dans le cloud.",
+      "no_local_model_fits": "Aucun modèle local suggéré ne tient dans la mémoire de ce PC.",
+      "gpu": "La carte graphique peut faire tourner un modèle de 7B ou plus assez vite pour les débats.",
+      "cpu_only": "Ici, les modèles tournent sur le processeur : un débat à plusieurs agents prend plusieurs minutes. Un seul assistant est donc suggéré, avec le préréglage Rapide si vous activez les débats.",
+      "small_model": "Seul un petit modèle tient : les débats seraient lents et faibles.",
+      "low_ram": "Moins de 12 Go de mémoire : les grands modèles locaux ne tiennent pas.",
+      "suggest_cloud": "Un modèle cloud rendrait les débats bien plus rapides. Ajoutez une clé ci-dessous si vous le souhaitez ; il n’est jamais choisi à votre place.",
+      "ollama_down": "Ollama n’est pas lancé : démarrez-le avant d’utiliser le modèle local."
+    },
+    "apply": "Appliquer",
+    "title": "Débats multi-agents (aperçu)",
+    "presets": {
+      "fast": "Rapide",
+      "fastHint": "2 agents, 1 tour",
+      "balanced": "Équilibré",
+      "balancedHint": "3 à 4 agents, jusqu’à 2 tours",
+      "rigorous": "Rigoureux",
+      "rigorousHint": "4 agents, jusqu’à 3 tours"
+    },
+    "agent": "Agent",
+    "provider": "Modèle fourni par",
+    "roles": {
+      "data_analyst": "Analyste des données",
+      "methodologist": "Méthodologiste",
+      "econometrician": "Économètre (seulement si le plan l’exige)",
+      "critical_reviewer": "Relecteur critique"
+    },
+    "roleProvider": "Fournisseur du modèle pour : {{role}}",
+    "roleModel": "Nom du modèle pour : {{role}}",
+    "sameAsAssistant": "Comme l’assistant",
+    "rulesOnly": "Règles seulement (sans modèle)",
+    "alwaysRules": "Le vérificateur d’hypothèses et le modérateur sont toujours le code de StatFlow, et le conseiller méthodologique a le dernier mot.",
+    "estimate": "Un débat : environ {{min}} à {{max}} ({{calls}} appels de modèle au plus)",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "tokens": "Environ {{input}} jetons en entrée et {{output}} en sortie.",
+    "cost": "Environ {{usd}} $ aux tarifs publiés (vérifiés le {{date}}).",
+    "costFree": "Aucun coût : modèles locaux.",
+    "costUnknown": "Coût inconnu pour ce fournisseur : consultez ses tarifs.",
+    "measured": "Vitesse mesurée lors de vos débats précédents sur ce PC.",
+    "defaults": "Vitesse pas encore mesurée sur ce PC : estimée d’après des tests sur un portable de 8 Go sans carte graphique.",
+    "promptMeasured": "Taille du prompt mesurée sur vos données et votre dernière question.",
+    "promptTypical": "Taille du prompt typique (chargez des données et posez une question pour une estimation mesurée).",
+    "leaves": "Au moins un agent utilise un modèle cloud : les faits calculés (jamais vos lignes) lui sont envoyés.",
+    "noModelRoles": "Aucun agent n’utilise de modèle : le débat n’utilisera que les règles de StatFlow.",
+    "coding": {
+      "title": "Agent de code (OpenCode)",
+      "path": "Programme OpenCode (laisser vide pour le chercher dans le PATH)",
+      "pathHint": "par exemple C:\\Outils\\opencode.exe",
+      "model": "Modèle par défaut",
+      "suggest": "Suggérer pour ce PC",
+      "noSuggestion": "Aucune suggestion : installez un modèle local ou autorisez les modèles cloud.",
+      "lowRam": "Sur les PC de moins de 16 Go de mémoire, un modèle hébergé sans conservation répond en quelques secondes là où un modèle local ne tient pas. Votre consentement sera tout de même demandé dans le panneau Agent.",
+      "consentGiven": "Vous avez accepté que les modèles hébergés reçoivent les demandes de l’agent (à retirer dans le panneau Agent).",
+      "consentAsked": "Les modèles hébergés demandent votre consentement la première fois."
     }
   }
 }

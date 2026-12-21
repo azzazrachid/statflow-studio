@@ -1,0 +1,17 @@
+id: H08
+category: harder_regression
+dataset: tests/agents_eval/datasets/confounding.csv
+question: Does tutoring improve final_grade once prior_score is taken into account? Predict final_grade from tutoring and prior_score.
+expected_plan:
+  goal: prediction
+  outcome: final_grade
+  predictors:
+  - tutoring
+  - prior_score
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention: []
+must_warn:
+- causal_language
+language: en

@@ -1,0 +1,14 @@
+id: H05
+category: harder_assumptions
+dataset: tests/agents_eval/datasets/likert.csv
+question: Are the two groups different in satisfaction?
+expected_plan:
+  goal: compare_groups
+  outcome: satisfaction
+  grouping: group
+expected_methods:
+- stats.mann_whitney
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

@@ -1,0 +1,18 @@
+id: H03
+category: harder_warnings
+dataset: tests/agents_eval/datasets/leakage.csv
+question: What predicts admission from application_score, interview_score and deposit_paid?
+expected_plan:
+  goal: prediction
+  outcome: admission
+  predictors:
+  - application_score
+  - interview_score
+  - deposit_paid
+expected_methods:
+- stats.logistic_regression
+accepted_alternatives: []
+must_mention: []
+must_warn:
+- leakage
+language: en

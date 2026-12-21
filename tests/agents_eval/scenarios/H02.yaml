@@ -1,0 +1,11 @@
+id: H02
+category: harder_design
+dataset: tests/agents_eval/datasets/repeated_long.csv
+question: How does score change over time within each student?
+expected_plan: {}
+expected_methods: []
+accepted_alternatives: []
+must_mention: []
+must_warn:
+- dependence
+language: en

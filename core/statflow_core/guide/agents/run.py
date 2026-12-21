@@ -49,12 +49,17 @@ class Debate:
     seconds: float = 0.0
     model_calls: int = 0
     mode: str = "rules"  # rules | model
+    # per role: model calls, seconds spent waiting for the model, provider:model (speed measurements)
+    agent_usage: dict[str, dict[str, Any]] = field(default_factory=dict)
+    mode_note: str | None = None  # multi_off | ai_off: why only the rules spoke (set by the API, Stage 3)
 
     def to_dict(self, lang: str = "en") -> dict[str, Any]:
         return {
             "question": self.question,
             "plan": self.plan,
             "mode": self.mode,
+            "mode_note": self.mode_note,
+            "agents": self.agent_usage,
             "roles": [{"id": r, "name": R.name(r, lang)} for r in self.roles],
             "messages": [m.model_dump() | {"name": R.name(m.role, lang)} for m in self.messages],
             "dropped": [d.to_dict() for d in self.dropped],
@@ -230,28 +235,10 @@ def _open_points(card: dict[str, Any], lang: str) -> dict[str, Any]:
     }
 
 
-def run_debate(
-    session: GuideSession,
-    question: str,
-    providers: dict[str, Any] | None = None,
-    *,
-    language: str = "en",
-    guard: PrivacyGuard | None = None,
-    plan: Plan | None = None,
-    max_rounds: int = 3,
-    on_event: Callable[[dict[str, Any]], None] | None = None,
-    cancel: threading.Event | None = None,
-) -> Debate:
-    """``providers`` maps role ids to a provider (one model may serve several roles); None = rules only.
-    ``on_event`` receives each accepted message and each round as it ends; ``cancel`` stops the debate
-    between agent turns (the card is then built from the messages so far and says so)."""
-    emit = on_event or (lambda _e: None)
-    started = time.perf_counter()
-    providers = {
-        r: p
-        for r, p in (providers or {}).items()
-        if p is not None and R.ROLES.get(r, None) and R.ROLES[r].uses_model
-    }
+def prepare(
+    session: GuideSession, question: str, language: str = "en", plan: Plan | None = None
+) -> tuple[Plan, Any, Ledger, Any, Any]:
+    """Plan, Advisor recommendation and evidence ledger for a question (no model involved)."""
     df, prof = session.table(), session.data_profile()
     plan = plan or session.plan or plan_from_question(question, prof)
     session.plan = plan
@@ -265,16 +252,12 @@ def run_debate(
         rules=rule_findings(session, plan, question, language),
         node_reports=_node_reports(session, language),
     )
-    active = R.active_roles(ledger)
-    debate = Debate(
-        question,
-        plan.to_dict(),
-        active,
-        ledger=ledger,
-        mode="model" if providers else "rules",
-        max_rounds=max(1, min(max_rounds, 3)),
-    )
+    return plan, rec, ledger, df, prof
 
+
+def opening_messages(ledger: Ledger, plan: Plan, rec: Any, language: str) -> list[AgentMessage]:
+    """Round 1's rules-based messages, in debate order (also the transcript an estimate measures)."""
+    active = R.active_roles(ledger)
     msgs: list[AgentMessage] = []
     if "data_analyst" in active:
         msgs.append(R.data_analyst(ledger, plan, language))
@@ -286,13 +269,72 @@ def run_debate(
         msgs.append(R.econometrician(ledger, language))
     if "critical_reviewer" in active:
         msgs.append(R.critical_reviewer(ledger, language))
+    return msgs
+
+
+def _record_speed(debate: Debate) -> None:
+    """One speed measurement per model per debate (Stage 3 estimates read these back). Best-effort."""
+    totals: dict[str, list[float]] = {}
+    for usage in debate.agent_usage.values():
+        calls, seconds = usage.get("calls", 0), usage.get("seconds", 0.0)
+        if calls and seconds:
+            slot = totals.setdefault(str(usage["model"]), [0.0, 0.0])
+            slot[0] += float(seconds)
+            slot[1] += float(calls)
+    if not totals:
+        return
+    try:
+        from statflow_core.guide.agents.config import record
+
+        for key, (seconds, calls) in totals.items():
+            record(key, seconds, int(calls))
+    except OSError:
+        pass  # a measurement must never break a debate
+
+
+def run_debate(
+    session: GuideSession,
+    question: str,
+    providers: dict[str, Any] | None = None,
+    *,
+    language: str = "en",
+    guard: PrivacyGuard | None = None,
+    plan: Plan | None = None,
+    max_rounds: int = 3,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
+    cancel: threading.Event | None = None,
+    sharing: str = "metadata",
+) -> Debate:
+    """``providers`` maps role ids to a provider (one model may serve several roles); None = rules only.
+    ``on_event`` receives each accepted message and each round as it ends; ``cancel`` stops the debate
+    between agent turns (the card is then built from the messages so far and says so)."""
+    emit = on_event or (lambda _e: None)
+    started = time.perf_counter()
+    providers = {
+        r: p
+        for r, p in (providers or {}).items()
+        if p is not None and R.ROLES.get(r, None) and R.ROLES[r].uses_model
+    }
+    plan, rec, ledger, df, prof = prepare(session, question, language, plan)
+    active = R.active_roles(ledger)
+    debate = Debate(
+        question,
+        plan.to_dict(),
+        active,
+        ledger=ledger,
+        mode="model" if providers else "rules",
+        max_rounds=max(1, min(max_rounds, 3)),
+    )
+
+    msgs: list[AgentMessage] = opening_messages(ledger, plan, rec, language)
 
     names = R.NAMES.get(language, R.NAMES["en"])
     agents = {
         role: ModelAgent(
             role,
             providers[role],
-            guard or PrivacyGuard(getattr(providers[role], "leaves_machine", False), "metadata"),
+            # one guard per role: roles may use different providers (local or cloud)
+            guard or PrivacyGuard(getattr(providers[role], "leaves_machine", False), sharing),
             language,
         )
         for role in active
@@ -350,10 +392,17 @@ def run_debate(
         position = _open_points(card, language)
     else:
         debate.stop_reason = "max_rounds"
-    for agent in agents.values():
+    for role, agent in agents.items():
         debate.model_calls += agent.calls
         debate.dropped += agent.dropped
+        p = agent.provider
+        debate.agent_usage[role] = {
+            "calls": agent.calls,
+            "seconds": round(agent.seconds, 2),
+            "model": f"{getattr(p, 'name', '?')}:{getattr(p, 'model', '')}",
+        }
 
+    _record_speed(debate)
     debate.messages = msgs
     debate.card = decide(plan, rec, msgs, evaluate, language)
     debate.card["change_set"] = (

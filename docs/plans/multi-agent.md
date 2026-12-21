@@ -66,7 +66,17 @@ workspace with the optional OpenCode Agent is therefore the next stage (v0.6.0-3
 and the benchmark.
 
 ## Update 2026-12-21: code workspace released ahead of Stage 3
-
-The code workspace with the optional OpenCode agent shipped as v0.6.0-3 (ADR 0029, accepted). Stage 3
+The code
+workspace with the optional OpenCode agent shipped as v0.6.0-3 (ADR 0029, accepted). Stage 3
 (configuration) is next and should include the agent settings: OpenCode path, default model, and the
 low-RAM suggestion of a hosted model with no retention. Stage 4 (benchmark) follows.
+
+## Update 2026-12-21: Stages 3 and 4 done (v0.6.0-4)
+
+Stage 3 (configuration) is implemented in the working tree. Stage 4 ran the benchmark
+(`scripts/agents/benchmark.py`; `docs/benchmarks/agents_2026-12-21_*.md/.csv`): paired single-vs-multi
+on 18 scenarios (all 12 harder H scenarios + 6 original), qwen2.5:3b, multi at the fast preset. Multi
+beat single on method (67% vs 22%) and warnings (89% vs 0%) at comparable mean time (100.7 s vs 82.5 s),
+so the Stage 4 keep rule is met; but multi matched the rules-only debate on every paired scenario, so
+multi-agent mode stays opt-in Preview (off by default beyond the single assistant). Next: unpause
+next-phase Stage 7.

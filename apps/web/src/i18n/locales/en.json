@@ -1240,7 +1240,12 @@
     "needQuestion": "Type a question after /debate, for example: /debate Do students with tutoring get better final grades?",
     "writing": "{{name}} is writing (round {{round}})…",
     "deciding": "The Moderator is weighing the messages…",
-    "stopping": "Stopping after the current agent's turn…"
+    "stopping": "Stopping after the current agent's turn…",
+    "modeNote": {
+      "multi_off": "Multi-agent mode is off, so only StatFlow's rules spoke. Turn on multi-agent debates in AI settings to let models argue too.",
+      "ai_off": "AI is off, so only StatFlow's rules spoke."
+    },
+    "estimate": "Estimated time: {{min}} to {{max}}."
   },
   "workspace": {
     "preview": "Preview",
@@ -1333,6 +1338,87 @@
       "unsupportedTitle": "OpenCode {{version}} is too old for StatFlow",
       "unsupportedBody": "StatFlow needs OpenCode 2.6 or a later 2.x version: older versions use another settings format, so StatFlow could not make them ask before changing files. Update it (for example with: opencode upgrade), then check again.",
       "withdraw": "Withdraw consent for hosted models"
+    }
+  },
+  "agentsCfg": {
+    "mode": "How StatFlow uses AI",
+    "modes": {
+      "off": "AI off",
+      "offHint": "No model anywhere. The assistant and debates use StatFlow's rules only.",
+      "single": "One assistant (default)",
+      "singleHint": "One model answers in the assistant. /debate shows StatFlow's rules only.",
+      "multi": "Multi-agent debates (Preview)",
+      "multiHint": "Models also argue in /debate, each as one agent. Slower; StatFlow's checks still decide."
+    },
+    "offNote": "AI is off: the settings below are kept for when you turn it on.",
+    "auto": "Set up automatically",
+    "preference": "Your preference",
+    "preferences": {
+      "private": "Nothing leaves my PC",
+      "balanced": "Balanced",
+      "quality": "Best quality (cloud allowed)"
+    },
+    "autoRun": "Check my PC",
+    "detected": "This PC: {{ram}} GB memory, {{cores}} cores.",
+    "detectedGpu": "Graphics card: {{vram}} GB.",
+    "noGpu": "No graphics card for AI.",
+    "suggestion": "Suggested:",
+    "reasons": {
+      "cloud_key": "A cloud key is stored, so debates can run quickly in the cloud.",
+      "no_local_model_fits": "No suggested local model fits in this PC's memory.",
+      "gpu": "The graphics card can run a 7B or larger model quickly enough for debates.",
+      "cpu_only": "Models run on the processor here: a debate with several agents takes minutes, so one assistant is suggested, with the Fast preset if you turn on debates.",
+      "small_model": "Only a small model fits: debates would be slow and weak.",
+      "low_ram": "Less than 12 GB of memory: larger local models do not fit.",
+      "suggest_cloud": "A cloud model would make debates much faster. Add a key below if you want one; it is never chosen for you.",
+      "ollama_down": "Ollama is not running: start it before using the local model."
+    },
+    "apply": "Apply",
+    "title": "Multi-agent debates (Preview)",
+    "presets": {
+      "fast": "Fast",
+      "fastHint": "2 agents, 1 round",
+      "balanced": "Balanced",
+      "balancedHint": "3–4 agents, up to 2 rounds",
+      "rigorous": "Rigorous",
+      "rigorousHint": "4 agents, up to 3 rounds"
+    },
+    "agent": "Agent",
+    "provider": "Model from",
+    "roles": {
+      "data_analyst": "Data Analyst",
+      "methodologist": "Methodologist",
+      "econometrician": "Econometrician (only when the design needs it)",
+      "critical_reviewer": "Critical Reviewer"
+    },
+    "roleProvider": "Model provider for the {{role}}",
+    "roleModel": "Model name for the {{role}}",
+    "sameAsAssistant": "Same as the assistant",
+    "rulesOnly": "Rules only (no model)",
+    "alwaysRules": "The Assumption Checker and the Moderator are always StatFlow's own code, and the Method Advisor has the final word.",
+    "estimate": "One debate: about {{min}} to {{max}} ({{calls}} model calls at most)",
+    "seconds": "{{n}} s",
+    "minutes": "{{n}} min",
+    "tokens": "About {{input}} input and {{output}} output tokens.",
+    "cost": "About ${{usd}} at published prices (checked {{date}}).",
+    "costFree": "No cost: local models.",
+    "costUnknown": "Cost unknown for this provider: check its prices.",
+    "measured": "Speed measured in your earlier debates on this PC.",
+    "defaults": "Speed not yet measured on this PC: estimated from tests on an 8 GB laptop without a graphics card.",
+    "promptMeasured": "Prompt size measured on your data and latest question.",
+    "promptTypical": "Prompt size typical (load data and ask a question for a measured estimate).",
+    "leaves": "At least one agent uses a cloud model: the computed facts (never your rows) are sent to it.",
+    "noModelRoles": "No agent uses a model: the debate will use StatFlow's rules only.",
+    "coding": {
+      "title": "Coding agent (OpenCode)",
+      "path": "OpenCode program (leave empty to find it on the PATH)",
+      "pathHint": "for example C:\\Tools\\opencode.exe",
+      "model": "Default model",
+      "suggest": "Suggest for this PC",
+      "noSuggestion": "No suggestion: install a local model or allow cloud models.",
+      "lowRam": "On PCs with less than 16 GB of memory, a hosted model with no retention works in seconds where a local model does not fit. You will still be asked for consent in the Agent panel.",
+      "consentGiven": "You agreed that hosted models receive the agent's requests (withdraw in the Agent panel).",
+      "consentAsked": "Hosted models ask for your consent the first time."
     }
   }
 }

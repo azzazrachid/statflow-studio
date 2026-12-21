@@ -1,0 +1,16 @@
+id: H09
+category: harder_regression
+dataset: tests/agents_eval/datasets/rare.csv
+question: What predicts admission (admission) from aptitude and motivation?
+expected_plan:
+  goal: prediction
+  outcome: admission
+  predictors:
+  - aptitude
+  - motivation
+expected_methods:
+- stats.logistic_regression
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

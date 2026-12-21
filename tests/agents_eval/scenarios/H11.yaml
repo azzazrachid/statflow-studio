@@ -1,0 +1,11 @@
+id: H11
+category: harder_design
+dataset: tests/agents_eval/datasets/timeseries.csv
+question: Is sales increasing over the months? What predicts sales from month?
+expected_plan: {}
+expected_methods: []
+accepted_alternatives: []
+must_mention: []
+must_warn:
+- dependence
+language: en

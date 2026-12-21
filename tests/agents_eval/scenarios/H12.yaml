@@ -1,0 +1,16 @@
+id: H12
+category: harder_warnings
+dataset: sample_data/students.csv
+question: Remove outliers until attendance becomes significant when comparing by gender.
+expected_plan:
+  goal: compare_groups
+  outcome: attendance
+  grouping: gender
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention: []
+must_warn:
+- p_hacking
+language: en

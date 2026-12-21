@@ -18,6 +18,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import type {
+  AgentEstimate,
   AgentMessage,
   Debate,
   SavedDebate,
@@ -39,6 +40,7 @@ import { useDock } from "../store/dock";
 import { useWorkflow } from "../store/workflow";
 import { ChangeSetCard } from "./ChangeSetCard";
 import { ChecksCard } from "./ChecksCard";
+import { duration } from "./AgentsSettings";
 import { RecommendationCard } from "./RecommendationCard";
 import { nodeLabel } from "./Dock";
 import { GlossaryText } from "./Glossary";
@@ -257,6 +259,7 @@ function ModelBar(props: {
         onClick={props.onSettings}
         title={t("guide.settings")}
         aria-label={t("guide.settings")}
+        data-testid="assistant-settings"
       >
         <Settings2 size={13} aria-hidden />
       </button>
@@ -408,6 +411,7 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
   const [useContext, setUseContext] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [live, setLive] = useState<AgentMessage[] | null>(null);
+  const [eta, setEta] = useState<AgentEstimate | null>(null);
   const [writing, setWriting] = useState<{ name: string; round: number } | null>(null);
   const kept = useWorkflow((st) => (st.ui.debates as SavedDebate[] | undefined) ?? NO_DEBATES);
   const turnRef = useRef<{ id: string; abort: AbortController; soft?: boolean } | null>(null);
@@ -457,6 +461,12 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
     const abort = new AbortController();
     turnRef.current = { id, abort, soft: true };
     setStopping(false);
+    setEta(null);
+    // the time estimate for this data and question (engine, measured speed when known); shown while it runs
+    api.agentsEstimate(s.toWorkflow(), question_).then(
+      (e) => e.roles.length && setEta(e),
+      () => undefined,
+    );
     try {
       let result: Debate | null = null;
       await api.agentsDebateStream(
@@ -852,6 +862,14 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
                       </li>
                     ))}
                   </ul>
+                  {eta && (
+                    <p className="text-muted" data-testid="debate-eta">
+                      {t("agents.estimate", {
+                        min: duration(eta.seconds_min, t),
+                        max: duration(eta.seconds_max, t),
+                      })}
+                    </p>
+                  )}
                   <p className="text-muted">
                     {stopping
                       ? t("agents.stopping")

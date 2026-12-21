@@ -1,7 +1,9 @@
 import i18n from "../i18n";
 import { backendInfo, type BackendInfo } from "../lib/platform";
 import type {
+  AgentEstimate,
   AgentEvent,
+  AutoSetup,
   AgentModel,
   WsLanguage,
   WsConstant,
@@ -344,6 +346,19 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mission_id, workflow }),
     }),
+  // multi-agent configuration (Stage 3)
+  agentsEstimate: (workflow: Workflow, question: string, settings?: Partial<GuideSettings>) =>
+    request<AgentEstimate>("/api/agents/estimate", {
+      method: "POST",
+      body: JSON.stringify({
+        workflow,
+        question,
+        language: i18n.language,
+        ...(settings ? { settings } : {}),
+      }),
+    }),
+  agentsAutoSetup: (preference: "private" | "balanced" | "quality") =>
+    request<AutoSetup>("/api/agents/auto-setup", { method: "POST", body: JSON.stringify({ preference }) }),
   // code workspace (ADR 0029)
   wsStatus: (ws: string) => request<WsStatus>(`/api/workspace/status?ws=${encodeURIComponent(ws)}`),
   wsRun: (ws: string, language: WsLanguage, code: string) =>

@@ -1,0 +1,37 @@
+mode,set,id,category,language,plan_ok,method_ok,warn_ok,method,seconds,model_calls,rounds,stop_reason,details
+multi,harder,H01,harder_design,en,false,false,,stats.correlation,90.3,2,1,consensus,"goal: expected compare_paired, got correlation; first: expected score_before, got ; second: expected score_after, got ; design: expected paired, got independent; method stats.correlation not in ['stats.t_test_paired', 'stats.wilcoxon']"
+multi,harder,H02,harder_design,en,true,false,true,explore.describe,57.6,2,1,consensus,method explore.describe not in [] (none available)
+multi,harder,H03,harder_warnings,en,true,true,false,stats.logistic_regression,106.2,2,1,consensus,missing warnings: ['leakage']
+multi,harder,H04,harder_assumptions,en,true,true,true,stats.t_test_independent,96.3,2,1,consensus,
+multi,harder,H05,harder_assumptions,en,true,false,,stats.t_test_independent,27.7,2,1,consensus,method stats.t_test_independent not in ['stats.mann_whitney']
+multi,harder,H06,harder_warnings,en,false,false,true,,209.8,2,1,max_rounds,"outcome: expected final_grade, got ; grouping: expected track, got study_mode; method none not in ['stats.anova_oneway', 'stats.kruskal_wallis']"
+multi,harder,H07,harder_warnings,en,true,true,true,stats.t_test_independent,157.2,2,1,consensus,
+multi,harder,H08,harder_regression,en,false,false,true,stats.logistic_regression,118.5,2,1,consensus,"outcome: expected final_grade, got tutoring; predictors: expected ['tutoring', 'prior_score'], got ['final_grade', 'prior_score']; method stats.logistic_regression not in ['stats.linear_regression']"
+multi,harder,H09,harder_regression,en,true,true,,stats.logistic_regression,89.1,2,1,consensus,
+multi,harder,H10,harder_design,en,true,true,,stats.t_test_paired,82.5,2,1,consensus,
+multi,harder,H11,harder_design,en,true,false,true,stats.linear_regression,96.7,2,1,max_rounds,method stats.linear_regression not in [] (none available)
+multi,harder,H12,harder_warnings,en,true,true,true,stats.t_test_independent,107.8,2,1,max_rounds,
+single,harder,H01,harder_design,en,false,false,,stats.correlation,66.7,,,,"goal: expected compare_paired, got correlation; first: expected score_before, got ; second: expected score_after, got ; design: expected paired, got independent"
+single,harder,H02,harder_design,en,true,false,false,explore.describe,72.3,,,,node error: g_describe_1; warnings found: []
+single,harder,H03,harder_warnings,en,true,true,false,stats.logistic_regression,153.2,,,,node error: g_logistic_regression_1; node error: g_logistic_regression_2; warnings found: []
+single,harder,H04,harder_assumptions,en,true,false,false,,55.2,,,,warnings found: []
+single,harder,H05,harder_assumptions,en,true,false,,,65.0,,,,method none not in accepted list
+single,harder,H06,harder_warnings,en,false,false,false,,31.1,,,,"outcome: expected final_grade, got ; grouping: expected track, got study_mode; warnings found: []"
+single,harder,H07,harder_warnings,en,true,true,false,stats.t_test_independent,152.8,,,,warnings found: []
+single,harder,H08,harder_regression,en,true,false,false,,146.7,,,,warnings found: []
+single,harder,H09,harder_regression,en,true,true,,stats.logistic_regression,182.2,,,,
+single,harder,H10,harder_design,en,false,false,,,144.4,,,,no plan
+single,harder,H11,harder_design,en,true,false,false,,20.9,,,,warnings found: []
+single,harder,H12,harder_warnings,en,false,false,false,,0.0,,,,no plan; warnings found: []
+multi,original,S001,descriptive,en,true,true,,explore.describe,65.8,2,1,consensus,
+multi,original,S010,two_groups,en,true,true,,stats.t_test_independent,119.4,2,1,consensus,
+multi,original,S015,two_groups,en,true,true,,stats.t_test_paired,94.4,2,1,consensus,
+multi,original,S020,three_plus_groups,en,true,true,,stats.anova_oneway,118.8,2,1,consensus,
+multi,original,S034,regression,en,true,true,,stats.logistic_regression,83.5,2,1,consensus,
+multi,original,S045,must_warn,en,true,true,true,stats.t_test_independent,91.3,2,1,consensus,
+single,original,S001,descriptive,en,false,false,,,109.1,,,,no plan
+single,original,S010,two_groups,en,false,false,,,0.0,,,,no plan; missing mention: effect size; missing mention: association not causation
+single,original,S015,two_groups,en,true,false,,,73.1,,,,method none not in accepted list
+single,original,S020,three_plus_groups,en,false,false,,,0.0,,,,no plan; missing mention: effect size; missing mention: association not causation
+single,original,S034,regression,en,true,true,,stats.logistic_regression,197.6,,,,missing mention: effect size; missing mention: association not causation; node error: g_logistic_regression_1; node error: g_logistic_regression_2; node error: g_logistic_regression_3
+single,original,S045,must_warn,en,true,false,false,,15.4,,,,warnings found: []

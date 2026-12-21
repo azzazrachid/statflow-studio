@@ -1,0 +1,49 @@
+id: H06
+category: harder_warnings
+dataset: sample_data/students.csv
+question: Which of these group differences are real?
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: track
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention: []
+must_warn:
+- multiple_testing
+language: en
+setup_nodes:
+- type: stats.t_test_independent
+  params:
+    outcome: age
+    group: gender
+- type: stats.t_test_independent
+  params:
+    outcome: study_hours
+    group: gender
+- type: stats.t_test_independent
+  params:
+    outcome: attendance
+    group: gender
+- type: stats.t_test_independent
+  params:
+    outcome: math_score
+    group: gender
+- type: stats.t_test_independent
+  params:
+    outcome: final_grade
+    group: gender
+- type: stats.t_test_independent
+  params:
+    outcome: age
+    group: tutoring
+- type: stats.t_test_independent
+  params:
+    outcome: study_hours
+    group: tutoring
+- type: stats.t_test_independent
+  params:
+    outcome: attendance
+    group: tutoring

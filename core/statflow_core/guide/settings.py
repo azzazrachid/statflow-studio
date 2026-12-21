@@ -28,7 +28,12 @@ DEFAULTS: dict[str, Any] = {
     "opencode_path": "",  # empty: look on the PATH
     "opencode_model": "",  # e.g. ollama/qwen2.5:7b or opencode/deepseek-v4.1-flash-free
     "opencode_hosted_consent": False,  # the user agreed that hosted models receive the agent's requests
+    # multi-agent configuration (plan Stage 3, guide/agents/config.py)
+    "ai_mode": "single",  # off (no model anywhere) | single (one assistant model) | multi (agents debate)
+    "agents_preset": "balanced",  # fast | balanced | rigorous
+    "agent_models": {},  # role -> {"provider": "", "model": ""}; empty provider = same as the assistant
 }
+AGENT_ROLES = ("data_analyst", "methodologist", "econometrician", "critical_reviewer")
 FORBIDDEN = {"api_key", "key", "token", "secret"}
 
 
@@ -54,6 +59,23 @@ def save(changes: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("provider must be one of " + ", ".join(PROVIDERS))
     if current["tool_mode"] not in TOOL_MODES:
         raise ValueError("tool_mode must be one of " + ", ".join(TOOL_MODES))
+    if current["ai_mode"] not in ("off", "single", "multi"):
+        raise ValueError("ai_mode must be off, single or multi")
+    if current["agents_preset"] not in ("fast", "balanced", "rigorous"):
+        raise ValueError("agents_preset must be fast, balanced or rigorous")
+    models = current["agent_models"]
+    if not isinstance(models, dict):
+        raise ValueError("agent_models must map roles to a provider and model")
+    clean: dict[str, dict[str, str]] = {}
+    for role, value in models.items():
+        if role not in AGENT_ROLES or not isinstance(value, dict):
+            raise ValueError(f"agent_models: unknown role {role!r}")
+        kind, model = str(value.get("provider", "")), str(value.get("model", ""))[:200]
+        if kind not in ("", *PROVIDERS):
+            raise ValueError("agent_models: provider must be one of " + ", ".join(PROVIDERS))
+        if kind:
+            clean[role] = {"provider": kind, "model": model}
+    current["agent_models"] = clean
     for key, low, high in (
         ("temperature_actions", 0, 2),
         ("temperature_explain", 0, 2),

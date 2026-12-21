@@ -1,6 +1,7 @@
 import { Cpu, Download, KeyRound, Loader2, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentsSettings, AiModeChooser, AutoSetupBox, CodingAgentSettings } from "./AgentsSettings";
 import { api, ApiError, type KeyProvider } from "../api/client";
 import type { GuideSettings, HardwareInfo, ProviderKind } from "../api/types";
 import { useDock } from "../store/dock";
@@ -319,6 +320,9 @@ export function AISettings({ onClose }: { onClose: () => void }) {
           <Loader2 className="animate-spin" aria-hidden />
         ) : (
           <div className="space-y-4 text-sm">
+            <AiModeChooser cfg={cfg} save={save} />
+            <AutoSetupBox save={save} />
+            {cfg.ai_mode === "off" && <p className="text-xs text-muted">{t("agentsCfg.offNote")}</p>}
             <fieldset className="space-y-2">
               <legend className="mb-1 font-medium">{t("ai.provider")}</legend>
               {(["off", "ollama", "openai", "anthropic"] as ProviderKind[]).map((p) => (
@@ -481,6 +485,8 @@ export function AISettings({ onClose }: { onClose: () => void }) {
               </details>
             )}
 
+            <AgentsSettings cfg={cfg} save={save} />
+            <CodingAgentSettings cfg={cfg} save={save} />
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

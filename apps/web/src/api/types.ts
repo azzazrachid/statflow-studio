@@ -502,6 +502,9 @@ export interface Debate {
   model_calls: number;
   provider?: string | null;
   model?: string | null;
+  /** Why only StatFlow's rules spoke: multi-agent mode off, or AI off (Stage 3). */
+  mode_note?: "multi_off" | "ai_off" | null;
+  agents?: Record<string, { calls: number; seconds: number; model: string }>;
 }
 /** A debate kept with the project (`ui.debates`): reproduced in the report appendix. */
 export interface SavedDebate extends Debate {
@@ -598,6 +601,9 @@ export interface GuideSettings {
   opencode_path: string;
   opencode_model: string;
   opencode_hosted_consent: boolean;
+  ai_mode: AiMode;
+  agents_preset: AgentPreset;
+  agent_models: Partial<Record<AgentRole, { provider: ProviderKind; model: string }>>;
   has_key: boolean;
   has_keys: { anthropic: boolean; openai: boolean };
 }
@@ -867,3 +873,42 @@ export type AgentEvent =
   | { type: "usage"; usage: Record<string, unknown> }
   | { type: "done"; stop_reason: string; usage?: Record<string, number> }
   | { type: "error"; message: string };
+
+// ----------------------------------------------------------------------------- multi-agent configuration
+export type AiMode = "off" | "single" | "multi";
+export type AgentPreset = "fast" | "balanced" | "rigorous";
+export type AgentRole = "data_analyst" | "methodologist" | "econometrician" | "critical_reviewer";
+export interface AgentEstimate {
+  mode: AiMode;
+  preset: AgentPreset;
+  rounds: number;
+  roles: {
+    role: AgentRole;
+    model: string;
+    local: boolean;
+    seconds: number;
+    source: "measured" | "default";
+    runs?: number;
+  }[];
+  seconds_min: number;
+  seconds_max: number;
+  model_calls_max: number;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number | null;
+  prices_checked: string;
+  leaves_machine: boolean;
+  prompt_tokens: number;
+  measured_prompt: boolean;
+}
+export interface AutoSetup {
+  ai_mode: AiMode;
+  agents_preset: AgentPreset;
+  provider: ProviderKind | "";
+  ollama_model?: string;
+  reasons: string[];
+  suggest_cloud?: boolean;
+  hardware: { ram: number | null; vram: number | null; cores?: number | null };
+  ollama_running: boolean;
+  coding_agent: string;
+}

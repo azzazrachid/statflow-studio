@@ -32,6 +32,53 @@ Rules:
 Reply with one JSON object only, in {language}, claim under 120 words."""
 
 
+def build_prompt(
+    role: str,
+    guard: PrivacyGuard,
+    language: str,
+    ledger: Ledger,
+    transcript: list[AgentMessage],
+    round_: int,
+    names: dict[str, str],
+    position: dict[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], str]:
+    """The exact system and user messages one turn of ``role`` sends (so estimates can measure them)."""
+    info = ROLES[role]
+    kb = [f.ref.removeprefix("kb:") for f in ledger.by_source("advisor") if f.ref.startswith("kb:")]
+    system = SYSTEM.format(
+        methods=", ".join(kb) or "(none)",
+        name=names.get(role, role),
+        focus=info.focus,
+        language=LANGUAGE.get(language, "English"),
+    )
+    so_far = [
+        {
+            "role": m.role,
+            "round": m.round,
+            "stance": m.stance,
+            "method": m.method,
+            "claim": m.claim,
+            "evidence": m.evidence,
+            "objections": [o.text for o in m.objections],
+        }
+        for m in transcript
+    ]
+    content = (
+        guard.tool_content("facts", ledger.for_model()) + "\n" + guard.tool_content("messages_so_far", so_far)
+    )
+    if position is not None:
+        content += (
+            "\n"
+            + guard.tool_content("moderator_position", position)
+            + f"\nRound {round_}. Answer the open points as the {names.get(role, role)}: keep "
+            "your position, change it citing evidence, or withdraw an objection by leaving it out. "
+            "Do not repeat earlier messages."
+        )
+    else:
+        content += f"\nRound {round_}. Give your message as the {names.get(role, role)}."
+    return [{"role": "user", "content": content}], system
+
+
 @dataclass
 class Dropped:
     role: str
@@ -77,43 +124,9 @@ class ModelAgent:
         position: dict[str, Any] | None = None,
     ) -> AgentMessage | None:
         """One message for this round; from round 2 on, ``position`` is the Moderator's interim decision."""
-        role = ROLES[self.role]
-        kb = [f.ref.removeprefix("kb:") for f in ledger.by_source("advisor") if f.ref.startswith("kb:")]
-        methods = ", ".join(kb)
-        system = SYSTEM.format(
-            methods=methods or "(none)",
-            name=names.get(self.role, self.role),
-            focus=role.focus,
-            language=LANGUAGE.get(self.language, "English"),
+        messages, system = build_prompt(
+            self.role, self.guard, self.language, ledger, transcript, round_, names, position
         )
-        so_far = [
-            {
-                "role": m.role,
-                "round": m.round,
-                "stance": m.stance,
-                "method": m.method,
-                "claim": m.claim,
-                "evidence": m.evidence,
-                "objections": [o.text for o in m.objections],
-            }
-            for m in transcript
-        ]
-        content = (
-            self.guard.tool_content("facts", ledger.for_model())
-            + "\n"
-            + self.guard.tool_content("messages_so_far", so_far)
-        )
-        if position is not None:
-            content += (
-                "\n"
-                + self.guard.tool_content("moderator_position", position)
-                + f"\nRound {round_}. Answer the open points as the {names.get(self.role, self.role)}: keep "
-                "your position, change it citing evidence, or withdraw an objection by leaving it out. "
-                "Do not repeat earlier messages."
-            )
-        else:
-            content += f"\nRound {round_}. Give your message as the {names.get(self.role, self.role)}."
-        messages: list[dict[str, Any]] = [{"role": "user", "content": content}]
         refs, allowed = ledger.refs(), ledger.numbers()
         text = ""
         for attempt in range(2):

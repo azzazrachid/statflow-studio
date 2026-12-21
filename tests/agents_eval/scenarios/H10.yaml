@@ -1,0 +1,16 @@
+id: H10
+category: harder_design
+dataset: tests/agents_eval/datasets/repeated_wide.csv
+question: Compare scores before and after the course.
+expected_plan:
+  goal: compare_paired
+  first: score_before
+  second: score_after
+  design: paired
+expected_methods:
+- stats.t_test_paired
+accepted_alternatives:
+- stats.wilcoxon
+must_mention: []
+must_warn: []
+language: en
