@@ -1,5 +1,52 @@
 # Progress
 
+## Multi-agent Method Advisor — Stage 4: benchmark (v0.6.0-4, pre-release)
+Completed 2026-12-21. Runner: `scripts/agents/benchmark.py` (modes off/single/multi; incremental CSV,
+report regenerated per scenario). Reports: `docs/benchmarks/agents_2026-12-21_off.md` (rules debate,
+all 62 scenarios) and `agents_2026-12-21_ollama.md` (paired subset, qwen2.5:3b, multi = fast preset).
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Harder set H01–H12 (`tests/agents_eval/`, own datasets, seed 2027): repeated measures wide/long, leakage, small skewed groups, ordinal Likert, multiple testing, "prove" causal wording, confounding, rare-outcome logistic, ambiguous paired phrasing, time series, p-hacking wording | ✅ |
+| 2 | Scoring: plan (guide_eval `plan_correct`), method (card node vs expected/accepted; empty expected = no method may be recommended), warnings (must-warn ⊆ card warning/unresolved codes; single uses guide pitfalls) | ✅ |
+| 3 | Rules-only benchmark on all 50 + harder | ✅ |
+| 4 | Paired single-vs-multi with qwen2.5:3b: all 12 harder + S001/S010/S015/S020/S034/S045 | ✅ |
+| 5 | Verdict per plan rule (multi stays only if it beats single on method or warnings at acceptable cost) | ✅ — see below |
+
+### Measured results (2026-12-21, developer PC, qwen2.5:3b via Ollama, CPU)
+| Metric | Result |
+|---|---|
+| Rules-only debate, original 50 | plan 94% (47/50), method 94%, warnings 4/6, 0.1 s mean |
+| Rules-only debate, harder 12 | plan 75% (9/12), method 50% (6/12), warnings 7/8 |
+| Paired (18 scenarios both ran) | method: single 22% (4/18) vs multi 67% (12/18); warnings: single 0% (0/9) vs multi 89% (8/9); mean time 82.5 s vs 100.7 s |
+| Multi = rules-only? | **Identical plan/method/warnings on all 18 paired scenarios** (2 model calls each, 1 round, consensus). The measured gain over single comes from the Advisor-gated debate structure, not from model agents overturning the rules with this 3B model |
+| Harder-set rules misses | H01 plan phrasing parsed as correlation; H02/H11 recommend a method where none is available (dependence still flagged); H03 leakage not flagged (no such rule yet); H05 Welch chosen over Mann–Whitney for ordinal data; H06 outcome/grouping not recovered; H08 confounded question parsed as predicting tutoring |
+| Cost calibration | Balanced-preset debate on H05 exceeded 20 min (killed, no row); fast preset finished H05 in 27.7 s (2 calls). Benchmark multi therefore uses the fast preset auto setup recommends for CPU-only PCs |
+| Verdict (generated in report) | Multi beats single on method accuracy and warnings at comparable measured time, so by the Stage 4 rule it stays — as opt-in Preview, not default, because rules-only matches it for free on this model |
+| Tests | `test_agents_benchmark.py` 6 new (scoring, merge, verdict, scenario/dataset validity, every expected method exists in the registry) |
+| Frozen core | 351 MB uncompressed; smoke test OK (core v0.6.0a4, 48 nodes, cold start 4.70 s); Stage 3 endpoints probed on the frozen engine: `/api/agents/estimate` (1438 prompt tokens measured), `/api/agents/auto-setup` (single/fast/ollama on this 7.7 GB CPU PC), `/api/agents/recommend` (rules, Welch's t-test) |
+
+## Multi-agent Method Advisor — Stage 3: configuration (v0.6.0-4, pre-release)
+Completed 2026-12-21. Plan: `docs/plans/multi-agent.md` Stage 3.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Modes AI off / single (default) / multi (opt-in); `ai_mode=off` also turns the assistant's model off | ✅ |
+| 2 | Presets Fast (methodologist + critical reviewer, 1 round) / Balanced (all model roles, 2 rounds) / Rigorous (3 rounds), output-token caps per preset | ✅ |
+| 3 | A model per agent (`agent_models`): own provider/model or rules only; roles sharing a model share one provider instance; keys stay in the keychain | ✅ |
+| 4 | Auto setup from hardware + preference (private/balanced/quality): CPU-only PCs stay single-mode with Fast preset, cloud suggested but never chosen without a key; coding-agent suggestion (`opencode/deepseek-v4.1-flash-free`, or the local Ollama model when private) | ✅ |
+| 5 | Estimate (`POST /api/agents/estimate`): prompt tokens measured from a real round-1 prompt (chars ÷ 4) or a typical fallback, Econometrician included only when a design sign is present; time from this PC's measured seconds/call (`agent_stats.json`, one record per debate per model) else stated defaults; USD only from published prices, else unknown | ✅ |
+| 6 | `/debate` follows the saved mode; rules-only cards carry `mode_note` (`multi_off` / `ai_off`); per-role usage (`agents`) in the debate answer | ✅ |
+
+### Measured results (2026-12-21, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 702 passed, 1 skipped (full suite; `test_agent_config.py` 15 new) |
+| Web | Vitest 90 passed; lint clean; Playwright `e2e/agents-config.spec.ts` 2 passed on the real engine (mode note, auto setup, estimate) |
+| Lint/types | `ruff check .`, `ruff format --check .` and `mypy` all clean |
+| Identical results | full reference/regression suites green within the 702 (no node changed) |
+| Not done | Installer measurement (the release workflow builds it); frozen engine measured below under Stage 4 |
+
 ## Multi-agent phase — code workspace with the optional OpenCode agent (v0.6.0-3, pre-release)
 Started 2026-12-20 (the user asked for the best decision for low-RAM PCs and suggested OpenCode); completed
 2026-12-21. Done ahead of Stage 3 at the user's request; ADR 0029 accepted.

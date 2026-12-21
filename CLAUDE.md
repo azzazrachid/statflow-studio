@@ -18,8 +18,12 @@ Multi-agent phase (brief: the user's "Multi-Agent Method Advisor & AI Code Works
 agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`), Stage 2 done (v0.6.0-2:
 up to 3 rounds, `/debate` + recommendation card, `ui.debates` in the report appendix), code workspace done
 ahead of order at the user's request (v0.6.0-3: Code tab, Python/R consoles, save as node, optional OpenCode
-agent over ACP; ADR 0029 accepted). Next: Stage 3 (configuration: modes, auto setup, presets, model per
-agent, time/cost estimate), then Stage 4 (benchmark).
+agent over ACP; ADR 0029 accepted). Stage 3 (configuration: modes, auto setup, presets, model per
+agent, time/cost estimate) done (v0.6.0-4: 708 Python + 90 web tests green, e2e `agents-config` green).
+Stage 4 (benchmark) is done: paired single-vs-multi runs (`scripts/agents/benchmark.py`, reports in
+`docs/benchmarks/agents_2026-12-21_*.md`) — multi beats single on method and warnings with qwen2.5:3b, but
+matches rules-only on all 18 paired scenarios, so it stays opt-in Preview. Next: unpause next-phase
+Stage 7.
 Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
@@ -100,6 +104,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`) |
 | Identical-results baseline | `tests/regression/baseline.json` from 167d4cd; regenerate only on purpose (`python -m tests.regression.snapshot`) |
 | Multi-agent demo | `uv run python scripts/agents/demo.py --provider off\|ollama [--model M] [--only N]` → docs/research/agents_stage1_demo.md |
+| Multi-agent benchmark | `uv run python scripts/agents/benchmark.py --provider off\|ollama [--modes off,single,multi] [--set original\|harder\|all] [--only H01]` → docs/benchmarks/agents_<date>_<provider>.md/.csv (incremental, chunk with `--only`) |
 | AI action evaluation | `uv run python scripts/ai_actions/run.py --provider off\|ollama\|openai\|anthropic [--model M] [--no-parser]` → docs/benchmarks/ai_actions.md |
 | Guide benchmark | `uv run python scripts/guide_eval/run.py --provider off\|ollama\|anthropic [--model M] [--only S001]` |
 | Performance report | `uv run python scripts/metrics/performance.py` → docs/benchmarks/performance.md (needs ~0.4 GB free disk) |

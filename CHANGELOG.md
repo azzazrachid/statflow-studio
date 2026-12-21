@@ -5,6 +5,26 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0-4] — 2026-12-21 — Multi-agent configuration and benchmark, Stages 3–4 (pre-release)
+
+### Added
+- **Multi-agent configuration (Stage 3, Preview):** AI mode off / single (default) / multi in AI settings;
+  presets Fast (2 model agents, 1 round), Balanced (up to 4, 2 rounds) and Rigorous (4, 3 rounds); a
+  provider and model per agent (or rules only for that role); **auto setup** from this PC's hardware and
+  your preference (private / balanced / quality, cloud never chosen for you) including a suggested coding
+  agent for the code workspace; and a **time and cost estimate** for a debate on the current data (speed
+  measured on this PC when debates have run, published cloud prices otherwise, "unknown" when no price is
+  known). `/debate` follows the saved mode: in single mode only StatFlow's rules speak and the card says
+  so. `POST /api/agents/estimate` and `POST /api/agents/auto-setup` (both save nothing); debate answers
+  carry `agents` (per-role calls, seconds, model) and `mode_note`. The Assumption Checker and Moderator
+  stay StatFlow code and the Advisor still has the final word.
+- **Multi-agent benchmark (Stage 4):** a harder scenario set (`tests/agents_eval/`: repeated measures,
+  leakage, skewed/ordinal outcomes, multiple testing, causal wording, confounding, a rare outcome,
+  p-hacking wording) and `scripts/agents/benchmark.py`, which runs rules-only / single / multi on the
+  same scenarios and writes `docs/benchmarks/agents_<date>_<provider>.md`. With qwen2.5:3b, multi beat
+  single on method (67% vs 22% paired) and warnings (89% vs 0%), but matched rules-only on every paired
+  scenario — so multi-agent mode stays opt-in Preview, not the default.
+
 ## [0.6.0-3] — 2026-12-21 — Code workspace with the optional OpenCode agent (pre-release)
 
 ### Added
