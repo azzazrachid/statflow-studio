@@ -8,7 +8,9 @@ from typing import Any
 from statflow_core import paths
 from statflow_core.guide.providers import DEFAULT_CLAUDE_MODEL, DEFAULT_OLLAMA_URL, DEFAULT_OPENAI_URL
 
-PROVIDERS = ("off", "ollama", "openai", "anthropic")
+# opencode: the interface's hosted/local gateway (OpenCode signs in to models itself). openai and
+# anthropic are legacy values still accepted from older settings files but no longer offered.
+PROVIDERS = ("off", "ollama", "opencode", "openai", "anthropic")
 TOOL_MODES = ("auto", "tools", "json", "parser")
 DEFAULTS: dict[str, Any] = {
     "provider": "off",  # off | ollama | openai (any OpenAI-compatible server) | anthropic

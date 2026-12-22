@@ -40,7 +40,9 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  posthoc, models (OLS/logit), contingency, palette (Okabe–Ito)
   advisor/       profile, plan (question → Plan, en/fr/ar), engine (recommend/verify, ADR 0014), pitfalls
   guide/         tools (GuideSession), agent (deterministic + model loop, history, grounded streaming, cancel),
-                 grounding, providers (Ollama, OpenAI-compatible, Claude: chat/stream/health/capabilities),
+                 build (/build: goal -> analysis + check node as one change set),
+                 grounding, providers (Ollama, OpenAI-compatible, Claude: chat/stream/health/capabilities;
+                 opencode.py: OpenCode over ACP is the interface's hosted/local provider),
                  modes (tools / JSON / parser), privacy (sharing levels, PII masking, <data> wrapping),
                  budget (token budget), hardware (RAM/VRAM, Ollama sizes and pull), settings (ADR 0015, 0026),
                  references (@/#// and natural phrases → node ids or a question), commands (deterministic
@@ -67,7 +69,7 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  parameter lines; manifest `equivalence` claims (ADR 0024); nodes/custom.py "Edit as custom node"
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
-toolboxes: io (6 readers) · prep (14) · explore (5) · stats (14) · survey (5) · viz (4) — 48 nodes
+toolboxes: io (6 readers) · prep (14) · explore (5) · stats (18) · survey (5) · viz (4) — 52 nodes
 sample_data/    students.csv (Appendix B generator, unchanged, seed 2027), survey.csv
 tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios),
                 parity/ (generated Python/R code vs engine, cases.yaml; R runs when installed)

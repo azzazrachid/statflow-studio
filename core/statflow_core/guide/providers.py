@@ -636,6 +636,10 @@ def make_provider(settings: dict[str, Any]) -> Any:
             temperature=temperature,
             max_tokens=int(settings.get("max_tokens") or 2048),
         )
-    if kind == "anthropic":
+    if kind == "anthropic":  # legacy entry: the interface now offers OpenCode instead
         return AnthropicProvider(settings.get("anthropic_model") or DEFAULT_CLAUDE_MODEL)
+    if kind == "opencode":
+        from statflow_core.guide.opencode import shared
+
+        return shared(settings)
     return None

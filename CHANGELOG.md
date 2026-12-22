@@ -5,6 +5,33 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Next-phase Stage 7, the remaining nodes of §5.6** (four new statistics nodes, each with fr/ar texts, a
+  reference case against R and a docs page):
+  - **Principal component analysis** (`stats.pca`): correlation or covariance matrix, Kaiser rule or a chosen
+    number of components, loadings with a suppression threshold, communalities, scree plot, component scores,
+    KMO and Bartlett checks.
+  - **K-means clustering** (`stats.kmeans`): standardised or raw variables, k or a k suggested by the
+    silhouette, several starts, cluster profiles on the original scale, a cluster plot, the data labelled.
+  - **Decision tree** (`stats.decision_tree`): CART classification with Gini or entropy, depth and split
+    limits, pruning, class weights, readable leaf rules, variable importance, an optional train/test split,
+    and a warning when one predictor alone almost determines the outcome (possible leakage).
+  - **Survival analysis** (`stats.survival`): Kaplan–Meier curves by group with Greenwood bands, the log-rank
+    test, medians with confidence intervals, an at-risk table, and an optional Cox model (hazard ratios with
+    intervals, events-per-predictor and an approximate proportional-hazards check).
+- `core/statflow_core/stats/survival.py` (KM, log-rank, Cox), a `survival.csv` reference dataset, and an
+  `overfitting` glossary term in the three languages.
+- **OpenCode as the assistant's model provider:** the provider choices are now OpenCode (local through
+  Ollama, or hosted models after signing in inside OpenCode), Ollama, and AI off. OpenCode runs isolated
+  (its own settings folder), never edits files or runs commands for the assistant (every permission is
+  refused), and is stopped after a few idle minutes. No API key passes through StatFlow for it. Settings
+  from older versions (direct Anthropic / OpenAI) still open.
+- **`/build <goal>`: a whole workflow from a research goal.** The plan parser and the Advisor design the
+  analysis node and, when the method has one, its assumption-check node, connected to the loaded data;
+  the result is one change set shown as a diff card (one confirmation, one undo), never applied
+  silently. No model is needed. `POST /api/guide/build`. A vague request is refused with what to add
+  ("say what you measure and what you compare").
+
 ## [0.6.0-4] — 2026-12-21 — Multi-agent configuration and benchmark, Stages 3–4 (pre-release)
 
 ### Added

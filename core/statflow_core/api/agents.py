@@ -128,6 +128,9 @@ def auto_setup_endpoint(req: AutoSetupRequest) -> dict[str, Any]:
         for name in ("anthropic", "openai")
         if name in guide_providers.KEYRING_USERS
     }
+    # OpenCode signs in to hosted models itself: a hosted model id means cloud is ready
+    model = str(cfg.get("opencode_model") or "")
+    has_keys["opencode"] = bool(model) and not model.startswith(("ollama/", "lmstudio/"))
     out = agent_config.auto_setup(hw, req.preference, has_keys=has_keys, recommended=recs.get("recommended"))
     recommended = recs.get("recommended")
     if req.preference == "private":

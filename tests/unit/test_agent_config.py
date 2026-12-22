@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -159,11 +161,18 @@ def test_estimate_cost_from_published_prices_only():
     unknown = base(
         ai_mode="multi",
         agents_preset="fast",
-        provider="openai",
-        openai_model="some-model",
-        openai_url="https://api.example.com/v1",
+        provider="opencode",
+        opencode_model="opencode/deepseek-v4.1-flash-free",
     )
-    assert C.estimate(unknown, {"ram": 8 * GB}, 10_000, False)["cost_usd"] is None
+    e_unknown = C.estimate(unknown, {"ram": 8 * GB}, 10_000, False)
+    assert e_unknown["cost_usd"] is None and e_unknown["leaves_machine"]
+    local_opencode = C.estimate(
+        base(ai_mode="multi", agents_preset="fast", provider="opencode", opencode_model="ollama/qwen2.5:3b"),
+        {"ram": 8 * GB},
+        10_000,
+        False,
+    )
+    assert local_opencode["cost_usd"] == 0.0 and not local_opencode["leaves_machine"]
     econ = C.estimate(base(ai_mode="multi", agents_preset="balanced"), {"ram": 8 * GB}, 1000, flagged=True)
     assert "econometrician" in [r["role"] for r in econ["roles"]]
 
@@ -174,9 +183,9 @@ def test_estimate_cost_from_published_prices_only():
 @pytest.mark.parametrize(
     ("hw", "pref", "keys", "rec", "want"),
     [
-        ({"ram": 8 * GB}, "balanced", {"anthropic": True}, "qwen2.5:3b", ("multi", "balanced", "anthropic")),
-        ({"ram": 8 * GB}, "quality", {"openai": True}, None, ("multi", "rigorous", "openai")),
-        ({"ram": 8 * GB}, "private", {"anthropic": True}, "qwen2.5:3b", ("single", "fast", "ollama")),
+        ({"ram": 8 * GB}, "balanced", {"opencode": True}, "qwen2.5:3b", ("multi", "balanced", "opencode")),
+        ({"ram": 8 * GB}, "quality", {"opencode": True}, None, ("multi", "rigorous", "opencode")),
+        ({"ram": 8 * GB}, "private", {"opencode": True}, "qwen2.5:3b", ("single", "fast", "ollama")),
         ({"ram": 32 * GB, "vram": 12 * GB}, "private", {}, "qwen2.5:14b", ("multi", "balanced", "ollama")),
         ({"ram": 4 * GB}, "private", {}, None, ("off", "fast", "off")),
     ],
@@ -249,3 +258,31 @@ def test_auto_setup_endpoint_saves_nothing(monkeypatch):
         == "ollama/qwen2.5:3b"
     )
     assert settings.load() == before
+
+
+# -- OpenCode provider (fake ACP server, as in test_workspace) -------------------------------------------
+
+
+def test_opencode_provider_answers_over_acp_and_refuses_every_tool(tmp_path):
+    from statflow_core.guide.opencode import OpenCodeProvider
+
+    fake = Path(__file__).parent / "fixtures" / "fake_acp.py"
+    p = OpenCodeProvider("ollama/qwen2.5:7b", command=[sys.executable, str(fake)], folder=tmp_path)
+    try:
+        reply = p.chat("You are a helper.", [{"role": "user", "content": "Write notes"}], [])
+        assert "Writing notes.py" in reply.text
+        assert (tmp_path / "chosen.txt").read_text().strip() == "no"  # the permission was refused
+        assert p.capabilities()["tools"] is False  # ACP carries text only: the Guide uses its JSON mode
+        assert p.leaves_machine is False  # an ollama/ model stays on this PC
+    finally:
+        p.stop()
+
+
+def test_opencode_provider_labels_hosted_models_and_reports_a_missing_exe(tmp_path, monkeypatch):
+    from statflow_core.guide import opencode
+
+    assert opencode.OpenCodeProvider("opencode/deepseek-v4.1-flash-free").leaves_machine
+    monkeypatch.setattr(opencode, "find_opencode", lambda path="": {"found": False})
+    p = opencode.OpenCodeProvider("ollama/qwen2.5:7b", folder=tmp_path)
+    with pytest.raises(Exception, match="OpenCode was not found"):
+        p.chat("s", [{"role": "user", "content": "x"}], [])

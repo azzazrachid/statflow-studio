@@ -60,10 +60,10 @@ describe("AI mode and multi-agent settings", () => {
     expect(screen.getByTestId("role-provider-methodologist")).toBeTruthy();
     expect(screen.queryByTestId("role-provider-data_analyst")).toBeNull(); // Fast: 2 agents
     fireEvent.change(screen.getByTestId("role-provider-critical_reviewer"), {
-      target: { value: "anthropic" },
+      target: { value: "opencode" },
     });
     expect(save).toHaveBeenCalledWith({
-      agent_models: { critical_reviewer: { provider: "anthropic", model: "" } },
+      agent_models: { critical_reviewer: { provider: "opencode", model: "" } },
     });
     fireEvent.click(screen.getByTestId("preset-rigorous"));
     expect(save).toHaveBeenCalledWith({ agents_preset: "rigorous" });

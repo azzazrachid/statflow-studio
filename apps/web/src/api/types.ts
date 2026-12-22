@@ -314,7 +314,8 @@ export type SlashCommand =
   | "describe-data"
   | "report"
   | "undo"
-  | "debate";
+  | "debate"
+  | "build";
 /** A node added by a change set (``add_node``), with the connections that feed it. */
 export interface NewNodeSpec {
   id?: string;
@@ -363,6 +364,14 @@ export interface ChangeSet {
   actor?: ChangeActor;
   extend?: { nodes: string[]; changes: { node_id: string; param: string; to: unknown }[] } | null;
 }
+/** A workflow designed from a research goal (`POST /api/guide/build`): shown as one change set. */
+export interface BuildResult {
+  plan: Plan;
+  method: string;
+  nodes: string[];
+  summary: string;
+  change_set: ChangeSet;
+}
 export interface Clarify {
   phrase: string;
   choices: { id: string; type: string; label: string }[];
@@ -376,7 +385,7 @@ export interface References {
   unknown: string[];
 }
 
-export type ProviderKind = "off" | "ollama" | "openai" | "anthropic";
+export type ProviderKind = "off" | "ollama" | "opencode" | "openai" | "anthropic";
 export type AssistantMode = "tools" | "json" | "parser" | "off";
 export type ProviderFix = "open_settings" | "pull_model" | "switch_local" | "retry" | "";
 export interface ProviderErrorInfo {

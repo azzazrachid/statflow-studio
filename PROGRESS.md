@@ -1,5 +1,31 @@
 # Progress
 
+## Next phase — Stage 7: extend and harden, the remaining nodes (implemented after v0.6.0-4)
+Completed 2026-12-21 (unpaused after the multi-agent phase). Brief: `STATFLOW_NEXT_PHASE_PROMPT_v2.md` §5.6;
+plan: `docs/plans/next-phase.md` Stage 7.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | `stats.pca` (principal component analysis): correlation/covariance, Kaiser or chosen m, loadings + cutoff, h², scree, scores, KMO/Bartlett checks | ✅ |
+| 2 | `stats.kmeans`: standardise, k or silhouette-suggested k, n_init, profiles on the original scale, cluster plot, labelled data | ✅ |
+| 3 | `stats.decision_tree`: CART classification, Gini/entropy, depth/split/leaf limits, pruning, class weights, leaf rules, importance, optional hold-out, leakage warning | ✅ |
+| 4 | `stats.survival`: KM curves by group with Greenwood bands and medians (CI), log-rank, at-risk table, optional Cox (HR, CI, p, EPV and approximate PH checks) | ✅ |
+| 5 | fr/ar texts for all four, a docs page each (generated node reference), an `overfitting` glossary term | ✅ |
+| 6 | Reference cases vs R for all four (prcomp, kmeans, rpart, survfit/survdiff/coxph) and parity cases (tree, survival) | ✅ |
+| 7 | OpenCode as the assistant's provider (chosen over the direct Anthropic/OpenAI entries), keeping Ollama and AI off | ✅ |
+| 8 | `/build <goal>`: a whole workflow (analysis + its check node when the method has one) as one change set with one confirmation and one undo, no model needed; refusals say what is missing | ✅ |
+| 9 | §11 test families beyond reference/parity (AI action evaluation for the new nodes, performance, accessibility) and the Advisor recommending the new methods | Open: the Advisor's knowledge base does not list them yet |
+
+### Measured results (2026-12-21, developer PC)
+| Metric | Result |
+|---|---|
+| Reference values vs R 4.6.2 | PCA exact to 1e-6 (eigenvalues/loadings equal to ~1e-15 after the documented sign convention); k-means inertia 23.738617 = R 23.73862 with identical sizes and silhouette; tree depth-1 accuracy and root split identical to rpart; KM medians + log CIs and the log-rank χ² = 10.1135664809392 identical; Cox hazard ratio within 5 % (Breslow vs Efron ties) |
+| Parity | `decision_tree_students` (Python exact, R approximate measured) and `survival_students` (R tolerance 1e-3, log-rank) pass |
+| Python tests | 723 passed, 2 skipped (parity cases without R/Python comparison), then the regression snapshot green (13/13) |
+| Lint/types | `ruff check .`, `ruff format --check .`, `mypy` clean |
+| OpenCode provider | Answered over ACP by the fake ACP server (permission refused, never "allow always"); local model labelled on-PC, hosted model labelled cloud; a missing OpenCode is a clear error. A real OpenCode 2.6 run was not possible on this PC (the installed 1.19.3 is refused by design, ADR 0029) |
+| Workflow builder | `/build` on students data: the tutoring question gives Welch's t-test connected to the data node; the logistic question gives logistic regression + its check node with the plan's outcome and predictors; vague or method questions are refused; French summary renders; 5 unit tests |
+
 ## Multi-agent Method Advisor — Stage 4: benchmark (v0.6.0-4, pre-release)
 Completed 2026-12-21. Runner: `scripts/agents/benchmark.py` (modes off/single/multi; incremental CSV,
 report regenerated per scenario). Reports: `docs/benchmarks/agents_2026-12-21_off.md` (rules debate,

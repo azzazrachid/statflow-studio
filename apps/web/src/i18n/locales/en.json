@@ -551,7 +551,9 @@
       "confirm": "Download {{name}} ({{size}} GB) through Ollama?",
       "inUse": "In use"
     },
-    "autoCosmetic": "Apply cosmetic changes without asking (they can still be undone)"
+    "autoCosmetic": "Apply cosmetic changes without asking (they can still be undone)",
+    "opencode": "OpenCode (local or hosted models)",
+    "opencodeHint": "OpenCode chooses the model: sign in once in OpenCode for hosted models, or use a local one (ollama/qwen2.5:7b). Nothing runs in files here; data files stay unreadable."
   },
   "export": {
     "title": "Share",
@@ -1071,7 +1073,8 @@
       "describe-data": "Describe the data",
       "report": "Open the report",
       "undo": "Undo the last change",
-      "debate": "Debate the method with several agents (Preview)"
+      "debate": "Debate the method with several agents (Preview)",
+      "build": "Build a workflow for a research goal"
     },
     "impact": {
       "cosmetic": "Cosmetic",

@@ -33,6 +33,7 @@ export const COMMANDS: SlashCommand[] = [
   "report",
   "undo",
   "debate",
+  "build",
 ];
 
 interface NodeLike {

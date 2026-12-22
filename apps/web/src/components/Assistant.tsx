@@ -508,11 +508,42 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
     }
   };
 
+  /** "/build <goal>" (Stage 7): the Advisor designs a whole workflow; it comes back as one change set. */
+  const buildWorkflow = async (goal: string, typed: string) => {
+    addTurns({ role: "user", content: typed, at: Date.now() });
+    setQuestion("");
+    if (!goal) {
+      addTurns({ role: "assistant", content: t("agents.needQuestion"), at: Date.now() });
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api.guideBuild(s.toWorkflow(), goal);
+      s.setJourney({ question: goal });
+      addTurns({
+        role: "assistant",
+        content: r.summary,
+        at: Date.now(),
+        provider: "off",
+        model: "rules",
+        changeSet: { ...r.change_set, actor: "parser" as const },
+        status: "pending" as const,
+      });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const ask = async (opts: { plan?: Plan; method?: string; text?: string } = {}) => {
     const q = (opts.text ?? question).trim() || (opts.plan || opts.method ? s.question : "");
     if (!q || busy) return;
     const slash = /^\/debate(?:\s+([\s\S]*))?$/.exec(q);
     if (slash && !opts.plan && !opts.method) return debate((slash[1] ?? "").trim() || s.question || "", q);
+    const build = /^\/build(?:\s+([\s\S]*))?$/.exec(q);
+    if (build && !opts.plan && !opts.method) return buildWorkflow((build[1] ?? "").trim(), q);
     const history = turns.map((x) => ({ role: x.role, content: x.content }));
     const fresh = !opts.plan && !opts.method;
     setBusy(true);

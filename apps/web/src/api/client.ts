@@ -4,6 +4,7 @@ import type {
   AgentEstimate,
   AgentEvent,
   AutoSetup,
+  BuildResult,
   AgentModel,
   WsLanguage,
   WsConstant,
@@ -359,6 +360,12 @@ export const api = {
     }),
   agentsAutoSetup: (preference: "private" | "balanced" | "quality") =>
     request<AutoSetup>("/api/agents/auto-setup", { method: "POST", body: JSON.stringify({ preference }) }),
+  // a whole workflow from a research goal (Stage 7): one change set, confirmed in the interface
+  guideBuild: (workflow: Workflow, question: string) =>
+    request<BuildResult>("/api/guide/build", {
+      method: "POST",
+      body: JSON.stringify({ workflow, question, language: i18n.language }),
+    }),
   // code workspace (ADR 0029)
   wsStatus: (ws: string) => request<WsStatus>(`/api/workspace/status?ws=${encodeURIComponent(ws)}`),
   wsRun: (ws: string, language: WsLanguage, code: string) =>

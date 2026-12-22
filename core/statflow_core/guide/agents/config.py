@@ -85,10 +85,24 @@ def record(key: str, seconds: float, calls: int) -> None:
     path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
 
 
+MODEL_FIELDS = {
+    "ollama": "ollama_model",
+    "opencode": "opencode_model",
+    "openai": "openai_model",
+    "anthropic": "anthropic_model",
+}
+
+
 def model_key(cfg: dict[str, Any]) -> str:
     kind = cfg.get("provider", "off")
-    model = {"ollama": "ollama_model", "openai": "openai_model", "anthropic": "anthropic_model"}.get(kind)
+    model = MODEL_FIELDS.get(kind)
     return f"{kind}:{cfg.get(model, '') if model else ''}"
+
+
+def is_local(rs: dict[str, Any]) -> bool:
+    """A model that runs on this PC: Ollama itself, or OpenCode pointed at Ollama / LM Studio."""
+    key = model_key(rs)
+    return key.startswith("ollama:") or key.startswith(("opencode:ollama/", "opencode:lmstudio/"))
 
 
 def role_settings(cfg: dict[str, Any], role: str) -> dict[str, Any]:
@@ -98,7 +112,7 @@ def role_settings(cfg: dict[str, Any], role: str) -> dict[str, Any]:
     if not kind:
         return cfg
     out = {**cfg, "provider": kind}
-    field = {"ollama": "ollama_model", "openai": "openai_model", "anthropic": "anthropic_model"}.get(kind)
+    field = MODEL_FIELDS.get(kind)
     if field and own.get("model"):
         out[field] = own["model"]
     return out
@@ -146,9 +160,10 @@ def seconds_per_call(
     if key in stats and stats[key].get("runs", 0) > 0:
         return {"seconds": stats[key]["per_call"], "source": "measured", "runs": int(stats[key]["runs"])}
     kind = rs.get("provider")
-    if kind in ("anthropic", "openai") and not str(rs.get("openai_url", "")).startswith(
+    hosted_api = kind in ("anthropic", "openai") and not str(rs.get("openai_url", "")).startswith(
         ("http://127.", "http://localhost")
-    ):
+    )
+    if (hosted_api or kind == "opencode") and not is_local(rs):
         return {"seconds": CLOUD_SECONDS, "source": "default"}
     size = _billions(key.split(":", 1)[1]) or 7.0
     per = DEV_SECONDS_PER_BILLION * size
@@ -182,7 +197,7 @@ def estimate(cfg: dict[str, Any], hw: dict[str, Any], prompt_tokens: int, flagge
         tokens_in += tin
         tokens_out += tout
         price = PRICES.get(key)
-        local = rs.get("provider") == "ollama"
+        local = is_local(rs)
         if price is not None and cost is not None:
             cost += (tin * price[0] + tout * price[1]) / 1e6
         elif not local:
@@ -216,7 +231,7 @@ def auto_setup(
     vram_gb = (hw.get("vram") or 0) / 1024**3
     strong = vram_gb >= 8 or bool(hw.get("apple_silicon") and ram_gb >= 16)
     reasons: list[str] = []
-    cloud = next((k for k in ("anthropic", "openai") if has_keys.get(k)), None)
+    cloud = next((k for k in ("opencode", "anthropic", "openai") if has_keys.get(k)), None)
     if preference != "private" and cloud:
         reasons.append("cloud_key")
         return {

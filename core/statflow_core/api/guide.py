@@ -72,6 +72,13 @@ class DraftRequest(BaseModel):
     source_id: str | None = None
 
 
+class BuildRequest(BaseModel):
+    workflow: Workflow
+    question: str = Field(max_length=2000)
+    source_id: str | None = None
+    language: str = "en"
+
+
 class CancelRequest(BaseModel):
     turn_id: str
 
@@ -136,6 +143,22 @@ def _turn(req: AskRequest, request: Request, on_event: Any = None, cancel: Any =
 @router.post("/ask")
 def ask(req: AskRequest, request: Request) -> dict[str, Any]:
     return _turn(req, request)
+
+
+@router.post("/build")
+def build_workflow(req: BuildRequest, request: Request) -> dict[str, Any]:
+    """A whole workflow for a research goal, as one change set the interface shows for confirmation.
+
+    No model is needed: the plan parser and the Advisor's rules design it (a model is never asked here).
+    """
+    from statflow_core.guide.build import design
+    from statflow_core.guide.tools import ToolError
+
+    session = _session(request, req.workflow, req.source_id, False, req.language)
+    try:
+        return design(session, req.question, req.language)
+    except ToolError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 def _sse(event: dict[str, Any]) -> bytes:

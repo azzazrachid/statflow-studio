@@ -63,6 +63,10 @@ export const CLASSIC_MENUS: { id: string; groups: { id: string; nodes: string[] 
         nodes: ["stats.linear_regression", "stats.logistic_regression", "stats.logistic_checks"],
       },
       { id: "scale", nodes: ["survey.reliability", "survey.efa"] },
+      {
+        id: "multivariate",
+        nodes: ["stats.pca", "stats.kmeans", "stats.decision_tree", "stats.survival"],
+      },
       { id: "other", nodes: ["stats.power", "stats.adjust_p"] },
     ],
   },

@@ -175,8 +175,7 @@ function RoleModel({ cfg, role, save }: { cfg: GuideSettings; role: AgentRole; s
           <option value="">{t("agentsCfg.sameAsAssistant")}</option>
           <option value="off">{t("agentsCfg.rulesOnly")}</option>
           <option value="ollama">{t("ai.ollama")}</option>
-          <option value="openai">{t("ai.openai")}</option>
-          <option value="anthropic">{t("ai.anthropic")}</option>
+          <option value="opencode">{t("ai.opencode")}</option>
         </select>
       </td>
       <td className="py-1">
