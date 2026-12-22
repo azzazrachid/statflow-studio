@@ -1,0 +1,46 @@
+name: Classification k-means
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Profils des groupes
+  data: Données avec groupes
+  chart: Graphique des groupes
+parameters:
+  variables:
+    label: Variables
+  k:
+    label: Nombre de groupes
+    description: 0 = proposer k par le score de silhouette (2 à 10 groupes).
+  standardize:
+    label: Standardiser les variables
+    description: Recommandé, pour qu'une variable dans une grande unité ne domine pas les distances.
+  n_init:
+    label: Départs aléatoires
+    description: Le meilleur résultat de ces départs est gardé (plus de départs, groupes plus stables).
+  max_iter:
+    label: Itérations maximales
+  seed:
+    label: Graine aléatoire
+    description: La même graine donne les mêmes groupes.
+help:
+  summary: Regroupe les cas en k groupes qui se ressemblent.
+  plain: >-
+    Le k-means cherche k groupes tels que chaque cas soit proche du centre de son groupe et que les
+    groupes soient éloignés. Vous choisissez k, ou le score de silhouette le propose. Le tableau des
+    profils montre les moyennes de chaque groupe : servez-vous en pour leur donner un sens.
+  when_to_use: Trouver des groupes naturels dans plusieurs variables numériques (segments, profils, typologies).
+  when_not_to_use: Pour prédire une issue connue (préférez une régression ou un arbre) ; avec beaucoup de variables catégorielles (à encoder d'abord).
+  example: "students.csv : groupes d'étudiants selon la note de maths, la note finale et les heures d'étude."
+interpretation_template:
+  answer: >-
+    Les cas forment {{ k }} groupe{{ 's' if k != 1 }} ; le plus grand a {{ largest }} cas
+    ({{ largest_pct | num }} %){% if top %} et sa moyenne la plus haute est {{ top }}{% endif %}.
+  explanation: >-
+    Score de silhouette {{ sil | num }}{% if suggested %}, c'est pourquoi {{ suggested }} groupe{{ 's' if suggested != 1 }} {{ 'a été proposé' if suggested == 1 else 'ont été proposés' }}{% endif %}.
+    Les groupes expliquent {{ explained_pct | num }} % de la dispersion totale des variables standardisées.
+    Une silhouette au-dessus de .50 indique des groupes nets, entre .25 et .50 une structure faible.
+  technical: >-
+    K-means (initialisation {{ init }}, {{ n_init }} départs, graine {{ seed }}) sur {{ n }} cas et {{ p }} variables
+    ({{ 'standardisées' if standardize else 'échelle brute' }}) : inertie = {{ inertia | num }},
+    silhouette = {{ sil | num }}{% if suggested %}, meilleur k selon la silhouette = {{ suggested }}{% endif %}.

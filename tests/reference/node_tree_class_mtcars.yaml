@@ -1,0 +1,14 @@
+id: node_tree_class_mtcars
+title: "Decision tree, mtcars: am ~ mpg + wt + hp, one split (max depth 1)"
+node: stats.decision_tree
+dataset: datasets/mtcars.csv
+parameters: {outcome: am, predictors: [mpg, wt, hp], max_depth: 1, min_samples_split: 20, min_samples_leaf: 1}
+source: "R 4.6.2, rpart 4.1-26: rpart(am ~ mpg + wt + hp, method = 'class', control = rpart.control(maxdepth = 2, minsplit = 20, minbucket = 7, cp = 0, xval = 0)) and predict(type = 'class'). rpart counts the root as depth 1, so maxdepth = 2 is StatFlow's max_depth = 1."
+note: "Same root split (wt at 3.18) and same training accuracy as CART on this data. Importances are not compared: rpart reports unnormalised improvement, StatFlow the normalised Gini importance."
+tolerance: {relative: 1.0e-6}
+expected:
+  "n": 32
+  "leaves": 2
+  "depth": 1
+  "accuracy": 0.90625
+  "baseline": 0.59375

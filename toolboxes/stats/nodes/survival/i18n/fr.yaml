@@ -1,0 +1,50 @@
+name: Analyse de survie
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Résumé de survie
+  curves: Courbes de survie
+  coefficients: Coefficients de Cox
+parameters:
+  duration:
+    label: Temps (durée)
+    description: Temps pendant lequel chaque cas a été suivi, jusqu'à l'événement ou la fin du suivi.
+  event:
+    label: Indicateur d'événement
+    description: Une colonne indiquant si l'événement a eu lieu (1/0, Oui/Non...).
+  event_value:
+    label: Quelle valeur est l'événement ?
+    description: 'Par défaut : la deuxième valeur dans l''ordre (pour les codes 0/1 : 1). Les autres valeurs sont censurées.'
+  group:
+    label: Comparer les groupes selon
+    description: Une courbe de survie par groupe, avec un test du log-rank.
+  predictors:
+    label: Prédicteurs (modèle de Cox)
+    description: Optionnel. Ajuste un modèle de Cox avec des rapports de risque ajustés sur ces variables.
+  categorical:
+    label: Traiter comme catégories (Cox)
+  confidence:
+    label: Niveau de confiance
+help:
+  summary: Combien de temps avant qu'un événement arrive, et diffère-t-il entre groupes ? (P. ex. temps jusqu'à l'obtention du diplôme.)
+  plain: >-
+    L'analyse de survie tient compte du fait que certains cas continuent à la fin du suivi (« censurés ») :
+    ils ont duré au moins aussi longtemps. La courbe montre la part encore sans l'événement au fil du temps ;
+    la médiane est le moment où la moitié l'a eu. Le test du log-rank compare les courbes entières entre
+    groupes. Un rapport de risque de Cox supérieur à 1 signifie que l'événement arrive plus vite.
+  when_to_use: Un délai jusqu'à un événement (abandon, guérison, départ) avec certains cas pas encore observés, et des groupes ou des prédicteurs.
+  when_not_to_use: Quand le temps de chaque cas est entièrement connu sans censure (les tests ordinaires sont plus simples).
+  example: "Temps jusqu'à une deuxième admission, selon le tutorat, ajusté sur la note antérieure."
+interpretation_template:
+  answer: >-
+    {{ events }} cas sur {{ n }} ont eu l'événement ({{ censored_pct | num }} % censurés).
+    {% if medians %}Temps médian : {% for m in medians %}{{ m.group }} {{ m.median | fmt }}{{ '; ' if not loop.last }}{% endfor %}.{% endif %}
+    {% if logrank_p is not none %}Les groupes diffèrent : p du log-rank {{ logrank_p | p }}.{% endif %}
+  explanation: >-
+    {% if logrank_p is not none %}Le test du log-rank compare les courbes entières (χ²({{ logrank_df }}) = {{ logrank_chi2 | num }}, p {{ logrank_p | p }}), pas seulement les médianes.{% endif %}
+    {% if cox %}Rapports de risque : {% for c in cox %}{{ c.term }} {{ c.hr | num }} ({{ c.low | num }} à {{ c.high | num }}, p {{ c.p | p }}){{ '; ' if not loop.last }}{% endfor %}.
+    Un rapport de risque supérieur à 1 signifie que l'événement arrive plus tôt.{% endif %}
+  technical: >-
+    Estimation de Kaplan–Meier avec bandes de confiance de Greenwood ({{ confidence_pct | num }} %) ; événement =
+    {{ event_value }} dans {{ event }} ; un cas censuré a été suivi jusqu'à la fin sans l'événement.

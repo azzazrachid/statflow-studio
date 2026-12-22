@@ -1,0 +1,10 @@
+id: node_survival_cox_mtcars
+title: "Cox model, mtcars: Surv(mpg, am) ~ wt"
+node: stats.survival
+dataset: datasets/mtcars.csv
+parameters: {duration: mpg, event: am, predictors: [wt]}
+source: "R 4.6.2, survival 3.8-6: coxph(Surv(mpg, am) ~ wt); the hazard ratio is exp(coef)."
+note: "R's coxph uses Efron's ties by default, the engine Breslow's (statsmodels): the hazard ratio agrees to a few percent, so the tolerance is 5e-2. The p-value is not compared (a coefficient near the test's limit differs more)."
+tolerance: {relative: 5.0e-2}
+expected:
+  "hr.wt": 2.542757482913689

@@ -1,0 +1,181 @@
+id: stats.decision_tree
+name: Decision tree
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: network
+i18n: nodes.stats.decision_tree
+menu: Analyse/Regression
+keywords: [decision tree, cart, classification tree, rules, gini, entropy, pruning, arbre de décision, شجرة القرار]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Leaves (rules)}
+  - {id: data, type: table, label: Data with predictions}
+parameters:
+  - id: outcome
+    type: column
+    label: Outcome (categories)
+    column_kind: any
+    from_input: table
+    required: true
+    level: essential
+    description: A yes/no or categorical outcome. For a numeric outcome use a regression instead.
+    aliases: [outcome, target, dependent variable, y, issue, المتغير التابع]
+  - id: predictors
+    type: columns
+    label: Predictors
+    column_kind: any
+    from_input: table
+    default: []
+    required: true
+    level: essential
+    aliases: [predictors, features, independent variables, x, المتغيرات المستقلة]
+  - id: categorical
+    type: columns
+    label: Treat as categories
+    column_kind: any
+    from_input: table
+    default: []
+    level: advanced
+    description: Text columns are always treated as categories; list numeric codes here (e.g. a group number).
+    aliases: [categorical, factors, dummy]
+  - id: criterion
+    type: enum
+    label: Split quality
+    options: [gini, entropy]
+    option_labels: {gini: Gini impurity, entropy: Entropy (information gain)}
+    default: gini
+    level: standard
+    impact: analytical
+    aliases: [criterion, gini, entropy]
+  - id: max_depth
+    type: integer
+    label: Maximum depth
+    default: 4
+    minimum: 1
+    maximum: 20
+    level: standard
+    impact: analytical
+    description: Deeper trees fit more detail but overfit; pruning below also simplifies.
+    aliases: [depth, max depth, levels, profondeur, العمق]
+  - id: min_samples_split
+    type: integer
+    label: Minimum cases to split a node
+    default: 20
+    minimum: 2
+    maximum: 1000
+    level: advanced
+    impact: analytical
+    aliases: [min samples split, min split, minsplit]
+  - id: min_samples_leaf
+    type: integer
+    label: Minimum cases in a leaf
+    default: 1
+    minimum: 1
+    maximum: 500
+    level: expert
+    impact: analytical
+    aliases: [min samples leaf, min leaf, minbucket]
+  - id: ccp_alpha
+    type: number
+    label: Pruning (cost-complexity)
+    default: 0
+    minimum: 0
+    level: expert
+    impact: analytical
+    description: 0 keeps the tree as grown; a larger value prunes weaker branches (as R's rpart cp).
+    aliases: [prune, pruning, cp, alpha]
+  - id: class_weight
+    type: enum
+    label: Class weight
+    options: [none, balanced]
+    option_labels: {none: Equal, balanced: Balanced (rare class weighs more)}
+    default: none
+    level: advanced
+    impact: analytical
+    description: Balanced helps when one outcome value is much rarer, but changes the predicted values.
+    aliases: [class weight, balanced, imbalance]
+  - id: validation
+    type: enum
+    label: How to test the tree
+    options: [none, split]
+    option_labels: {none: Fit on all rows, split: Train/test split}
+    default: none
+    level: standard
+    impact: analytical
+    aliases: [validation, holdout, train test split]
+  - id: test_size
+    type: number
+    label: Test share
+    default: 0.2
+    minimum: 0.05
+    maximum: 0.5
+    unit: fraction
+    step: 0.05
+    visible_if: {validation: split}
+    level: standard
+    impact: analytical
+    aliases: [test size, holdout share]
+  - id: seed
+    type: integer
+    label: Random seed
+    default: 42
+    minimum: 0
+    visible_if: {validation: split}
+    level: advanced
+    description: The same seed gives the same split.
+    aliases: [seed, random state]
+help:
+  summary: Split cases into groups with simple if/then rules, e.g. which factors predict passing.
+  plain: >-
+    A decision tree asks yes/no questions about the predictors ("is weight above 3.18?") and keeps
+    splitting until groups are homogeneous. Each path from the top to a leaf is a readable rule. Read the
+    top splits first: they are the strongest. A tree always looks good on the data it learned from, so use
+    the train/test split to see how it does on new cases.
+  when_to_use: Choosing a handful of useful predictors; explaining a yes/no outcome with readable rules.
+  when_not_to_use: When you need p-values (use a regression); with a numeric outcome or very few cases.
+  example: "mtcars: am ~ mpg + wt + hp: the first split on weight separates automatic from manual cars."
+  glossary: [observation, assumption]
+  teach_me: regression
+interpretation_template:
+  answer: >-
+    {{ outcome }} is best explained by {{ top_feature }} (importance {{ top_importance | num }}): the tree
+    has {{ leaves }} leaves and its accuracy is {{ metric_pct | num }} %
+    {%- if baseline_pct is not none %} (a constant guess: {{ baseline_pct | num }} %){% endif %}.
+  explanation: >-
+    The first split is {{ root }}. The tree uses {{ used }}.
+    {%- if test_pct is not none %} On the {{ n_test }} cases held out for testing, the accuracy is
+    {{ test_pct | num }} %{% endif %}.
+  technical: >-
+    Classification tree (CART, {{ criterion }} impurity, max depth {{ max_depth }}, at least {{ min_leaf }}
+    case{{ 's' if min_leaf != 1 }} per leaf, pruning {{ pruning }}), n = {{ n }}, {{ leaves }} leaves,
+    depth {{ depth }}.
+code_template:
+  python: |-
+    from sklearn.tree import DecisionTreeClassifier, export_text
+    _d = {{ inp }}[{{ ([outcome] + predictors) | py }}].dropna()
+    _X = pd.get_dummies(_d[{{ predictors | py }}], drop_first=False)
+    {{ out }} = DecisionTreeClassifier(criterion={{ criterion | py }}, max_depth={{ max_depth }},
+        min_samples_split={{ min_samples_split }}, min_samples_leaf={{ min_samples_leaf }},
+        ccp_alpha={{ ccp_alpha }}, random_state={{ seed }}).fit(_X, _d[{{ outcome | py }}])
+    print(export_text({{ out }}, feature_names=list(_X.columns)))
+  r: |-
+    library(rpart)
+    .d <- na.omit({{ inp }}[c({{ ([outcome] + predictors) | r }})])
+    {{ out }} <- rpart({{ outcome | r }} ~ {{ r_rhs }}, data = .d, method = "class",
+      control = rpart.control(maxdepth = {{ max_depth }}, minsplit = {{ min_samples_split }},
+        minbucket = {{ min_samples_leaf }}, cp = {{ ccp_alpha }}))
+    print({{ out }})
+    print({{ out }}$variable.importance)
+citations:
+  - "Breiman, L., Friedman, J. H., Olshen, R. A., & Stone, C. J. (1984). Classification and regression trees. Wadsworth."
+  - "Hastie, T., Tibshirani, R., & Friedman, J. (2009). The elements of statistical learning (2nd ed.). Springer."
+equivalence:
+  python:
+    level: exact
+  r:
+    level: approximate
+    note: rpart uses surrogate splits and its own pruning; the splits can differ even with the same limits.

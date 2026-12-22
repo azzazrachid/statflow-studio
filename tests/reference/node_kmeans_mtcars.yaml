@@ -1,0 +1,26 @@
+id: node_kmeans_mtcars
+title: "K-means, mtcars: mpg, hp, wt standardised, 3 clusters"
+node: stats.kmeans
+dataset: datasets/mtcars.csv
+parameters: {variables: [mpg, hp, wt], k: 3, standardize: true, n_init: 50, max_iter: 300, seed: 42}
+source: "R 4.6.2, cluster 2.6.9: set.seed(42); kmeans(scale(x), centers = 3, nstart = 50, iter.max = 300); silhouette(k$cluster, dist(x)). Clusters renumbered by decreasing size (StatFlow's convention; R's labels are arbitrary)."
+note: "Lloyd's algorithm reaches the same optimum as R's Hartigan-Wong here (identical inertia); 1e-6 relative."
+tolerance: {relative: 1.0e-6}
+expected:
+  "n": 32
+  "p": 3
+  "k": 3
+  "inertia": 23.7386168380043
+  "sil": 0.412546239096999
+  "size.1": 16
+  "size.2": 10
+  "size.3": 6
+  "centroid.mpg.1": 19.98125
+  "centroid.hp.1": 122.625
+  "centroid.wt.1": 3.1228125
+  "centroid.mpg.2": 14.28
+  "centroid.hp.2": 227.9
+  "centroid.wt.2": 4.1749
+  "centroid.mpg.3": 30.0666666666667
+  "centroid.hp.3": 75.5
+  "centroid.wt.3": 1.873

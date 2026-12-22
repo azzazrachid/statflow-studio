@@ -1,467 +1,589 @@
 [
- {
-  "nodes": [
-   {
-    "id": "read",
-    "type": "io.read_csv",
-    "params": {
-     "path": "sample://students.csv"
-    }
-   },
-   {
-    "id": "dict",
-    "type": "explore.data_dictionary",
-    "params": {}
-   },
-   {
-    "id": "clean",
-    "type": "prep.clean_text",
-    "params": {
-     "case": "lower"
-    }
-   },
-   {
-    "id": "comp",
-    "type": "prep.compute",
-    "params": {
-     "name": "score10",
-     "formula": "math_score / 10"
-    }
-   },
-   {
-    "id": "conv",
-    "type": "prep.convert_types",
-    "params": {
-     "columns": [
-      "age"
-     ],
-     "to": "text"
-    }
-   },
-   {
-    "id": "filt",
-    "type": "prep.filter",
-    "params": {
-     "condition": "age >= 20"
-    }
-   },
-   {
-    "id": "miss",
-    "type": "prep.missing_values",
-    "params": {
-     "strategy": "median",
-     "columns": [
-      "study_hours"
-     ]
-    }
-   },
-   {
-    "id": "drop",
-    "type": "prep.missing_values",
-    "params": {
-     "strategy": "drop_rows"
-    }
-   },
-   {
-    "id": "outl",
-    "type": "prep.outliers",
-    "params": {
-     "columns": [
-      "study_hours"
-     ],
-     "action": "flag"
-    }
-   },
-   {
-    "id": "long",
-    "type": "prep.pivot_longer",
-    "params": {
-     "columns": [
-      "math_score",
-      "final_grade"
-     ]
-    }
-   },
-   {
-    "id": "wide",
-    "type": "prep.pivot_wider",
-    "params": {
-     "names_from": "track",
-     "values_from": "final_grade"
-    }
-   },
-   {
-    "id": "rec",
-    "type": "prep.recode",
-    "params": {
-     "column": "satisfaction",
-     "rules": "Low = 1\nMedium = 2\nHigh = 3",
-     "new_name": "sat_num"
-    }
-   },
-   {
-    "id": "dup",
-    "type": "prep.remove_duplicates",
-    "params": {
-     "columns": [
-      "track"
-     ]
-    }
-   },
-   {
-    "id": "sel",
-    "type": "prep.select_columns",
-    "params": {
-     "keep": [
-      "student_id",
-      "track"
-     ],
-     "rename": "track = filiere"
-    }
-   },
-   {
-    "id": "sort",
-    "type": "prep.sort",
-    "params": {
-     "by": [
-      "age"
-     ],
-     "descending": true
-    }
-   },
-   {
-    "id": "hist",
-    "type": "viz.histogram",
-    "params": {
-     "column": "study_hours"
-    }
-   },
-   {
-    "id": "kw",
-    "type": "stats.kruskal_wallis",
-    "params": {
-     "outcome": "final_grade",
-     "group": "track"
-    }
-   },
-   {
-    "id": "mw",
-    "type": "stats.mann_whitney",
-    "params": {
-     "outcome": "final_grade",
-     "group": "tutoring"
-    }
-   },
-   {
-    "id": "one",
-    "type": "stats.t_test_one_sample",
-    "params": {
-     "column": "final_grade",
-     "mu": 12
-    }
-   },
-   {
-    "id": "pair",
-    "type": "stats.t_test_paired",
-    "params": {
-     "first": "math_score",
-     "second": "attendance"
-    }
-   },
-   {
-    "id": "wil",
-    "type": "stats.wilcoxon",
-    "params": {
-     "first": "math_score",
-     "second": "attendance"
-    }
-   },
-   {
-    "id": "t1",
-    "type": "stats.t_test_independent",
-    "params": {
-     "outcome": "final_grade",
-     "group": "tutoring"
-    }
-   },
-   {
-    "id": "t2",
-    "type": "stats.t_test_independent",
-    "params": {
-     "outcome": "study_hours",
-     "group": "tutoring"
-    }
-   },
-   {
-    "id": "adj",
-    "type": "stats.adjust_p",
-    "params": {}
-   },
-   {
-    "id": "lchk",
-    "type": "stats.logistic_checks",
-    "params": {
-     "outcome": "on_campus",
-     "predictors": [
-      "study_hours",
-      "attendance"
-     ]
-    }
-   }
-  ],
-  "edges": [
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "dict",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "clean",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "comp",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "conv",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "filt",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "miss",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "drop",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "outl",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "long",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "wide",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "rec",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "dup",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "sel",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "sort",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "hist",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "kw",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "mw",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "one",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "pair",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "wil",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "t1",
-    "target_port": "table"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "t2",
-    "target_port": "table"
-   },
-   {
-    "source": "t1",
-    "source_port": "report",
-    "target": "adj",
-    "target_port": "test_1"
-   },
-   {
-    "source": "t2",
-    "source_port": "report",
-    "target": "adj",
-    "target_port": "test_2"
-   },
-   {
-    "source": "read",
-    "source_port": "table",
-    "target": "lchk",
-    "target_port": "table"
-   }
-  ]
- },
- {
-  "nodes": [
-   {
-    "id": "pw",
-    "type": "stats.power",
-    "params": {
-     "test": "t_two",
-     "solve_for": "n",
-     "effect": 0.5
-    }
-   },
-   {
-    "id": "pw2",
-    "type": "stats.power",
-    "params": {
-     "test": "anova",
-     "solve_for": "power",
-     "effect": 0.25,
-     "n": 30,
-     "groups": 3
-    }
-   }
-  ],
-  "edges": []
- },
- {
-  "nodes": [
-   {
-    "id": "xl",
-    "type": "io.read_excel",
-    "params": {
-     "path": "{dir}/notes élèves.xlsx"
-    }
-   },
-   {
-    "id": "pq",
-    "type": "io.read_parquet",
-    "params": {
-     "path": "{dir}/table.parquet"
-    }
-   },
-   {
-    "id": "sav",
-    "type": "io.read_spss",
-    "params": {
-     "path": "{dir}/enquête.sav"
-    }
-   },
-   {
-    "id": "dta",
-    "type": "io.read_stata",
-    "params": {
-     "path": "{dir}/données.dta"
-    }
-   },
-   {
-    "id": "sql",
-    "type": "io.read_sqlite",
-    "params": {
-     "path": "{dir}/base.sqlite",
-     "table": "t"
-    }
-   },
-   {
-    "id": "dates",
-    "type": "prep.dates",
-    "params": {
-     "column": "when",
-     "format": "iso"
-    }
-   },
-   {
-    "id": "join",
-    "type": "prep.join",
-    "params": {
-     "on": [
-      "id"
-     ]
-    }
-   }
-  ],
-  "edges": [
-   {
-    "source": "xl",
-    "source_port": "table",
-    "target": "dates",
-    "target_port": "table"
-   },
-   {
-    "source": "xl",
-    "source_port": "table",
-    "target": "join",
-    "target_port": "left"
-   },
-   {
-    "source": "pq",
-    "source_port": "table",
-    "target": "join",
-    "target_port": "right"
-   }
-  ]
- }
+  {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "dict",
+        "type": "explore.data_dictionary",
+        "params": {}
+      },
+      {
+        "id": "clean",
+        "type": "prep.clean_text",
+        "params": {
+          "case": "lower"
+        }
+      },
+      {
+        "id": "comp",
+        "type": "prep.compute",
+        "params": {
+          "name": "score10",
+          "formula": "math_score / 10"
+        }
+      },
+      {
+        "id": "conv",
+        "type": "prep.convert_types",
+        "params": {
+          "columns": [
+            "age"
+          ],
+          "to": "text"
+        }
+      },
+      {
+        "id": "filt",
+        "type": "prep.filter",
+        "params": {
+          "condition": "age >= 20"
+        }
+      },
+      {
+        "id": "miss",
+        "type": "prep.missing_values",
+        "params": {
+          "strategy": "median",
+          "columns": [
+            "study_hours"
+          ]
+        }
+      },
+      {
+        "id": "drop",
+        "type": "prep.missing_values",
+        "params": {
+          "strategy": "drop_rows"
+        }
+      },
+      {
+        "id": "outl",
+        "type": "prep.outliers",
+        "params": {
+          "columns": [
+            "study_hours"
+          ],
+          "action": "flag"
+        }
+      },
+      {
+        "id": "long",
+        "type": "prep.pivot_longer",
+        "params": {
+          "columns": [
+            "math_score",
+            "final_grade"
+          ]
+        }
+      },
+      {
+        "id": "wide",
+        "type": "prep.pivot_wider",
+        "params": {
+          "names_from": "track",
+          "values_from": "final_grade"
+        }
+      },
+      {
+        "id": "rec",
+        "type": "prep.recode",
+        "params": {
+          "column": "satisfaction",
+          "rules": "Low = 1\nMedium = 2\nHigh = 3",
+          "new_name": "sat_num"
+        }
+      },
+      {
+        "id": "dup",
+        "type": "prep.remove_duplicates",
+        "params": {
+          "columns": [
+            "track"
+          ]
+        }
+      },
+      {
+        "id": "sel",
+        "type": "prep.select_columns",
+        "params": {
+          "keep": [
+            "student_id",
+            "track"
+          ],
+          "rename": "track = filiere"
+        }
+      },
+      {
+        "id": "sort",
+        "type": "prep.sort",
+        "params": {
+          "by": [
+            "age"
+          ],
+          "descending": true
+        }
+      },
+      {
+        "id": "hist",
+        "type": "viz.histogram",
+        "params": {
+          "column": "study_hours"
+        }
+      },
+      {
+        "id": "kw",
+        "type": "stats.kruskal_wallis",
+        "params": {
+          "outcome": "final_grade",
+          "group": "track"
+        }
+      },
+      {
+        "id": "mw",
+        "type": "stats.mann_whitney",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring"
+        }
+      },
+      {
+        "id": "one",
+        "type": "stats.t_test_one_sample",
+        "params": {
+          "column": "final_grade",
+          "mu": 12
+        }
+      },
+      {
+        "id": "pair",
+        "type": "stats.t_test_paired",
+        "params": {
+          "first": "math_score",
+          "second": "attendance"
+        }
+      },
+      {
+        "id": "wil",
+        "type": "stats.wilcoxon",
+        "params": {
+          "first": "math_score",
+          "second": "attendance"
+        }
+      },
+      {
+        "id": "t1",
+        "type": "stats.t_test_independent",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring"
+        }
+      },
+      {
+        "id": "t2",
+        "type": "stats.t_test_independent",
+        "params": {
+          "outcome": "study_hours",
+          "group": "tutoring"
+        }
+      },
+      {
+        "id": "adj",
+        "type": "stats.adjust_p",
+        "params": {}
+      },
+      {
+        "id": "lchk",
+        "type": "stats.logistic_checks",
+        "params": {
+          "outcome": "on_campus",
+          "predictors": [
+            "study_hours",
+            "attendance"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "dict",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "clean",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "comp",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "conv",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "filt",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "miss",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "drop",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "outl",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "long",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "wide",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "rec",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "dup",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "sel",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "sort",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "hist",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "kw",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "mw",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "one",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "pair",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "wil",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "t1",
+        "target_port": "table"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "t2",
+        "target_port": "table"
+      },
+      {
+        "source": "t1",
+        "source_port": "report",
+        "target": "adj",
+        "target_port": "test_1"
+      },
+      {
+        "source": "t2",
+        "source_port": "report",
+        "target": "adj",
+        "target_port": "test_2"
+      },
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "lchk",
+        "target_port": "table"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "pw",
+        "type": "stats.power",
+        "params": {
+          "test": "t_two",
+          "solve_for": "n",
+          "effect": 0.5
+        }
+      },
+      {
+        "id": "pw2",
+        "type": "stats.power",
+        "params": {
+          "test": "anova",
+          "solve_for": "power",
+          "effect": 0.25,
+          "n": 30,
+          "groups": 3
+        }
+      }
+    ],
+    "edges": []
+  },
+  {
+    "nodes": [
+      {
+        "id": "xl",
+        "type": "io.read_excel",
+        "params": {
+          "path": "{dir}/notes élèves.xlsx"
+        }
+      },
+      {
+        "id": "pq",
+        "type": "io.read_parquet",
+        "params": {
+          "path": "{dir}/table.parquet"
+        }
+      },
+      {
+        "id": "sav",
+        "type": "io.read_spss",
+        "params": {
+          "path": "{dir}/enquête.sav"
+        }
+      },
+      {
+        "id": "dta",
+        "type": "io.read_stata",
+        "params": {
+          "path": "{dir}/données.dta"
+        }
+      },
+      {
+        "id": "sql",
+        "type": "io.read_sqlite",
+        "params": {
+          "path": "{dir}/base.sqlite",
+          "table": "t"
+        }
+      },
+      {
+        "id": "dates",
+        "type": "prep.dates",
+        "params": {
+          "column": "when",
+          "format": "iso"
+        }
+      },
+      {
+        "id": "join",
+        "type": "prep.join",
+        "params": {
+          "on": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "xl",
+        "source_port": "table",
+        "target": "dates",
+        "target_port": "table"
+      },
+      {
+        "source": "xl",
+        "source_port": "table",
+        "target": "join",
+        "target_port": "left"
+      },
+      {
+        "source": "pq",
+        "source_port": "table",
+        "target": "join",
+        "target_port": "right"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "r",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "pca",
+        "type": "stats.pca",
+        "params": {
+          "variables": [
+            "math_score",
+            "final_grade",
+            "study_hours"
+          ],
+          "n_components": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "r",
+        "source_port": "table",
+        "target": "pca",
+        "target_port": "table"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "r",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "km",
+        "type": "stats.kmeans",
+        "params": {
+          "variables": [
+            "math_score",
+            "final_grade",
+            "study_hours"
+          ],
+          "k": 3,
+          "n_init": 10
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "r",
+        "source_port": "table",
+        "target": "km",
+        "target_port": "table"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "r",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "tree",
+        "type": "stats.decision_tree",
+        "params": {
+          "outcome": "tutoring",
+          "predictors": [
+            "math_score",
+            "study_hours",
+            "age"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "r",
+        "source_port": "table",
+        "target": "tree",
+        "target_port": "table"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "r",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "surv",
+        "type": "stats.survival",
+        "params": {
+          "duration": "study_hours",
+          "event": "tutoring",
+          "group": "gender"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "r",
+        "source_port": "table",
+        "target": "surv",
+        "target_port": "table"
+      }
+    ]
+  }
 ]

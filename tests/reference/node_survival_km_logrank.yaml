@@ -1,0 +1,26 @@
+id: node_survival_km_logrank
+title: "Kaplan–Meier by group with log-rank test, simulated survival data"
+node: stats.survival
+dataset: datasets/survival.csv
+parameters: {duration: time, event: event, group: group, confidence: 0.95}
+source: "R 4.6.2, survival 3.8-6: survfit(Surv(time, event) ~ group); summary(f)$table (median, 0.95LCL, 0.95UCL, conf.type = 'log'); survdiff(Surv(time, event) ~ group)$chisq."
+note: "datasets/survival.csv is simulated (seed 2027: exponential times, censoring, two groups, a noise covariate dose) and committed. Medians with their log-transformed confidence limits, and the log-rank statistic, are compared exactly."
+tolerance: {relative: 1.0e-6}
+expected:
+  "n": 120
+  "events": 89
+  "censored": 31
+  "censored_pct": 25.8333333333333
+  "n.A": 60
+  "n.B": 60
+  "events.A": 39
+  "events.B": 50
+  "median.A": 8.87
+  "median_low.A": 5.33
+  "median_high.A": 11.73
+  "median.B": 4.63
+  "median_low.B": 3.18
+  "median_high.B": 6.76
+  "logrank_chi2": 10.1135664809392
+  "logrank_df": 1
+  "logrank_p": 0.00147181868242374

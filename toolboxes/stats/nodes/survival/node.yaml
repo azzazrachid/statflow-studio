@@ -1,0 +1,155 @@
+id: stats.survival
+name: Survival analysis
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: trending-up
+i18n: nodes.stats.survival
+menu: Analyse/Survival
+keywords: [survival, kaplan-meier, log-rank, cox, hazard ratio, censoring, time to event, dur ac, courbe de survie, تحليل البقاء]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Survival summary}
+  - {id: curves, type: chart, label: Survival curves}
+  - {id: coefficients, type: table, label: Cox coefficients}
+parameters:
+  - id: duration
+    type: column
+    label: Time (duration)
+    column_kind: numeric
+    from_input: table
+    required: true
+    level: essential
+    description: Time each case was followed, until the event or the end of follow-up.
+    aliases: [time, duration, follow up, survival time, délai, المدة]
+  - id: event
+    type: column
+    label: Event indicator
+    column_kind: any
+    from_input: table
+    required: true
+    level: essential
+    description: A column saying whether the event happened (1/0, Yes/No...).
+    aliases: [event, status, outcome, censored, événement, الحدث]
+  - id: event_value
+    type: level
+    label: Which value is the event?
+    levels_from: event
+    default: ''
+    level: standard
+    description: 'Default: the second value in order (for 0/1 codes: 1). Other values are censored.'
+    aliases: [event value, event code, status value]
+  - id: group
+    type: column
+    label: Compare groups by
+    column_kind: any
+    from_input: table
+    default: ""
+    level: essential
+    description: One survival curve per group, with a log-rank test.
+    aliases: [group, group by, strata, by, groupe, المجموعة]
+  - id: predictors
+    type: columns
+    label: Predictors (Cox model)
+    column_kind: any
+    from_input: table
+    default: []
+    level: standard
+    description: Optional. Fits a Cox model with hazard ratios adjusted for these variables.
+    aliases: [predictors, covariates, cox, adjusted, covariables, المتغيرات المشتركة]
+  - id: categorical
+    type: columns
+    label: Treat as categories (Cox)
+    column_kind: any
+    from_input: table
+    default: []
+    level: advanced
+    aliases: [categorical, factors, dummy]
+  - id: confidence
+    type: number
+    label: Confidence level
+    default: 0.95
+    minimum: 0.5
+    maximum: 0.999
+    unit: fraction
+    step: 0.01
+    level: standard
+    aliases: [confidence, ci, level]
+help:
+  summary: How long until something happens, and does it differ between groups? (E.g. time to graduation.)
+  plain: >-
+    Survival analysis handles the fact that some cases are still going at the end ("censored"): they
+    lasted at least this long. The curve shows the share still without the event over time; the median
+    is when half have had it. The log-rank test compares whole curves between groups. A Cox hazard
+    ratio above 1 means the event comes faster.
+  when_to_use: A time until an event (dropout, recovery, churn) with some cases not yet observed, and groups or predictors.
+  when_not_to_use: When every case's time is fully known and nothing is censored (ordinary tests are simpler).
+  example: "Time to a second admission, by tutoring, adjusted for prior score."
+  glossary: [duration, observation, confidence_interval]
+  teach_me: comparison
+interpretation_template:
+  answer: >-
+    {{ events }} of {{ n }} cases had the event ({{ censored_pct | num }} % were censored).
+    {% if medians %}Median time: {% for m in medians %}{{ m.group }} {{ m.median | fmt }}{{ '; ' if not loop.last }}{% endfor %}.{% endif %}
+    {% if logrank_p is not none %}The groups differ: log-rank p {{ logrank_p | p }}.{% endif %}
+  explanation: >-
+    {% if logrank_p is not none %}The log-rank test compares the whole curves (χ²({{ logrank_df }}) = {{ logrank_chi2 | num }}, p {{ logrank_p | p }}), not just the medians.{% endif %}
+    {% if cox %}Hazard ratios: {% for c in cox %}{{ c.term }} {{ c.hr | num }} ({{ c.low | num }} to {{ c.high | num }}, p {{ c.p | p }}){{ '; ' if not loop.last }}{% endfor %}.
+    A hazard ratio above 1 means the event happens sooner.{% endif %}
+  technical: >-
+    Kaplan–Meier estimate with Greenwood confidence bands ({{ confidence_pct | num }} %); event =
+    {{ event_value }} in {{ event }}; a censored case was followed until the end without the event.
+code_template:
+  python: |-
+    # Kaplan-Meier with nothing but pandas and numpy (the same steps as StatFlow)
+    _d = {{ inp }}[[{{ ([duration, event] + ([group] if group else []) + predictors) | py }}]].dropna()
+    _t = pd.to_numeric(_d[{{ duration | py }}], errors="coerce")
+    _e = (_d[{{ event | py }}].astype(str) == str({% if event_value %}{{ event_value | py }}{% else %}_d[{{ event | py }}].dropna().astype(str).unique()[1]{% endif %})).astype(int)
+
+    def _km(t, e):
+        _s, _rows = 1.0, []
+        for _x in sorted(t[e == 1].unique()):
+            _at, _deaths = (t >= _x).sum(), ((t == _x) & (e == 1)).sum()
+            _s *= 1 - _deaths / _at
+            _rows.append({"time": _x, "survival": _s, "at_risk": _at})
+        return pd.DataFrame(_rows).set_index("time")
+
+    {% if group %}
+    _curves = {_g: _km(_t[_d[{{ group | py }}] == _g], _e[_d[{{ group | py }}] == _g]) for _g in _d[{{ group | py }}].unique()}
+    {% else %}
+    _curves = {"all": _km(_t, _e)}
+    {% endif %}
+    print(pd.concat(_curves, names=["group"]))
+    print({_g: (c[c.survival <= 0.5].index.min()) for _g, c in _curves.items()})  # median times
+  r: |-
+    library(survival)
+    .d <- na.omit({{ inp }}[c({{ ([duration, event] + ([group] if group else []) + predictors) | r }})])
+    .d$.time <- .d[[{{ duration | r }}]]
+    .d$.event <- as.integer(as.character(.d[[{{ event | r }}]]) ==
+      {% if event_value %}as.character({{ event_value | r }}){% else %}sort(unique(as.character(.d[[{{ event | r }}]])))[2]{% endif %})
+    {% if group %}
+    .fit <- survfit(Surv(.time, .event) ~ {{ group | bt }}, data = .d)
+    print(.fit)
+    print(survdiff(Surv(.time, .event) ~ {{ group | bt }}, data = .d))
+    {% else %}
+    .fit <- survfit(Surv(.time, .event) ~ 1, data = .d)
+    print(.fit)
+    {% endif %}
+    {% if predictors %}
+    print(summary(coxph(Surv(.time, .event) ~ {{ r_rhs }}, data = .d)))
+    {% endif %}
+citations:
+  - "Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. JASA, 53(282), 457–481."
+  - "Mantel, N. (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports, 50(3), 163–170."
+  - "Cox, D. R. (1972). Regression models and life-tables. Journal of the Royal Statistical Society B, 34(2), 187–220."
+equivalence:
+  python:
+    level: approximate
+    note: The export uses lifelines when installed; StatFlow computes Kaplan–Meier with its own code.
+  r:
+    level: tolerance
+    tolerance: 1.0e-03
+    note: coxph uses Efron's ties by default while the engine uses Breslow's, so Cox coefficients agree to about 3 digits; Kaplan–Meier and the log-rank test agree to machine precision.

@@ -1,0 +1,114 @@
+id: stats.kmeans
+name: K-means clustering
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: grid-3x3
+i18n: nodes.stats.kmeans
+menu: Analyse/Regression
+keywords: [kmeans, k-means, clustering, clusters, unsupervised, silhouette, elbow, segments, classification automatique, التجميع العنقودي]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Cluster profiles}
+  - {id: data, type: table, label: Data with clusters}
+  - {id: chart, type: chart, label: Cluster plot}
+parameters:
+  - id: variables
+    type: columns
+    label: Variables
+    column_kind: numeric
+    from_input: table
+    default: []
+    required: true
+    level: essential
+    aliases: [variables, columns, features, variables, المتغيرات]
+  - id: k
+    type: integer
+    label: Number of clusters
+    default: 3
+    minimum: 0
+    maximum: 20
+    level: essential
+    impact: analytical
+    description: 0 = suggest k from the silhouette score (2 to 10 clusters).
+    aliases: [k, clusters, groups, number of clusters, groupes, عدد العناقيد]
+  - id: standardize
+    type: boolean
+    label: Standardise the variables
+    default: true
+    level: standard
+    impact: analytical
+    description: Recommended, so that a variable in a large unit does not dominate the distances.
+    aliases: [standardize, standardise, scale, normaliser, توحيد]
+  - id: n_init
+    type: integer
+    label: Random starts
+    default: 10
+    minimum: 1
+    maximum: 100
+    level: advanced
+    impact: analytical
+    description: The best result of these starts is kept (more starts, more stable clusters).
+    aliases: [n init, starts, restarts, nstart]
+  - id: max_iter
+    type: integer
+    label: Maximum iterations
+    default: 300
+    minimum: 10
+    maximum: 5000
+    level: expert
+    aliases: [iterations, max iter]
+  - id: seed
+    type: integer
+    label: Random seed
+    default: 42
+    minimum: 0
+    level: advanced
+    impact: analytical
+    description: The same seed gives the same clusters.
+    aliases: [seed, random state, graine, البذرة]
+help:
+  summary: Group cases into k clusters that are similar to each other.
+  plain: >-
+    K-means looks for k groups so that each case is close to its group's centre and groups are far apart.
+    You choose k, or let the silhouette score suggest it. The profile table shows each cluster's average
+    values: use it to give the clusters a meaning (for example "high achievers").
+  when_to_use: Finding natural groups in many numeric variables (customer segments, profiles, typologies).
+  when_not_to_use: To predict a known outcome (use a regression or a tree); with many categorical variables (encode them first).
+  example: "students.csv: clusters of students by math score, final grade and study hours."
+  glossary: [observation, measurement_level]
+  teach_me: comparison
+interpretation_template:
+  answer: >-
+    The cases form {{ k }} cluster{{ 's' if k != 1 }}; the largest one has {{ largest }} cases
+    ({{ largest_pct | num }} %){% if top %} and its highest average is {{ top }}{% endif %}.
+  explanation: >-
+    Silhouette score {{ sil | num }}{% if suggested %}, which is why {{ suggested }} cluster{{ 's' if suggested != 1 }} {{ 'was' if suggested == 1 else 'were' }} suggested{% endif %}.
+    The clusters explain {{ explained_pct | num }} % of the total spread of the standardised variables.
+    A silhouette above .50 means clear clusters, between .25 and .50 weak structure.
+  technical: >-
+    K-means ({{ init }} initialisation, {{ n_init }} starts, seed {{ seed }}) on {{ n }} cases and {{ p }} variables
+    ({{ 'standardised' if standardize else 'raw scale' }}): inertia = {{ inertia | num }},
+    silhouette = {{ sil | num }}{% if suggested %}, best k by silhouette = {{ suggested }}{% endif %}.
+code_template:
+  python: |-
+    from sklearn.cluster import KMeans
+    _x = {{ inp }}[{{ variables | py }}].apply(pd.to_numeric, errors="coerce").dropna()
+    _x = (_x - _x.mean()) / _x.std(ddof=1) if {{ standardize | py }} else _x
+    {{ out }} = KMeans(n_clusters={{ k }} or 3, n_init={{ n_init }}, max_iter={{ max_iter }}, random_state={{ seed }}).fit(_x)
+    print(pd.Series({{ out }}.labels_).value_counts())
+    print(pd.DataFrame({{ out }}.cluster_centers_, columns=_x.columns).round(3))
+  r: |-
+    .x <- na.omit({{ inp }}[{{ variables | r }}])
+    .x <- if ({{ standardize | r }}) scale(.x) else .x
+    set.seed({{ seed }})
+    {{ out }} <- kmeans(.x, centers = {% if k %}{{ k }}{% else %}3{% endif %}, nstart = {{ n_init }}, iter.max = {{ max_iter }})
+    print({{ out }})
+    print(round(aggregate(.x, by = list(cluster = {{ out }}$cluster), FUN = mean), 3))
+citations:
+  - "Hartigan, J. A., & Wong, M. A. (1979). Algorithm AS 136: A k-means clustering algorithm. Journal of the Royal Statistical Society C, 28(1), 100–108."
+  - "Arthur, D., & Vassilvitskii, S. (2007). k-means++: The advantages of careful seeding. SODA '07, 1027–1035."
+  - "Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 20, 53–65."

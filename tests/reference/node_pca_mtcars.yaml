@@ -1,0 +1,40 @@
+id: node_pca_mtcars
+title: "PCA, mtcars: mpg, cyl, disp, hp, wt standardised, 2 components"
+node: stats.pca
+dataset: datasets/mtcars.csv
+parameters: {variables: [mpg, cyl, disp, hp, wt], standardize: true, n_components: 2, cutoff: 0}
+source: "R 4.6.2, psych 2.6.9: prcomp(scale. = TRUE); KMO(cor(x)); cortest.bartlett(cor(x), n = 32). Loadings are rotation * sdev, each component oriented so its largest |loading| is positive (StatFlow's documented sign convention; R's signs are arbitrary)."
+note: "Eigenvalues are exact (linear algebra); 1e-6 relative, as for Appendix C."
+tolerance: {relative: 1.0e-6}
+expected:
+  "n": 32
+  "k": 5
+  "m": 2
+  "kaiser": 1
+  "kmo": 0.806399615115007
+  "bartlett_chi2": 181.148203302359
+  "bartlett_df": 10
+  "bartlett_p": 1.35320027066532e-33
+  "eigen.1": 4.28365054506331
+  "eigen.2": 0.370263723313532
+  "eigen.3": 0.166158589457267
+  "eigen.4": 0.128765752418697
+  "eigen.5": 0.0511613897472108
+  "pct.PC1": 85.6730109012659
+  "pct.PC2": 7.40527446627061
+  "cum.PC2": 93.0782853675365
+  "loadings.mpg.PC1": -0.939328638069313
+  "loadings.mpg.PC2": 0.103701746195123
+  "loadings.cyl.PC1": 0.945156344294316
+  "loadings.cyl.PC2": 0.132369077467709
+  "loadings.disp.PC1": 0.9583341523399
+  "loadings.disp.PC2": -0.0782716576919486
+  "loadings.hp.PC1": 0.874650389550628
+  "loadings.hp.PC2": 0.442556729643029
+  "loadings.wt.PC1": 0.908060619190297
+  "loadings.wt.PC2": -0.374172670206929
+  "h2.mpg": 0.893092342461069
+  "h2.cyl": 0.910842087829447
+  "h2.disp": 0.924530799938881
+  "h2.hp": 0.960869762893398
+  "h2.wt": 0.964579275254049

@@ -1,0 +1,71 @@
+name: Arbre de décision
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Feuilles (règles)
+  data: Données avec prédictions
+parameters:
+  outcome:
+    label: Issue (catégories)
+    description: Une issue oui/non ou catégorielle. Pour une issue numérique, utilisez une régression.
+  predictors:
+    label: Prédicteurs
+  categorical:
+    label: Traiter comme catégories
+    description: Les colonnes texte sont toujours traitées comme catégories ; listez ici les codes numériques (p. ex. un numéro de groupe).
+  criterion:
+    label: Qualité des coupures
+    option_labels:
+      gini: Impureté de Gini
+      entropy: Entropie (gain d'information)
+  max_depth:
+    label: Profondeur maximale
+    description: Un arbre plus profond ajuste plus de détail mais surajuste ; l'élagage ci-dessous simplifie aussi.
+  min_samples_split:
+    label: Cas minimum pour diviser un nœud
+  min_samples_leaf:
+    label: Cas minimum dans une feuille
+  ccp_alpha:
+    label: Élagage (complexité-coût)
+    description: 0 garde l'arbre tel quel ; une valeur plus grande élimine les branches faibles (comme cp de rpart).
+  class_weight:
+    label: Poids des classes
+    option_labels:
+      none: Égal
+      balanced: Équilibré (la classe rare pèse plus)
+    description: Équilibré aide quand une valeur de l'issue est bien plus rare, mais change les valeurs prédites.
+  validation:
+    label: Comment tester l'arbre
+    option_labels:
+      none: Ajuster sur toutes les lignes
+      split: Séparation apprentissage/test
+  test_size:
+    label: Part du test
+  seed:
+    label: Graine aléatoire
+    description: La même graine donne la même séparation.
+help:
+  summary: Sépare les cas en groupes par de simples règles si/alors, p. ex. quels facteurs prédisent la réussite.
+  plain: >-
+    Un arbre de décision pose des questions oui/non sur les prédicteurs (« poids supérieur à 3.18 ? ») et
+    continue de diviser jusqu'à des groupes homogènes. Chaque chemin du sommet à une feuille est une règle
+    lisible. Lisez d'abord les coupures du haut : ce sont les plus fortes. Un arbre paraît toujours bon sur
+    les données dont il a appris : utilisez la séparation apprentissage/test pour voir ce qu'il donne sur
+    de nouveaux cas.
+  when_to_use: Choisir quelques prédicteurs utiles ; expliquer une issue oui/non par des règles lisibles.
+  when_not_to_use: Quand il faut des p-values (utilisez une régression) ; avec une issue numérique ou très peu de cas.
+  example: "mtcars : am ~ mpg + wt + hp : la première coupure sur le poids sépare les automatiques des manuelles."
+interpretation_template:
+  answer: >-
+    {{ outcome }} s'explique surtout par {{ top_feature }} (importance {{ top_importance | num }}) : l'arbre
+    a {{ leaves }} feuilles et sa précision est de {{ metric_pct | num }} %
+    {%- if baseline_pct is not none %} (une devinette constante : {{ baseline_pct | num }} %){% endif %}.
+  explanation: >-
+    La première coupure est {{ root }}. L'arbre utilise {{ used }}.
+    {%- if test_pct is not none %} Sur les {{ n_test }} cas mis de côté pour le test, la précision est de
+    {{ test_pct | num }} %{% endif %}.
+  technical: >-
+    Arbre de classification (CART, impureté {{ criterion }}, profondeur maximale {{ max_depth }}, au moins
+    {{ min_leaf }} cas par feuille, élagage {{ pruning }}), n = {{ n }}, {{ leaves }} feuilles,
+    profondeur {{ depth }}.

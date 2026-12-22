@@ -219,6 +219,9 @@ terms:
   outlier:
     term: Outlier
     definition: A value far from the others; check whether it is an error before analysing.
+  overfitting:
+    term: Overfitting
+    definition: When a model learns the noise of the data it learned from, so it looks excellent there but does worse on new cases. A train/test split or cross-validation shows it.
   p_value:
     term: p-value
     definition: How surprising the result would be if there were really no difference; small values (< .05) suggest

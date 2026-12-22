@@ -1,0 +1,41 @@
+name: Analyse en composantes principales
+inputs:
+  table: Données
+outputs:
+  report: Résultat
+  table: Saturations
+  scores: Scores des composantes
+  chart: Éboulis des valeurs propres
+parameters:
+  variables:
+    label: Variables
+  standardize:
+    label: Standardiser (matrice de corrélation)
+    description: Activé, chaque variable compte autant quelle que soit son unité ; désactivé, les variables de plus grande dispersion dominent.
+  n_components:
+    label: Nombre de composantes
+    description: 0 garde les composantes de valeur propre supérieure à 1 (règle de Kaiser).
+  cutoff:
+    label: Masquer les saturations inférieures à
+help:
+  summary: Résume plusieurs variables par quelques composantes qui portent l'essentiel de la variation.
+  plain: >-
+    L'analyse en composantes principales crée de nouvelles variables (composantes) en combinant les
+    originales, de sorte que la première porte le plus de variation possible, la deuxième le plus de ce
+    qui reste, et ainsi de suite. Une saturation indique le poids d'une variable dans une composante.
+  when_to_use: Beaucoup de variables numériques corrélées ; avant une classification ou pour construire un score.
+  when_not_to_use: Si vous voulez des composantes interprétables comme dimensions latentes (préférez l'analyse factorielle) ; variables catégorielles.
+  example: "mtcars : mpg, cyl, disp, hp, wt : la première composante est la taille de la voiture."
+interpretation_template:
+  answer: >-
+    Les {{ k }} variables sont résumées par {{ m }} composante{{ 's' if m != 1 }}, expliquant
+    {{ cum_pct | num }} % de leur variance{% if main %} ; la première est surtout {{ main }}{% endif %}.
+  explanation: >-
+    {{ m }} composante{{ 's' if m != 1 }} retenue{{ 's' if m != 1 }} ({{ 'valeur propre supérieure à 1' if how == 'kaiser' else 'nombre choisi par vous' }}).
+    La première explique {{ first_pct | num }} % de la variance et la dernière retenue {{ last_pct | num }} %.
+    Chaque variable apparaît dans les composantes où sa saturation est grande ; une communalité élevée
+    signifie que peu d'information est perdue.
+  technical: >-
+    ACP sur la matrice de {{ 'corrélation' if standardize else 'covariance' }} de {{ k }} variables, n = {{ n }}.
+    KMO = {{ kmo | num }} ; test de Bartlett χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}.
+    Valeurs propres : {{ eigenvalues | join(', ') }}.

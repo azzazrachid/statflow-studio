@@ -230,6 +230,9 @@ terms:
   outlier:
     term: Valeur extrême
     definition: Une valeur éloignée des autres ; vérifiez si c'est une erreur avant d'analyser.
+  overfitting:
+    term: Surajustement
+    definition: Quand un modèle apprend le bruit des données d'apprentissage, il y paraît excellent mais fait moins bien sur de nouveaux cas. Une séparation apprentissage/test ou une validation croisée le montre.
   p_value:
     term: Valeur p
     definition: À quel point le résultat serait surprenant s'il n'y avait vraiment aucune différence ; une petite

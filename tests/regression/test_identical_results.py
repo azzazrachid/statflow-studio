@@ -18,7 +18,9 @@ def current():
 
 
 def test_same_workflows(current):
-    assert sorted(current) == sorted(BASELINE)
+    # every baseline workflow is still run; workflows added later (new nodes need a run for their
+    # translations) are extra and are not compared, as in test_identical_numbers_tables_and_sentences
+    assert set(BASELINE) <= set(current)
 
 
 @pytest.mark.parametrize("name", sorted(BASELINE))

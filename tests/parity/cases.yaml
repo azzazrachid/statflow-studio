@@ -260,3 +260,14 @@ cases:
     node: prep.outliers
     params: {columns: [study_hours], method: zscore, action: missing}
     table: true
+  - id: decision_tree_students
+    node: stats.decision_tree
+    params: {outcome: tutoring, predictors: [math_score, study_hours, age], max_depth: 2}
+    compare:
+      accuracy: {python: "({out}.predict(_X) == _d['tutoring']).mean()", r: "mean(predict({out}, type = 'class') == .d[['tutoring']][[1]])"}
+      leaves: {python: "{out}.get_n_leaves()", r: "nrow({out}$frame)"}
+  - id: survival_students
+    node: stats.survival
+    params: {duration: study_hours, event: tutoring, group: gender}
+    compare:
+      logrank_chi2: {r: "survdiff(Surv(.time, .event) ~ gender, data = .d)$chisq"}

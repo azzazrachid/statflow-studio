@@ -1,0 +1,99 @@
+id: stats.pca
+name: Principal component analysis
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: grid-3x3
+i18n: nodes.stats.pca
+menu: Analyse/Regression
+keywords: [pca, principal components, dimension reduction, scree, loadings, eigenvalues, variance explained, acp, composantes principales, التحليل بالمكونات الرئيسية]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Loadings}
+  - {id: scores, type: table, label: Component scores}
+  - {id: chart, type: chart, label: Scree plot}
+parameters:
+  - id: variables
+    type: columns
+    label: Variables
+    column_kind: numeric
+    from_input: table
+    default: []
+    required: true
+    level: essential
+    aliases: [variables, columns, items, features, المتغيرات]
+  - id: standardize
+    type: boolean
+    label: Standardise (correlation matrix)
+    default: true
+    level: standard
+    impact: analytical
+    description: On, each variable counts equally whatever its unit; off, variables with a larger spread dominate.
+    aliases: [standardize, standardise, scale, correlation matrix, normaliser, توحيد]
+  - id: n_components
+    type: integer
+    label: Number of components
+    default: 0
+    minimum: 0
+    maximum: 20
+    level: standard
+    impact: analytical
+    description: 0 keeps the components with an eigenvalue above 1 (Kaiser's rule).
+    aliases: [components, n components, factors, k, composantes, مكونات]
+  - id: cutoff
+    type: number
+    label: Hide loadings below
+    default: 0.3
+    minimum: 0
+    maximum: 0.9
+    level: expert
+    aliases: [cutoff, threshold, seuil]
+help:
+  summary: Reduce many variables to a few components that carry most of the variation.
+  plain: >-
+    Principal component analysis finds new variables (components) that combine the originals so that the
+    first component carries as much variation as possible, the second as much of what is left, and so on.
+    A loading says how much a variable counts in a component. Use it to summarise or plot many variables.
+  when_to_use: Many correlated numeric variables; before clustering or building a score.
+  when_not_to_use: When you want components you can interpret as latent dimensions (factor analysis is better); categorical variables.
+  example: "mtcars: mpg, cyl, disp, hp, wt: the first component is size of the car."
+  glossary: [eigenvalue, communality, factor_loading]
+  teach_me: factor_analysis
+interpretation_template:
+  answer: >-
+    The {{ k }} variables are summarised by {{ m }} component{{ 's' if m != 1 }}, explaining
+    {{ cum_pct | num }} % of their variance{% if main %}; the first is mostly {{ main }}{% endif %}.
+  explanation: >-
+    {{ m }} component{{ 's' if m != 1 }} kept ({{ 'eigenvalue above 1' if how == 'kaiser' else 'number chosen by you' }}).
+    The first explains {{ first_pct | num }} % of the variance and the last kept one {{ last_pct | num }} %.
+    Each variable appears in the components where its loading is large; high communalities mean little
+    information is lost.
+  technical: >-
+    PCA on the {{ 'correlation' if standardize else 'covariance' }} matrix of {{ k }} variables, n = {{ n }}.
+    KMO = {{ kmo | num }}; Bartlett's test χ²({{ bartlett_df }}) = {{ bartlett_chi2 | num }}, p {{ bartlett_p | p }}.
+    Eigenvalues: {{ eigenvalues | join(', ') }}.
+code_template:
+  python: |-
+    _x = {{ inp }}[{{ variables | py }}].apply(pd.to_numeric, errors="coerce").dropna()
+    _z = (_x - _x.mean()) / _x.std(ddof=1) if {{ standardize | py }} else _x - _x.mean()
+    _eigval, _eigvec = np.linalg.eigh(np.cov(_z.to_numpy().T))
+    _order = np.argsort(_eigval)[::-1]
+    _eigval, _eigvec = np.clip(_eigval[_order], 0, None), _eigvec[:, _order]
+    _m = {{ n_components | py }} or max(1, int((_eigval > 1).sum()))
+    print(pd.DataFrame(_eigvec[:, :_m] * np.sqrt(_eigval[:_m]), index=_x.columns, columns=[f"PC{i+1}" for i in range(_m)]).round(3))
+  r: |-
+    .x <- na.omit({{ inp }}[{{ variables | r }}])
+    {{ out }} <- prcomp(.x, scale. = {{ standardize | r }})
+    print(summary({{ out }}))
+    {% if n_components %}
+    .m <- {{ n_components }}
+    {% else %}
+    .m <- max(1, sum({{ out }}$sdev^2 > 1))
+    {% endif %}
+    print(round({{ out }}$rotation[, seq_len(.m)], 3))
+citations:
+  - "Jolliffe, I. T. (2002). Principal component analysis (2nd ed.). Springer."
+  - "Kaiser, H. F. (1960). The application of electronic computers to factor analysis. Educational and Psychological Measurement, 20(1), 141–151."

@@ -211,6 +211,8 @@ HOOKS: dict[str, Callable[[dict[str, Any], Any], dict[str, Any]]] = {
     "survey.scale_score": _scale,
     "stats.linear_regression": _model,
     "stats.logistic_regression": _model,
+    "stats.decision_tree": _model,
+    "stats.survival": _model,
 }
 
 
