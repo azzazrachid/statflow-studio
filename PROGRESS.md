@@ -1,5 +1,90 @@
 # Progress
 
+## Data editor - the Data tab as a spreadsheet
+Requested 2026-12-22: small data errors should be fixable in place.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Backend (`core/statflow_core/data/edit.py`, `/api/data/edit`): cell edits with type coercion, `=formula` cells on their row, add/delete rows and columns, applied to the whole table, saved as a new CSV and returned as a read node | ✅ |
+| 2 | Data tab as an editable grid: edit cells, add row, delete row/column, add a column (optionally from a formula), reset, *Save as a new node* (the new data source appears on the canvas) | ✅ |
+
+### Measured results (2026-12-22, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 799 passed, 2 skipped (5 in `test_data_edit.py`) |
+| Web | Vitest 96 passed (1 editable table); lint, Prettier and `tsc -b` clean |
+
+## Hub and Research phase - StatFlow Hub H1-H2 and StatFlow Research R1
+Started 2026-12-22. Plan: `docs/plans/hub-research.md`; ADR 0033.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Hub library (`core/statflow_core/hub/`): workflow metadata, official index (7 packages from the templates), search by method/category/keyword, details, install/uninstall with node and app-version checks, `/api/hub` | ✅ |
+| 2 | Sidebar section: collapsible Hub with search, categories, badges, details (methods, example data, outputs, missing nodes) and Install/Open/Uninstall | ✅ |
+| 3 | Community submission repository and a remote index | Next |
+| 4 | StatFlow Research R1: research project model and store (`core/statflow_core/research/`, `/api/research`) - problematique, questions, objectives, hypotheses, variables, references, questionnaire, datasets, analyses, documents, notes; derived stage tracking; one JSON per project | ✅ |
+| 5 | Research panel: project list and creation, editable context, variables and references, stage chips, debounced autosave | ✅ |
+| 6 | Research R2-R6: assistant, questionnaire designer, analysis integration, document generation, agent and supervisor | Planned |
+
+### Measured results (2026-12-22, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 794 passed, 2 skipped (6 in `test_hub.py`, 5 in `test_research.py`) |
+| Web | Vitest 95 passed (1 Hub); lint, Prettier and `tsc -b` clean |
+
+## Phase 4 — Evaluation kit and thesis release (v1.0.0) — Stages 1-7: Study Mode, analysis, telemetry, screenshots, open science, release
+Started 2026-12-22. Plan: `docs/plans/phase-4.md`; protocol: `docs/study/protocol.md`.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | Anonymous session model: generated participant code, broad profile bands, condition, set, tasks and questionnaire; JSON per participant under the user data dir | ✅ |
+| 2 | Tasks T1-T5 (Set A/B) with their reference nodes, parameters, T4 modification targets and T5 reproduction rule | ✅ |
+| 3 | Scores: SUS (Brooke's total, Bangor grade and adjective), raw NASA-TLX (performance reversed), perceived transparency, comprehension quiz | ✅ |
+| 4 | Export: one CSV per participant, merged dataset and data dictionary | ✅ |
+| 5 | Texts en/fr/ar in `core/statflow_core/study/i18n/` (consent, profile, task briefs, SUS, TLX, transparency, quiz) | ✅ |
+| 6 | Protocol documented in `docs/study/protocol.md` (design, tasks, measures, anonymisation) | ✅ |
+| 7 | API (`/api/study`): start/resume, list, load, update, task check (T5 compares the node hashes with the reference template), export | ✅ |
+| 8 | Interface: consent and profile, floating task panel with timer and task opener, questionnaires (SUS, NASA-TLX, transparency, quiz), CSV export; Research entry in Settings and the command palette | ✅ |
+| 9 | Playwright e2e of the flow (consent → timed task → record; resumed session → questionnaires → export, with an axe scan) | ✅ |
+| 10 | Within-participant design: one session per participant and condition, the second condition reusing the profile and consent (the paired analysis the master prompt asks for) | ✅ |
+| 11 | Generated study-analysis project (`study_analysis.sflow`): merged data → pivot per outcome → paired t-test + Wilcoxon → Holm over the eight p-values, plus its R script from the code generator | ✅ |
+| 12 | Automated pilot: 2 participants × 2 conditions → merged CSV + analysis project that runs end to end (the human pilot remains a user action) | ✅ |
+| 13 | Local usage log (`core/statflow_core/telemetry/`): off by default, sanitised events (name + flat small values only), HEART summary, JSONL/CSV export, clear; `/api/telemetry` endpoints | ✅ |
+| 14 | Interface: usage-log section in Settings (toggle, counts, export, clear) and events from runs, errors, first result and report/code exports | ✅ |
+| 15 | `docs/privacy.md` states exactly what is logged and that nothing leaves the computer | ✅ |
+| 16 | Thesis figure set (fig17-fig29) from `apps/web/docs-shots/thesis.spec.ts` at 1920×1080, English set numbered and every language/theme regenerable (`THESIS_LANGS`, `THESIS_THEMES`) | ✅ |
+| 17 | How-to page for Study Mode and the usage log, in the docs navigation; privacy pages updated in en/fr/ar | ✅ |
+| 18 | Every tutorial link checked against the real screens and commands before listing | ✅ |
+| 19 | `CITATION.cff` at 1.0.0 and the citation page with the Zenodo steps (the DOI itself is a user action) | ✅ |
+| 20 | JOSS paper draft (`paper/paper.md`) with its bibliography | ✅ |
+| 21 | StatFlow-Bench (`bench/statflow-bench/`): 50 scenarios, their datasets, a SHA-256 manifest and CC BY 4.0, rebuilt deterministically | ✅ |
+| 22 | ADRs 0030 (Study Mode data model), 0031 (telemetry), 0032 (open science) | ✅ |
+| 23 | Version 1.0.0 everywhere (app, core, Tauri, Cargo) and every benchmark page regenerated from real runs | ✅ |
+| 24 | `stats.multiverse`: one group comparison under every defensible choice with a stability verdict (reference case against R, fr/ar texts) | ✅ |
+| 25 | Reproducibility certificate (`/api/reproducibility/certificate`): per-step re-run comparison, data fingerprints, overall fingerprint, PDF/HTML/Word, Certificate tab in the Export dialog | ✅ |
+
+### Measured results (2026-12-22, developer PC)
+| Metric | Result |
+|---|---|
+| Python tests | 780 passed, 2 skipped (15 in `test_study.py`, 8 in `test_study_api.py`, 3 in `test_study_analysis.py`, 6 in `test_telemetry.py`, 4 in `test_certificate.py`) |
+| Web | Vitest 94 passed (3 Study Mode, 1 usage log); Playwright `e2e/study.spec.ts` 2 passed |
+| Study analysis | The generated project runs on 4 sessions (2 participants × 2 conditions): 4 pivots, 4 paired t-tests, 4 Wilcoxon tests, Holm over 8 p-values; the R script has `t.test`, `wilcox.test` and `p.adjust` |
+| Lint/types | `ruff check .`, `ruff format --check .`, `mypy`, ESLint and Prettier clean; `tsc -b` clean |
+| Thesis screenshots | 78 figures captured (13 figures × en/fr/ar × light/dark), 1920×1080, in `docs/assets/screenshots/` |
+| StatFlow-Bench | 50 scenarios + 4 datasets + manifest; rebuilding is byte-identical (same manifest SHA-256) |
+| Regenerated benchmarks (2026-12-22) | Reference 355/355 (Appendix C 10/10); parity with R 4.6.2: 0 not met; performance on this PC: 1M rows peak 1190 MB, cached re-run 0.028 s; Flow Guide AI off 47/50 (94 %); AI actions AI off 80/83; agents benchmark 62 rows |
+
+### Phase-gate checklist (Appendix G)
+- [ ] CI green on Windows, Linux and macOS (**pending** - the release commit is pushed by the user)
+- [x] Reference tests 100 % (355/355, Appendix C 10/10) · coverage ≥ 80 % (full suite green)
+- [ ] Windows `.exe` + portable zip + SHA256SUMS on the GitHub release; stable link works (**user action**: tag `v1.0.0`)
+- [ ] Installed and tested on a clean Windows machine without Python/R (**user action**)
+- [x] Docs site updated; the Study Mode how-to has screenshots; privacy pages in en/fr/ar
+- [x] README features/roadmap updated with real status only (the roadmap says *built, release pending*)
+- [x] Simplicity contract (§5) and ethics checklist (§6.3) reviewed: AI off by default, usage log off by default and local, nothing sent, no sign-up
+- [ ] 5-user hallway test notes with SUS ≥ 80 (**user action**; the protocol is in `docs/usability/`)
+- [x] `PROGRESS.md`, `CHANGELOG.md`, `CLAUDE.md` and ADRs updated; the tag is **not pushed yet** (user action)
+
 ## Next phase — Stage 7: extend and harden, the remaining nodes (implemented after v0.6.0-4)
 Completed 2026-12-21 (unpaused after the multi-agent phase). Brief: `STATFLOW_NEXT_PHASE_PROMPT_v2.md` §5.6;
 plan: `docs/plans/next-phase.md` Stage 7.
@@ -14,7 +99,7 @@ plan: `docs/plans/next-phase.md` Stage 7.
 | 6 | Reference cases vs R for all four (prcomp, kmeans, rpart, survfit/survdiff/coxph) and parity cases (tree, survival) | ✅ |
 | 7 | OpenCode as the assistant's provider (chosen over the direct Anthropic/OpenAI entries), keeping Ollama and AI off | ✅ |
 | 8 | `/build <goal>`: a whole workflow (analysis + its check node when the method has one) as one change set with one confirmation and one undo, no model needed; refusals say what is missing | ✅ |
-| 9 | §11 test families beyond reference/parity (AI action evaluation for the new nodes, performance, accessibility) and the Advisor recommending the new methods | Open: the Advisor's knowledge base does not list them yet |
+| 9 | §11 test families beyond reference/parity (AI action evaluation for the new nodes, performance, accessibility) and the Advisor recommending the new methods: PCA, k-means, decision tree and survival are in `knowledge/methods.yaml` (new goals *dimension reduction*, *clustering* and *survival*), the planner fills their roles (`variables`, `time`/`event`, `group`, `predictors`) and the Advisor recommends them with their assumption checks | ✅ |
 
 ### Measured results (2026-12-21, developer PC)
 | Metric | Result |
@@ -25,6 +110,7 @@ plan: `docs/plans/next-phase.md` Stage 7.
 | Lint/types | `ruff check .`, `ruff format --check .`, `mypy` clean |
 | OpenCode provider | Answered over ACP by the fake ACP server (permission refused, never "allow always"); local model labelled on-PC, hosted model labelled cloud; a missing OpenCode is a clear error. A real OpenCode 2.6 run was not possible on this PC (the installed 1.19.3 is refused by design, ADR 0029) |
 | Workflow builder | `/build` on students data: the tutoring question gives Welch's t-test connected to the data node; the logistic question gives logistic regression + its check node with the plan's outcome and predictors; vague or method questions are refused; French summary renders; 5 unit tests |
+| Advisor methods (2026-12-22) | PCA, k-means, decision tree and survival listed in `knowledge/methods.yaml` with their checks; new goals *dimension reduction*, *clustering*, *survival*; the planner fills variables, time/event, group and predictors; full suite 736 passed, 2 skipped; `ruff`, `mypy`, `tsc -b` and Vitest (90) clean |
 
 ## Multi-agent Method Advisor — Stage 4: benchmark (v0.6.0-4, pre-release)
 Completed 2026-12-21. Runner: `scripts/agents/benchmark.py` (modes off/single/multi; incremental CSV,

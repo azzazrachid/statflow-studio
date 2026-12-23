@@ -73,6 +73,7 @@ nav:
       - Build a report: how-to/report-builder.md
       - Let several agents debate the method (Preview): how-to/multi-agent-debate.md
       - Write code in the code workspace (Preview): how-to/code-workspace.md
+      - Run a study session (research): how-to/study-mode.md
   - Reference:
       - Nodes: reference/nodes/index.md
       - Glossary: glossary.md
@@ -80,11 +81,12 @@ nav:
       - Results and assumption checks: explanation/assumptions.md
       - Reproducibility: explanation/reproducibility.md
       - Architecture: explanation/architecture.md
+      - Study protocol (research): study/protocol.md
   - Benchmarks:
       - Reference validation: benchmarks/reference_validation.md
       - Code parity: benchmarks/parity.md
       - Performance: benchmarks/performance.md
-      - Flow Guide evaluation: benchmarks/guide_eval_2026-12-19_off.md
+      - Flow Guide evaluation: benchmarks/guide_eval_2026-12-22_off.md
       - Multi-agent evaluation: benchmarks/agents_2026-12-21_ollama.md
       - AI action evaluation: benchmarks/ai_actions.md
   - Developers:

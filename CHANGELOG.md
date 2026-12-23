@@ -3,7 +3,7 @@
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22 - Evaluation kit and thesis release (Phase 4)
 
 ### Added
 - **Next-phase Stage 7, the remaining nodes of §5.6** (four new statistics nodes, each with fr/ar texts, a
@@ -21,6 +21,16 @@ versions follow [Semantic Versioning](https://semver.org/).
     intervals, events-per-predictor and an approximate proportional-hazards check).
 - `core/statflow_core/stats/survival.py` (KM, log-rank, Cox), a `survival.csv` reference dataset, and an
   `overfitting` glossary term in the three languages.
+- **The Advisor recommends the new methods:** PCA, k-means, decision tree and survival are in the knowledge
+  base (new goals *dimension reduction*, *clustering* and *survival*); the planner recognises their wording
+  in English, French and Arabic and fills the variables, time/event, group and predictors.
+- **Study Mode** (Phase 4 research kit): anonymous sessions per participant and condition, the five thesis
+  tasks with a timer and automatic checks, SUS / NASA-TLX / transparency / quiz questionnaires, an
+  anonymised CSV export, and a generated analysis project (paired tests + Holm correction) with its R
+  script. Reached from Settings → Research; texts in English, French and Arabic.
+- **Local usage log** (opt-in, off by default): counts of features used, analysis runs, errors and the time
+  to the first result, kept in the user data folder and never sent anywhere. Read, export or clear it in
+  Settings; documented in `docs/privacy.md`.
 - **OpenCode as the assistant's model provider:** the provider choices are now OpenCode (local through
   Ollama, or hosted models after signing in inside OpenCode), Ollama, and AI off. OpenCode runs isolated
   (its own settings folder), never edits files or runs commands for the assistant (every permission is
@@ -31,6 +41,58 @@ versions follow [Semantic Versioning](https://semver.org/).
   the result is one change set shown as a diff card (one confirmation, one undo), never applied
   silently. No model is needed. `POST /api/guide/build`. A vague request is refused with what to add
   ("say what you measure and what you compare").
+
+### Changed
+- **Edit the data in the Data tab**: the preview is now a small spreadsheet - edit cells (a value starting
+  with `=` is a formula on its row), add or delete rows and columns - and *Save as a new node* applies the
+  changes to the whole data and adds the result as a new data source, so the edit stays visible and the
+  original is untouched (`/api/data/edit`).
+- **StatFlow Research** (first slice): a research project workspace - create projects (thesis,
+  dissertation, article, report) and keep the problematique, questions, objectives, hypotheses, variables,
+  references, questionnaire, datasets, analyses, documents and notes, follow the research stages and resume
+  later (`/api/research`).
+- **StatFlow Hub**: a workflow marketplace in the left sidebar - search the official workflows by
+  method, category or keyword, read their details, install them locally (with node and app-version
+  compatibility checks), open or uninstall them (`/api/hub`).
+- **Reproducibility certificate**: one page (PDF, HTML or Word) with the project's data fingerprints,
+  the hash of every step and whether a re-run is identical. The Export dialog gains a Certificate tab
+  that re-runs the project and compares (`POST /api/reproducibility/certificate`).
+- **New node: Multiverse analysis** (`stats.multiverse`): the same group comparison under every
+  defensible choice (Welch, Student, Mann–Whitney, without extreme values, log scale, adjusted for a
+  covariate) with a stability verdict, so a fragile result cannot be reported as a firm one. Reference
+  case against R, fr/ar texts.
+- **The assistant's model bar offers OpenCode and Ollama** (OpenCode first): choose a model through
+  OpenCode (local Ollama models, or hosted models after signing in inside OpenCode) and it drives the whole
+  workflow by prompt - it adds and connects nodes, asks the Advisor for the method, runs the analysis.
+  OpenCode's status and model list now work in the assistant. The legacy OpenAI-compatible and Claude
+  entries are no longer shown (old settings still open).
+- **New node: Equivalence test (TOST)** (`stats.equivalence`): two one-sided t-tests (Welch or Student)
+  against a margin you choose, concluding equivalence only when the (1 − 2α) interval lies inside it.
+  Reference case against R, fr/ar texts; its exported Python and R code follows the chosen version and
+  default groups (parity cases in both languages).
+- **A calmer, simpler workspace:**
+  - The toolbar keeps only what an analysis needs (new, open, save, undo, Run, Flow Guide, Share); Story,
+    Discoveries, History, Academy, AI settings, run policy, node size, language, theme, classic menus,
+    shortcuts and updates move to one **More** menu. The "Preview" badge is gone at 1.0.
+  - A new analysis node **asks for its choices instead of showing errors**: "To set up · Choose: Outcome,
+    Groups" on the node, an "Almost there" card in the inspector, and no red until something is actually
+    wrong.
+  - The journey bar has a **Next step** button (preparing is optional and skipped), highlights that one step,
+    and a step pops briefly when it is completed (off with reduced motion).
+  - The node list shows **what usually comes next** after the selected node at the top, and its categories
+    fold (with counts): the data readers before data is loaded, then Explore, Analyse and Visualize.
+  - The minimap appears from six nodes on (it hid nodes on small workflows); notifications appear at the top
+    of the canvas instead of over the inspector and the panel tabs.
+- **The bottom panel is easier to read:** pill tabs with the current one outlined in the accent colour,
+  keyboard navigation with the arrow keys, a subtle grip to resize it, and calmer empty states for
+  Results, Data and Issues.
+
+### Fixed
+- **Data tab edits no longer fail on typed columns:** a decimal in an integer column, a new label in a
+  labelled (SPSS) column and true/false values are accepted (the column widens instead of the request
+  failing); adding a row keeps integer and yes/no columns as they were; an incomplete edit is a clear error.
+- **Study Mode: an untouched NASA-TLX slider is a missing answer**, not a silent 50 - every scale must be
+  rated before the questionnaires are submitted.
 
 ## [0.6.0-4] — 2026-12-21 — Multi-agent configuration and benchmark, Stages 3–4 (pre-release)
 

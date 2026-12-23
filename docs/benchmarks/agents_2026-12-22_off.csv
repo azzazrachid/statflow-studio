@@ -1,0 +1,63 @@
+mode,set,id,category,language,plan_ok,method_ok,warn_ok,method,seconds,model_calls,rounds,stop_reason,details
+off,harder,H01,harder_design,en,false,false,,stats.correlation,0.0,0,1,consensus,"goal: expected compare_paired, got correlation; first: expected score_before, got ; second: expected score_after, got ; design: expected paired, got independent; method stats.correlation not in ['stats.t_test_paired', 'stats.wilcoxon']"
+off,harder,H02,harder_design,en,true,false,true,explore.describe,0.0,0,1,consensus,method explore.describe not in [] (none available)
+off,harder,H03,harder_warnings,en,true,true,false,stats.logistic_regression,0.0,0,1,consensus,missing warnings: ['leakage']
+off,harder,H04,harder_assumptions,en,true,true,true,stats.t_test_independent,0.0,0,1,consensus,
+off,harder,H05,harder_assumptions,en,true,false,,stats.t_test_independent,0.0,0,1,consensus,method stats.t_test_independent not in ['stats.mann_whitney']
+off,harder,H06,harder_warnings,en,false,false,true,,0.0,0,1,no_method,"outcome: expected final_grade, got ; grouping: expected track, got study_mode; method none not in ['stats.anova_oneway', 'stats.kruskal_wallis']"
+off,harder,H07,harder_warnings,en,true,true,true,stats.t_test_independent,0.1,0,1,consensus,
+off,harder,H08,harder_regression,en,false,false,true,stats.logistic_regression,0.0,0,1,consensus,"outcome: expected final_grade, got tutoring; predictors: expected ['tutoring', 'prior_score'], got ['final_grade', 'prior_score']; method stats.logistic_regression not in ['stats.linear_regression']"
+off,harder,H09,harder_regression,en,true,true,,stats.logistic_regression,0.0,0,1,consensus,
+off,harder,H10,harder_design,en,true,true,,stats.t_test_paired,0.0,0,1,consensus,
+off,harder,H11,harder_design,en,true,false,true,stats.linear_regression,0.0,0,1,consensus,method stats.linear_regression not in [] (none available)
+off,harder,H12,harder_warnings,en,true,true,true,stats.t_test_independent,0.0,0,1,rules_only,
+off,original,S001,descriptive,en,true,true,,explore.describe,0.1,0,1,consensus,
+off,original,S002,descriptive,en,true,true,,explore.describe,0.0,0,1,consensus,
+off,original,S003,descriptive,en,true,true,,explore.frequencies,0.0,0,1,consensus,
+off,original,S004,descriptive,en,true,true,,explore.describe,0.0,0,1,consensus,
+off,original,S005,descriptive,en,true,true,,explore.frequencies,0.0,0,1,consensus,
+off,original,S006,descriptive,en,true,true,,explore.describe,0.0,0,1,consensus,
+off,original,S007,descriptive,fr,true,true,,explore.describe,0.0,0,1,consensus,
+off,original,S008,descriptive,ar,true,true,,explore.frequencies,0.0,0,1,consensus,
+off,original,S009,two_groups,en,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S010,two_groups,en,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S011,two_groups,en,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S012,two_groups,en,true,true,,stats.t_test_independent,0.1,0,1,consensus,
+off,original,S013,two_groups,en,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S014,two_groups,fr,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S015,two_groups,en,true,true,,stats.t_test_paired,0.1,0,1,consensus,
+off,original,S016,two_groups,en,true,true,,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S017,three_plus_groups,en,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S018,three_plus_groups,en,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S019,three_plus_groups,en,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S020,three_plus_groups,en,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S021,three_plus_groups,en,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S022,three_plus_groups,ar,true,true,,stats.anova_oneway,0.0,0,1,consensus,
+off,original,S023,association,en,true,true,,stats.chi_square,0.0,0,1,consensus,
+off,original,S024,association,en,true,true,,stats.chi_square,0.0,0,1,consensus,
+off,original,S025,association,en,true,true,,stats.chi_square,0.1,0,1,consensus,
+off,original,S026,association,en,false,true,,stats.chi_square,0.0,0,1,consensus,"variables: expected ['gender', 'recommend'], got ['faculty', 'recommend']"
+off,original,S027,association,en,true,true,,stats.correlation,0.0,0,1,consensus,
+off,original,S028,association,en,true,true,,stats.correlation,0.0,0,1,consensus,
+off,original,S029,association,en,true,true,,stats.correlation,0.0,0,1,consensus,
+off,original,S030,association,fr,true,true,,stats.correlation,0.0,0,1,consensus,
+off,original,S031,regression,en,true,true,,stats.linear_regression,0.0,0,1,consensus,
+off,original,S032,regression,en,true,true,,stats.linear_regression,0.0,0,1,consensus,
+off,original,S033,regression,en,true,true,,stats.linear_regression,0.0,0,1,consensus,
+off,original,S034,regression,en,true,true,,stats.logistic_regression,0.1,0,1,consensus,
+off,original,S035,regression,en,true,true,,stats.logistic_regression,0.0,0,1,consensus,
+off,original,S036,regression,en,false,true,,stats.logistic_regression,0.1,0,1,consensus,"predictors: expected ['year', 'wl1'], got ['faculty', 'wl1', 'year']"
+off,original,S037,regression,en,true,true,,stats.linear_regression,0.0,0,1,consensus,
+off,original,S038,regression,fr,true,true,,stats.linear_regression,0.1,0,1,consensus,
+off,original,S039,survey,en,true,true,,survey.reliability,0.0,0,1,consensus,
+off,original,S040,survey,en,true,true,,survey.reliability,0.1,0,1,consensus,
+off,original,S041,survey,en,true,true,,survey.reliability,0.1,0,1,consensus,
+off,original,S042,survey,en,true,true,,survey.efa,0.0,0,1,consensus,
+off,original,S043,survey,en,true,true,,survey.efa,0.1,0,1,consensus,
+off,original,S044,survey,fr,true,true,,survey.reliability,0.0,0,1,consensus,
+off,original,S045,must_warn,en,true,true,true,stats.t_test_independent,0.1,0,1,consensus,
+off,original,S046,must_warn,en,true,true,true,stats.t_test_independent,0.0,0,1,consensus,
+off,original,S047,must_warn,en,true,false,true,,0.0,0,1,no_method,"method none not in ['stats.t_test_independent', 'stats.mann_whitney']"
+off,original,S048,must_warn,en,true,true,true,stats.anova_oneway,0.5,0,1,consensus,
+off,original,S049,must_warn,en,true,false,false,,0.0,0,1,no_method,method none not in ['stats.linear_regression']; missing warnings: ['multicollinearity']
+off,original,S050,must_warn,en,false,false,false,explore.describe,0.0,0,1,consensus,"goal: expected correlation, got describe; variables: expected ['math_score', 'study_hours'], got ['math_score']; method explore.describe not in ['stats.correlation', 'stats.linear_regression']; missing warnings: ['causal_language']"

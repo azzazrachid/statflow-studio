@@ -5,9 +5,9 @@ node, then runs the node's generated Python and R code on the same data with the
 compares the numbers (or the whole output table). *Exact* means a relative difference of at most
 1e-8. *Approximate* and *Not verified yet* are measured here but never fail the suite.
 
-Generated 2026-12-19 20:09 UTC by `scripts/metrics/parity_report.py` · StatFlow 0.5.0a2 · Python 3.12.13 · R version 4.6.2 (2026-10-29 ucrt) · psych 2.6.9 · tidyr 1.3.2 · Windows 11.
+Generated 2026-12-22 16:06 UTC by `scripts/metrics/parity_report.py` · StatFlow 1.0.0 · Python 3.12.13 · R version 4.6.2 (2026-10-29 ucrt) · psych 2.6.9 · tidyr 1.3.2 · Windows 11.
 
-**46 cases, 91 script runs, 0 claim(s) not met.**
+**48 cases, 94 script runs, 0 claim(s) not met.**
 
 ## Declared levels
 
@@ -30,11 +30,13 @@ Generated 2026-12-19 20:09 UTC by `scripts/metrics/parity_report.py` · StatFlow
 | Compare several groups (one-way ANOVA) (`stats.anova_oneway`) | Exact | Exact |
 | Are two categories related? (chi-square) (`stats.chi_square`) | Exact | Exact |
 | Correlation (`stats.correlation`) | Exact | Exact |
+| Decision tree (`stats.decision_tree`) | Exact | Approximate |
 | Compare several groups (Kruskal–Wallis) (`stats.kruskal_wallis`) | Exact | Exact |
 | Linear regression (`stats.linear_regression`) | Exact | Exact |
 | Logistic regression (yes/no outcome) (`stats.logistic_regression`) | Exact | Tolerance 1e-06 when mode = explain; Approximate when mode = predict |
 | Compare two groups (Mann–Whitney) (`stats.mann_whitney`) | Exact | Exact |
 | Sample size and power (`stats.power`) | Tolerance 1e-06 when test = ['t_two', 't_paired'] | Tolerance 1e-05 when test = ['t_two', 't_paired'] |
+| Survival analysis (`stats.survival`) | Approximate | Tolerance 0.001 |
 | Compare two groups (t-test) (`stats.t_test_independent`) | Exact | Exact |
 | Compare with a value (one-sample t-test) (`stats.t_test_one_sample`) | Exact | Exact |
 | Before and after (paired t-test) (`stats.t_test_paired`) | Exact | Exact |
@@ -142,11 +144,18 @@ Nodes not listed have no parity case yet: the code inspector marks their code *N
 | missing_mean | `prep.missing_values` | r | Exact | 0 | met |
 | outliers_zscore_missing | `prep.outliers` | python | Exact | 0 | met |
 | outliers_zscore_missing | `prep.outliers` | r | Exact | 0 | met |
+| decision_tree_students | `stats.decision_tree` | python | Exact | 0 | met |
+| decision_tree_students | `stats.decision_tree` | r | Approximate |  | script failed |
+| survival_students | `stats.survival` | python | Approximate |  | skipped: no python comparison in this case |
+| survival_students | `stats.survival` | r | Tolerance 0.001 | 0 | met |
 
 ## Why some levels are not exact
 
+- **Decision tree, r:** rpart uses surrogate splits and its own pruning; the splits can differ even with the same limits.
 - **Histogram, r:** The automatic rules use R's own hist() bins (Sturges, Freedman–Diaconis, Scott), which can differ from NumPy's. Choose a number of bars or a bar width for identical bins.
 - **Logistic regression (yes/no outcome), r:** A simpler hold-out split in base R (no scaling, penalty or cross-validation): use the Python code to reproduce Predict mode.
 - **Logistic regression (yes/no outcome), r:** glm() stops at its own convergence tolerance, so standard errors and p-values agree to about 6 digits.
 - **Sample size and power, python:** Sample sizes are found by a numerical solver.
 - **Sample size and power, r:** power.t.test() solves numerically and ignores the far tail (strict = FALSE).
+- **Survival analysis, python:** The export uses lifelines when installed; StatFlow computes Kaplan–Meier with its own code.
+- **Survival analysis, r:** coxph uses Efron's ties by default while the engine uses Breslow's, so Cox coefficients agree to about 3 digits; Kaplan–Meier and the log-rank test agree to machine precision.

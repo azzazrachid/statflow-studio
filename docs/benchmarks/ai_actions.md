@@ -9,7 +9,7 @@ counts as wrong. *On answered* counts only the cases where it proposed a change 
 
 | Run | Date | Cases | Correct node | Correct parameters | On answered (node / params) | Unauthorized | Ambiguous asked | Questions left alone | Median latency |
 |---|---|---|---|---|---|---|---|---|---|
-| off | 2026-12-20 | 83 | 95.1 % | 95.1 % | 100.0 % / 100.0 % (58/61) | 0 | 100.0 % | 100.0 % | 0.03 s |
+| off | 2026-12-22 | 83 | 95.1 % | 95.1 % | 100.0 % / 100.0 % (58/61) | 0 | 100.0 % | 100.0 % | 0.03 s |
 | ollama_qwen2.5-3b | 2026-12-20 | 83 | 100.0 % | 100.0 % | 100.0 % / 100.0 % (61/61) | 0 | 100.0 % | 100.0 % | 0.04 s |
 | ollama_qwen2.5-3b_no-parser | 2026-12-20 | 72 | 60.3 % | 51.7 % | 100.0 % / 85.7 % (35/58) | 0 | 100.0 % | 100.0 % | 24.95 s |
 

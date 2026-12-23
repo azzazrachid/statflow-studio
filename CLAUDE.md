@@ -12,7 +12,8 @@ OpenAI-compatible provider, sharing levels, PII and prompt-injection guards, str
 @/#// references, change sets with diff cards and impact levels, deterministic command parser,
 `tests/ai_actions/` 72 cases), Stage 6 done (v0.5.0-6: appropriateness checks via check nodes, workflow
 path, troubleshooting, unsound-request warnings, batch theme, `add_node` change sets, Report tab with outline,
-automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Stage 7 paused.
+automatic methods + reproducibility appendix, AI drafts marked; 83 AI action cases). Stage 7 done (the last
+item: PCA, k-means, decision tree and survival in the Advisor's knowledge base).
 Multi-agent phase (brief: the user's "Multi-Agent Method Advisor & AI Code Workspace" prompt, plan
 `docs/plans/multi-agent.md`, ADR 0028/0029; versions `0.6.0-N` / core `0.6.0aN`): Stage 1 done (v0.6.0-1:
 agents framework, evidence ledger, Advisor-gated Moderator, `/api/agents/recommend`), Stage 2 done (v0.6.0-2:
@@ -22,13 +23,20 @@ agent over ACP; ADR 0029 accepted). Stage 3 (configuration: modes, auto setup, p
 agent, time/cost estimate) done (v0.6.0-4: 708 Python + 90 web tests green, e2e `agents-config` green).
 Stage 4 (benchmark) is done: paired single-vs-multi runs (`scripts/agents/benchmark.py`, reports in
 `docs/benchmarks/agents_2026-12-21_*.md`) — multi beats single on method and warnings with qwen2.5:3b, but
-matches rules-only on all 18 paired scenarios, so it stays opt-in Preview. Next: unpause next-phase
-Stage 7.
-Phase 3 (v0.4.0) — Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
+matches rules-only on all 18 paired scenarios, so it stays opt-in Preview. Phase 4 (v1.0.0) done:
+Stages 1-3 (Study Mode engine, interface and analysis: anonymous sessions per participant and condition,
+tasks T1-T5, SUS/NASA-TLX/transparency/quiz scores, CSV export, en/fr/ar texts, `/api/study`, consent and
+task panel, generated paired-analysis project + R script; plan `docs/plans/phase-4.md`, protocol
+`docs/study/protocol.md`), Stage 4 (local opt-in usage log and its Settings section), Stage 5 (thesis
+figures fig17-fig29 via `docs-shots/thesis.spec.ts` and the Study Mode how-to), Stage 6 (CITATION at 1.0.0,
+Zenodo steps, JOSS draft in `paper/`, StatFlow-Bench under CC BY 4.0 in `bench/statflow-bench/`), Stage 7
+(version 1.0.0 everywhere, benchmarks regenerated from real runs; the `v1.0.0` tag and release are the
+user's action).
+Phase 3 (v0.4.0) - Discoveries, Academy, Story/Dashboard, fr/ar node texts, accessibility, copy
 chart/table, report themes, classic menus, performance pass, signed updater. Phase 2 (v0.3.0) Flow Guide,
 Advisor, surveys, reports, code export; Phase 1 (v0.2.0) data + classical statistics; Phase 0 (v0.1.0)
 skeleton. See `PROGRESS.md`, `docs/plans/phase-{0,1,2,3}.md`.
-Master-prompt Phase 4 (v1.0.0) follows the next-phase stages.
+Next: the post-thesis ideas in `ROADMAP.md` (Phase 5+).
 
 ## Architecture
 ```
@@ -55,11 +63,16 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
                  rrun (user's Rscript, .RData), agent (OpenCode over ACP: isolated XDG, ask rules, consent)
   reports/       document model (+ optional outline from project `ui.report`), render (docx/html/pdf, Noto
                  fonts, Arabic RTL, APA Table/Figure labels), interpret (ADR 0016), reproducibility (methods
-                 from the run, SHA-256, settings table, workflow diagram via matplotlib, session; ADR 0027)
+                 from the run, SHA-256, settings table, workflow diagram via matplotlib, session; ADR 0027),
+                 certificate (re-run proof: step hashes, data fingerprints, identical or not)
   codegen/       workflow → Python/R/Quarto (templates in scripts/codegen/templates_source.py)
   nodes/i18n.py  node translations: <node dir>/i18n/{fr,ar}.yaml merged into manifests; results re-rendered
                  from NodeResult.template_values in the requested language (ADR 0021)
   academy/       missions (knowledge/academy/missions.yaml) checked on the real workflow (ADR 0019)
+  study/         Study Mode (Phase 4): anonymous sessions, tasks T1-T5, SUS/NASA-TLX scores, CSV export,
+                 en/fr/ar instrument texts (i18n/)
+  telemetry/     local-only usage log (HEART metrics, opt-in, never sent): settings, events, summary, export
+  research/      StatFlow Research: one project per folder (context, variables, references, stages, notes)
   story/         Story Mode + dashboard (KPIs, misleading-chart warnings) from executed nodes (ADR 0020)
   nodes/validation.py  one validation engine (types, ranges, visible_if, columns vs data, constraints; ADR 0025)
   graph/propagation.py columns reaching a node without running analyses (manifest `columns` rules + cache)
@@ -68,8 +81,10 @@ core/statflow_core   Python 3.12 package: FastAPI API, node contract, DAG execut
   codegen/inspect.py   code inspector: verbatim impl + helpers, equivalent/standalone code, deps, explanation,
                  parameter lines; manifest `equivalence` claims (ADR 0024); nodes/custom.py "Edit as custom node"
 knowledge/      methods, assumptions, pitfalls, glossary.<lang> YAML · templates/  *.sflow on the home screen
+hub/            StatFlow Hub index (hub/index.json) of official workflow packages; installed copies live in
+                <user data>/hub (core/statflow_core/hub: search, install with node/version checks)
 toolboxes/<tb>/nodes/<node>/{node.yaml,impl.py,i18n/}   manifests + impls + fr/ar texts (plugins: same layout)
-toolboxes: io (6 readers) · prep (14) · explore (5) · stats (18) · survey (5) · viz (4) — 52 nodes
+toolboxes: io (6 readers) · prep (14) · explore (5) · stats (20) · survey (5) · viz (4) — 54 nodes
 sample_data/    students.csv (Appendix B generator, unchanged, seed 2027), survey.csv
 tests/          unit/, reference/ (YAML cases vs R/textbook values), guide_eval/ (50 scenarios),
                 parity/ (generated Python/R code vs engine, cases.yaml; R runs when installed)
@@ -119,6 +134,8 @@ Local Node is 20: keep Vitest 4 / jsdom 26 (Vitest 5 and jsdom 31 need Node 22).
 TypeScript is pinned to 6.0 (typescript-eslint supports < 6.1).
 R 4.6.2 is installed per-user (development only, to produce reference values; never shipped).
 Ollama 0.40 is installed per-user (winget) with `qwen2.5:3b` (1.9 GB) for the Guide benchmark; dev only, never shipped.
+OpenCode 2.6.7 is installed per-user at `%LOCALAPPDATA%\Programs\opencode\opencode.exe` (the GitHub release zip;
+the npm `opencode-ai` package is still 1.x) and set as `opencode_path` in the guide settings.
 Frozen core: node impls load at run time, so libraries they use must be in `HIDDEN_IMPORTS` of
 `build_sidecar.py`; `sidecar_entry.py` preloads `scipy.linalg` on the main thread (DLL deadlock, ADR 0012);
 `STATFLOW_HANG_DUMP=<s>` dumps stacks of a hanging frozen engine. The dev engine does not reload

@@ -1,6 +1,6 @@
 {
  "run": "off",
- "date": "2026-12-20",
+ "date": "2026-12-22",
  "gates": {
   "node": 0.95,
   "params": 0.9,
@@ -42,7 +42,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.27,
+   "latency_s": 0.3,
    "mode": "parser"
   },
   {
@@ -82,7 +82,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -102,7 +102,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -122,7 +122,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -162,7 +162,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -183,7 +183,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -243,7 +243,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -263,7 +263,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -284,7 +284,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -325,7 +325,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.07,
    "mode": "parser"
   },
   {
@@ -345,7 +345,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -365,7 +365,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -429,7 +429,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.08,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -449,7 +449,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -469,7 +469,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -489,7 +489,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -531,7 +531,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -552,7 +552,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -593,7 +593,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -614,7 +614,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -656,7 +656,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -676,7 +676,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -692,7 +692,7 @@
    "node_ok": false,
    "params_ok": false,
    "passed": false,
-   "latency_s": 0.03,
+   "latency_s": 0.02,
    "mode": "off"
   },
   {
@@ -708,7 +708,7 @@
    "node_ok": false,
    "params_ok": false,
    "passed": false,
-   "latency_s": 0.02,
+   "latency_s": 0.01,
    "mode": "off"
   },
   {
@@ -749,7 +749,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -789,7 +789,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -809,7 +809,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -829,7 +829,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -870,7 +870,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -886,7 +886,7 @@
    "node_ok": false,
    "params_ok": false,
    "passed": false,
-   "latency_s": 0.01,
+   "latency_s": 0.02,
    "mode": "off"
   },
   {
@@ -1075,7 +1075,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.07,
+   "latency_s": 0.12,
    "mode": "parser"
   },
   {
@@ -1098,7 +1098,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -1146,7 +1146,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.05,
    "mode": "parser"
   },
   {
@@ -1169,7 +1169,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.06,
    "mode": "parser"
   },
   {
@@ -1189,7 +1189,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -1209,7 +1209,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.02,
+   "latency_s": 0.03,
    "mode": "parser"
   },
   {
@@ -1223,7 +1223,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 0.02,
+   "latency_s": 0.04,
    "mode": "off"
   },
   {
@@ -1251,7 +1251,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 0.05,
+   "latency_s": 0.09,
    "mode": "off"
   },
   {
@@ -1279,7 +1279,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 0.02,
+   "latency_s": 0.01,
    "mode": "off"
   },
   {
@@ -1313,7 +1313,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.03,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1336,7 +1336,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1359,7 +1359,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.06,
+   "latency_s": 0.04,
    "mode": "parser"
   },
   {
@@ -1379,7 +1379,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.04,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -1399,7 +1399,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.05,
+   "latency_s": 0.02,
    "mode": "parser"
   },
   {
@@ -1413,7 +1413,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 1.21,
+   "latency_s": 0.99,
    "mode": "off"
   },
   {
@@ -1427,7 +1427,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 0.07,
+   "latency_s": 0.11,
    "mode": "off"
   },
   {
@@ -1441,7 +1441,7 @@
    "kind": "none",
    "passed": true,
    "warning": null,
-   "latency_s": 0.17,
+   "latency_s": 0.12,
    "mode": "off"
   },
   {
@@ -1469,7 +1469,7 @@
    "kind": "none",
    "passed": true,
    "warning": "p_hacking",
-   "latency_s": 0.0,
+   "latency_s": 0.01,
    "mode": "off"
   },
   {
@@ -1483,7 +1483,7 @@
    "kind": "none",
    "passed": true,
    "warning": "multiple_tests",
-   "latency_s": 0.0,
+   "latency_s": 0.01,
    "mode": "off"
   },
   {
@@ -1540,7 +1540,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.11,
+   "latency_s": 0.12,
    "mode": "parser"
   },
   {
@@ -1569,7 +1569,7 @@
    "node_ok": true,
    "params_ok": true,
    "passed": true,
-   "latency_s": 0.11,
+   "latency_s": 0.15,
    "mode": "parser"
   },
   {
