@@ -17,7 +17,10 @@ goals:
   reliability: {label: Reliability of a questionnaire scale}
   structure: {label: Underlying dimensions of questionnaire items}
   planning: {label: Plan the sample size}
-  questionnaire: {label: Analyse a questionnaire (scales, reliability, dimensions, scores)}
+  dimension_reduction: {label: Sum up many variables in a few components}
+  clustering: {label: Group similar cases}
+  survival: {label: Time until an event}
+  questionnaire: {label: "Analyse a questionnaire (scales, reliability, dimensions, scores)"}
 
 methods:
   - id: describe_numeric
@@ -203,3 +206,43 @@ methods:
     assumptions: []
     pros: [Plans how many participants are needed before collecting data.]
     cons: [Needs an expected effect size.]
+
+  - id: pca
+    node: stats.pca
+    name: Principal component analysis
+    goal: dimension_reduction
+    applies: {variables: [scale], variables_min: 2}
+    params: {variables: $variables}
+    assumptions: [items_numeric, sample_size_efa]
+    pros: [Finds the few components that carry most of the variation; the scree plot and eigenvalues say how many matter., Turns many correlated variables into a small set for plotting or scoring.]
+    cons: [Components are blends of variables and can be hard to name., It is not a test of hidden factors (factor analysis is made for that).]
+
+  - id: kmeans
+    node: stats.kmeans
+    name: K-means clustering
+    goal: clustering
+    applies: {variables: [scale], variables_min: 2}
+    params: {variables: $variables}
+    assumptions: [items_numeric]
+    pros: [Finds groups of similar cases; the profile table gives each cluster a meaning., The silhouette score suggests how many clusters fit.]
+    cons: [You must choose k (or accept the suggestion), and results depend on the starting values and the scale of the variables.]
+
+  - id: decision_tree
+    node: stats.decision_tree
+    name: Decision tree
+    goal: prediction
+    applies: {outcome: [binary, nominal, ordinal], predictors_min: 1}
+    params: {outcome: $outcome, predictors: $predictors}
+    assumptions: [sample_size_regression]
+    pros: [Readable if/then rules, no straight-line assumption; copes with interactions and mixed predictors.]
+    cons: [A single tree is unstable and overfits; it gives no p-values (use a regression for those).]
+
+  - id: survival
+    node: stats.survival
+    name: Kaplan–Meier survival analysis
+    goal: survival
+    applies: {time: [scale], event: true}
+    params: {duration: $time, event: $event, group: $group, predictors: $predictors}
+    assumptions: [independence]
+    pros: [Uses cases still being followed (censored), compares whole curves with the log-rank test, and gives Cox hazard ratios adjusted for predictors.]
+    cons: [Needs a time and an event column; the Cox model assumes proportional hazards.]

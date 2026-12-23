@@ -51,6 +51,8 @@ PLAN_SCHEMA = _obj(
         "items": {"type": "array", "items": {"type": "string"}},
         "first": {"type": "string"},
         "second": {"type": "string"},
+        "time": {"type": "string"},
+        "event": {"type": "string"},
         "mu": {"type": ["number", "null"]},
         "design": {"type": "string", "enum": ["independent", "paired", "one_sample", ""]},
         "observational": {"type": "boolean"},

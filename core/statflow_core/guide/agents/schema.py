@@ -25,7 +25,7 @@ ROLE_IDS: tuple[str, ...] = (
     "critical_reviewer",
     "moderator",
 )
-PLAN_FIELDS = ("goal", "design", "outcome", "group", "predictors", "first", "second")
+PLAN_FIELDS = ("goal", "design", "outcome", "group", "predictors", "first", "second", "time", "event")
 Stance = Literal["propose", "support", "oppose", "inform"]
 
 
@@ -39,7 +39,7 @@ class Objection(BaseModel):
 
 
 class PlanChange(BaseModel):
-    field: Literal["goal", "design", "outcome", "group", "predictors", "first", "second"]
+    field: Literal["goal", "design", "outcome", "group", "predictors", "first", "second", "time", "event"]
     value: str | list[str]
 
 

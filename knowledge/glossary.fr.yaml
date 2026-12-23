@@ -104,6 +104,9 @@ terms:
   epsilon_squared:
     term: Epsilon carré (ε²)
     definition: 'Taille d''effet du test de Kruskal–Wallis : part de la variation des rangs expliquée par les groupes.'
+  equivalence_test:
+    term: Test d'équivalence (TOST)
+    definition: Deux tests unilatéraux qui montrent qu'une différence est plus petite qu'une marge choisie - une preuve de similitude, contrairement à un test non significatif.
   eta_squared:
     term: Êta carré (η²)
     definition: 'Part de la variation du résultat expliquée par les groupes : 0,01 petite, 0,06 moyenne, 0,14 grande.'

@@ -85,18 +85,54 @@ class OpenCodeProvider:
         # text only through ACP: the Guide uses its JSON mode (which works for any chat model)
         return {"context_window": None, "tools": False, "structured": True}
 
+    def list_models(self) -> list[str]:
+        """The models OpenCode offers (read from its ACP session)."""
+        from statflow_core.guide.providers import ProviderError
+
+        try:
+            session = self._ensure()
+        except (AgentError, OSError) as exc:
+            raise ProviderError(str(exc), "offline") from exc
+        return [str(m["id"]) for m in session.models]
+
+    def health(self) -> dict[str, Any]:
+        from statflow_core.guide.providers import SLOW_MS
+
+        start = time.perf_counter()
+        try:
+            session = self._ensure()
+        except (AgentError, OSError) as exc:
+            return {"status": "offline", "detail": str(exc), "code": "offline"}
+        ms = round((time.perf_counter() - start) * 1000)
+        names = [str(m["id"]) for m in session.models]
+        if self.model and names and self.model not in names:
+            return {
+                "status": "offline",
+                "latency_ms": ms,
+                "code": "model_missing",
+                "detail": f"The model '{self.model}' is not offered by OpenCode.",
+            }
+        return {"status": "slow" if ms > SLOW_MS else "connected", "latency_ms": ms}
+
     def _open(self) -> AgentSession:
-        found = (
-            find_opencode(self._path) if self._command is None else {"found": True, "path": self._command[0]}
-        )
-        if not found.get("found"):
-            raise AgentError("OpenCode was not found. Install it or set its path in AI settings.")
+        if self._command is not None:
+            path = str(self._command[0])
+        else:
+            found = find_opencode(self._path)
+            if not found.get("found"):
+                raise AgentError("OpenCode was not found. Install it or set its path in AI settings.")
+            if not found.get("supported", True):
+                raise AgentError(
+                    f"OpenCode {found.get('version') or '?'} is too old: version 2.6 or newer is required. "
+                    "Update OpenCode."
+                )
+            path = str(found["path"])
         folder = self._folder or user_data_dir() / "guide" / "opencode-chat"
         folder.mkdir(parents=True, exist_ok=True)
         # AgentSession writes its own config: edit/write/shell = ask (always answered "no" below) and
         # data-file reads denied. Nothing is ever allowed from here.
         return AgentSession(
-            str(found["path"]),
+            path,
             folder,
             self.model,
             False,  # never allow data files: the assistant sends facts as text

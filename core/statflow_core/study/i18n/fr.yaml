@@ -1,0 +1,74 @@
+language: fr
+consent:
+  title: Consentement éclairé
+  text: >-
+    Vous participez à une étude sur des outils d'analyse de données. Elle dure environ 30 minutes :
+    cinq courtes tâches d'analyse et quelques questionnaires. Aucun nom ni courriel n'est enregistré,
+    seulement un code anonyme et des questions générales sur votre profil. Vos réponses restent sur cet
+    ordinateur et servent uniquement à la recherche. Vous pouvez arrêter à tout moment.
+  accept: J'ai lu ces informations et j'accepte de participer.
+profile:
+  title: À votre sujet
+  age_band: Âge
+  gender: Genre
+  field: Filière d'études
+  stats_experience: Expérience en statistiques
+  languages: Langues que vous lisez
+tasks:
+  T1: {title: Comparer deux groupes}
+  T2: {title: Relation entre deux variables}
+  T3: {title: Expliquer un résultat}
+  T4: {title: Modifier une analyse existante}
+  T5: {title: Reproduire un projet partagé}
+briefs:
+  T1_A: Les étudiants ayant suivi du tutorat obtiennent-ils de meilleures notes finales ? Utilisez students.csv.
+  T1_B: Les femmes et les hommes diffèrent-ils en note de mathématiques ? Utilisez students.csv.
+  T2_A: La satisfaction est-elle liée à la filière ? Utilisez students.csv.
+  T2_B: Le mode d'étude est-il lié à la satisfaction ? Utilisez students.csv.
+  T3_A: Qu'est-ce qui prédit la note finale à partir des heures d'étude, de l'assiduité et du tutorat ? Utilisez students.csv.
+  T3_B: Qu'est-ce qui prédit la note de mathématiques à partir des heures d'étude, de l'assiduité et de l'âge ? Utilisez students.csv.
+  T4_A: Ouvrez le modèle « Comparer des groupes ». Changez la variable étudiée pour la note de mathématiques, gardez le tutorat comme groupe, puis relancez.
+  T4_B: Ouvrez le modèle « Relations entre variables ». Ajoutez la note de mathématiques aux variables explicatives de la régression, puis relancez.
+  T5_A: Ouvrez le projet partagé « Résultats du chapitre 4 », exécutez-le et exportez le rapport Word.
+  T5_B: Ouvrez le projet partagé « Questionnaire », exécutez-le et exportez le rapport Word.
+sus:
+  instruction: Pour chaque affirmation, choisissez de 1 (pas du tout d'accord) à 5 (tout à fait d'accord).
+  items:
+    - Je pense que j'aimerais utiliser ce système fréquemment.
+    - J'ai trouvé le système inutilement complexe.
+    - J'ai trouvé le système facile à utiliser.
+    - Je pense que j'aurais besoin de l'aide d'une personne technique pour pouvoir utiliser ce système.
+    - J'ai trouvé que les différentes fonctions de ce système étaient bien intégrées.
+    - J'ai trouvé qu'il y avait trop d'incohérences dans ce système.
+    - J'imagine que la plupart des gens apprendraient très vite à utiliser ce système.
+    - J'ai trouvé le système très encombrant à utiliser.
+    - Je me suis senti(e) très confiant(e) en utilisant le système.
+    - J'ai eu besoin d'apprendre beaucoup de choses avant de pouvoir démarrer avec ce système.
+tlx:
+  instruction: Évaluez chaque exigence des tâches, de 0 (faible) à 100 (élevée).
+  scales:
+    mental: Charge mentale
+    physical: Charge physique
+    temporal: Charge temporelle
+    performance: Performance (votre réussite)
+    effort: Effort
+    frustration: Frustration
+transparency:
+  instruction: À propos des analyses que vous venez de faire, de 1 (pas du tout d'accord) à 5 (tout à fait d'accord).
+  items:
+    - J'ai compris quelles étapes ont été appliquées à mes données.
+    - J'ai pu voir pourquoi cette méthode statistique a été choisie.
+    - Je savais quelles hypothèses avaient été vérifiées et si elles étaient satisfaites.
+    - J'ai facilement trouvé d'où venait chaque nombre des résultats.
+    - J'ai pu modifier une étape de l'analyse sans tout recommencer.
+    - J'ai pu expliquer l'analyse à une autre personne.
+    - J'ai fait confiance aux résultats parce que j'ai pu les vérifier.
+    - Une autre personne pourrait reproduire mon analyse à partir de ce que j'ai enregistré.
+quiz:
+  instruction: À propos de la tâche de comparaison de groupes.
+  items:
+    - Quelle variable était la variable étudiée ?
+    - Quel test a été utilisé, et pourquoi ?
+    - Un nettoyage a-t-il été appliqué ? Lequel ?
+    - Que signifie la taille d'effet en pratique ?
+    - Peut-on conclure que le tutorat cause de meilleures notes ? Justifiez.

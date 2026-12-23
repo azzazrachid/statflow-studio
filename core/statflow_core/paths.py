@@ -64,6 +64,11 @@ def templates_dir() -> Path:
     return resource_root() / "templates"
 
 
+def hub_dir() -> Path:
+    """The bundled StatFlow Hub index (official workflow packages)."""
+    return resource_root() / "hub"
+
+
 def personal_templates_dir() -> Path:
     """Templates the user saved ("Save as template"); writable, per user."""
     return user_data_dir() / "templates"

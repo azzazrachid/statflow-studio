@@ -190,7 +190,8 @@ def multicollinearity(df: pd.DataFrame, plan: Plan) -> Check:
 
 
 def items_numeric(df: pd.DataFrame, plan: Plan) -> Check:
-    bad = [c for c in plan.items if not pd.api.types.is_numeric_dtype(df[c])]
+    cols = plan.items or plan.variables
+    bad = [c for c in cols if not pd.api.types.is_numeric_dtype(df[c])]
     if bad:
         return Check(
             "items_numeric",
@@ -199,18 +200,20 @@ def items_numeric(df: pd.DataFrame, plan: Plan) -> Check:
             "Not stored as numbers: " + ", ".join(bad) + ".",
             "Convert the answers to numbers (Recode or Convert types) first.",
         )
-    return Check("items_numeric", "Numeric items", "green", f"{len(plan.items)} numeric items.")
+    return Check("items_numeric", "Numeric items", "green", f"{len(cols)} numeric items.")
 
 
 def sample_size_efa(df: pd.DataFrame, plan: Plan) -> Check:
-    n = int(df[plan.items].dropna().shape[0])
-    need = max(100, 5 * len(plan.items))
+    cols = plan.items or plan.variables
+    n = int(df[cols].dropna().shape[0])
+    need = max(100, 5 * len(cols))
     status = "green" if n >= need else "amber" if n >= 50 else "red"
     return Check(
         "sample_size_efa",
         "Enough respondents",
         status,  # type: ignore[arg-type]
-        f"{n} complete respondents for {len(plan.items)} items (guideline: at least {need}).",
+        f"{n} complete respondents for {len(cols)} {'items' if plan.items else 'variables'} "
+        f"(guideline: at least {need}).",
         "" if status == "green" else "Interpret the factors with caution.",
     )
 

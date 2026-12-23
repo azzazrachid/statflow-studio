@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import atexit
+import os
+import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
 
-from statflow_core.graph import Executor, OutputCache
-from statflow_core.nodes.registry import get_registry
+# The node registry is cached and some test modules build it at import time, before any fixture runs:
+# point the user folder at a throwaway directory first, so custom nodes or templates left in the real
+# user folder (by the e2e tests or the app) never leak into the Python tests.
+_SESSION_USER_DIR = tempfile.mkdtemp(prefix="statflow-tests-")
+os.environ["STATFLOW_DATA_DIR"] = _SESSION_USER_DIR
+atexit.register(shutil.rmtree, _SESSION_USER_DIR, ignore_errors=True)
+
+from statflow_core.graph import Executor, OutputCache  # noqa: E402
+from statflow_core.nodes.registry import get_registry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDENTS = ROOT / "sample_data" / "students.csv"

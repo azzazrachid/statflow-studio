@@ -97,7 +97,16 @@ def build_ledger(
 ) -> Ledger:
     led = Ledger(question=question)
     led.add("profile:n_rows", "rows in the data", prof.n_rows, "profile")
-    focus = {plan.outcome, plan.group, plan.first, plan.second, *plan.predictors, *plan.variables} - {""}
+    focus = {
+        plan.outcome,
+        plan.group,
+        plan.first,
+        plan.second,
+        plan.time,
+        plan.event,
+        *plan.predictors,
+        *plan.variables,
+    } - {""}
     for c in prof.columns:
         if focus and c.name not in focus:
             continue
@@ -119,7 +128,7 @@ def build_ledger(
             led.add(f"{base}:mean", f"{c.name}: mean", round(float(c.mean), 4), "profile")
         if c.sd is not None:
             led.add(f"{base}:sd", f"{c.name}: standard deviation", round(float(c.sd), 4), "profile")
-    for k in ("goal", "design", "outcome", "group", "first", "second"):
+    for k in ("goal", "design", "outcome", "group", "first", "second", "time", "event"):
         if getattr(plan, k):
             led.add(f"plan:{k}", f"plan {k}", getattr(plan, k), "plan")
     if plan.predictors:

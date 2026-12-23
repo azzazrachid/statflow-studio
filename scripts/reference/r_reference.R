@@ -354,3 +354,41 @@ tb <- table(mtcars$am, mtcars$gear)
 case("node_crosstab_mtcars", "Cross-tabulation, mtcars: am by gear", "explore.crosstab", "mtcars.csv",
      "{row: am, column: gear}", "table(mtcars$am, mtcars$gear); prop.table(tab, 1)",
      list("count.0.3" = tb["0", "3"], "count.1.5" = tb["1", "5"], "row_pct.1.4" = 100 * prop.table(tb, 1)["1", "4"]))
+
+# Multiverse / sensitivity (Phase 4): one case under every defensible choice
+y <- mtcars$mpg
+g <- mtcars$am
+p_welch <- t.test(y ~ g)$p.value
+p_student <- t.test(y ~ g, var.equal = TRUE)$p.value
+p_mann_whitney <- wilcox.test(y ~ g, exact = FALSE)$p.value
+keep <- ave(y, g, FUN = function(v) abs(v - mean(v)) <= 3 * sd(v)) == 1
+has_outliers <- any(!keep) && sum(keep & g == 0) >= 3 && sum(keep & g == 1) >= 3
+p_no_outliers <- if (has_outliers) t.test(y[keep] ~ g[keep])$p.value else NA
+p_log <- t.test(log(y) ~ g)$p.value
+p_ancova <- summary(lm(mpg ~ factor(am) + wt, data = mtcars))$coefficients["factor(am)1", 4]
+ps <- c(p_welch, p_student, p_mann_whitney, if (has_outliers) p_no_outliers, p_log, p_ancova)
+expected <- list(p_welch = p_welch, p_student = p_student, p_mann_whitney = p_mann_whitney, p_log = p_log,
+                 p_ancova = p_ancova, n_specs = length(ps), n_sig = sum(ps < 0.05), min_p = min(ps), max_p = max(ps))
+if (has_outliers) expected$p_no_outliers <- p_no_outliers
+case("node_multiverse_mtcars", "Multiverse, mtcars: mpg by am, adjusted for wt", "stats.multiverse", "mtcars.csv",
+     "{outcome: mpg, group: am, covariate: wt, alpha: 0.05}",
+     paste("t.test(mpg ~ am) (Welch), var.equal = TRUE, wilcox.test(exact = FALSE), the same without |x - mean| > 3 sd per group,",
+           "t.test(log(mpg) ~ am), and the p of am in lm(mpg ~ factor(am) + wt)"),
+     expected, note = "n_sig counts the specifications with p < 0.05.")
+
+# Equivalence (TOST), ToothGrowth: len by supp within a margin of 10
+xa <- ToothGrowth$len[ToothGrowth$supp == "OJ"]
+xb <- ToothGrowth$len[ToothGrowth$supp == "VC"]
+margin <- 10
+diff <- mean(xa) - mean(xb)
+se <- sqrt(var(xa) / length(xa) + var(xb) / length(xb))
+dfw <- t.test(xa, xb)$parameter
+p_lower <- pt((diff + margin) / se, dfw, lower.tail = FALSE)
+p_upper <- pt((diff - margin) / se, dfw)
+crit <- qt(0.95, dfw)
+case("node_equivalence_toothgrowth", "Equivalence (TOST), ToothGrowth: len by supp, margin 10", "stats.equivalence",
+     "ToothGrowth.csv", "{outcome: len, group: supp, first: OJ, second: VC, margin: 10}",
+     paste("Two one-sided t-tests: p = max(pt((diff + margin)/se, df, lower.tail = FALSE),",
+           "pt((diff - margin)/se, df)); se = sqrt(var/n + var/n), Welch df from t.test"),
+     list(p_tost = max(p_lower, p_upper), p_lower = p_lower, p_upper = p_upper, mean_diff = diff, se = se,
+          df = as.numeric(dfw), ci_low = diff - crit * se, ci_high = diff + crit * se))

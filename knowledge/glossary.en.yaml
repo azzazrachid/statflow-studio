@@ -99,6 +99,9 @@ terms:
   epsilon_squared:
     term: Epsilon squared (ε²)
     definition: 'Effect size for Kruskal–Wallis: the share of rank variation explained by the groups.'
+  equivalence_test:
+    term: Equivalence test (TOST)
+    definition: Two one-sided tests that show a difference is smaller than a margin you choose - proof of similarity, unlike a non-significant test.
   eta_squared:
     term: Eta squared (η²)
     definition: 'Share of the variation in the outcome explained by the groups: .01 small, .06 medium, .14 large.'

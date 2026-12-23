@@ -25,6 +25,9 @@ GOALS = (
     "reliability",
     "structure",
     "planning",
+    "dimension_reduction",
+    "clustering",
+    "survival",
     "questionnaire",
 )
 
@@ -41,6 +44,8 @@ class Plan:
     scales: dict[str, list[str]] = field(default_factory=dict)  # questionnaire: scale name -> items
     first: str = ""
     second: str = ""
+    time: str = ""  # survival: time until the event or the end of follow-up
+    event: str = ""  # survival: column saying whether the event happened
     mu: float | None = None
     design: str = "independent"  # independent | paired | one_sample
     observational: bool = True
@@ -259,6 +264,26 @@ GOAL_PATTERNS: list[tuple[str, list[str]]] = [
         ],
     ),
     (
+        "survival",
+        [
+            r"\bsurvival\b",
+            r"surviv",
+            r"kaplan",
+            r"log.?rank",
+            r"hazard",
+            r"time to event",
+            r"how long until",
+            r"censored",
+            r"courbe de survie",
+            r"\bsurvie\b",
+            r"duree jusqu",
+            r"البقاء",
+            r"النجاة",
+            r"زمن الحدث",
+            r"خطر",
+        ],
+    ),
+    (
         "reliability",
         [
             r"reliab",
@@ -270,6 +295,19 @@ GOAL_PATTERNS: list[tuple[str, list[str]]] = [
             r"coherence interne",
             r"ثبات",
             r"اتساق",
+        ],
+    ),
+    (
+        "dimension_reduction",
+        [
+            r"principal component",
+            r"\bpca\b",
+            r"\bacp\b",
+            r"dimension reduction",
+            r"reduce .*variables",
+            r"composantes principales",
+            r"المكونات الرئيسية",
+            r"تحليل المكونات",
         ],
     ),
     (
@@ -337,6 +375,21 @@ GOAL_PATTERNS: list[tuple[str, list[str]]] = [
             r"correl",
             r"علاقه",
             r"ارتباط",
+        ],
+    ),
+    (
+        "clustering",
+        [
+            r"\bcluster",
+            r"segment",
+            r"typolog",
+            r"group (the )?(cases|students|people|respondents)",
+            r"regroup",
+            r"classification automatique",
+            r"segmentation",
+            r"تصنيف",
+            r"تجمع",
+            r"عنقود",
         ],
     ),
     (
@@ -412,6 +465,8 @@ EXPERIMENT = [
     r"عشوائ",
     r"تجربه",
 ]
+EVENT_WORDS = r"event|status|statut|censor|death|deces|outcome|evenement|الحدث|الحاله"
+TIME_WORDS = r"time|duration|duree|month|week|day|year|follow|delay|delai|survival|زمن|مده|شهر|سنه|يوم"
 NUMBER = re.compile(r"(?<![\w.])(-?\d+(?:[.,]\d+)?)(?![\w.])")
 RANGE = re.compile(r"\b([a-z_]+?)(\d+)\s*(?:to|-|–|a|الى)\s*(?:\1)?(\d+)\b")
 SPAN = re.compile(r"\b([a-z_]+\d+)\s*(?:to|through|–|a|jusqu a|الى)\s*([a-z_]+\d+)\b")
@@ -582,6 +637,41 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
         plan.confidence = "high" if len(items) >= 3 else "low"
         return plan
 
+    if plan.goal in ("dimension_reduction", "clustering"):
+        plan.variables = [c.name for c in numeric]
+        plan.confidence = (
+            "high" if len(plan.variables) >= 3 else "medium" if len(plan.variables) >= 2 else "low"
+        )
+        if plan.variables:
+            plan.notes.append(
+                "The numeric variables mentioned are analysed together; remove any that do not belong."
+            )
+        return plan
+
+    if plan.goal == "survival":
+        time_col = (
+            numeric[0]
+            if numeric
+            else next(
+                (c for c in prof.columns if c.kind == "numeric" and re.search(TIME_WORDS, normalise(c.name))),
+                None,
+            )
+        )
+        plan.time = time_col.name if time_col else ""
+        others = [c for c in cols if c.name != plan.time]
+        hinted = next((c for c in others if re.search(EVENT_WORDS, normalise(c.name))), None)
+        event = (
+            hinted
+            or next((c for c in prof.columns if re.search(EVENT_WORDS, normalise(c.name))), None)
+            or next((c for c in others if c.measure in ("binary", "nominal", "ordinal")), None)
+        )
+        plan.event = event.name if event else ""
+        group = next((c for c in groupable if c.name not in (plan.time, plan.event)), None)
+        plan.group = group.name if group else ""
+        plan.predictors = [c.name for c in numeric[1:] if c.name != plan.time]
+        plan.confidence = "high" if plan.time and plan.event else "medium" if plan.time else "low"
+        return plan
+
     if plan.goal == "planning":
         plan.confidence = "medium"
         return plan
@@ -701,6 +791,9 @@ def plan_from_question(question: str, prof: DataProfile) -> Plan:
         "association": bool(plan.outcome and plan.group),
         "correlation": bool(plan.outcome and plan.predictors),
         "prediction": bool(plan.outcome and plan.predictors),
+        "dimension_reduction": len(plan.variables) >= 2,
+        "clustering": len(plan.variables) >= 2,
+        "survival": bool(plan.time and plan.event),
     }.get(plan.goal, False)
     explicit = bool(_detect_goal(raw_norm))
     plan.confidence = "high" if filled and explicit else "medium" if filled else "low"

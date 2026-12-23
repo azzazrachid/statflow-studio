@@ -1,0 +1,139 @@
+id: stats.equivalence
+name: Equivalence test (TOST)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: equal
+i18n: nodes.stats.equivalence
+menu: Analyse/Compare means
+keywords: [equivalence, tost, non-inferiority, margin, negligible difference, bioequivalence, test d'equivalence, equivalence]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Two one-sided tests}
+parameters:
+  - id: outcome
+    type: column
+    label: Outcome (what you measured)
+    column_kind: numeric
+    from_input: table
+    required: true
+    level: essential
+    aliases: [outcome, dependent variable, dv, measure]
+  - id: group
+    type: column
+    label: Groups (which group each row belongs to)
+    column_kind: categorical
+    from_input: table
+    required: true
+    level: essential
+    aliases: [group, groups, grouping, factor, independent variable]
+  - id: first
+    type: level
+    label: First group
+    levels_from: group
+    default: ''
+    description: Only needed when the grouping variable has more than two groups.
+    level: standard
+    aliases: [first group, group a]
+  - id: second
+    type: level
+    label: Second group
+    levels_from: group
+    default: ''
+    level: standard
+    aliases: [second group, group b]
+  - id: margin
+    type: number
+    label: Equivalence margin
+    default: 1
+    level: essential
+    impact: analytical
+    description: The largest difference you would still call negligible, in the unit of the outcome.
+    aliases: [margin, equivalence margin, delta, bound, seuil d'equivalence]
+  - id: variant
+    type: enum
+    label: Version of the test
+    options: [welch, student]
+    option_labels: {welch: Welch - does not assume equal spread (recommended), student: Student - assumes equal spread}
+    default: welch
+    level: advanced
+    impact: analytical
+    aliases: [variant, version, welch, student, equal variances]
+  - id: alpha
+    type: number
+    label: Significance level
+    default: 0.05
+    minimum: 0.001
+    maximum: 0.2
+    step: 0.01
+    level: advanced
+    impact: analytical
+    aliases: [alpha, significance, seuil]
+help:
+  summary: Is the difference small enough to call it negligible? E.g. two teaching methods give the same result.
+  plain: >-
+    A non-significant test does not show that two groups are the same, only that the difference was not
+    detected. Equivalence testing asks the opposite question: is the difference smaller than a margin you
+    consider negligible? Choose that margin (the smallest difference that would matter in practice) and
+    the test concludes equivalence only when the whole confidence interval of the difference lies inside
+    it. If it does not, you have not shown equivalence - nor a difference.
+  when_to_use: To show that two methods, groups or versions give practically the same result.
+  when_not_to_use: To test a difference (use the t-test); without a justified margin.
+  example: "ToothGrowth: is the length the same for the two supplements, within 10 units?"
+  glossary: [p_value, confidence_interval, effect_size, equivalence_test]
+interpretation_template:
+  answer: >-
+    {% if equivalent %}Yes - the difference in {{ outcome }} between {{ a }} and {{ b }}
+    ({{ mean_diff | num }}) is within the margin ±{{ margin | num }}: the two groups are practically
+    equivalent.{% else %}No - the difference ({{ mean_diff | num }}) is not shown to be within
+    ±{{ margin | num }}: equivalence is not established (which does not prove a difference).{% endif %}
+  explanation: >-
+    The {{ ci_pct | num }} % confidence interval of the difference is
+    {{ ci(ci_low, ci_high, 2, ci_level) }}. Equivalence is concluded when the whole interval lies inside
+    ±{{ margin | num }} (two one-sided tests: TOST p {{ p_tost | p }} = the larger of {{ p_lower | p }} and
+    {{ p_upper | p }}).
+  technical: >-
+    {{ method }}: mean difference = {{ mean_diff | num }}, SE = {{ se | num }}, t({{ df | df }});
+    lower p {{ p_lower | p }}, upper p {{ p_upper | p }}, TOST p {{ p_tost | p }}; margin ±{{ margin | num }}.
+code_template:
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _levels = {% if first and second %}[{{ first | py }}, {{ second | py }}]{% else %}sorted(_d[{{ group | py }}].unique())[:2]{% endif %}
+
+    _a = _d.loc[_d[{{ group | py }}] == _levels[0], {{ outcome | py }}].astype(float)
+    _b = _d.loc[_d[{{ group | py }}] == _levels[1], {{ outcome | py }}].astype(float)
+    _na, _nb, _va, _vb = len(_a), len(_b), _a.var(ddof=1), _b.var(ddof=1)
+    _diff = _a.mean() - _b.mean()
+    {% if variant == 'student' %}_pooled = ((_na - 1) * _va + (_nb - 1) * _vb) / (_na + _nb - 2)
+    _se, _df = (_pooled * (1 / _na + 1 / _nb)) ** 0.5, _na + _nb - 2{% else %}_se = (_va / _na + _vb / _nb) ** 0.5
+    _df = (_va / _na + _vb / _nb) ** 2 / ((_va / _na) ** 2 / (_na - 1) + (_vb / _nb) ** 2 / (_nb - 1)){% endif %}
+    {{ out }}_p_lower = stats.t.sf((_diff + {{ margin }}) / _se, _df)  # H0: difference <= -margin
+    {{ out }}_p_upper = stats.t.cdf((_diff - {{ margin }}) / _se, _df)  # H0: difference >= margin
+    {{ out }}_p = max({{ out }}_p_lower, {{ out }}_p_upper)
+    _crit = stats.t.ppf(1 - {{ alpha }}, _df)
+    _ci = (_diff - _crit * _se, _diff + _crit * _se)
+    print("%s - %s = %.4f, %g%% CI [%.4f, %.4f], TOST p = %.4g" % (_levels[0], _levels[1], _diff, (1 - 2 * {{ alpha }}) * 100, _ci[0], _ci[1], {{ out }}_p))
+    print("Equivalent within ±{{ margin }}:", -{{ margin }} < _ci[0] and _ci[1] < {{ margin }})
+  r: |-
+    .d <- {{ inp }}[complete.cases({{ inp }}[c({{ outcome | r }}, {{ group | r }})]), ]
+    .levels <- {% if first and second %}c({{ first | r }}, {{ second | r }}){% else %}sort(unique(as.character(.d[[{{ group | r }}]])))[1:2]{% endif %}
+
+    .xa <- .d[[{{ outcome | r }}]][as.character(.d[[{{ group | r }}]]) == .levels[1]]
+    .xb <- .d[[{{ outcome | r }}]][as.character(.d[[{{ group | r }}]]) == .levels[2]]
+    .na <- length(.xa); .nb <- length(.xb)
+    .diff <- mean(.xa) - mean(.xb)
+    {% if variant == 'student' %}.pooled <- ((.na - 1) * var(.xa) + (.nb - 1) * var(.xb)) / (.na + .nb - 2)
+    .se <- sqrt(.pooled * (1 / .na + 1 / .nb)); .df <- .na + .nb - 2{% else %}.se <- sqrt(var(.xa) / .na + var(.xb) / .nb)
+    .df <- (var(.xa) / .na + var(.xb) / .nb)^2 / ((var(.xa) / .na)^2 / (.na - 1) + (var(.xb) / .nb)^2 / (.nb - 1)){% endif %}
+    {{ out }}_p_lower <- pt((.diff + {{ margin }}) / .se, .df, lower.tail = FALSE)  # H0: difference <= -margin
+    {{ out }}_p_upper <- pt((.diff - {{ margin }}) / .se, .df)  # H0: difference >= margin
+    {{ out }}_p <- max({{ out }}_p_lower, {{ out }}_p_upper)
+    .ci <- .diff + c(-1, 1) * qt(1 - {{ alpha }}, .df) * .se
+    cat(sprintf("%s - %s = %.4f, CI [%.4f, %.4f], TOST p = %.4g\n", .levels[1], .levels[2], .diff, .ci[1], .ci[2], {{ out }}_p))
+    cat("Equivalent within ±{{ margin }}:", .ci[1] > -{{ margin }} && .ci[2] < {{ margin }}, "\n")
+citations:
+  - "Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680."
+  - "Lakens, D. (2017). Equivalence tests: A practical primer for t tests, correlations, and meta-analyses. Social Psychological and Personality Science, 8(4), 355–362."

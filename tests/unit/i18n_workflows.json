@@ -585,5 +585,61 @@
         "target_port": "table"
       }
     ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "multi",
+        "type": "stats.multiverse",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring",
+          "covariate": "math_score"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "multi",
+        "target_port": "table"
+      }
+    ]
+  },
+  {
+    "nodes": [
+      {
+        "id": "read",
+        "type": "io.read_csv",
+        "params": {
+          "path": "sample://students.csv"
+        }
+      },
+      {
+        "id": "equiv",
+        "type": "stats.equivalence",
+        "params": {
+          "outcome": "final_grade",
+          "group": "tutoring",
+          "margin": 1
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "read",
+        "source_port": "table",
+        "target": "equiv",
+        "target_port": "table"
+      }
+    ]
   }
 ]

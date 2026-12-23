@@ -1,0 +1,40 @@
+name: Test d'équivalence (TOST)
+inputs: {table: Données}
+outputs: {report: Résultat, table: Deux tests unilatéraux}
+parameters:
+  outcome: {label: Résultat mesuré}
+  group: {label: Groupes (le groupe de chaque ligne)}
+  first: {label: Premier groupe, description: Seulement si la variable de groupe a plus de deux groupes.}
+  second: {label: Second groupe}
+  margin:
+    label: Marge d'équivalence
+    description: La plus grande différence que vous considéreriez encore comme négligeable, dans l'unité du résultat.
+  variant:
+    label: Version du test
+    option_labels: {welch: "Welch - ne suppose pas des dispersions égales (recommandé)", student: "Student - suppose des dispersions égales"}
+  alpha: {label: Seuil de signification}
+help:
+  summary: La différence est-elle assez petite pour être négligeable ? P. ex. deux méthodes donnent le même résultat.
+  plain: >-
+    Un test non significatif ne montre pas que deux groupes sont identiques, seulement que la différence n'a
+    pas été détectée. Le test d'équivalence pose la question inverse : la différence est-elle plus petite
+    qu'une marge que vous jugez négligeable ? Choisissez cette marge (la plus petite différence qui aurait un
+    sens pratique) ; l'équivalence n'est conclue que si tout l'intervalle de confiance de la différence est à
+    l'intérieur. Sinon, vous n'avez prouvé ni équivalence ni différence.
+  when_to_use: Pour montrer que deux méthodes, groupes ou versions donnent pratiquement le même résultat.
+  when_not_to_use: Pour tester une différence (utilisez le test t) ; sans marge justifiée.
+  example: "ToothGrowth : la longueur est-elle la même pour les deux suppléments, à 10 unités près ?"
+interpretation_template:
+  answer: >-
+    {% if equivalent %}Oui - la différence de {{ outcome }} entre {{ a }} et {{ b }}
+    ({{ mean_diff | num }}) est dans la marge ±{{ margin | num }} : les deux groupes sont pratiquement
+    équivalents.{% else %}Non - la différence ({{ mean_diff | num }}) n'est pas démontrée dans
+    ±{{ margin | num }} : l'équivalence n'est pas établie (ce qui ne prouve pas une différence).{% endif %}
+  explanation: >-
+    L'intervalle de confiance à {{ ci_pct | num }} % de la différence est
+    {{ ci(ci_low, ci_high, 2, ci_level) }}. L'équivalence est conclue quand tout l'intervalle est dans
+    ±{{ margin | num }} (deux tests unilatéraux : p TOST {{ p_tost | p }} = le plus grand de
+    {{ p_lower | p }} et {{ p_upper | p }}).
+  technical: >-
+    {{ method }} : différence de moyennes = {{ mean_diff | num }}, SE = {{ se | num }}, t({{ df | df }}) ;
+    p inférieur {{ p_lower | p }}, p supérieur {{ p_upper | p }}, p TOST {{ p_tost | p }} ; marge ±{{ margin | num }}.

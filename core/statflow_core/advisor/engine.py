@@ -84,17 +84,34 @@ def _unmet(method: dict[str, Any], plan: Plan, prof: DataProfile) -> list[str]:
     """Why the method does not apply to this plan and data (empty list = it applies)."""
     why: list[str] = []
     req = method.get("applies") or {}
-    for role in ("outcome", "first", "second"):
+    role_labels = {
+        "outcome": "an outcome",
+        "first": "the first measurement",
+        "second": "the second measurement",
+        "time": "a time variable",
+    }
+    for role, label in role_labels.items():
         if role in req:
             col = getattr(plan, role)
             if not col:
-                why.append(f"needs {'an outcome' if role == 'outcome' else 'the ' + role + ' measurement'}")
+                why.append(f"needs {label}")
             elif prof.column(col) is None:
                 why.append(f"'{col}' is not a column of the data")
             elif _measure(prof, col) not in req[role]:
                 why.append(
                     f"'{col}' is {_measure(prof, col)}, but this method needs {' or '.join(req[role])}"
                 )
+    if req.get("event") and not plan.event:
+        why.append("needs an event indicator")
+    if "variables" in req:
+        for v in plan.variables:
+            if prof.column(v) is None:
+                why.append(f"'{v}' is not a column of the data")
+            elif _measure(prof, v) not in req["variables"]:
+                wanted = " or ".join(req["variables"])
+                why.append(f"'{v}' is {_measure(prof, v)}, but this method needs {wanted}")
+    if len(plan.variables) < req.get("variables_min", 0):
+        why.append(f"needs at least {req['variables_min']} variables")
     if "group" in req:
         if not plan.group:
             why.append("needs a grouping variable")

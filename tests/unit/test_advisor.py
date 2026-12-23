@@ -37,6 +37,8 @@ def test_every_method_points_to_a_real_node_and_known_assumptions():
     ids = {m.id for m in reg.all()}
     assumptions = knowledge.assumptions()
     goals = knowledge.goals()
+    for goal, info in goals.items():
+        assert set(info) == {"label"} and info["label"], goal  # a comma in a label must stay in the label
     for m in knowledge.methods():
         assert m["node"] in ids, m["id"]
         assert m["goal"] in goals, m["id"]
@@ -104,6 +106,31 @@ def test_planner_reads_common_questions(prof, question, goal, roles):
         assert getattr(plan, k) == v, (k, plan)
 
 
+def test_planner_reads_clustering_and_pca_questions(prof):
+    cluster = plan_from_question("Cluster the students by math score, final grade and study hours", prof)
+    assert cluster.goal == "clustering"
+    assert set(cluster.variables) == {"math_score", "final_grade", "study_hours"}
+
+    pca = plan_from_question(
+        "Use principal component analysis on math score, final grade and study hours", prof
+    )
+    assert pca.goal == "dimension_reduction"
+    assert set(pca.variables) == {"math_score", "final_grade", "study_hours"}
+
+
+def test_planner_reads_survival_questions():
+    df = pd.DataFrame(
+        {
+            "follow_up_months": [3.0, 5.5, 8.0, 12.0, 4.0, 9.0, 2.0, 6.0, 10.0, 7.0],
+            "status": [1, 0, 1, 1, 0, 1, 0, 1, 1, 0],
+            "tutoring": ["Yes", "No"] * 5,
+        }
+    )
+    plan = plan_from_question("Survival: how long until the event, by tutoring?", profile(df))
+    assert plan.goal == "survival"
+    assert (plan.time, plan.event, plan.group) == ("follow_up_months", "status", "tutoring")
+
+
 def test_planner_flags_causal_wording_and_design(prof):
     plan = plan_from_question("Does tutoring improve grades?", prof)
     assert plan.causal_words == ["improve"] and plan.observational
@@ -132,6 +159,8 @@ def test_planner_handles_french_and_arabic_wording():
 def test_plan_round_trip_and_validation():
     plan = Plan(goal="compare_groups", outcome="y", group="g")
     assert Plan.from_dict(plan.to_dict()) == plan
+    survival = Plan(goal="survival", time="follow_up", event="status", group="arm")
+    assert Plan.from_dict(survival.to_dict()) == survival
     with pytest.raises(ValueError):
         Plan.from_dict({"goal": "astrology"})
 
@@ -177,6 +206,56 @@ def test_advisor_picks_anova_for_three_groups_and_logistic_for_binary_outcome(st
 def test_advisor_explains_when_nothing_fits(students, prof):
     rec = recommend(Plan(goal="compare_groups", outcome="track", group="gender"), students, prof)
     assert rec.options == [] and "nominal" in rec.problems[0]
+
+
+def test_advisor_recommends_pca_and_kmeans(students, prof):
+    pca = recommend(
+        Plan(goal="dimension_reduction", variables=["math_score", "final_grade", "study_hours"]),
+        students,
+        prof,
+    )
+    assert pca.recommended.id == "pca"
+    assert pca.recommended.params == {"variables": ["math_score", "final_grade", "study_hours"]}
+    assert {c["id"] for c in pca.recommended.checks} == {"items_numeric", "sample_size_efa"}
+
+    too_few = recommend(Plan(goal="dimension_reduction", variables=["math_score"]), students, prof)
+    assert too_few.options == [] and "at least 2 variables" in too_few.problems[0]
+
+    km = recommend(Plan(goal="clustering", variables=["math_score", "final_grade"]), students, prof)
+    assert km.recommended.id == "kmeans"
+    assert km.recommended.params == {"variables": ["math_score", "final_grade"]}
+
+
+def test_advisor_lists_the_tree_for_prediction(students, prof):
+    binary = recommend(Plan(goal="prediction", outcome="tutoring", predictors=["math_score"]), students, prof)
+    assert binary.recommended.id == "logistic_regression"
+    assert "decision_tree" in [o.id for o in binary.options]
+
+    multi = recommend(
+        Plan(goal="prediction", outcome="track", predictors=["math_score", "attendance"]),
+        students,
+        prof,
+    )
+    assert multi.recommended.id == "decision_tree"  # logistic regression needs a yes/no outcome
+
+
+def test_advisor_recommends_survival_and_needs_time_and_event():
+    df = pd.DataFrame(
+        {
+            "follow_up": [3.0, 5.5, 8.0, 12.0, 4.0, 9.0, 2.0, 6.0, 10.0, 7.0],
+            "status": [1, 0, 1, 1, 0, 1, 0, 1, 1, 0],
+            "arm": ["A", "B"] * 5,
+        }
+    )
+    p = profile(df)
+    rec = recommend(Plan(goal="survival", time="follow_up", event="status", group="arm"), df, p)
+    assert rec.recommended.id == "survival"
+    assert rec.recommended.params["duration"] == "follow_up"
+    assert rec.recommended.params["event"] == "status"
+    assert rec.recommended.params["group"] == "arm"
+
+    missing = recommend(Plan(goal="survival", time="follow_up"), df, p)
+    assert missing.options == [] and "event indicator" in missing.problems[0]
 
 
 def test_unverified_method_is_marked(students):

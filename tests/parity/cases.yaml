@@ -271,3 +271,19 @@ cases:
     params: {duration: study_hours, event: tutoring, group: gender}
     compare:
       logrank_chi2: {r: "survdiff(Surv(.time, .event) ~ gender, data = .d)$chisq"}
+  - id: equivalence_welch_default_levels
+    node: stats.equivalence
+    params: {outcome: final_grade, group: tutoring, margin: 1.5}
+    compare:
+      p_tost: {python: "{out}_p", r: "{out}_p"}
+      p_lower: {python: "{out}_p_lower", r: "{out}_p_lower"}
+      p_upper: {python: "{out}_p_upper", r: "{out}_p_upper"}
+      ci_low: {python: "_ci[0]", r: ".ci[1]"}
+      ci_high: {python: "_ci[1]", r: ".ci[2]"}
+  - id: equivalence_student
+    node: stats.equivalence
+    params: {outcome: math_score, group: on_campus, first: "Yes", second: "No", margin: 5, variant: student, alpha: 0.1}
+    compare:
+      p_tost: {python: "{out}_p", r: "{out}_p"}
+      df: {python: "_df", r: ".df"}
+      ci_high: {python: "_ci[1]", r: ".ci[2]"}

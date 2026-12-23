@@ -1,0 +1,34 @@
+name: Analyse multivers (la conclusion tient-elle ?)
+inputs: {table: Données}
+outputs: {report: Résultat, table: Spécifications}
+parameters:
+  outcome: {label: Résultat mesuré}
+  group: {label: Groupes (deux groupes)}
+  covariate: {label: Ajuster sur (facultatif)}
+  alpha: {label: Seuil de signification}
+help:
+  summary: La conclusion change-t-elle quand le test, les valeurs extrêmes ou une covariable changent ?
+  plain: >-
+    L'analyste fait beaucoup de petits choix : quel test, garder ou retirer les valeurs extrêmes, ajuster sur
+    une covariable. Ce nœud fait la même comparaison sous chaque choix défendable et montre si la réponse
+    reste la même. Si elle bascule, le résultat est fragile : rapportez toutes les versions essayées, et ne
+    gardez jamais seulement celle qui est significative.
+  when_to_use: Avant de rapporter une comparaison de groupes, pour montrer qu'elle ne dépend pas d'un choix arbitraire.
+  when_not_to_use: Pour choisir la version significative (c'est du p-hacking) ; avec plus de deux groupes.
+  example: "students.csv : note finale selon le tutorat, avec la note de mathématiques en covariable."
+interpretation_template:
+  answer: >-
+    {% if stable %}{% if n_sig %}La conclusion tient : les {{ n }} spécifications sont significatives
+    (p de {{ min_p | p }} à {{ max_p | p }}).{% else %}La conclusion tient : aucune des {{ n }} spécifications
+    n'est significative (p de {{ min_p | p }} à {{ max_p | p }}).{% endif %}{% else %}La conclusion est
+    fragile : {{ n_sig }} des {{ n }} spécifications sont significatives (p de {{ min_p | p }} à
+    {{ max_p | p }}).{% endif %}
+  explanation: >-
+    {% if stable %}Changer le test{% if has_covariate %}, ajuster sur {{ covariate }}{% endif %} ou retirer les
+    valeurs extrêmes ne change pas la réponse.{% else %}Cela dépend du choix :
+    {% for r in disagree %}{{ r.label }} donne p {{ r.p | p }}{{ '; ' if not loop.last }}{% endfor %}.
+    Rapportez chaque spécification essayée et pourquoi, et traitez le résultat comme incertain.{% endif %}
+    Ne gardez jamais seulement la spécification significative.
+  technical: >-
+    {{ n }} spécifications de {{ outcome }} selon {{ group }} ({{ a }} vs {{ b }})
+    {% if has_covariate %}, avec {{ covariate }} en covariable{% endif %} ; seuil {{ alpha }}.

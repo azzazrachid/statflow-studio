@@ -1,0 +1,99 @@
+id: stats.multiverse
+name: Multiverse analysis (does the conclusion survive?)
+category: stats
+version: 1.0.0
+engine: python
+entrypoint: impl.py
+icon: layers
+i18n: nodes.stats.multiverse
+menu: Analyse/Compare means
+keywords: [multiverse, sensitivity, robustness, specification curve, fragility, alternative tests, analyse multivers, sensibilite, robustesse]
+inputs:
+  - {id: table, type: table, label: Data}
+outputs:
+  - {id: report, type: report_block, label: Result}
+  - {id: table, type: table, label: Specifications}
+parameters:
+  - id: outcome
+    type: column
+    label: Outcome (what you measured)
+    column_kind: numeric
+    from_input: table
+    required: true
+    level: essential
+    aliases: [outcome, dependent variable, dv, measure]
+  - id: group
+    type: column
+    label: Groups (two groups)
+    column_kind: categorical
+    from_input: table
+    required: true
+    level: essential
+    aliases: [group, groups, grouping, factor, independent variable]
+  - id: covariate
+    type: column
+    label: Adjust for (optional)
+    column_kind: any
+    from_input: table
+    default: ""
+    level: standard
+    impact: analytical
+    aliases: [covariate, adjust, control, covariable, ajuster]
+  - id: alpha
+    type: number
+    label: Significance level
+    default: 0.05
+    minimum: 0.001
+    maximum: 0.2
+    step: 0.01
+    level: advanced
+    impact: analytical
+    aliases: [alpha, significance, seuil]
+help:
+  summary: Does the conclusion change when the test, extreme values or a covariate change?
+  plain: >-
+    Analysts make many small choices: which test, keep or remove extreme values, adjust for a covariate.
+    This node makes the same comparison under each defensible choice and shows whether the answer stays
+    the same. If it flips, the result is fragile: report every version you tried, and never keep only the
+    one that is significant.
+  when_to_use: Before reporting a group comparison, to show that it does not depend on one arbitrary choice.
+  when_not_to_use: As a way to choose the version that is significant (that is p-hacking); with more than two groups.
+  example: "students.csv: final grade by tutoring, with math score as a covariate."
+  glossary: [p_value, effect_size, multiple_testing]
+interpretation_template:
+  answer: >-
+    {% if stable %}{% if n_sig %}The conclusion survives: all {{ n }} specifications are significant
+    (p from {{ min_p | p }} to {{ max_p | p }}).{% else %}The conclusion survives: none of the {{ n }}
+    specifications is significant (p from {{ min_p | p }} to {{ max_p | p }}).{% endif %}{% else %}The
+    conclusion is fragile: {{ n_sig }} of {{ n }} specifications are significant (p from {{ min_p | p }}
+    to {{ max_p | p }}).{% endif %}
+  explanation: >-
+    {% if stable %}Changing the test{% if has_covariate %}, adjusting for {{ covariate }}{% endif %} or
+    removing extreme values does not change the answer.{% else %}It depends on the choice:
+    {% for r in disagree %}{{ r.label }} gives p {{ r.p | p }}{{ '; ' if not loop.last }}{% endfor %}.
+    Report every specification you tried and why, and treat the result as uncertain.{% endif %}
+    Never keep only the specification that is significant.
+  technical: >-
+    {{ n }} specifications of {{ outcome }} by {{ group }} ({{ a }} vs {{ b }})
+    {% if has_covariate %}, with {{ covariate }} as a covariate{% endif %}; significance level {{ alpha }}.
+code_template:
+  python: |-
+    _d = {{ inp }}[[{{ outcome | py }}, {{ group | py }}]].dropna()
+    _y, _g = _d[{{ outcome | py }}], _d[{{ group | py }}]
+    _a, _b = _y[_g == sorted(_g.unique())[0]], _y[_g == sorted(_g.unique())[1]]
+    for _name, _p in [
+        ("Welch", stats.ttest_ind(_a, _b, equal_var=False).pvalue),
+        ("Student", stats.ttest_ind(_a, _b, equal_var=True).pvalue),
+        ("Mann-Whitney", stats.mannwhitneyu(_a, _b).pvalue),
+        ("Log scale", stats.ttest_ind(np.log(_a), np.log(_b)).pvalue if min(_a.min(), _b.min()) > 0 else float("nan")),
+    ]:
+        print(_name, round(_p, 4))
+  r: |-
+    .d <- na.omit({{ inp }}[c({{ outcome | r }}, {{ group | r }})])
+    print(t.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d)$p.value)                # Welch
+    print(t.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d, var.equal = TRUE)$p.value)
+    print(wilcox.test({{ outcome | bt }} ~ {{ group | bt }}, data = .d)$p.value)
+    print(t.test(log({{ outcome | bt }}) ~ {{ group | bt }}, data = .d)$p.value)         # only if all values > 0
+citations:
+  - "Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. Perspectives on Psychological Science, 11(5), 702–712."
+  - "Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. Nature Human Behaviour, 4, 1208–1214."

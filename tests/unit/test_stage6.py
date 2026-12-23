@@ -157,6 +157,16 @@ def test_path_between_cleaning_and_regression_lists_rows(executor, wf):
     assert out["change_set"] is None
 
 
+def test_between_in_an_ordinary_question_is_not_taken_for_a_path(executor):
+    wf = {
+        "nodes": [{"id": "read", "type": "io.read_csv", "params": {"path": "sample://students.csv"}}],
+        "edges": [],
+    }
+    out = _turn(executor, wf, "Is there a difference in math scores between men and women?")
+    assert "could not find" not in out["message"]
+    assert out["plan"] and out["plan"]["goal"] == "compare_groups"
+
+
 def test_troubleshooting_explains_an_error_and_proposes_fixes(executor, wf):
     wf = copy.deepcopy(wf)
     node = next(n for n in wf["nodes"] if n["id"] == "ttest")

@@ -318,12 +318,15 @@ def path(session: GuideSession, question: str, lang: str) -> str | None:
     if sides is None:
         return None
     wf = session.workflow
-    groups = []
+    groups: list[set[str]] = []
     for side in sides:
         ids = candidates(side, wf, session.registry)
         if not ids:
-            return _t(lang, "path_unknown", phrase=side)
+            # neither side names a node: an ordinary question ("a difference between men and women")
+            return _t(lang, "path_unknown", phrase=side) if groups else None
         groups.append(set(ids))
+    if groups[0] == groups[1]:
+        return None  # both sides are the same node: no path to explain
     labels = _labels(session)
     a, b = groups
     on_path = (a | _descendants(wf, a, direct=False)) & (b | _ancestors(wf, b, direct=False))
