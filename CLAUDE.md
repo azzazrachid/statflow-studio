@@ -118,7 +118,7 @@ the shell passes a random `STATFLOW_TOKEN`; the UI gets `{port, token}` via the 
 | Licences | `uv run python scripts/release/third_party_licenses.py [--check]` |
 | Docs | `uv run python scripts/docs/generate_node_reference.py && uv run mkdocs serve` |
 | Web e2e | `pnpm --filter web e2e` (first time: `pnpm --filter web exec playwright install chromium`) |
-| Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`) |
+| Docs screenshots | `pnpm --filter web docs:shots` → docs/assets/screenshots/ (Playwright, `apps/web/docs-shots/`); all thesis variants: `THESIS_LANGS=en,fr,ar THESIS_THEMES=light,dark`. A reused dev engine shows the real user folder (custom nodes, templates): for clean figures run an engine with an empty `STATFLOW_DATA_DIR` and point the specs at it with `STATFLOW_ENGINE_URL` |
 | Identical-results baseline | `tests/regression/baseline.json` from 167d4cd; regenerate only on purpose (`python -m tests.regression.snapshot`) |
 | Multi-agent demo | `uv run python scripts/agents/demo.py --provider off\|ollama [--model M] [--only N]` → docs/research/agents_stage1_demo.md |
 | Multi-agent benchmark | `uv run python scripts/agents/benchmark.py --provider off\|ollama [--modes off,single,multi] [--set original\|harder\|all] [--only H01]` → docs/benchmarks/agents_<date>_<provider>.md/.csv (incremental, chunk with `--only`) |

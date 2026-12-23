@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Screenshots for docs/how-to/multi-agent-debate.md (AI off: the rules parts of the agents speak).
 const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 async function open(page: Page, tab: string) {
   await page.setViewportSize({ width: 1440, height: 900 });

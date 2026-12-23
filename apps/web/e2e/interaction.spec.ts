@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Stage 5: @ mentions, the deterministic command parser, diff cards, undo and clarifying questions —
 // with AI off, so these run on any computer.
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test.beforeEach(async ({ page, request }) => {
   await request.put(`${ENGINE}/api/guide/settings`, { data: { provider: "off" } });

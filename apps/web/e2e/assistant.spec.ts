@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { setLanguage, toggleTheme } from "./toolbar";
 
 // Stage 4: the bottom dock, the assistant in AI-off mode, provider switching and the Issues/Data tabs.
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 const QUESTION = "Do students who attended tutoring obtain better final grades?";
 
 test.beforeEach(async ({ page, request }) => {

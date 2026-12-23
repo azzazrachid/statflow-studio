@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Multi-agent Stage 2 (Preview): "/debate <question>" runs the agents on the real engine (AI off: the
 // rules parts speak), shows the Advisor-gated card, keeps the debate collapsed, offers Apply as a change
 // set, and reproduces the debate in the report appendix.
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test.beforeEach(async ({ page, request }) => {
   await request.put(`${ENGINE}/api/guide/settings`, { data: { provider: "off" } });

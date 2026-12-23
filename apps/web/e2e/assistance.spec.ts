@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Stage 6: "Is logistic regression appropriate?" gives checks computed on the data and changes nothing;
 // unsound requests get a warning; the Report tab builds an outline that the export uses. AI is off.
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test.beforeEach(async ({ page, request }) => {
   await request.put(`${ENGINE}/api/guide/settings`, { data: { provider: "off" } });

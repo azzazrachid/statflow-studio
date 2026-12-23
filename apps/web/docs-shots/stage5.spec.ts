@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test("typed command and diff card (AI off)", async ({ page, request }) => {
   await request.put(`${ENGINE}/api/guide/settings`, { data: { provider: "off" } });

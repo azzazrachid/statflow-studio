@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Study Mode (Phase 4) on the real engine: consent, a timed task that is recorded, the questionnaires
 // and the anonymised CSV export. The engine runs with a temporary user data directory (playwright.config).
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

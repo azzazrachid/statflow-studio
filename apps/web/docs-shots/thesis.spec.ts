@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
 //   $env:THESIS_LANGS="en,fr,ar"; $env:THESIS_THEMES="light,dark"; pnpm --filter web docs:shots -- thesis
 const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
 const LOCALES = resolve(import.meta.dirname, "../src/i18n/locales");
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 const LANGS = (process.env.THESIS_LANGS ?? "en").split(",");
 const THEMES = (process.env.THESIS_THEMES ?? "light").split(",");
 test.setTimeout(600_000); // thirteen figures per language and theme

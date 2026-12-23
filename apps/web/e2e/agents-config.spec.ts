@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Multi-agent configuration (Stage 3, Preview) on the real engine: mode, automatic setup from this PC,
 // presets, a model per agent, the estimate, and /debate following the saved mode.
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 test.beforeEach(async ({ page, request }) => {
   await request.put(`${ENGINE}/api/guide/settings`, {

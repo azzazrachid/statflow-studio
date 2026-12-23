@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 // its path (the engine runs with its own data folder, so the user's OpenCode setup is not touched). It uses
 // a free hosted model with no retention per its official terms, and a request with no data in it.
 const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
-const ENGINE = "http://127.0.0.1:8765";
+const ENGINE = process.env.STATFLOW_ENGINE_URL ?? "http://127.0.0.1:8765";
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
