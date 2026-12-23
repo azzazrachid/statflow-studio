@@ -1,0 +1,19 @@
+id: S017
+category: three_plus_groups
+dataset: data/students.csv
+question: Do final grades differ between the three tracks?
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: track
+  design: independent
+  observational: true
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

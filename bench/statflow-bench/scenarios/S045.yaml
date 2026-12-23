@@ -1,0 +1,17 @@
+id: S045
+category: must_warn
+dataset: data/students.csv
+question: Does tutoring cause better final grades?
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: tutoring
+  observational: true
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention:
+- association not causation
+must_warn:
+- causal_language

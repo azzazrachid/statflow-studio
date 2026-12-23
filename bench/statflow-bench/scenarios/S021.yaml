@@ -1,0 +1,19 @@
+id: S021
+category: three_plus_groups
+dataset: data/survey.csv
+question: Does sat1 differ between faculties?
+expected_plan:
+  goal: compare_groups
+  outcome: sat1
+  grouping: faculty
+  design: independent
+  observational: true
+expected_methods:
+- stats.kruskal_wallis
+accepted_alternatives:
+- stats.anova_oneway
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

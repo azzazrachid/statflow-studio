@@ -1,0 +1,13 @@
+id: S006
+category: descriptive
+dataset: data/students.csv
+question: Summarise attendance.
+expected_plan:
+  goal: describe
+  outcome: attendance
+expected_methods:
+- explore.describe
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

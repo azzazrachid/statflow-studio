@@ -1,0 +1,19 @@
+id: S020
+category: three_plus_groups
+dataset: data/students.csv
+question: Does attendance vary between Day, Evening and Online students?
+expected_plan:
+  goal: compare_groups
+  outcome: attendance
+  grouping: track
+  design: independent
+  observational: true
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

@@ -1,0 +1,18 @@
+id: S040
+category: survey
+dataset: data/survey.csv
+question: Is the workload scale reliable? Items wl1, wl2, wl3, wl4.
+expected_plan:
+  goal: reliability
+  items:
+  - wl1
+  - wl2
+  - wl3
+  - wl4
+expected_methods:
+- survey.reliability
+accepted_alternatives: []
+must_mention:
+- reliability
+must_warn: []
+language: en

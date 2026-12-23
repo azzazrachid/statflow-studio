@@ -1,0 +1,19 @@
+id: S036
+category: regression
+dataset: data/survey.csv
+question: 'Which predicts recommending the faculty: year or wl1?'
+expected_plan:
+  goal: prediction
+  outcome: recommend
+  predictors:
+  - year
+  - wl1
+  observational: true
+expected_methods:
+- stats.logistic_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

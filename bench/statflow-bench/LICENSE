@@ -1,0 +1,18 @@
+StatFlow-Bench
+
+Copyright (c) 2026 StatFlow Studio contributors
+
+This dataset (the scenario files, the data and the manifest) is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+You are free to share (copy and redistribute the material in any medium or format) and adapt (remix,
+transform, and build upon the material) for any purpose, even commercially, as long as you give
+appropriate credit, provide a link to the license, and indicate if changes were made.
+
+Attribution: "StatFlow-Bench, StatFlow Studio contributors, CC BY 4.0,
+https://github.com/azzazrachid/statflow-studio".
+
+The full legal code of the licence is at https://creativecommons.org/licenses/by/4.0/legalcode
+
+The StatFlow Studio software itself is licensed under AGPL-3.0-or-later with a plugin exception; this
+licence covers the benchmark dataset only.

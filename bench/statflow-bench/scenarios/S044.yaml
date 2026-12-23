@@ -1,0 +1,18 @@
+id: S044
+category: survey
+dataset: data/survey.csv
+question: Quelle est la fiabilité des items sat1, sat2, sat3 et sat4 ?
+expected_plan:
+  goal: reliability
+  items:
+  - sat1
+  - sat2
+  - sat3
+  - sat4
+expected_methods:
+- survey.reliability
+accepted_alternatives: []
+must_mention:
+- reliability
+must_warn: []
+language: fr

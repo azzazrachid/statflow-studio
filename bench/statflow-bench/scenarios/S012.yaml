@@ -1,0 +1,20 @@
+id: S012
+category: two_groups
+dataset: data/students.csv
+question: Do students who study in a group get higher final grades than those who
+  study alone?
+expected_plan:
+  goal: compare_groups
+  outcome: final_grade
+  grouping: study_mode
+  design: independent
+  observational: true
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

@@ -1,0 +1,17 @@
+id: S023
+category: association
+dataset: data/students.csv
+question: Is gender related to the choice of track?
+expected_plan:
+  goal: association
+  variables:
+  - gender
+  - track
+  observational: true
+expected_methods:
+- stats.chi_square
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []

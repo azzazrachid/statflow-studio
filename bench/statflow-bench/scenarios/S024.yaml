@@ -1,0 +1,17 @@
+id: S024
+category: association
+dataset: data/students.csv
+question: Is living on campus associated with taking tutoring?
+expected_plan:
+  goal: association
+  variables:
+  - on_campus
+  - tutoring
+  observational: true
+expected_methods:
+- stats.chi_square
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []

@@ -1,0 +1,18 @@
+id: S041
+category: survey
+dataset: data/survey.csv
+question: Compute Cronbach's alpha for sat1, sat2, sat3, sat4.
+expected_plan:
+  goal: reliability
+  items:
+  - sat1
+  - sat2
+  - sat3
+  - sat4
+expected_methods:
+- survey.reliability
+accepted_alternatives: []
+must_mention:
+- reliability
+must_warn: []
+language: en

@@ -1,0 +1,19 @@
+id: S034
+category: regression
+dataset: data/students.csv
+question: What predicts whether a student takes tutoring? Use age and study hours.
+expected_plan:
+  goal: prediction
+  outcome: tutoring
+  predictors:
+  - age
+  - study_hours
+  observational: true
+expected_methods:
+- stats.logistic_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

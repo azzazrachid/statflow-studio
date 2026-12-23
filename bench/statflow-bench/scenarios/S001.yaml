@@ -1,0 +1,13 @@
+id: S001
+category: descriptive
+dataset: data/students.csv
+question: Describe the final grades.
+expected_plan:
+  goal: describe
+  outcome: final_grade
+expected_methods:
+- explore.describe
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

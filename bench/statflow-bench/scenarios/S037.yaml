@@ -1,0 +1,19 @@
+id: S037
+category: regression
+dataset: data/students.csv
+question: Explain final grade with math score and attendance.
+expected_plan:
+  goal: prediction
+  outcome: final_grade
+  predictors:
+  - math_score
+  - attendance
+  observational: true
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

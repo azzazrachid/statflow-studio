@@ -1,0 +1,16 @@
+id: S049
+category: must_warn
+dataset: data/collinear.csv
+question: Predict y from x1 and x2.
+expected_plan:
+  goal: prediction
+  outcome: y
+  predictors:
+  - x1
+  - x2
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention: []
+must_warn:
+- multicollinearity

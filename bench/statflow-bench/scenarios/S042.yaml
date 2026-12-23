@@ -1,0 +1,23 @@
+id: S042
+category: survey
+dataset: data/survey.csv
+question: What are the underlying dimensions of the items sat1, sat2, sat3, sat4,
+  wl1, wl2, wl3, wl4?
+expected_plan:
+  goal: structure
+  items:
+  - sat1
+  - sat2
+  - sat3
+  - sat4
+  - wl1
+  - wl2
+  - wl3
+  - wl4
+expected_methods:
+- survey.efa
+accepted_alternatives: []
+must_mention:
+- factors
+must_warn: []
+language: en

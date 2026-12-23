@@ -1,0 +1,13 @@
+id: S004
+category: descriptive
+dataset: data/students.csv
+question: Show the distribution of study hours.
+expected_plan:
+  goal: describe
+  outcome: study_hours
+expected_methods:
+- explore.describe
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

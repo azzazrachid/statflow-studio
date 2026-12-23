@@ -1,0 +1,19 @@
+id: S018
+category: three_plus_groups
+dataset: data/students.csv
+question: Does study time differ by track?
+expected_plan:
+  goal: compare_groups
+  outcome: study_hours
+  grouping: track
+  design: independent
+  observational: true
+expected_methods:
+- stats.anova_oneway
+accepted_alternatives:
+- stats.kruskal_wallis
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

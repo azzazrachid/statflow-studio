@@ -1,0 +1,18 @@
+id: S038
+category: regression
+dataset: data/students.csv
+question: Prédire la note finale à partir des heures d'étude.
+expected_plan:
+  goal: prediction
+  outcome: final_grade
+  predictors:
+  - study_hours
+  observational: true
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: fr

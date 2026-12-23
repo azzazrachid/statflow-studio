@@ -1,0 +1,18 @@
+id: S027
+category: association
+dataset: data/students.csv
+question: Is there a relationship between study hours and math score?
+expected_plan:
+  goal: correlation
+  variables:
+  - math_score
+  - study_hours
+  observational: true
+expected_methods:
+- stats.correlation
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

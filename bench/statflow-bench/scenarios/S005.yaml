@@ -1,0 +1,13 @@
+id: S005
+category: descriptive
+dataset: data/students.csv
+question: What percentage of students live on campus?
+expected_plan:
+  goal: describe
+  outcome: on_campus
+expected_methods:
+- explore.frequencies
+accepted_alternatives: []
+must_mention: []
+must_warn: []
+language: en

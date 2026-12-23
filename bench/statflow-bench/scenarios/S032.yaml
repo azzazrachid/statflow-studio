@@ -1,0 +1,19 @@
+id: S032
+category: regression
+dataset: data/students.csv
+question: Predict math score from study hours and age.
+expected_plan:
+  goal: prediction
+  outcome: math_score
+  predictors:
+  - study_hours
+  - age
+  observational: true
+expected_methods:
+- stats.linear_regression
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []
+language: en

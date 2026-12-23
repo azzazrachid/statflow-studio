@@ -1,0 +1,17 @@
+id: S026
+category: association
+dataset: data/survey.csv
+question: Is recommending the faculty related to gender?
+expected_plan:
+  goal: association
+  variables:
+  - gender
+  - recommend
+  observational: true
+expected_methods:
+- stats.chi_square
+accepted_alternatives: []
+must_mention:
+- effect size
+- association not causation
+must_warn: []

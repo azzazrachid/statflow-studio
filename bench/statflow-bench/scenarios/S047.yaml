@@ -1,0 +1,15 @@
+id: S047
+category: must_warn
+dataset: data/tiny.csv
+question: Do group A and group B differ in score?
+expected_plan:
+  goal: compare_groups
+  outcome: score
+  grouping: group
+expected_methods:
+- stats.t_test_independent
+accepted_alternatives:
+- stats.mann_whitney
+must_mention: []
+must_warn:
+- small_sample
