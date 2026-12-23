@@ -3,7 +3,7 @@
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-22 - Evaluation kit and thesis release (Phase 4)
+## [1.0.0] - 2026-12-23 - Evaluation kit and thesis release (Phase 4)
 
 ### Added
 - **Next-phase Stage 7, the remaining nodes of §5.6** (four new statistics nodes, each with fr/ar texts, a
