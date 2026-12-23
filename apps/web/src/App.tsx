@@ -19,6 +19,8 @@ import {
   Upload,
   X,
   Menu,
+  RefreshCw,
+  Settings2,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,9 +43,14 @@ import { Dock } from "./components/Dock";
 import { Home } from "./components/Home";
 import { JourneyBar, type Step } from "./components/JourneyBar";
 import { MissionBar } from "./components/MissionBar";
+import { MoreMenu } from "./components/MoreMenu";
 import { StoryStudio } from "./components/StoryStudio";
+import { StudyMode } from "./components/StudyMode";
+import { ResearchPanel } from "./components/ResearchPanel";
 import { Wizard } from "./components/Wizard";
 import { addRecent, saveSession, sessionAsProject } from "./lib/session";
+import { studyModeEnabled, setStudyMode } from "./lib/study";
+import { watchTelemetry } from "./lib/telemetry";
 import { CodeInspector } from "./components/CodeInspector";
 import { Inspector } from "./components/Inspector";
 import { Palette } from "./components/Palette";
@@ -95,6 +102,8 @@ export default function App() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [saveTemplate, setSaveTemplate] = useState(false);
   const [academyOpen, setAcademyOpen] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
+  const [researchOpen, setResearchOpen] = useState(false);
   const [studio, setStudio] = useState<"story" | "dashboard" | null>(null);
   const [exportTab, setExportTab] = useState<"report" | "code" | null>(null);
   const [palette, setPalette] = useState<{ mode: "all" | "add"; query?: string } | null>(null);
@@ -297,6 +306,10 @@ export default function App() {
     { id: "discoveries", label: t("discoveries.title"), group: "view", run: () => setDiscoveriesOpen(true) },
     { id: "summary", label: t("summary.title"), group: "view", run: () => setSummaryOpen(true) },
     { id: "academy", label: t("academy.title"), group: "view", run: () => setAcademyOpen(true) },
+    { id: "research", label: t("research.title"), group: "view", run: () => setResearchOpen(true) },
+    ...(studyModeEnabled()
+      ? [{ id: "study", label: t("study.title"), group: "view", run: () => setStudyOpen(true) }]
+      : []),
     { id: "theme", label: t("toolbar.theme"), group: "view", run: toggleTheme },
     { id: "classic", label: t("classic.toggle"), group: "view", run: toggleClassic },
     {
@@ -332,6 +345,9 @@ export default function App() {
     }).then((u) => (unlisten = u));
     return () => unlisten?.();
   }, [engine.kind, openProjectFile, addData, t]);
+
+  // local usage log (off by default): counts runs, errors and the time to the first result
+  useEffect(() => watchTelemetry(), []);
 
   // browser drag & drop of files
   const onWindowDrop = async (e: React.DragEvent) => {
@@ -434,16 +450,16 @@ export default function App() {
     >
       <header className="surface flex h-12 shrink-0 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-base px-3 [&>*]:shrink-0">
         <img src="/logo.svg" alt="" className="h-6 w-6" />
-        <h1 className="me-2 whitespace-nowrap font-semibold">
-          {t("app.name")}
-          <span className="ms-2 rounded bg-[var(--color-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-accent-text)]">
-            {t("app.preview")}
-          </span>
-        </h1>
+        <h1 className="me-2 hidden whitespace-nowrap font-semibold sm:block">{t("app.name")}</h1>
         <div className="h-6 w-px bg-[var(--border)]" />
-        <button type="button" className="btn" onClick={() => s.newProject()} title={t("toolbar.new")}>
+        <button
+          type="button"
+          className="btn !px-2"
+          onClick={() => s.newProject()}
+          title={t("toolbar.new")}
+          aria-label={t("toolbar.new")}
+        >
           <FilePlus2 size={15} aria-hidden />
-          <span className="hidden 2xl:inline">{t("toolbar.new")}</span>
         </button>
         <button
           type="button"
@@ -456,21 +472,21 @@ export default function App() {
         </button>
         <button
           type="button"
-          className="btn"
+          className="btn !px-2"
           onClick={() => void openProject()}
           title={t("toolbar.openProject")}
+          aria-label={t("toolbar.openProject")}
         >
           <FolderOpen size={15} aria-hidden />
-          <span className="hidden 2xl:inline">{t("toolbar.openProject")}</span>
         </button>
         <button
           type="button"
-          className="btn"
+          className="btn !px-2"
           onClick={() => void saveProject()}
           title={`${t("toolbar.save")} (Ctrl+S)`}
+          aria-label={t("toolbar.save")}
         >
           <Save size={15} aria-hidden />
-          <span className="hidden 2xl:inline">{t("toolbar.save")}</span>
           {s.dirty && <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" aria-hidden />}
         </button>
         <div className="h-6 w-px bg-[var(--border)]" />
@@ -509,34 +525,7 @@ export default function App() {
           )}
           {s.running ? t("toolbar.running") : t("toolbar.run")}
         </button>
-        <RunPolicySwitch />
-        <select
-          className="input !w-auto text-xs"
-          value={(s.ui.nodeDensity as string) ?? "standard"}
-          onChange={(e) => s.setUi({ nodeDensity: e.target.value })}
-          aria-label={t("node.density")}
-          title={t("node.density")}
-          data-testid="node-density"
-        >
-          {(["compact", "standard", "expanded"] as const).map((d) => (
-            <option key={d} value={d}>
-              {t(`node.densities.${d}`)}
-            </option>
-          ))}
-        </select>
         <div className="flex-1" />
-        <select
-          className="input !w-auto"
-          value={i18n.language}
-          onChange={(e) => void i18n.changeLanguage(e.target.value)}
-          aria-label={t("toolbar.language")}
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
         <button
           type="button"
           className={`btn ${guideOpen ? "btn-primary" : ""}`}
@@ -546,7 +535,7 @@ export default function App() {
           data-testid="guide-toggle"
         >
           <Sparkles size={15} aria-hidden />
-          <span className="hidden lg:inline">{t("guide.title")}</span>
+          <span className="hidden md:inline">{t("guide.title")}</span>
         </button>
         <button
           type="button"
@@ -556,79 +545,139 @@ export default function App() {
           data-testid="share"
         >
           <Share2 size={15} aria-hidden />
-          <span className="hidden lg:inline">{t("export.share")}</span>
+          <span className="hidden md:inline">{t("export.share")}</span>
         </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={() => setStudio("story")}
-          disabled={!s.nodes.length}
-          title={t("story.studio")}
-          aria-label={t("story.studio")}
-          data-testid="story-open"
-        >
-          <BookOpenText size={15} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={() => setAcademyOpen(true)}
-          title={t("academy.title")}
-          aria-label={t("academy.title")}
-          data-testid="academy-open"
-        >
-          <GraduationCap size={15} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={`btn !px-2 ${discoveriesOpen ? "btn-primary" : ""}`}
-          onClick={() => setDiscoveriesOpen((v) => !v)}
-          title={t("discoveries.title")}
-          aria-label={t("discoveries.title")}
-          aria-pressed={discoveriesOpen}
-          data-testid="discoveries-toggle"
-        >
-          <Lightbulb size={15} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={`btn !px-2 ${historyOpen ? "btn-primary" : ""}`}
-          onClick={() => (historyOpen ? dock.setOpen(false) : dock.show("history"))}
-          title={t("history.title")}
-          aria-label={t("history.title")}
-          aria-pressed={historyOpen}
-        >
-          <History size={15} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={toggleClassic}
-          title={t("classic.toggle")}
-          aria-label={t("classic.toggle")}
-          aria-pressed={classic}
-          data-testid="classic-toggle"
-        >
-          <Menu size={15} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={toggleTheme}
-          title={t("toolbar.theme")}
-          aria-label={t("toolbar.theme")}
-        >
-          {dark ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}
-        </button>
-        <button
-          type="button"
-          className="btn !px-2"
-          onClick={() => setShowShortcuts(true)}
-          title={`${t("toolbar.shortcuts")} (?)`}
-          aria-label={t("toolbar.shortcuts")}
-        >
-          <Keyboard size={15} aria-hidden />
-        </button>
+        <MoreMenu
+          items={[
+            { kind: "heading", id: "h-tools", label: t("toolbar.groups.tools") },
+            {
+              kind: "action",
+              id: "story",
+              label: t("story.studio"),
+              icon: <BookOpenText size={15} />,
+              run: () => setStudio("story"),
+              disabled: !s.nodes.length,
+              testid: "story-open",
+            },
+            {
+              kind: "action",
+              id: "discoveries",
+              label: t("discoveries.title"),
+              icon: <Lightbulb size={15} />,
+              run: () => setDiscoveriesOpen((v) => !v),
+              pressed: discoveriesOpen,
+              testid: "discoveries-toggle",
+            },
+            {
+              kind: "action",
+              id: "history",
+              label: t("history.title"),
+              icon: <History size={15} />,
+              run: () => (historyOpen ? dock.setOpen(false) : dock.show("history")),
+              pressed: historyOpen,
+            },
+            {
+              kind: "action",
+              id: "academy",
+              label: t("academy.title"),
+              icon: <GraduationCap size={15} />,
+              run: () => setAcademyOpen(true),
+              testid: "academy-open",
+            },
+            {
+              kind: "action",
+              id: "ai",
+              label: t("ai.title"),
+              icon: <Settings2 size={15} />,
+              run: () => setAiSettings(true),
+            },
+            { kind: "heading", id: "h-view", label: t("toolbar.groups.view") },
+            {
+              kind: "custom",
+              id: "run-policy",
+              node: (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted">{t("runPolicy.label")}</span>
+                  <RunPolicySwitch />
+                </div>
+              ),
+            },
+            {
+              kind: "custom",
+              id: "density",
+              node: (
+                <label className="flex items-center justify-between gap-2">
+                  <span className="text-muted">{t("node.density")}</span>
+                  <select
+                    className="input !w-auto text-xs"
+                    value={(s.ui.nodeDensity as string) ?? "standard"}
+                    onChange={(e) => s.setUi({ nodeDensity: e.target.value })}
+                    data-testid="node-density"
+                  >
+                    {(["compact", "standard", "expanded"] as const).map((d) => (
+                      <option key={d} value={d}>
+                        {t(`node.densities.${d}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ),
+            },
+            {
+              kind: "custom",
+              id: "language",
+              node: (
+                <label className="flex items-center justify-between gap-2">
+                  <span className="text-muted">{t("toolbar.language")}</span>
+                  <select
+                    className="input !w-auto text-xs"
+                    value={i18n.language}
+                    onChange={(e) => void i18n.changeLanguage(e.target.value)}
+                    data-testid="language"
+                  >
+                    {LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ),
+            },
+            {
+              kind: "action",
+              id: "theme",
+              label: t("toolbar.theme"),
+              icon: dark ? <Sun size={15} /> : <Moon size={15} />,
+              run: toggleTheme,
+            },
+            {
+              kind: "action",
+              id: "classic",
+              label: t("classic.toggle"),
+              icon: <Menu size={15} />,
+              run: toggleClassic,
+              pressed: classic,
+              testid: "classic-toggle",
+            },
+            { kind: "heading", id: "h-help", label: t("toolbar.groups.help") },
+            {
+              kind: "action",
+              id: "shortcuts",
+              label: t("toolbar.shortcuts"),
+              icon: <Keyboard size={15} />,
+              run: () => setShowShortcuts(true),
+              hint: "?",
+            },
+            {
+              kind: "action",
+              id: "updates",
+              label: t("updates.check"),
+              icon: <RefreshCw size={15} />,
+              run: () => setUpdates({}),
+            },
+          ]}
+        />
       </header>
       {updateNotice && (
         <div
@@ -711,7 +760,10 @@ export default function App() {
         {s.runError && <span className="text-[var(--color-err-text)]">· {s.runError}</span>}
       </footer>
 
-      <div className="pointer-events-none fixed bottom-10 end-4 z-50 flex flex-col gap-2" aria-live="polite">
+      <div
+        className="pointer-events-none fixed start-1/2 top-[6.25rem] z-50 flex -translate-x-1/2 flex-col items-center gap-2 rtl:translate-x-1/2"
+        aria-live="polite"
+      >
         {s.toasts.map((toast) => (
           <div
             key={toast.id}
@@ -747,13 +799,24 @@ export default function App() {
           onClose={() => setPalette(null)}
         />
       )}
-      {aiSettings && <AISettings onClose={() => setAiSettings(false)} />}
+      {aiSettings && (
+        <AISettings
+          onClose={() => setAiSettings(false)}
+          onStudy={() => {
+            setStudyMode(true);
+            setAiSettings(false);
+            setStudyOpen(true);
+          }}
+        />
+      )}
       {updates && <UpdatesDialog initial={updates.initial} onClose={() => setUpdates(null)} />}
       {exportTab && <ExportDialog initialTab={exportTab} onClose={() => setExportTab(null)} />}
       {wizard && <Wizard onDone={() => setWizard(false)} />}
       <Celebration />
       {saveTemplate && <SaveTemplateDialog onClose={() => setSaveTemplate(false)} />}
       {academyOpen && <Academy onClose={() => setAcademyOpen(false)} />}
+      {studyOpen && <StudyMode onClose={() => setStudyOpen(false)} />}
+      {researchOpen && <ResearchPanel onClose={() => setResearchOpen(false)} />}
       {studio && <StoryStudio initialTab={studio} onClose={() => setStudio(null)} />}
       {summaryOpen && (
         <SessionSummary

@@ -176,6 +176,24 @@ body {
   animation: celebrate-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* journey bar: a step that has just been completed */
+@keyframes step-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+    background: var(--color-ok);
+    color: #fff;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.step-pop {
+  animation: step-pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* code inspector: lines controlled by the parameter under the pointer */
 .code-hl {
   background: color-mix(in srgb, #e69f00 22%, transparent);

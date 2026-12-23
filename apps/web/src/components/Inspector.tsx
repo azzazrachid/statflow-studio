@@ -9,6 +9,7 @@ import {
   Plus,
   Trash2,
   Zap,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,7 @@ import {
   useNodeCheck,
   useNodeCheckContext,
 } from "./nodeCheck";
-import { nodeIcon, nodeName, nodeSummary } from "./nodeMeta";
+import { CONFIG_CODES, nodeIcon, nodeName, nodeSummary, shortLabel, suggestedNext } from "./nodeMeta";
 import { PreviewView } from "./ResultView";
 
 function useUpstreamColumns(nodeId: string, port: string | undefined): ColumnInfo[] {
@@ -331,9 +332,16 @@ export function ParamField({
         />
       );
   }
+  // an empty required setting is a choice still to make, not a mistake: say so calmly
+  const toChoose = issue?.code === "required";
   const message = issue && (
-    <p id={errorId} className="text-[11px] font-medium leading-snug text-[var(--color-err-text)]">
-      {issueText(t, issue, spec)}
+    <p
+      id={errorId}
+      className={`text-[11px] font-medium leading-snug ${
+        toChoose ? "text-[var(--color-accent-text)]" : "text-[var(--color-err-text)]"
+      }`}
+    >
+      {toChoose ? t("inspector.chooseToContinue") : issueText(t, issue, spec)}
     </p>
   );
   const description = !compact && spec.description && (
@@ -364,7 +372,12 @@ export function ParamField({
         className={`block font-medium ${compact ? "text-[11px] text-muted" : "text-xs"}`}
       >
         {spec.label}
-        {spec.required && <span className="text-[var(--color-err-text)]"> *</span>}
+        {spec.required && (
+          <span className="text-[var(--color-accent-text)]" title={t("inspector.requiredHint")}>
+            {" "}
+            *
+          </span>
+        )}
         {mark}
       </label>
       {control}
@@ -378,12 +391,7 @@ function Suggestions({ nodeId, manifest }: { nodeId: string; manifest: NodeManif
   const { t } = useTranslation();
   const manifests = useWorkflow((s) => s.manifests);
   const addNode = useWorkflow((s) => s.addNode);
-  const outTypes = new Set(manifest.outputs.map((o) => o.type));
-  const ruled = (SUGGESTED_NEXT[manifest.id] ?? []).filter((id) => manifests[id]);
-  const compatible = Object.values(manifests)
-    .filter((m) => m.inputs[0] && outTypes.has(m.inputs[0].type) && !ruled.includes(m.id))
-    .map((m) => m.id);
-  const list = [...ruled, ...compatible].slice(0, 3);
+  const list = suggestedNext(manifest, manifests, SUGGESTED_NEXT);
   if (!list.length) return null;
   return (
     <section>
@@ -446,6 +454,13 @@ export function Inspector({ dark }: { dark: boolean }) {
   const advanced = visible.filter((p) => uiLevel(p.level) === "advanced");
   const expert = visible.filter((p) => uiLevel(p.level) === "expert");
   const hasReport = Object.values(result?.outputs ?? {}).some((p) => p.kind === "report");
+  const missing = visible.filter(
+    (p) =>
+      p.required && (effective[p.id] === undefined || effective[p.id] === "" || effective[p.id] === null),
+  );
+  const needsSetup =
+    missing.length > 0 &&
+    (!result || result.status !== "error" || CONFIG_CODES.has(result.error?.code ?? ""));
 
   return (
     <NodeCheckContext.Provider value={check}>
@@ -503,6 +518,23 @@ export function Inspector({ dark }: { dark: boolean }) {
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {t("inspector.settings")}
               </h3>
+              {needsSetup && (
+                <div
+                  className="rounded-xl border border-[var(--color-accent)] bg-[var(--color-accent-soft)] p-3 text-xs"
+                  role="status"
+                  data-testid="setup-card"
+                >
+                  <p className="flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)]">
+                    <Sparkles size={13} aria-hidden /> {t("setup.title")}
+                  </p>
+                  <p className="mt-1 leading-relaxed">
+                    {t("setup.body", {
+                      count: missing.length,
+                      fields: missing.map((p) => shortLabel(p.label)).join(", "),
+                    })}
+                  </p>
+                </div>
+              )}
               {checkError && (
                 <p className="text-[11px] text-muted" role="status">
                   {t("inspector.checkFailed", { message: checkError })}
@@ -562,8 +594,14 @@ export function Inspector({ dark }: { dark: boolean }) {
                 </span>
               )}
             </h3>
-            {!result && <p className="text-xs text-muted">{t("inspector.noResult")}</p>}
-            {result?.error && (
+            {needsSetup ? (
+              <p className="text-xs text-muted" data-testid="setup-result">
+                {t("setup.result")}
+              </p>
+            ) : (
+              !result && <p className="text-xs text-muted">{t("inspector.noResult")}</p>
+            )}
+            {result?.error && !needsSetup && (
               <div
                 role="alert"
                 className="rounded-lg border border-[var(--color-err)] bg-[color-mix(in_srgb,var(--color-err)_8%,transparent)] p-3 text-xs"

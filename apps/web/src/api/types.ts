@@ -220,6 +220,9 @@ export type Goal =
   | "reliability"
   | "structure"
   | "planning"
+  | "dimension_reduction"
+  | "clustering"
+  | "survival"
   | "questionnaire";
 
 export interface Plan {
@@ -233,6 +236,8 @@ export interface Plan {
   scales?: Record<string, string[]>;
   first: string;
   second: string;
+  time: string;
+  event: string;
   mu: number | null;
   design: string;
   observational: boolean;
@@ -920,4 +925,220 @@ export interface AutoSetup {
   hardware: { ram: number | null; vram: number | null; cores?: number | null };
   ollama_running: boolean;
   coding_agent: string;
+}
+
+// ---- Phase 4: Study Mode -------------------------------------------------------------------------
+export interface StudyTaskMeta {
+  task_id: string;
+  set: string;
+  dataset: string;
+  template: string;
+  reproduce: boolean;
+}
+export interface StudyConfig {
+  conditions: string[];
+  sets: string[];
+  tasks: string[];
+  languages: string[];
+  task_meta: StudyTaskMeta[];
+}
+export interface StudyTexts {
+  language: string;
+  consent: { title: string; text: string; accept: string };
+  profile: Record<string, string>;
+  tasks: Record<string, { title: string }>;
+  briefs: Record<string, string>;
+  sus: { instruction: string; items: string[] };
+  tlx: { instruction: string; scales: Record<string, string> };
+  transparency: { instruction: string; items: string[] };
+  quiz: { instruction: string; items: string[] };
+}
+export interface StudyProfile {
+  age_band: string;
+  gender: string;
+  field_of_study: string;
+  stats_experience: string;
+  languages: string[];
+  consent: boolean;
+}
+export interface StudyTaskRecord {
+  task_id: string;
+  set: string;
+  started_at: string;
+  finished_at: string;
+  seconds: number;
+  interactions: number;
+  methods: string[];
+  result_hash: string;
+  success: boolean;
+  identical_rerun: boolean | null;
+}
+export interface StudyQuestionnaire {
+  sus: number[];
+  tlx: Record<string, number>;
+  transparency: number[];
+  quiz: number[];
+}
+export interface StudySession {
+  participant: string;
+  condition: string;
+  set: string;
+  started_at: string;
+  finished_at: string;
+  profile: StudyProfile;
+  tasks: StudyTaskRecord[];
+  questionnaire: StudyQuestionnaire;
+}
+export interface StudySessionSummary {
+  participant: string;
+  condition: string;
+  set: string;
+  started_at: string;
+  finished_at: string;
+  tasks_done: number;
+}
+export interface StudyCheck {
+  task_id: string;
+  set: string;
+  success: boolean;
+  identical_rerun: boolean | null;
+  methods: string[];
+  reference_node: string;
+  expected: Record<string, unknown>;
+}
+export interface StudyExport {
+  directory: string;
+  files: Record<string, string>;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  merged_csv: string;
+}
+export interface StudyAnalysis {
+  directory: string;
+  project_path: string;
+  r_path: string;
+  project: ProjectFile;
+  r_script: string;
+  merged_csv: string;
+}
+export interface TelemetrySettingsInfo {
+  enabled: boolean;
+  events: number;
+  path: string;
+}
+export interface TelemetrySummary {
+  events: number;
+  days: number;
+  by_event: Record<string, number>;
+  features: string[];
+  runs: number;
+  runs_with_errors: number;
+  node_errors: number;
+  median_time_to_first_value_ms: number | null;
+}
+export interface CertificateVerification {
+  nodes: { node: string; type: string; saved: string; current: string; status: string }[];
+  identical: boolean;
+  checked: number;
+  changed: number;
+}
+export interface CertificateResult {
+  filename: string;
+  mime?: string;
+  content_base64?: string;
+  path?: string;
+  bytes?: number;
+  verification: CertificateVerification | null;
+}
+export interface HubWorkflow {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  methods: string[];
+  keywords: string[];
+  author: string;
+  version: string;
+  min_app_version: string;
+  example_data: string;
+  expected_outputs: string[];
+  badges: string[];
+  installed: boolean;
+  installed_at: string;
+}
+export interface HubIndex {
+  workflows: HubWorkflow[];
+  categories: string[];
+  methods: string[];
+}
+export interface HubDetail {
+  workflow: HubWorkflow;
+  project: ProjectFile;
+  missing_nodes: string[];
+}
+export interface ResearchVariable {
+  name: string;
+  role: string;
+  measure: string;
+  definition: string;
+}
+export interface ResearchReference {
+  authors: string;
+  year: string;
+  title: string;
+  source: string;
+  doi: string;
+  verified: boolean;
+}
+export interface ResearchQuestionnaireItem {
+  id: string;
+  text: string;
+  kind: string;
+  options: string[];
+  required: boolean;
+  condition: string;
+}
+export interface ResearchProject {
+  id: string;
+  title: string;
+  kind: string;
+  language: string;
+  problematique: string;
+  questions: string[];
+  objectives: string[];
+  hypotheses: string[];
+  variables: ResearchVariable[];
+  references: ResearchReference[];
+  questionnaire: ResearchQuestionnaireItem[];
+  datasets: Record<string, unknown>[];
+  analyses: Record<string, unknown>[];
+  documents: Record<string, unknown>[];
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+export interface ResearchSummary {
+  id: string;
+  title: string;
+  kind: string;
+  updated_at: string;
+  done: number;
+  total: number;
+  next_stage: string | null;
+}
+export interface ResearchIndex {
+  projects: ResearchSummary[];
+  kinds: string[];
+  stages: string[];
+}
+export interface ResearchDetail {
+  project: ResearchProject;
+  stages: Record<string, boolean>;
+  next_stage: string | null;
+}
+export interface DataEditResult {
+  path: string;
+  changed: number;
+  node: { type: string; params: Record<string, unknown> };
+  preview: Preview;
 }

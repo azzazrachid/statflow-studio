@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { setLanguage, toggleTheme } from "./toolbar";
 
 // Stage 4: the bottom dock, the assistant in AI-off mode, provider switching and the Issues/Data tabs.
 const ENGINE = "http://127.0.0.1:8765";
@@ -89,9 +90,9 @@ test("Data and Issues tabs, and layout presets", async ({ page }) => {
 for (const variant of ["light", "dark", "ar"] as const) {
   test(`dock tabs are accessible (${variant})`, async ({ page }) => {
     await sample(page);
-    if (variant === "dark") await page.getByLabel("Theme").click();
+    if (variant === "dark") await toggleTheme(page);
     if (variant === "ar") {
-      await page.getByLabel("Language").selectOption("ar");
+      await setLanguage(page, "ar");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     }
     for (const tab of ["assistant", "results", "data", "issues", "history"]) {

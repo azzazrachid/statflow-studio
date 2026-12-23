@@ -16,6 +16,7 @@ import { useDock } from "../store/dock";
 import { DND_MIME } from "./Palette";
 
 const nodeTypes: NodeTypes = { statflow: FlowNode };
+const MINIMAP_FROM = 6;
 
 export function Canvas({ dark }: { dark: boolean }) {
   const { t } = useTranslation();
@@ -109,7 +110,8 @@ export function Canvas({ dark }: { dark: boolean }) {
       >
         <Background gap={16} />
         <Controls showInteractive={false} />
-        <MiniMap pannable zoomable className="!hidden md:!block" />
+        {/* the minimap helps on large workflows; on small ones it only hides nodes */}
+        {nodes.length >= MINIMAP_FROM && <MiniMap pannable zoomable className="!hidden md:!block" />}
       </ReactFlow>
       {nodes.length === 0 && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

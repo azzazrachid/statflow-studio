@@ -51,6 +51,7 @@ export const CLASSIC_MENUS: { id: string; groups: { id: string; nodes: string[] 
           "stats.t_test_independent",
           "stats.t_test_paired",
           "stats.anova_oneway",
+          "stats.equivalence",
         ],
       },
       {
@@ -67,7 +68,7 @@ export const CLASSIC_MENUS: { id: string; groups: { id: string; nodes: string[] 
         id: "multivariate",
         nodes: ["stats.pca", "stats.kmeans", "stats.decision_tree", "stats.survival"],
       },
-      { id: "other", nodes: ["stats.power", "stats.adjust_p"] },
+      { id: "other", nodes: ["stats.power", "stats.adjust_p", "stats.multiverse"] },
     ],
   },
   {

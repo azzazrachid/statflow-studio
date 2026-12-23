@@ -2,6 +2,7 @@ import { Cpu, Download, Loader2, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentsSettings, AiModeChooser, AutoSetupBox, CodingAgentSettings } from "./AgentsSettings";
+import { TelemetrySettings } from "./TelemetrySettings";
 import { api, ApiError } from "../api/client";
 import type { GuideSettings, HardwareInfo, ProviderKind } from "../api/types";
 import { useDock } from "../store/dock";
@@ -214,7 +215,7 @@ function NumberField(props: {
  * Assistant settings (brief §3): AI off by default; local models through Ollama or an OpenAI-compatible
  * server; online APIs with the user's own key, which goes straight to the OS keychain.
  */
-export function AISettings({ onClose }: { onClose: () => void }) {
+export function AISettings({ onClose, onStudy }: { onClose: () => void; onStudy?: () => void }) {
   const { t } = useTranslation();
   const [cfg, setCfg] = useState<GuideSettings | null>(null);
   const [models, setModels] = useState<{ available: boolean; models: string[] } | null>(null);
@@ -260,7 +261,7 @@ export function AISettings({ onClose }: { onClose: () => void }) {
             {cfg.ai_mode === "off" && <p className="text-xs text-muted">{t("agentsCfg.offNote")}</p>}
             <fieldset className="space-y-2">
               <legend className="mb-1 font-medium">{t("ai.provider")}</legend>
-              {(["off", "ollama", "opencode"] as ProviderKind[]).map((p) => (
+              {(["off", "opencode", "ollama"] as ProviderKind[]).map((p) => (
                 <label key={p} className="flex items-start gap-2 rounded-lg border border-base p-2">
                   <input
                     type="radio"
@@ -381,6 +382,18 @@ export function AISettings({ onClose }: { onClose: () => void }) {
 
             <AgentsSettings cfg={cfg} save={save} />
             <CodingAgentSettings cfg={cfg} save={save} />
+            <TelemetrySettings />
+            {onStudy && (
+              <section className="rounded-lg border border-base p-2 text-xs" data-testid="research">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">{t("study.research")}</span>
+                  <button type="button" className="btn ms-auto !px-2" onClick={onStudy}>
+                    {t("study.title")}
+                  </button>
+                </div>
+                <p className="mt-1 text-muted">{t("study.researchHint")}</p>
+              </section>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

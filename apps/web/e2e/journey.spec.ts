@@ -1,6 +1,7 @@
 import { copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { setLanguage } from "./toolbar";
 
 /** Count every click the user makes (simplicity contract: ≤ 6 clicks for "Compare two groups"). */
 async function countClicks(page: Page) {
@@ -111,6 +112,7 @@ test("discoveries are exploratory and can be analysed properly", async ({ page }
   await page.goto("/");
   await page.getByTestId("home-sample").click();
   await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("discoveries-toggle").click();
   await page.getByTestId("discoveries-find").click();
   const list = page.getByTestId("discoveries-list");
@@ -159,7 +161,8 @@ test("save a workflow as a personal template and start from it", async ({ page }
   await page.getByTestId("home-template").click();
   await expect(page.getByTestId("template-list")).toContainText("Étude pilote — été");
   await expect(page.getByTestId("template-sales_forecast")).toBeDisabled();
-  await page.getByTestId("template-list").getByText("Étude pilote — été").click();
+  // earlier runs leave templates with the same title in the user data folder: open one of them
+  await page.getByTestId("template-list").getByText("Étude pilote — été").first().click();
   await expect(page.locator('[data-testid^="node-describe"]')).toContainText(/\d/);
 });
 
@@ -183,6 +186,7 @@ test("an Academy mission ticks its steps from the real workflow and earns master
   await page.getByTestId("guide-ask").click();
   await page.getByTestId("guide-approve").click();
   await expect(page.getByTestId("mission-done")).toContainText("effect size");
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("academy-open").click();
   await expect(page.getByTestId("mastery-comparison")).toHaveText("1/4");
 });
@@ -195,6 +199,7 @@ test("Story Mode follows the audience and the dashboard flags a zoomed bar axis"
   await page.goto("/");
   await page.getByTestId("home-template").click();
   await page.getByTestId("template-ab_test").click();
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("story-open").click();
   const preview = page.getByTestId("story-preview");
   await expect(page.getByTestId("story-section-finding")).toBeVisible();
@@ -228,11 +233,11 @@ test("switching language translates node names and result sentences", async ({ p
   await describe.click();
   const answer = page.getByTestId("interpretation");
   await expect(answer).toContainText("mean");
-  await page.getByLabel("Language").selectOption("fr");
+  await setLanguage(page, "fr");
   // manifests are fetched again in French and the workflow re-runs (cached, sentences re-rendered)
   await expect(describe).toContainText("Décrire");
   await expect(answer).toContainText("moyenne");
-  await page.locator('select:has(option[value="ar"])').first().selectOption("ar");
+  await setLanguage(page, "ar");
   await expect(describe).toContainText("وصف");
   await expect(answer).toContainText("المتوسط");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -289,6 +294,7 @@ test("classic menus add nodes (mouse and keyboard)", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("home-sample").click();
   await page.locator('[data-testid^="node-read"]').first().click();
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("classic-toggle").click();
   await page.getByTestId("classic-analyse").click();
   await expect(page.getByRole("menu", { name: "Analyse" })).toBeVisible();

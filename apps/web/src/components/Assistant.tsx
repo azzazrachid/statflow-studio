@@ -54,7 +54,7 @@ function fmtValue(v: unknown): string {
   return String(v);
 }
 
-const PROVIDERS: ProviderKind[] = ["off", "ollama", "openai", "anthropic"];
+const PROVIDERS: ProviderKind[] = ["off", "opencode", "ollama"];
 const SHARING: SharingLevel[] = ["metadata", "sample", "full"];
 const DOT: Record<ProviderStatus["status"], string> = {
   connected: "bg-[var(--color-ok)]",
@@ -191,7 +191,7 @@ function ModelBar(props: {
         aria-label={t("assistant.provider")}
         data-testid="provider-select"
       >
-        {PROVIDERS.map((p) => (
+        {[...PROVIDERS, ...(PROVIDERS.includes(provider) ? [] : [provider])].map((p) => (
           <option key={p} value={p}>
             {t(`ai.${p}`)}
           </option>
@@ -208,6 +208,11 @@ function ModelBar(props: {
           {[...new Set([status?.model ?? "", ...models])].filter(Boolean).map((m) => (
             <option key={m}>{m}</option>
           ))}
+          {!status?.model && !models.length && (
+            <option value="" disabled>
+              {t("assistant.noModel")}
+            </option>
+          )}
         </select>
       )}
       <span
@@ -222,6 +227,15 @@ function ModelBar(props: {
           <span className="text-muted">· {t("assistant.modelMissing")}</span>
         )}
       </span>
+      {status?.status === "offline" && status.detail && (
+        <span
+          className="max-w-80 truncate text-[var(--color-err-text)]"
+          title={status.detail}
+          data-testid="provider-detail"
+        >
+          · {status.detail}
+        </span>
+      )}
       {provider !== "off" &&
         (status?.leaves_machine ? (
           <span className="flex items-center gap-0.5 text-muted" title={t("assistant.online")}>
@@ -400,6 +414,7 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
   const turns = useWorkflow((st) => (st.ui.conversation as ChatTurn[] | undefined) ?? NO_TURNS);
   const keep = useWorkflow((st) => st.ui.keepConversation === true);
   const sharing = useWorkflow((st) => (st.ui.sharing as SharingLevel | undefined) ?? "metadata");
+  const cli = status?.provider === "opencode";
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
@@ -789,19 +804,47 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
         )}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3" aria-live="polite">
+      <div
+        className={`min-h-0 flex-1 overflow-auto ${
+          cli ? "bg-[#0b0e11] p-2 font-mono text-xs text-[#d7e3dc]" : "space-y-3 p-3"
+        }`}
+        aria-live="polite"
+        data-testid="assistant-log"
+      >
+        {cli && (
+          <p className="mb-1 px-1 text-[11px] text-[#6d7a84]">
+            <span className="text-[#7fd1a8]">$</span> opencode
+            {status?.model ? ` --model ${status.model}` : ""}
+          </p>
+        )}
         {turns.length === 0 && !busy && (
-          <p className="text-sm text-muted">{hasData ? t("assistant.empty") : t("guide.needData")}</p>
+          <p className={cli ? "px-1 text-[#6d7a84]" : "text-sm text-muted"}>
+            {hasData ? t(cli ? "assistant.cliHint" : "assistant.empty") : t("guide.needData")}
+          </p>
         )}
         {turns.map((x, i) => (
-          <div key={`${x.at}-${i}`} className={`flex gap-2 ${x.role === "user" ? "justify-end" : ""}`}>
-            {x.role === "assistant" && (
+          <div
+            key={`${x.at}-${i}`}
+            className={
+              cli
+                ? "flex items-start gap-1 px-1 py-0.5"
+                : `flex gap-2 ${x.role === "user" ? "justify-end" : ""}`
+            }
+          >
+            {!cli && x.role === "assistant" && (
               <Bot size={16} className="mt-0.5 shrink-0 text-[var(--color-accent-text)]" aria-hidden />
             )}
+            {cli && x.role === "user" && <span className="shrink-0 text-[#7fd1a8] select-none">❯</span>}
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-1.5 text-sm leading-relaxed whitespace-pre-line ${
-                x.role === "user" ? "bg-[var(--color-accent-soft)]" : "surface-2"
-              }`}
+              className={
+                cli
+                  ? x.role === "user"
+                    ? "min-w-0 flex-1 whitespace-pre-line text-[#7fd1a8]"
+                    : "min-w-0 flex-1 space-y-1 whitespace-pre-line border-s border-[#22302a] ps-2 text-[#d7e3dc]"
+                  : `max-w-[85%] rounded-xl px-3 py-1.5 text-sm leading-relaxed whitespace-pre-line ${
+                      x.role === "user" ? "bg-[var(--color-accent-soft)]" : "surface-2"
+                    }`
+              }
               dir="auto"
               data-testid={i === lastAssistant ? "guide-message" : undefined}
             >
@@ -859,7 +902,7 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
                 </div>
               )}
             </div>
-            {x.role === "user" && (
+            {!cli && x.role === "user" && (
               <User size={15} className="mt-1 shrink-0 text-muted" aria-label={t("assistant.you")} />
             )}
           </div>
@@ -1052,6 +1095,11 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
           </button>
         )}
         <div className="flex items-end gap-2">
+          {cli && (
+            <span className="pb-2 font-mono text-sm text-[#7fd1a8] select-none" aria-hidden>
+              ❯
+            </span>
+          )}
           <label htmlFor="guide-question" className="sr-only">
             {t("guide.ask")}
           </label>
@@ -1062,6 +1110,11 @@ export function Assistant({ onSettings, onReport }: { onSettings: () => void; on
             onChange={setQuestion}
             onSubmit={() => void ask()}
             disabled={!hasData}
+            className={
+              cli
+                ? "!border-[#22302a] !bg-[#0b0e11] font-mono !text-[#d7e3dc] placeholder:!text-[#6d7a84]"
+                : undefined
+            }
           />
           {busy ? (
             <button type="button" className="btn" onClick={stop} data-testid="assistant-stop">

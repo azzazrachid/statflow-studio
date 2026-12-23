@@ -32,7 +32,13 @@
     "redo": "Rétablir",
     "language": "Langue",
     "theme": "Basculer thème clair/sombre",
-    "shortcuts": "Raccourcis clavier"
+    "shortcuts": "Raccourcis clavier",
+    "more": "Plus d'outils et de réglages",
+    "groups": {
+      "tools": "Outils",
+      "view": "Affichage",
+      "help": "Aide"
+    }
   },
   "palette": {
     "title": "Nœuds",
@@ -43,7 +49,8 @@
     "commandTitle": "Palette de commandes",
     "commandPlaceholder": "Tapez une commande ou un nom de nœud…",
     "addPlaceholder": "Ajouter un nœud : tapez son nom…",
-    "noCommand": "Aucun résultat."
+    "noCommand": "Aucun résultat.",
+    "suggested": "Après « {{name}} »"
   },
   "categories": {
     "io": "Données",
@@ -92,7 +99,9 @@
     "expertOptions": "Réglages experts",
     "colorPick": "Choisir une couleur",
     "colorSwatch": "Utiliser la couleur {{color}}",
-    "checkFailed": "Les réglages n'ont pas pu être vérifiés : {{message}}"
+    "checkFailed": "Les réglages n'ont pas pu être vérifiés : {{message}}",
+    "chooseToContinue": "Choisissez une valeur pour continuer.",
+    "requiredHint": "Nécessaire pour obtenir la réponse"
   },
   "status": {
     "idle": "Non exécuté",
@@ -433,7 +442,9 @@
       "analyse": "Lancez le test ou le modèle qui répond à votre question.",
       "interpret": "Lisez la réponse en une phrase, les vérifications et la taille d'effet.",
       "share": "Créez un rapport Word, HTML ou PDF, ou exportez le code."
-    }
+    },
+    "next": "Étape suivante : {{step}}",
+    "allDone": "Toutes les étapes sont faites - bravo !"
   },
   "guide": {
     "title": "Flow Guide",
@@ -454,12 +465,18 @@
       "prediction": "Expliquer ou prédire un résultat",
       "reliability": "Fiabilité d'une échelle",
       "structure": "Dimensions sous-jacentes des items",
+      "dimension_reduction": "Résumer plusieurs variables en quelques composantes",
+      "clustering": "Regrouper les cas similaires",
+      "survival": "Temps jusqu'à un événement",
       "questionnaire": "Analyser un questionnaire"
     },
     "outcome": "Variable étudiée",
     "group": "Groupes",
     "first": "Première mesure",
     "second": "Seconde mesure",
+    "time": "Temps (durée)",
+    "event": "Indicateur d'événement",
+    "variables": "Variables",
     "mu": "Valeur de comparaison",
     "predictors": "Variables explicatives",
     "items": "Items",
@@ -582,6 +599,13 @@
     "engine": "Moteur",
     "codeHint": "Un script qui refait ce flux et donne les mêmes nombres.",
     "createCode": "Exporter le code",
+    "certificate": "Certificat",
+    "certificateHint": "Une page qui prouve ce qu'est ce projet : empreintes des données, empreinte de chaque étape, et si une réexécution donne le même résultat.",
+    "certificateVerify": "Réexécuter maintenant et comparer",
+    "certificateDownload": "Télécharger le certificat",
+    "certificateIdentical": "Réexécution identique : chaque étape enregistrée a la même empreinte.",
+    "certificateChanged": "La réexécution diffère : {{changed}} des {{checked}} étapes enregistrées ont changé.",
+    "certificateUnverified": "Certificat créé sans réexécution.",
     "done": "Enregistré : {{name}}",
     "theme": "Apparence",
     "themes": {
@@ -858,7 +882,8 @@
     "rename": "Renommer le nœud",
     "renameHint": "Double-cliquez pour renommer",
     "code": "Afficher le code",
-    "codeNamed": "Afficher le code de {{name}}"
+    "codeNamed": "Afficher le code de {{name}}",
+    "chooseHint": "À choisir : {{fields}}"
   },
   "runPolicy": {
     "label": "Quand exécuter",
@@ -1039,6 +1064,8 @@
     "delete": "Supprimer la conversation",
     "deleteAsk": "Supprimer cette conversation ? Impossible d'annuler.",
     "empty": "Posez une question sur vos données, par exemple : « Les élèves qui ont suivi le tutorat ont-ils de meilleures notes ? »",
+    "cliHint": "Console OpenCode : demandez avec vos propres mots. Il peut ajouter et relier des nœuds, choisir la méthode avec le conseiller et lancer l'analyse.",
+    "noModel": "Aucun modèle pour l'instant",
     "thinking": "En cours…",
     "stop": "Arrêter",
     "about": "À propos de : {{name}}",
@@ -1423,5 +1450,187 @@
       "consentGiven": "Vous avez accepté que les modèles hébergés reçoivent les demandes de l’agent (à retirer dans le panneau Agent).",
       "consentAsked": "Les modèles hébergés demandent votre consentement la première fois."
     }
+  },
+  "study": {
+    "title": "Mode étude",
+    "subtitle": "Kit de recherche : consentement, cinq tâches chronométrées, questionnaires et export anonymisé.",
+    "close": "Fermer le mode étude",
+    "consent": "Consentement éclairé",
+    "consentAccept": "J'accepte de participer.",
+    "condition": "Outil",
+    "conditionStatflow": "StatFlow Studio",
+    "conditionExternal": "Outil externe (jamovi)",
+    "set": "Série de tâches",
+    "setOption": "Série {{name}}",
+    "age": "Âge",
+    "gender": "Genre",
+    "field": "Filière d'études",
+    "experience": "Expérience en statistiques",
+    "experienceOptions": {
+      "none": "Aucune",
+      "some": "Un peu",
+      "good": "Bonne"
+    },
+    "languages": "Langues que vous lisez",
+    "participant": "Code participant",
+    "resume": "Reprendre",
+    "begin": "Commencer l'étude",
+    "progress": "Tâche {{n}} sur {{total}}",
+    "openTask": "Ouvrir la tâche",
+    "startTimer": "Démarrer le chronomètre",
+    "finishTask": "J'ai terminé cette tâche",
+    "nextTask": "Tâche suivante",
+    "toQuestions": "Vers les questionnaires",
+    "externalNote": "Outil externe : faites la tâche dans jamovi ; le chronomètre mesure de la même façon.",
+    "externalScored": "La méthode et la réussite seront évaluées par le chercheur.",
+    "check": {
+      "success": "Tâche réussie.",
+      "failed": "La tâche n'est pas encore réussie : vérifiez la méthode et les variables.",
+      "identical": "La réexécution est identique.",
+      "different": "La réexécution diffère de la référence."
+    },
+    "questions": {
+      "title": "Questionnaires",
+      "submit": "Enregistrer et terminer"
+    },
+    "transparency": {
+      "title": "Transparence perçue"
+    },
+    "quiz": {
+      "title": "Quiz de compréhension",
+      "correct": "Correct",
+      "answer": "Réponse"
+    },
+    "answersMissing": "Répondez d'abord à tous les items SUS, NASA-TLX et de transparence (déplacez chaque curseur NASA-TLX, même pour garder 50).",
+    "notRated": "pas encore évalué",
+    "done": {
+      "title": "Merci !",
+      "text": "Vos réponses sont enregistrées sur cet ordinateur sous votre code anonyme."
+    },
+    "export": {
+      "csv": "Exporter le CSV",
+      "done": "CSV exporté."
+    },
+    "analysis": {
+      "build": "Générer le projet d'analyse",
+      "done": "Le projet d'analyse et son script R ont été téléchargés."
+    },
+    "finish": "Terminer",
+    "research": "Recherche / Mode étude",
+    "researchHint": "Kit d'évaluation de la thèse : consentement, tâches, questionnaires et export. Rien n'est envoyé."
+  },
+  "telemetry": {
+    "title": "Journal d'utilisation (local)",
+    "hint": "Comptages des fonctions utilisées, des exécutions, des erreurs et du temps jusqu'au premier résultat. Il reste sur cet ordinateur et n'est jamais envoyé ; exportez-le ou effacez-le quand vous voulez.",
+    "nothing": "Rien d'enregistré pour l'instant.",
+    "counts": "{{events}} événements · {{runs}} exécutions · {{errors}} erreurs de nœud",
+    "firstValue": "Temps médian jusqu'au premier résultat : {{s}} s",
+    "export": "Exporter",
+    "clear": "Effacer"
+  },
+  "hub": {
+    "title": "Hub",
+    "search": "Rechercher des workflows, méthodes, mots-clés...",
+    "all": "Tout",
+    "empty": "Aucun workflow ne correspond.",
+    "installedBadge": "Installé",
+    "install": "Installer",
+    "open": "Ouvrir",
+    "uninstall": "Désinstaller",
+    "methods": "Méthodes",
+    "exampleData": "Données d'exemple",
+    "outputs": "Résultats attendus",
+    "missing": "Nœuds manquants : {{nodes}}",
+    "loading": "Chargement...",
+    "installedToast": "{{name}} installé.",
+    "badges": {
+      "official": "Officiel",
+      "verified": "Vérifié",
+      "community": "Communauté"
+    }
+  },
+  "research": {
+    "title": "StatFlow Research",
+    "close": "Fermer StatFlow Research",
+    "saving": "Enregistrement...",
+    "saved": "Enregistré",
+    "new": "Nouveau projet de recherche",
+    "newPlaceholder": "Titre de la recherche...",
+    "create": "Créer",
+    "empty": "Aucun projet de recherche pour l'instant.",
+    "noSelection": "Choisissez un projet ou créez-en un.",
+    "confirmDelete": "Supprimer ce projet de recherche ?",
+    "delete": "Supprimer ce projet",
+    "remove": "Retirer",
+    "addVariable": "Ajouter une variable",
+    "addReference": "Ajouter une référence",
+    "definition": "Définition",
+    "authors": "Auteurs",
+    "year": "Année",
+    "refTitle": "Titre",
+    "doi": "DOI",
+    "kinds": {
+      "thesis": "Mémoire",
+      "dissertation": "Thèse",
+      "article": "Article scientifique",
+      "report": "Rapport de recherche"
+    },
+    "stages": {
+      "topic": "Sujet",
+      "literature": "Littérature",
+      "design": "Méthodologie",
+      "hypotheses": "Hypothèses",
+      "questionnaire": "Questionnaire",
+      "data": "Données",
+      "analysis": "Analyse",
+      "interpretation": "Interprétation",
+      "writing": "Rédaction",
+      "document": "Document"
+    },
+    "fields": {
+      "title": "Titre",
+      "kind": "Type",
+      "problematique": "Problématique",
+      "questions": "Questions de recherche (une par ligne)",
+      "objectives": "Objectifs (un par ligne)",
+      "hypotheses": "Hypothèses (une par ligne)",
+      "variables": "Variables",
+      "variableName": "Variable",
+      "role": "Rôle",
+      "measure": "Échelle",
+      "references": "Références",
+      "notes": "Notes"
+    },
+    "roles": {
+      "independent": "Indépendante",
+      "dependent": "Dépendante",
+      "control": "Contrôle",
+      "moderator": "Modératrice"
+    },
+    "measures": {
+      "scale": "Échelle",
+      "ordinal": "Ordinale",
+      "nominal": "Nominale",
+      "binary": "Binaire",
+      "text": "Texte"
+    }
+  },
+  "dataEdit": {
+    "title": "Données modifiées",
+    "save": "Enregistrer comme nouveau nœud",
+    "reset": "Réinitialiser",
+    "addRow": "Ajouter une ligne",
+    "addColumn": "Ajouter une colonne",
+    "columnName": "Nom de la colonne",
+    "formula": "Formule (facultative, p. ex. score * 2)",
+    "deleteRow": "Supprimer la ligne",
+    "deleteColumn": "Supprimer la colonne",
+    "saved": "{{n}} modifications enregistrées dans un nouveau nœud de données.",
+    "formulaHint": "Une cellule qui commence par = est une formule sur sa ligne (p. ex. =score * 2)."
+  },
+  "setup": {
+    "title": "Vous y êtes presque",
+    "body": "Choisissez {{fields}} et la réponse s'affiche aussitôt.",
+    "result": "La réponse apparaîtra ici dès que les réglages ci-dessus seront choisis."
   }
 }

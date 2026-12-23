@@ -16,8 +16,9 @@ export const MentionInput = forwardRef<
     onSubmit: () => void;
     disabled?: boolean;
     placeholder?: string;
+    className?: string;
   }
->(function MentionInput({ value, onChange, onSubmit, disabled, placeholder }, ref) {
+>(function MentionInput({ value, onChange, onSubmit, disabled, placeholder, className }, ref) {
   const { t } = useTranslation();
   const inner = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => inner.current!);
@@ -123,7 +124,7 @@ export const MentionInput = forwardRef<
       <textarea
         id="guide-question"
         ref={inner}
-        className="input min-h-10 w-full resize-y"
+        className={`input min-h-10 w-full resize-y ${className ?? ""}`}
         rows={2}
         dir="auto"
         value={value}

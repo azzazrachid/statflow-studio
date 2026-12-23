@@ -59,14 +59,9 @@ test("logistic regression in Predict mode", async ({ page }) => {
 
 test("manual runs: heavy nodes wait for ▶", async ({ page }) => {
   await sample(page);
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("run-policy-manual").click();
   await expect(page.getByTestId("run-policy-manual")).toHaveAttribute("aria-checked", "true");
-  const run = await page.getByTestId("run").boundingBox();
-  const density = await page.getByTestId("node-density").boundingBox();
-  if (!run || !density) throw new Error("toolbar not found");
-  const x = Math.max(0, run.x - 140);
-  await page.screenshot({
-    path: `${OUT}/run-policy.png`,
-    clip: { x, y: run.y - 8, width: density.x + density.width + 16 - x, height: run.height + 16 },
-  });
+  // the run policy and node density live in the toolbar's "More" menu
+  await page.getByTestId("more-panel").screenshot({ path: `${OUT}/run-policy.png` });
 });

@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import { ArrowRight, Check, PartyPopper } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { useWorkflow } from "../store/workflow";
@@ -29,11 +30,33 @@ export function useJourney(): Record<Step, boolean> {
   );
 }
 
+/** The step to suggest next: the first one not done after the furthest step done. Preparing is optional and
+ * asking is skipped once data is in, so the button always points at progress (goal gradient). */
+export function nextStep(done: Record<Step, boolean>): Step | undefined {
+  const last = Math.max(-1, ...STEPS.map((k, i) => (done[k] ? i : -1)));
+  const optional = (k: Step) => k === "prepare" || (k === "ask" && done.connect);
+  return (
+    STEPS.find((k, i) => i > last && !done[k] && !optional(k)) ?? STEPS.find((k) => !done[k] && !optional(k))
+  );
+}
+
 export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; onSummary?: () => void }) {
   const { t } = useTranslation();
   const done = useJourney();
-  const current = STEPS.find((k) => !done[k]);
   const count = STEPS.filter((k) => done[k]).length;
+  const next = nextStep(done);
+  const current = next; // one highlighted step, the same one the Next button opens
+  // a step that has just been completed pops once (reduced motion turns the animation off)
+  const before = useRef(done);
+  const [popped, setPopped] = useState<Step | null>(null);
+  useEffect(() => {
+    const fresh = STEPS.find((k) => done[k] && !before.current[k]);
+    before.current = done;
+    if (!fresh) return;
+    setPopped(fresh);
+    const timer = setTimeout(() => setPopped(null), 900);
+    return () => clearTimeout(timer);
+  }, [done]);
   return (
     <nav
       aria-label={t("journey.label")}
@@ -54,6 +77,8 @@ export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; o
               title={t(`journey.hint.${k}`)}
               data-testid={`journey-${k}`}
               className={`flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition ${
+                popped === k ? "step-pop" : ""
+              } ${
                 done[k]
                   ? "border-[var(--color-ok)] text-[var(--color-ok-text)]"
                   : k === current
@@ -67,10 +92,30 @@ export function JourneyBar({ onStep, onSummary }: { onStep: (s: Step) => void; o
           </li>
         ))}
       </ol>
+      <div className="ms-auto" />
+      {next ? (
+        <button
+          type="button"
+          className="btn btn-primary shrink-0 !py-0.5 text-xs"
+          onClick={() => onStep(next)}
+          title={t(`journey.hint.${next}`)}
+          data-testid="journey-next"
+        >
+          {t("journey.next", { step: t(`journey.steps.${next}`) })}
+          <ArrowRight size={13} className="rtl:rotate-180" aria-hidden />
+        </button>
+      ) : (
+        <span
+          className="flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--color-ok-text)]"
+          data-testid="journey-complete"
+        >
+          <PartyPopper size={13} aria-hidden /> {t("journey.allDone")}
+        </span>
+      )}
       {onSummary && (
         <button
           type="button"
-          className="ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs text-[var(--color-accent-text)] hover:underline"
+          className="shrink-0 rounded-full px-2.5 py-0.5 text-xs text-[var(--color-accent-text)] hover:underline"
           onClick={onSummary}
           data-testid="summary-open"
         >

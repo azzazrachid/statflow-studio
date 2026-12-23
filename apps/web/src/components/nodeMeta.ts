@@ -120,3 +120,30 @@ export function readerFor(path: string): string | null {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";
   return READERS[ext] ?? null;
 }
+
+/** What usually comes after ``manifest``: the curated next steps first, then nodes that accept its output. */
+export function suggestedNext(
+  manifest: NodeManifest,
+  manifests: Record<string, NodeManifest>,
+  rules: Record<string, string[]>,
+  limit = 3,
+): string[] {
+  const outTypes = new Set(manifest.outputs.map((o) => o.type));
+  const ruled = (rules[manifest.id] ?? []).filter((id) => manifests[id]);
+  const compatible = Object.values(manifests)
+    .filter((m) => m.inputs[0] && outTypes.has(m.inputs[0].type) && !ruled.includes(m.id))
+    .map((m) => m.id);
+  return [...ruled, ...compatible].slice(0, limit);
+}
+
+/** "Outcome (what you measured)" → "Outcome": the short name of a setting, for one-line hints. */
+export function shortLabel(label: string): string {
+  return label.replace(/\s*\([^)]*\)\s*$/, "").trim() || label;
+}
+
+export const CONFIG_CODES = new Set([
+  "missing_parameter",
+  "invalid_parameter",
+  "unknown_column",
+  "unknown_parameter",
+]);

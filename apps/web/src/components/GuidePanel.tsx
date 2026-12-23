@@ -14,6 +14,9 @@ const GOALS = [
   "prediction",
   "reliability",
   "structure",
+  "dimension_reduction",
+  "clustering",
+  "survival",
 ] as const;
 const SURVEY_GOALS = new Set<string>(["reliability", "structure", "questionnaire"]);
 const LIGHT: Record<string, string> = {
@@ -127,13 +130,29 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
           onChange={(v) => set({ outcome: v })}
         />
       )}
-      {(g === "compare_groups" || g === "association") && (
+      {(g === "compare_groups" || g === "association" || g === "survival") && (
         <ColumnSelect
           label={t("guide.group")}
           value={plan.group}
           columns={columns}
           onChange={(v) => set({ group: v })}
         />
+      )}
+      {g === "survival" && (
+        <div className="grid grid-cols-2 gap-2">
+          <ColumnSelect
+            label={t("guide.time")}
+            value={plan.time}
+            columns={columns}
+            onChange={(v) => set({ time: v })}
+          />
+          <ColumnSelect
+            label={t("guide.event")}
+            value={plan.event}
+            columns={columns}
+            onChange={(v) => set({ event: v })}
+          />
+        </div>
       )}
       {g === "compare_paired" && (
         <div className="grid grid-cols-2 gap-2">
@@ -162,12 +181,20 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
           />
         </label>
       )}
-      {(g === "prediction" || g === "correlation") && (
+      {(g === "prediction" || g === "correlation" || g === "survival") && (
         <MultiColumns
           label={t("guide.predictors")}
           value={plan.predictors}
           columns={columns}
           onChange={(v) => set({ predictors: v })}
+        />
+      )}
+      {(g === "dimension_reduction" || g === "clustering") && (
+        <MultiColumns
+          label={t("guide.variables")}
+          value={plan.variables}
+          columns={columns}
+          onChange={(v) => set({ variables: v })}
         />
       )}
       {(g === "reliability" || g === "structure") && (
@@ -188,7 +215,7 @@ export function PlanCard(props: { plan: Plan; columns: ColumnInfo[]; onChange: (
             onChange={(v) => set({ scales: { ...plan.scales, [name]: v } })}
           />
         ))}
-      {!SURVEY_GOALS.has(g) && g !== "describe" && (
+      {!SURVEY_GOALS.has(g) && g !== "describe" && g !== "dimension_reduction" && g !== "clustering" && (
         <label className="flex items-center gap-2 text-xs">
           <input
             type="checkbox"

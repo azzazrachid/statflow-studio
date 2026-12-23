@@ -16,9 +16,11 @@ import type {
   DebateEvent,
   SavedDebate,
   ChangeSet,
+  CertificateResult,
   CodeView,
   ChartWarning,
   DashboardData,
+  DataEditResult,
   DiscoveryResult,
   Story,
   StoryInput,
@@ -33,6 +35,9 @@ import type {
   GuideStreamEvent,
   HardwareInfo,
   HardwareModel,
+  HubDetail,
+  HubIndex,
+  HubWorkflow,
   ProviderStatus,
   PullEvent,
   SharingLevel,
@@ -42,11 +47,22 @@ import type {
   Pitfall,
   Plan,
   ProjectFile,
+  ResearchDetail,
+  ResearchIndex,
   ReportFormat,
   RunResponse,
   SampleFile,
   StoryPart,
+  StudyAnalysis,
+  StudyCheck,
+  StudyConfig,
+  StudyExport,
+  StudySession,
+  StudySessionSummary,
+  StudyTexts,
   TemplateInfo,
+  TelemetrySettingsInfo,
+  TelemetrySummary,
   Workflow,
 } from "./types";
 
@@ -463,4 +479,95 @@ export const api = {
     quarto_engine?: string;
     path?: string;
   }) => request<ExportResult>("/api/export/code", { method: "POST", body: JSON.stringify(body) }),
+  studyConfig: () => request<StudyConfig>("/api/study/config"),
+  studyTexts: (language: string = i18n.language) =>
+    request<StudyTexts>(`/api/study/texts?lang=${encodeURIComponent(language)}`),
+  studyStart: (body: {
+    condition: string;
+    set: string;
+    profile?: Record<string, unknown>;
+    participant?: string;
+  }) => request<StudySession>("/api/study/sessions", { method: "POST", body: JSON.stringify(body) }),
+  studySessions: () => request<StudySessionSummary[]>("/api/study/sessions"),
+  studySession: (participant: string, condition = "") =>
+    request<StudySession>(
+      `/api/study/sessions/${encodeURIComponent(participant)}${condition ? `?condition=${encodeURIComponent(condition)}` : ""}`,
+    ),
+  studyUpdate: (participant: string, body: Record<string, unknown>, condition = "") =>
+    request<StudySession>(
+      `/api/study/sessions/${encodeURIComponent(participant)}${condition ? `?condition=${encodeURIComponent(condition)}` : ""}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+  studyCheck: (body: { task_id: string; set: string; workflow: Workflow }) =>
+    request<StudyCheck>("/api/study/check", { method: "POST", body: JSON.stringify(body) }),
+  studyExport: (participants?: string[]) =>
+    request<StudyExport>("/api/study/export", {
+      method: "POST",
+      body: JSON.stringify({ participants: participants ?? null }),
+    }),
+  studyAnalysis: (participants?: string[]) =>
+    request<StudyAnalysis>("/api/study/analysis", {
+      method: "POST",
+      body: JSON.stringify({ participants: participants ?? null }),
+    }),
+  telemetrySettings: () => request<TelemetrySettingsInfo>("/api/telemetry/settings"),
+  setTelemetry: (enabled: boolean) =>
+    request<{ enabled: boolean }>("/api/telemetry/settings", {
+      method: "PUT",
+      body: JSON.stringify({ enabled }),
+    }),
+  telemetryEvent: (event: string, props: Record<string, unknown> = {}) =>
+    request<{ recorded: boolean }>("/api/telemetry/events", {
+      method: "POST",
+      body: JSON.stringify({ event, props }),
+    }),
+  telemetrySummary: () => request<TelemetrySummary>("/api/telemetry/summary"),
+  telemetryExport: (format = "jsonl") =>
+    request<{ format: string; text: string }>(`/api/telemetry/export?format=${format}`),
+  telemetryClear: () => request<{ cleared: number }>("/api/telemetry", { method: "DELETE" }),
+  certificate: (body: {
+    workflow: Workflow;
+    result_hashes: Record<string, string>;
+    title: string;
+    language: string;
+    format: string;
+    verify?: boolean;
+    path?: string;
+  }) =>
+    request<CertificateResult>("/api/reproducibility/certificate", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  hub: (filter: { q?: string; category?: string; method?: string } = {}) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(filter)) if (v) params.set(k, v);
+    const qs = params.toString();
+    return request<HubIndex>(`/api/hub${qs ? `?${qs}` : ""}`);
+  },
+  hubInstalled: () => request<HubWorkflow[]>("/api/hub/installed"),
+  hubDetail: (id: string) => request<HubDetail>(`/api/hub/${encodeURIComponent(id)}`),
+  hubInstall: (id: string) =>
+    request<{ installed: boolean; workflow: HubWorkflow }>(`/api/hub/${encodeURIComponent(id)}/install`, {
+      method: "POST",
+    }),
+  hubUninstall: (id: string) =>
+    request<{ uninstalled: boolean }>(`/api/hub/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  researchProjects: () => request<ResearchIndex>("/api/research"),
+  researchCreate: (body: { title: string; kind?: string; language?: string }) =>
+    request<ResearchDetail>("/api/research", { method: "POST", body: JSON.stringify(body) }),
+  researchProject: (id: string) => request<ResearchDetail>(`/api/research/${encodeURIComponent(id)}`),
+  researchUpdate: (id: string, patch: Record<string, unknown>) =>
+    request<ResearchDetail>(`/api/research/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ patch }),
+    }),
+  researchDelete: (id: string) =>
+    request<{ deleted: boolean }>(`/api/research/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  dataEdit: (body: {
+    workflow: Workflow;
+    node_id: string;
+    edits: Record<string, unknown>[];
+    title?: string;
+    expected_hash?: string | null;
+  }) => request<DataEditResult>("/api/data/edit", { method: "POST", body: JSON.stringify(body) }),
 };

@@ -32,7 +32,13 @@
     "redo": "Redo",
     "language": "Language",
     "theme": "Switch light/dark theme",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "more": "More tools and settings",
+    "groups": {
+      "tools": "Tools",
+      "view": "View",
+      "help": "Help"
+    }
   },
   "palette": {
     "title": "Nodes",
@@ -43,7 +49,8 @@
     "commandTitle": "Command palette",
     "commandPlaceholder": "Type a command or a node name…",
     "addPlaceholder": "Add a node: type its name…",
-    "noCommand": "Nothing matches."
+    "noCommand": "Nothing matches.",
+    "suggested": "Next after “{{name}}”"
   },
   "categories": {
     "io": "Data",
@@ -92,7 +99,9 @@
     "expertOptions": "Expert settings",
     "colorPick": "Pick a colour",
     "colorSwatch": "Use colour {{color}}",
-    "checkFailed": "Settings could not be checked: {{message}}"
+    "checkFailed": "Settings could not be checked: {{message}}",
+    "chooseToContinue": "Choose a value to continue.",
+    "requiredHint": "Needed to get the answer"
   },
   "status": {
     "idle": "Not run",
@@ -433,7 +442,9 @@
       "analyse": "Run the test or model that answers your question.",
       "interpret": "Read the one-sentence answer, the checks and the effect size.",
       "share": "Create a Word, HTML or PDF report, or export the code."
-    }
+    },
+    "next": "Next: {{step}}",
+    "allDone": "All steps done - well done!"
   },
   "guide": {
     "title": "Flow Guide",
@@ -454,12 +465,18 @@
       "prediction": "Explain or predict an outcome",
       "reliability": "Reliability of a scale",
       "structure": "Underlying dimensions of items",
+      "dimension_reduction": "Sum up many variables in a few components",
+      "clustering": "Group similar cases",
+      "survival": "Time until an event",
       "questionnaire": "Analyse a questionnaire"
     },
     "outcome": "Outcome",
     "group": "Groups",
     "first": "First measurement",
     "second": "Second measurement",
+    "time": "Time (duration)",
+    "event": "Event indicator",
+    "variables": "Variables",
     "mu": "Value to compare with",
     "predictors": "Explanatory variables",
     "items": "Items",
@@ -582,6 +599,13 @@
     "engine": "Engine",
     "codeHint": "A script that repeats this workflow and gives the same numbers.",
     "createCode": "Export code",
+    "certificate": "Certificate",
+    "certificateHint": "A one-page proof of what this project is: data fingerprints, the hash of every step, and whether a re-run gives the same result.",
+    "certificateVerify": "Re-run now and compare",
+    "certificateDownload": "Download the certificate",
+    "certificateIdentical": "Re-run identical: every saved step gave the same hash.",
+    "certificateChanged": "Re-run differs: {{changed}} of {{checked}} saved steps changed.",
+    "certificateUnverified": "Certificate created without re-running.",
     "done": "Saved: {{name}}",
     "theme": "Look",
     "themes": {
@@ -816,7 +840,7 @@
       "expanded": "Expanded nodes"
     },
     "badge": {
-      "unconfigured": "Not configured",
+      "unconfigured": "To set up",
       "ready": "Ready",
       "running": "Running",
       "done": "Done",
@@ -858,7 +882,8 @@
     "rename": "Rename the node",
     "renameHint": "Double-click to rename",
     "code": "Show the code",
-    "codeNamed": "Show the code of {{name}}"
+    "codeNamed": "Show the code of {{name}}",
+    "chooseHint": "Choose: {{fields}}"
   },
   "runPolicy": {
     "label": "When to run",
@@ -1039,6 +1064,8 @@
     "delete": "Delete the conversation",
     "deleteAsk": "Delete this conversation? This cannot be undone.",
     "empty": "Ask a question about your data, for example: “Do students who attended tutoring obtain better grades?”",
+    "cliHint": "OpenCode console: ask in your own words. It can add and connect nodes, choose the method with the Advisor and run the analysis.",
+    "noModel": "No model yet",
     "thinking": "Working…",
     "stop": "Stop",
     "about": "About: {{name}}",
@@ -1423,5 +1450,187 @@
       "consentGiven": "You agreed that hosted models receive the agent's requests (withdraw in the Agent panel).",
       "consentAsked": "Hosted models ask for your consent the first time."
     }
+  },
+  "study": {
+    "title": "Study Mode",
+    "subtitle": "Research kit: consent, five tasks with a timer, questionnaires and an anonymised export.",
+    "close": "Close Study Mode",
+    "consent": "Informed consent",
+    "consentAccept": "I agree to take part.",
+    "condition": "Tool",
+    "conditionStatflow": "StatFlow Studio",
+    "conditionExternal": "External tool (jamovi)",
+    "set": "Task set",
+    "setOption": "Set {{name}}",
+    "age": "Age",
+    "gender": "Gender",
+    "field": "Field of study",
+    "experience": "Experience with statistics",
+    "experienceOptions": {
+      "none": "None",
+      "some": "Some",
+      "good": "Good"
+    },
+    "languages": "Languages you can read",
+    "participant": "Participant code",
+    "resume": "Resume",
+    "begin": "Start the study",
+    "progress": "Task {{n}} of {{total}}",
+    "openTask": "Open the task",
+    "startTimer": "Start the timer",
+    "finishTask": "I finished this task",
+    "nextTask": "Next task",
+    "toQuestions": "To the questionnaires",
+    "externalNote": "External tool: do the task in jamovi; the timer measures the same way.",
+    "externalScored": "The method and the success will be scored by the researcher.",
+    "check": {
+      "success": "Task completed correctly.",
+      "failed": "The task is not completed yet: check the method and the variables.",
+      "identical": "The re-run is identical.",
+      "different": "The re-run differs from the reference."
+    },
+    "questions": {
+      "title": "Questionnaires",
+      "submit": "Save and finish"
+    },
+    "transparency": {
+      "title": "Perceived transparency"
+    },
+    "quiz": {
+      "title": "Comprehension quiz",
+      "correct": "Correct",
+      "answer": "Answer"
+    },
+    "answersMissing": "Answer every SUS, NASA-TLX and transparency item first (move each NASA-TLX slider, even to keep 50).",
+    "notRated": "not rated yet",
+    "done": {
+      "title": "Thank you!",
+      "text": "Your answers are saved on this computer under your anonymous code."
+    },
+    "export": {
+      "csv": "Export CSV",
+      "done": "CSV exported."
+    },
+    "analysis": {
+      "build": "Build the analysis project",
+      "done": "The analysis project and its R script were downloaded."
+    },
+    "finish": "Finish",
+    "research": "Research / Study Mode",
+    "researchHint": "Evaluation kit for the thesis: consent, tasks, questionnaires and export. Nothing is sent anywhere."
+  },
+  "telemetry": {
+    "title": "Usage log (local)",
+    "hint": "Counts of the features used, analysis runs, errors and the time to the first result. It stays on this computer and is never sent; export or clear it whenever you want.",
+    "nothing": "Nothing recorded yet.",
+    "counts": "{{events}} events · {{runs}} analysis runs · {{errors}} node errors",
+    "firstValue": "Median time to the first result: {{s}} s",
+    "export": "Export",
+    "clear": "Clear"
+  },
+  "hub": {
+    "title": "Hub",
+    "search": "Search workflows, methods, keywords...",
+    "all": "All",
+    "empty": "No workflow matches.",
+    "installedBadge": "Installed",
+    "install": "Install",
+    "open": "Open",
+    "uninstall": "Uninstall",
+    "methods": "Methods",
+    "exampleData": "Example data",
+    "outputs": "Expected outputs",
+    "missing": "Missing nodes: {{nodes}}",
+    "loading": "Loading...",
+    "installedToast": "{{name}} installed.",
+    "badges": {
+      "official": "Official",
+      "verified": "Verified",
+      "community": "Community"
+    }
+  },
+  "research": {
+    "title": "StatFlow Research",
+    "close": "Close StatFlow Research",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "new": "New research project",
+    "newPlaceholder": "Research title...",
+    "create": "Create",
+    "empty": "No research project yet.",
+    "noSelection": "Choose a project or create one.",
+    "confirmDelete": "Delete this research project?",
+    "delete": "Delete this project",
+    "remove": "Remove",
+    "addVariable": "Add a variable",
+    "addReference": "Add a reference",
+    "definition": "Definition",
+    "authors": "Authors",
+    "year": "Year",
+    "refTitle": "Title",
+    "doi": "DOI",
+    "kinds": {
+      "thesis": "Thesis",
+      "dissertation": "Dissertation",
+      "article": "Scientific article",
+      "report": "Research report"
+    },
+    "stages": {
+      "topic": "Topic",
+      "literature": "Literature",
+      "design": "Design",
+      "hypotheses": "Hypotheses",
+      "questionnaire": "Questionnaire",
+      "data": "Data",
+      "analysis": "Analysis",
+      "interpretation": "Interpretation",
+      "writing": "Writing",
+      "document": "Document"
+    },
+    "fields": {
+      "title": "Title",
+      "kind": "Type",
+      "problematique": "Research problem",
+      "questions": "Research questions (one per line)",
+      "objectives": "Objectives (one per line)",
+      "hypotheses": "Hypotheses (one per line)",
+      "variables": "Variables",
+      "variableName": "Variable",
+      "role": "Role",
+      "measure": "Level",
+      "references": "References",
+      "notes": "Notes"
+    },
+    "roles": {
+      "independent": "Independent",
+      "dependent": "Dependent",
+      "control": "Control",
+      "moderator": "Moderator"
+    },
+    "measures": {
+      "scale": "Scale",
+      "ordinal": "Ordinal",
+      "nominal": "Nominal",
+      "binary": "Binary",
+      "text": "Text"
+    }
+  },
+  "dataEdit": {
+    "title": "Edited data",
+    "save": "Save as a new node",
+    "reset": "Reset",
+    "addRow": "Add row",
+    "addColumn": "Add column",
+    "columnName": "Column name",
+    "formula": "Formula (optional, e.g. score * 2)",
+    "deleteRow": "Delete row",
+    "deleteColumn": "Delete column",
+    "saved": "{{n}} changes saved as a new data node.",
+    "formulaHint": "A cell starting with = is a formula on its row (e.g. =score * 2)."
+  },
+  "setup": {
+    "title": "Almost there",
+    "body": "Choose {{fields}} and the answer appears right away.",
+    "result": "Your answer will appear here as soon as the settings above are chosen."
   }
 }

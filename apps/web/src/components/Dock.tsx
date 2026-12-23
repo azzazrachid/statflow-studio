@@ -25,8 +25,9 @@ import { HistoryPanel } from "./HistoryPanel";
 import { MathText } from "./MathText";
 import { nodeName } from "./nodeMeta";
 import { CodeTab } from "./CodeTab";
+import { EditableTable } from "./EditableTable";
 import { ReportTab } from "./ReportTab";
-import { PreviewView, TableView } from "./ResultView";
+import { PreviewView } from "./ResultView";
 
 type TablePreview = Extract<Preview, { kind: "table" }>;
 const ICONS: Record<DockTab, typeof Sparkles> = {
@@ -146,10 +147,20 @@ export function useIssues(): Issue[] {
   );
 }
 
+/** A calm empty state instead of a bare line of text. */
+function Empty({ icon: Icon, text }: { icon: typeof Sparkles; text: string }) {
+  return (
+    <div className="flex h-full min-h-28 flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted">
+      <Icon size={22} aria-hidden className="opacity-50" />
+      <p>{text}</p>
+    </div>
+  );
+}
+
 function IssuesTab({ issues }: { issues: Issue[] }) {
   const { t } = useTranslation();
   const s = useWorkflow();
-  if (!issues.length) return <p className="p-3 text-sm text-muted">{t("dock.noIssues")}</p>;
+  if (!issues.length) return <Empty icon={ListChecks} text={t("dock.noIssues")} />;
   const fix = (i: Issue) => {
     useDock.getState().centreOn(i.node);
     if (i.kind === "stale") return void s.runNode(i.node);
@@ -241,7 +252,7 @@ function ResultsTab({ dark }: { dark: boolean }) {
   const { t } = useTranslation();
   const s = useWorkflow();
   const node = useFocusNode((r) => r.status !== "error" && (hasReport(r) || !!r.info.interpretation));
-  if (!node) return <p className="p-3 text-sm text-muted">{t("dock.noResults")}</p>;
+  if (!node) return <Empty icon={SquareChartGantt} text={t("dock.noResults")} />;
   const r = s.results[node.id];
   return (
     <div className="space-y-2 p-3" data-testid="dock-results">
@@ -271,7 +282,7 @@ function DataTab() {
     (category) => category === "io" || category === "prep",
   );
   const table = tableOf(node ? s.results[node.id] : undefined);
-  if (!node || !table) return <p className="p-3 text-sm text-muted">{t("dock.noData")}</p>;
+  if (!node || !table) return <Empty icon={Database} text={t("dock.noData")} />;
   return (
     <div className="space-y-1 p-3" data-testid="dock-data">
       <div className="flex items-center gap-2">
@@ -281,7 +292,7 @@ function DataTab() {
       <p className="text-xs text-muted" data-testid="data-preview-count">
         {t("dock.preview", { shown: table.rows.length, total: table.n_rows })}
       </p>
-      <TableView preview={table} />
+      <EditableTable preview={table} nodeId={node.id} />
     </div>
   );
 }
@@ -301,7 +312,7 @@ function ResizeHandle() {
       aria-valuemax={maxHeight()}
       aria-valuenow={height}
       tabIndex={0}
-      className="h-1.5 shrink-0 cursor-row-resize bg-[var(--border)] transition hover:bg-[var(--color-accent)] focus:bg-[var(--color-accent)] focus:outline-none"
+      className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center bg-transparent focus:outline-none"
       onPointerDown={(e) => {
         start.current = { y: e.clientY, h: height };
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -317,7 +328,12 @@ function ResizeHandle() {
         e.preventDefault();
       }}
       data-testid="dock-resize"
-    />
+    >
+      <span
+        aria-hidden
+        className="h-0.5 w-10 rounded-full bg-[var(--border)] transition-all group-hover:w-16 group-hover:bg-[var(--color-accent)] group-focus:bg-[var(--color-accent)]"
+      />
+    </div>
   );
 }
 
@@ -337,18 +353,18 @@ export function Dock({
   const tabId = (tab: DockTab) => `dock-tab-${tab}`;
   return (
     <section
-      className="surface flex shrink-0 flex-col border-t border-base"
+      className="surface relative flex shrink-0 flex-col border-t border-base shadow-[0_-10px_30px_-24px_rgba(0,0,0,0.5)]"
       style={d.open ? { height: d.height } : undefined}
       aria-label={t("dock.label")}
       data-testid="dock"
       data-open={d.open}
     >
       {d.open && <ResizeHandle />}
-      <div className="flex items-center gap-1 border-b border-base px-2 py-1">
+      <div className="flex items-center gap-2 border-b border-base bg-[var(--surface-2)] px-2 py-1.5">
         <div
           role="tablist"
           aria-label={t("dock.label")}
-          className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto"
+          className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto"
         >
           {DOCK_TABS.map((tab) => {
             const Icon = ICONS[tab];
@@ -361,18 +377,28 @@ export function Dock({
                 role="tab"
                 aria-selected={active}
                 aria-controls="dock-panel"
-                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs whitespace-nowrap ${
+                tabIndex={active || (!d.open && d.tab === tab) ? 0 : -1}
+                className={`group flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-text)]"
-                    : "hover:bg-[var(--surface-3)]"
+                    ? "bg-[var(--surface)] font-semibold text-[var(--color-accent-text)] shadow-[inset_0_0_0_1px_var(--color-accent)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--surface-3)] hover:text-[var(--text)]"
                 }`}
                 onClick={() => (active ? d.setOpen(false) : d.show(tab))}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                  e.preventDefault();
+                  const i = DOCK_TABS.indexOf(tab);
+                  const step = e.key === "ArrowRight" ? 1 : DOCK_TABS.length - 1;
+                  const next = DOCK_TABS[(i + step) % DOCK_TABS.length];
+                  d.show(next);
+                  document.getElementById(tabId(next))?.focus();
+                }}
                 data-testid={tabId(tab)}
               >
-                <Icon size={13} aria-hidden />
+                <Icon size={14} aria-hidden className={active ? "" : "opacity-70 group-hover:opacity-100"} />
                 {t(`dock.tabs.${tab}`)}
                 {tab === "issues" && problems > 0 && (
-                  <span className="rounded-full bg-[var(--color-err)] px-1.5 text-[10px] font-semibold text-white">
+                  <span className="ms-0.5 min-w-4 rounded-full bg-[var(--color-err)] px-1 text-center text-[10px] leading-4 font-semibold text-white tabular-nums">
                     {problems}
                   </span>
                 )}

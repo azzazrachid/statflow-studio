@@ -8,7 +8,7 @@ import { useDock } from "../store/dock";
 import { paramDefaults, useWorkflow, type FlowNode as FlowNodeT, type NodeDensity } from "../store/workflow";
 import { isVisible, ParamField } from "./Inspector";
 import { NodeCheckContext, uiLevel } from "./nodeCheck";
-import { nodeIcon, nodeName, nodeSummary, STATUS_STYLE } from "./nodeMeta";
+import { nodeIcon, nodeName, nodeSummary, STATUS_STYLE, CONFIG_CODES, shortLabel } from "./nodeMeta";
 
 /** Port colours by data type (Okabe–Ito, distinguishable with colour-vision deficiency; the type is also named). */
 export const PORT_COLOURS: Record<string, string> = {
@@ -29,12 +29,6 @@ function settingText(spec: ParameterSpec, value: unknown, t: TFunction): string 
   return String(value);
 }
 const NO_CHECK: NodeCheck = { issues: [], ports: {} };
-const CONFIG_CODES = new Set([
-  "missing_parameter",
-  "invalid_parameter",
-  "unknown_column",
-  "unknown_parameter",
-]);
 
 /** What the node badge says (brief §5.2): not configured · ready · running · done (duration) · up to date ·
  * changed since the result (stale) · waiting · warnings · needs attention. */
@@ -140,10 +134,11 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
 
   const params = manifest ? { ...paramDefaults(manifest), ...data.params } : data.params;
   const visible = (manifest?.parameters ?? []).filter((p) => isVisible(p, params));
-  const missingRequired = visible.some(
+  const missingSpecs = visible.filter(
     (p: ParameterSpec) =>
       p.required && (params[p.id] === undefined || params[p.id] === "" || params[p.id] === null),
   );
+  const missingRequired = missingSpecs.length > 0;
   const ran = useWorkflow((s) => s.ranParams[id]);
   const renameNode = useWorkflow((s) => s.renameNode);
   const [renaming, setRenaming] = useState(false);
@@ -279,7 +274,21 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
       {density !== "compact" && (
         <>
           <div className="min-h-[1.5rem] px-3 pt-1 text-xs text-muted">
-            {result?.status === "error" || result?.status === "pending" ? (
+            {badge === "unconfigured" ? (
+              // a new node asks for its choices; it has not failed (no red until something is wrong)
+              <span
+                className="flex items-start gap-1 font-medium text-[var(--color-accent-text)]"
+                data-testid={`setup-${id}`}
+              >
+                <span className="line-clamp-2">
+                  {missingSpecs.length
+                    ? t("node.chooseHint", {
+                        fields: missingSpecs.map((p) => shortLabel(p.label)).join(", "),
+                      })
+                    : result?.error?.message}
+                </span>
+              </span>
+            ) : result?.status === "error" || result?.status === "pending" ? (
               <span
                 className={`flex items-start gap-1 ${result.status === "error" ? "text-[var(--color-err-text)]" : ""}`}
               >
