@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { NodeCheck, NodeResult, NodeStatus, ParameterSpec, Preview } from "../api/types";
 import { useDock } from "../store/dock";
 import { paramDefaults, useWorkflow, type FlowNode as FlowNodeT, type NodeDensity } from "../store/workflow";
-import { isVisible, ParamField } from "./Inspector";
+import { isVisible, missingRequired as requiredStillEmpty, ParamField } from "./Inspector";
 import { NodeCheckContext, uiLevel } from "./nodeCheck";
 import { nodeIcon, nodeName, nodeSummary, STATUS_STYLE, CONFIG_CODES, shortLabel } from "./nodeMeta";
 
@@ -134,10 +134,7 @@ function FlowNodeImpl({ id, data, selected }: NodeProps<FlowNodeT>) {
 
   const params = manifest ? { ...paramDefaults(manifest), ...data.params } : data.params;
   const visible = (manifest?.parameters ?? []).filter((p) => isVisible(p, params));
-  const missingSpecs = visible.filter(
-    (p: ParameterSpec) =>
-      p.required && (params[p.id] === undefined || params[p.id] === "" || params[p.id] === null),
-  );
+  const missingSpecs = manifest ? requiredStillEmpty(manifest, data.params) : [];
   const missingRequired = missingSpecs.length > 0;
   const ran = useWorkflow((s) => s.ranParams[id]);
   const renameNode = useWorkflow((s) => s.renameNode);

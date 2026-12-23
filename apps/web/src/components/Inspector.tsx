@@ -55,6 +55,17 @@ export function isVisible(spec: ParameterSpec, params: Record<string, unknown>):
   });
 }
 
+/** Required settings still empty, among those visible, with manifest defaults under the saved values. */
+export function missingRequired(manifest: NodeManifest, params: Record<string, unknown>): ParameterSpec[] {
+  const effective = { ...paramDefaults(manifest), ...params };
+  return manifest.parameters.filter(
+    (p) =>
+      isVisible(p, effective) &&
+      p.required &&
+      (effective[p.id] === undefined || effective[p.id] === "" || effective[p.id] === null),
+  );
+}
+
 /** Columns offered for a parameter. Categorical parameters also accept numeric codes with few values. */
 export function columnChoices(columns: ColumnInfo[], kind: ParameterSpec["column_kind"]): ColumnInfo[] {
   if (!kind || kind === "any") return columns;
@@ -454,10 +465,7 @@ export function Inspector({ dark }: { dark: boolean }) {
   const advanced = visible.filter((p) => uiLevel(p.level) === "advanced");
   const expert = visible.filter((p) => uiLevel(p.level) === "expert");
   const hasReport = Object.values(result?.outputs ?? {}).some((p) => p.kind === "report");
-  const missing = visible.filter(
-    (p) =>
-      p.required && (effective[p.id] === undefined || effective[p.id] === "" || effective[p.id] === null),
-  );
+  const missing = missingRequired(manifest, node.data.params);
   const needsSetup =
     missing.length > 0 &&
     (!result || result.status !== "error" || CONFIG_CODES.has(result.error?.code ?? ""));

@@ -6,7 +6,7 @@ import type { ChangeSet, GuideResponse, GuideStreamEvent, NodeResult, ProviderSt
 import { MIN_HEIGHT, PRESETS, useDock } from "../store/dock";
 import { useWorkflow, type FlowNode } from "../store/workflow";
 import { Assistant, formatContext, splitNodeRefs } from "./Assistant";
-import { collectIssues } from "./Dock";
+import { collectIssues, countProblems } from "./Dock";
 
 const node = (id: string, params: Record<string, unknown> = {}): FlowNode => ({
   id,
@@ -97,6 +97,31 @@ describe("assistant helpers", () => {
       ["b", "warning"],
       ["a", "stale"],
     ]);
+  });
+
+  it("lists an empty required setting as a choice to make, not a problem", () => {
+    const results: Record<string, NodeResult> = {
+      t: {
+        node_id: "t",
+        status: "error",
+        hash: null,
+        duration_ms: 1,
+        warnings: [],
+        error: { message: "Outcome is required", why: "", fix: "", code: "missing_parameter" },
+        info: {},
+      },
+    };
+    const issues = collectIssues(
+      [node("t")],
+      results,
+      {},
+      {
+        t: [{ param: "outcome", code: "required", message: "Choose a value", severity: "error", values: {} }],
+      },
+    );
+    // the run stopped only because the setting is empty: one item, marked as a choice to make
+    expect(issues.map((i) => [i.kind, i.todo])).toEqual([["validation", true]]);
+    expect(countProblems(issues)).toEqual({ problems: 0, todo: 1 });
   });
 });
 

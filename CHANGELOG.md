@@ -76,9 +76,10 @@ versions follow [Semantic Versioning](https://semver.org/).
     shortcuts and updates move to one **More** menu. The "Preview" badge is gone at 1.0.
   - A new analysis node **asks for its choices instead of showing errors**: "To set up · Choose: Outcome,
     Groups" on the node, an "Almost there" card in the inspector, and no red until something is actually
-    wrong.
+    wrong. The Issues tab lists these as choices to make, with a calm badge instead of a red one.
   - The journey bar has a **Next step** button (preparing is optional and skipped), highlights that one step,
-    and a step pops briefly when it is completed (off with reduced motion).
+    and a step pops briefly when it is completed (off with reduced motion). Analyse counts once an analysis
+    has its settings chosen, not as soon as its node is added.
   - The node list shows **what usually comes next** after the selected node at the top, and its categories
     fold (with counts): the data readers before data is loaded, then Explore, Analyse and Visualize.
   - The minimap appears from six nodes on (it hid nodes on small workflows); notifications appear at the top

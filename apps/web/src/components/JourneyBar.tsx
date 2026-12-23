@@ -2,32 +2,45 @@ import { ArrowRight, Check, PartyPopper } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { useWorkflow } from "../store/workflow";
+import type { NodeManifest, NodeResult } from "../api/types";
+import { useWorkflow, type FlowNode } from "../store/workflow";
+import { missingRequired } from "./Inspector";
 
 export const STEPS = ["ask", "connect", "prepare", "explore", "analyse", "interpret", "share"] as const;
 export type Step = (typeof STEPS)[number];
 
-/** Which journey steps are done, from what is on the canvas (goal-gradient: progress is always visible). */
-export function useJourney(): Record<Step, boolean> {
-  return useWorkflow(
-    useShallow((s) => {
-      const cats = s.nodes.map((n) => [n.id, s.manifests[n.data.type]?.category ?? ""] as const);
-      const has = (...c: string[]) => cats.some(([, x]) => c.includes(x));
-      const analysed = cats.filter(([, x]) => x === "stats" || x === "survey");
-      const interpreted = analysed.some(([id]) =>
-        Object.values(s.results[id]?.outputs ?? {}).some((p) => p.kind === "report"),
-      );
-      return {
-        ask: s.question !== "",
-        connect: has("io"),
-        prepare: has("prep") || s.nodes.some((n) => /survey\.(reverse_items|scale_score)/.test(n.data.type)),
-        explore: has("explore", "viz"),
-        analyse: analysed.length > 0,
-        interpret: interpreted,
-        share: s.shared,
-      } as Record<Step, boolean>;
-    }),
+interface JourneyState {
+  nodes: FlowNode[];
+  manifests: Record<string, NodeManifest>;
+  results: Record<string, NodeResult>;
+  question: string;
+  shared: boolean;
+}
+
+/** Which journey steps are done, from what is on the canvas. An analysis counts once its required settings
+ * are chosen: a node still waiting for them is not progress yet. */
+export function journeyDone(s: JourneyState): Record<Step, boolean> {
+  const cats = s.nodes.map((n) => [n, s.manifests[n.data.type]] as const);
+  const has = (...c: string[]) => cats.some(([, m]) => c.includes(m?.category ?? ""));
+  const analyses = cats.filter(([, m]) => m?.category === "stats" || m?.category === "survey");
+  const analysed = analyses.some(([n, m]) => m && missingRequired(m, n.data.params).length === 0);
+  const interpreted = analyses.some(([n]) =>
+    Object.values(s.results[n.id]?.outputs ?? {}).some((p) => p.kind === "report"),
   );
+  return {
+    ask: s.question !== "",
+    connect: has("io"),
+    prepare: has("prep") || s.nodes.some((n) => /survey\.(reverse_items|scale_score)/.test(n.data.type)),
+    explore: has("explore", "viz"),
+    analyse: analysed,
+    interpret: interpreted,
+    share: s.shared,
+  };
+}
+
+/** The journey of the workflow on the canvas (goal-gradient: progress is always visible). */
+export function useJourney(): Record<Step, boolean> {
+  return useWorkflow(useShallow((s) => journeyDone(s)));
 }
 
 /** The step to suggest next: the first one not done after the furthest step done. Preparing is optional and

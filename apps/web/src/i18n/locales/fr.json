@@ -999,8 +999,10 @@
     "severity": {
       "error": "Erreur",
       "warning": "Avertissement",
-      "info": "Information"
-    }
+      "info": "Information",
+      "todo": "Choix à faire"
+    },
+    "todoHint": "Réglages encore à choisir — rien n'est faux"
   },
   "assistant": {
     "title": "Assistant",

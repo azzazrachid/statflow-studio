@@ -23,7 +23,7 @@ import { DOCK_TABS, MIN_HEIGHT, maxHeight, useDock, type DockTab, type LayoutPre
 import { useWorkflow, type FlowNode } from "../store/workflow";
 import { HistoryPanel } from "./HistoryPanel";
 import { MathText } from "./MathText";
-import { nodeName } from "./nodeMeta";
+import { CONFIG_CODES, nodeName } from "./nodeMeta";
 import { CodeTab } from "./CodeTab";
 import { EditableTable } from "./EditableTable";
 import { ReportTab } from "./ReportTab";
@@ -74,6 +74,8 @@ export interface Issue {
   message: string;
   detail?: string;
   param?: string;
+  /** an empty required setting: a choice still to make, shown calmly and not counted as a problem */
+  todo?: boolean;
 }
 
 /** Validation problems from the engine, run errors and warnings, and nodes edited since their last run. */
@@ -85,12 +87,22 @@ export function collectIssues(
 ): Issue[] {
   const out: Issue[] = [];
   for (const n of nodes) {
-    for (const v of validation[n.id] ?? [])
-      out.push({ node: n.id, kind: "validation", severity: v.severity, message: v.message, param: v.param });
+    const checks = validation[n.id] ?? [];
+    for (const v of checks)
+      out.push({
+        node: n.id,
+        kind: "validation",
+        severity: v.severity,
+        message: v.message,
+        param: v.param,
+        ...(v.code === "required" && { todo: true }),
+      });
     const r = results[n.id];
-    // a run stopped by a setting already listed above is not shown twice
-    const listed = new Set((validation[n.id] ?? []).map((v) => v.message));
-    if (r?.status === "error" && r.error && !listed.has(r.error.message))
+    // a run stopped by a setting already listed above is not shown twice, nor a run that stopped only
+    // because a required setting is still empty (the choice to make is listed instead)
+    const listed = new Set(checks.map((v) => v.message));
+    const settingUp = checks.some((v) => v.code === "required") && CONFIG_CODES.has(r?.error?.code ?? "");
+    if (r?.status === "error" && r.error && !listed.has(r.error.message) && !settingUp)
       out.push({
         node: n.id,
         kind: "error",
@@ -104,8 +116,14 @@ export function collectIssues(
     if (ran !== undefined && ran !== JSON.stringify(n.data.params))
       out.push({ node: n.id, kind: "stale", severity: "info", message: "" });
   }
-  const rank = { error: 0, warning: 1, info: 2 };
-  return out.sort((a, b) => rank[a.severity] - rank[b.severity]);
+  const rank = (i: Issue) => (i.todo ? 2 : { error: 0, warning: 1, info: 3 }[i.severity]);
+  return out.sort((a, b) => rank(a) - rank(b));
+}
+
+/** Real problems (red badge) apart from choices still to make (calm badge). */
+export function countProblems(issues: Issue[]): { problems: number; todo: number } {
+  const todo = issues.filter((i) => i.todo).length;
+  return { problems: issues.filter((i) => !i.todo && i.severity !== "info").length, todo };
 }
 
 /** Validation of every node, refreshed shortly after each change (same engine as the inspector). */
@@ -178,7 +196,13 @@ function IssuesTab({ issues }: { issues: Issue[] }) {
     <ul className="divide-y divide-[var(--border)] text-sm" data-testid="issues-list">
       {issues.map((i, k) => {
         const node = s.nodes.find((n) => n.id === i.node);
-        const Icon = i.severity === "error" ? AlertCircle : i.severity === "warning" ? AlertTriangle : Play;
+        const Icon = i.todo
+          ? Wrench
+          : i.severity === "error"
+            ? AlertCircle
+            : i.severity === "warning"
+              ? AlertTriangle
+              : Play;
         return (
           <li
             key={`${i.node}-${i.kind}-${k}`}
@@ -188,13 +212,15 @@ function IssuesTab({ issues }: { issues: Issue[] }) {
             <Icon
               size={15}
               className={`mt-0.5 shrink-0 ${
-                i.severity === "error"
-                  ? "text-[var(--color-err-text)]"
-                  : i.severity === "warning"
-                    ? "text-[var(--color-warn-text)]"
-                    : "text-muted"
+                i.todo
+                  ? "text-[var(--color-accent-text)]"
+                  : i.severity === "error"
+                    ? "text-[var(--color-err-text)]"
+                    : i.severity === "warning"
+                      ? "text-[var(--color-warn-text)]"
+                      : "text-muted"
               }`}
-              aria-label={t(`dock.severity.${i.severity}`)}
+              aria-label={i.todo ? t("dock.severity.todo") : t(`dock.severity.${i.severity}`)}
             />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{nodeLabel(t, node, s.manifests)}</p>
@@ -349,7 +375,7 @@ export function Dock({
   const { t } = useTranslation();
   const d = useDock();
   const issues = useIssues();
-  const problems = issues.filter((i) => i.severity !== "info").length;
+  const { problems, todo } = countProblems(issues);
   const tabId = (tab: DockTab) => `dock-tab-${tab}`;
   return (
     <section
@@ -400,6 +426,15 @@ export function Dock({
                 {tab === "issues" && problems > 0 && (
                   <span className="ms-0.5 min-w-4 rounded-full bg-[var(--color-err)] px-1 text-center text-[10px] leading-4 font-semibold text-white tabular-nums">
                     {problems}
+                  </span>
+                )}
+                {tab === "issues" && problems === 0 && todo > 0 && (
+                  <span
+                    className="ms-0.5 min-w-4 rounded-full bg-[var(--color-accent-soft)] px-1 text-center text-[10px] leading-4 font-semibold text-[var(--color-accent-text)] tabular-nums"
+                    title={t("dock.todoHint")}
+                    data-testid="issues-todo"
+                  >
+                    {todo}
                   </span>
                 )}
               </button>
