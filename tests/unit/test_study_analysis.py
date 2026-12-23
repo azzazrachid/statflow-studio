@@ -24,7 +24,7 @@ def _session(participant: str, condition: str, sus: int, tlx: int, seconds: floa
             "mental": tlx,
             "physical": tlx,
             "temporal": tlx,
-            "performance": 100 - tlx,
+            "performance": tlx,
             "effort": tlx,
             "frustration": tlx,
         },

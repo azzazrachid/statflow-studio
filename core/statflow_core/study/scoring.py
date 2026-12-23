@@ -8,14 +8,20 @@ from __future__ import annotations
 SUS_ITEMS = 10
 TLX_SCALES = ("mental", "physical", "temporal", "performance", "effort", "frustration")
 TRANSPARENCY_ITEMS = 8
-# Bangor, Kortum & Miller (2009): SUS grades and their adjective ratings.
-SUS_GRADES: tuple[tuple[float, str, str], ...] = (
-    (84.1, "A+", "excellent"),
-    (80.8, "A", "good"),
-    (72.6, "B", "fair"),
-    (65.0, "C", "poor"),
-    (51.7, "D", "bad"),
-    (0.0, "F", "worst imaginable"),
+# Sauro & Lewis curved grading scale for the SUS (Quantifying the User Experience, 2nd ed., 2016,
+# Table 8.5): the lower bound of each grade, from 241 industrial studies (68 = middle of C).
+SUS_GRADES: tuple[tuple[float, str], ...] = (
+    (84.1, "A+"),
+    (80.8, "A"),
+    (78.9, "A-"),
+    (77.2, "B+"),
+    (74.1, "B"),
+    (72.6, "B-"),
+    (71.1, "C+"),
+    (65.0, "C"),
+    (62.7, "C-"),
+    (51.7, "D"),
+    (0.0, "F"),
 )
 
 
@@ -36,15 +42,13 @@ def sus_score(answers: list[int]) -> float:
 
 
 def sus_grade(score: float) -> str:
-    return next(grade for cutoff, grade, _ in SUS_GRADES if score >= cutoff)
-
-
-def sus_adjective(score: float) -> str:
-    return next(word for cutoff, _, word in SUS_GRADES if score >= cutoff)
+    """Grade on the Sauro & Lewis curved scale (scores are multiples of 2.5, so the bounds never tie)."""
+    return next(grade for cutoff, grade in SUS_GRADES if score >= cutoff)
 
 
 def nasa_tlx_mean(scores: dict[str, int]) -> float:
-    """Raw NASA-TLX: mean of the six 0–100 scales; performance is reversed (higher = worse workload)."""
+    """Raw NASA-TLX (Hart & Staveland 1988): mean of the six 0–100 scales. Every scale points the same way,
+    performance included (0 = perfect, 100 = failure, as on the standard form), so nothing is reversed."""
     missing = [s for s in TLX_SCALES if s not in scores]
     if missing:
         raise ValueError("Missing NASA-TLX scales: " + ", ".join(missing))
@@ -53,7 +57,7 @@ def nasa_tlx_mean(scores: dict[str, int]) -> float:
         v = int(scores[scale])
         if not 0 <= v <= 100:
             raise ValueError(f"NASA-TLX '{scale}' must be 0–100, got {v}")
-        values.append(100 - v if scale == "performance" else v)
+        values.append(v)
     return sum(values) / len(values)
 
 

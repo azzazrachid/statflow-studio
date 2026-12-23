@@ -93,6 +93,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   failing); adding a row keeps integer and yes/no columns as they were; an incomplete edit is a clear error.
 - **Study Mode: an untouched NASA-TLX slider is a missing answer**, not a silent 50 - every scale must be
   rated before the questionnaires are submitted.
+- **Study Mode: SUS grades follow the published scale they come from.** The cut-offs are the Sauro & Lewis
+  curved grading scale (2016), now with all eleven grades (A+ to F, including A-, B+, B-, C+ and C-) and
+  cited as such; the adjective words, which no published table defines at these cut-offs, are gone.
+- **Study Mode: the NASA-TLX performance scale matches the standard form** (0 = perfect, 100 = failure),
+  so all six scales point the same way and the raw mean no longer reverses one of them.
 
 ## [0.6.0-4] — 2026-12-21 — Multi-agent configuration and benchmark, Stages 3–4 (pre-release)
 

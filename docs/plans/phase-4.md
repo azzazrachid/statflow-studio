@@ -24,7 +24,7 @@ Pre-release versions `1.0.0-N` (core `1.0.0aN`), tag `v1.0.0-N`, as with the pre
 - Automatic measures from the executed workflow: task time (monotonic timer, pause-aware), interaction
   count, method used (node types), final result (values hash), modification success, identical re-run
   (workflow output hashes compared).
-- Questionnaire texts and scoring: SUS (10 items, Brooke's score, Bangor's adjective bands), raw
+- Questionnaire texts and scoring: SUS (10 items, Brooke's score, Sauro & Lewis curved grading scale), raw
   NASA-TLX (6 scales, performance reversed, mean), perceived transparency (8 items), comprehension quiz
   (5 items per task example); texts en/fr/ar in `core/study/i18n/` (Appendix F).
 - Export: one anonymised CSV per participant, a merged dataset, a data dictionary, and an event log

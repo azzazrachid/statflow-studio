@@ -39,7 +39,7 @@ Started 2026-12-22. Plan: `docs/plans/phase-4.md`; protocol: `docs/study/protoco
 |---|---|---|
 | 1 | Anonymous session model: generated participant code, broad profile bands, condition, set, tasks and questionnaire; JSON per participant under the user data dir | ✅ |
 | 2 | Tasks T1-T5 (Set A/B) with their reference nodes, parameters, T4 modification targets and T5 reproduction rule | ✅ |
-| 3 | Scores: SUS (Brooke's total, Bangor grade and adjective), raw NASA-TLX (performance reversed), perceived transparency, comprehension quiz | ✅ |
+| 3 | Scores: SUS (Brooke's total, grade on the Sauro & Lewis curved scale), raw NASA-TLX (performance reversed), perceived transparency, comprehension quiz | ✅ |
 | 4 | Export: one CSV per participant, merged dataset and data dictionary | ✅ |
 | 5 | Texts en/fr/ar in `core/statflow_core/study/i18n/` (consent, profile, task briefs, SUS, TLX, transparency, quiz) | ✅ |
 | 6 | Protocol documented in `docs/study/protocol.md` (design, tasks, measures, anonymisation) | ✅ |

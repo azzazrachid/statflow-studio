@@ -48,7 +48,7 @@ researcher scores the method afterwards.
 
 After the five tasks: **SUS** (10 items), **raw NASA-TLX** (6 scales), **perceived transparency** (8 items)
 and the **comprehension quiz** (5 items, with the participant's answer and a 0/1 score per item). The SUS
-score, its Bangor grade, the NASA-TLX mean and the transparency mean are computed from the answers.
+score, its grade on the Sauro & Lewis curved scale, the NASA-TLX mean and the transparency mean are computed from the answers.
 
 ## Export and analysis
 

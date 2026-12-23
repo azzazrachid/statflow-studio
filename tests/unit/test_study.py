@@ -19,7 +19,6 @@ from statflow_core.study import (
     participant_row,
     quiz_score,
     result_fingerprint,
-    sus_adjective,
     sus_grade,
     sus_score,
     task,
@@ -47,18 +46,36 @@ def test_sus_score_rejects_bad_answers():
         sus_score([3] * 9 + [6])
 
 
-def test_sus_grades_follow_bangor():
-    assert (sus_grade(85), sus_adjective(85)) == ("A+", "excellent")
-    assert (sus_grade(80.8), sus_adjective(80.8)) == ("A", "good")
-    assert (sus_grade(74), sus_adjective(74)) == ("B", "fair")
+def test_sus_grades_follow_the_sauro_lewis_curved_scale():
+    # Sauro & Lewis (2016), Table 8.5: lower bound of each grade.
+    bounds = [
+        (84.1, "A+"),
+        (80.8, "A"),
+        (78.9, "A-"),
+        (77.2, "B+"),
+        (74.1, "B"),
+        (72.6, "B-"),
+        (71.1, "C+"),
+        (65.0, "C"),
+        (62.7, "C-"),
+        (51.7, "D"),
+    ]
+    for low, grade in bounds:
+        assert sus_grade(low) == grade
+        assert sus_grade(round(low - 0.1, 1)) != grade
+    assert sus_grade(100) == "A+"
+    assert sus_grade(68) == "C"  # the average SUS score sits in the middle of C
+    assert sus_grade(51.6) == "F"
     assert sus_grade(0) == "F"
 
 
-def test_nasa_tlx_reverses_performance_and_averages():
+def test_nasa_tlx_uses_the_standard_anchors_and_averages():
     flat = dict.fromkeys(TLX_SCALES, 50)
     assert nasa_tlx_mean(flat) == 50
-    best = {**flat, "performance": 0}  # 0 = best performance on the raw scale
-    assert nasa_tlx_mean(best) == pytest.approx((50 * 5 + 100) / 6)
+    # Hart & Staveland's performance scale runs from 0 = perfect to 100 = failure, the same direction as
+    # the other five scales: perfect performance adds no workload, so nothing is reversed.
+    perfect = {**flat, "performance": 0}
+    assert nasa_tlx_mean(perfect) == pytest.approx(50 * 5 / 6)
     with pytest.raises(ValueError, match="Missing"):
         nasa_tlx_mean({"mental": 50})
     with pytest.raises(ValueError, match="0–100"):

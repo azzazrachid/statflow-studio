@@ -71,7 +71,7 @@ languages.
 
 The application is evaluated in a within-participant user study against jamovi, the closest open-source
 GUI baseline, using five tasks (group comparison, association, regression, modifying an analysis,
-reproducing a shared project), the System Usability Scale [@brooke1996sus; @bangor2009sus], a raw
+reproducing a shared project), the System Usability Scale [@brooke1996sus], graded on the Sauro and Lewis curved scale [@sauro2016quantifying], a raw
 NASA-TLX workload measure [@hart1988tlx] and scales for perceived transparency and comprehension. Study
 Mode inside the application runs the protocol, times the tasks and exports anonymised data together with a
 generated analysis project, so the study itself is reproducible.

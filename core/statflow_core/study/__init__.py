@@ -16,7 +16,6 @@ from statflow_core.study.scoring import (
     TLX_SCALES,
     nasa_tlx_mean,
     quiz_score,
-    sus_adjective,
     sus_grade,
     sus_score,
 )
@@ -55,7 +54,6 @@ __all__ = [
     "participant_row",
     "quiz_score",
     "result_fingerprint",
-    "sus_adjective",
     "sus_grade",
     "sus_score",
     "task",

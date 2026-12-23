@@ -45,12 +45,12 @@ sus:
     - Je me suis senti(e) très confiant(e) en utilisant le système.
     - J'ai eu besoin d'apprendre beaucoup de choses avant de pouvoir démarrer avec ce système.
 tlx:
-  instruction: Évaluez chaque exigence des tâches, de 0 (faible) à 100 (élevée).
+  instruction: Évaluez chaque exigence des tâches, de 0 (très faible) à 100 (très élevée) ; pour la performance, 0 est parfaite et 100 un échec.
   scales:
     mental: Charge mentale
     physical: Charge physique
     temporal: Charge temporelle
-    performance: Performance (votre réussite)
+    performance: Performance (0 = parfaite, 100 = échec)
     effort: Effort
     frustration: Frustration
 transparency:

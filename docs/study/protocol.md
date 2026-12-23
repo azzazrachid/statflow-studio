@@ -33,7 +33,7 @@ reference values are computed by running them on the datasets, never written by 
 ## Measures
 - Per task: time (seconds), interaction count, methods used (node types), result fingerprint
   (SHA-256 of the quoted values), success, and for T5 identical re-run.
-- Questionnaires: SUS (Brooke's score, Bangor's grade), raw NASA-TLX (mean with performance reversed),
+- Questionnaires: SUS (Brooke's score, grade on the Sauro & Lewis curved scale), raw NASA-TLX (mean of the six scales, performance anchored 0 = perfect to 100 = failure as on the standard form),
   perceived transparency (mean of 8 items), comprehension quiz (number correct).
 - Export: one CSV per participant and condition, a merged dataset and a data dictionary; no name,
   e-mail or free text from the participant's data is ever written. The quiz answers are free text: they

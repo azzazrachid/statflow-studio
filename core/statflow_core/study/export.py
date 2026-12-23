@@ -72,7 +72,7 @@ def field_label(name: str) -> str:
         "languages": "languages read",
         "total_seconds": "total time on the tasks (s)",
         "sus_score": "SUS score (0–100)",
-        "sus_grade": "SUS grade (Bangor)",
+        "sus_grade": "SUS grade (Sauro & Lewis curved scale)",
         "tlx_mean": "NASA-TLX mean workload (0–100)",
         "transparency_mean": "perceived transparency (mean of 8 items)",
         "quiz_score": "comprehension quiz (number correct)",
