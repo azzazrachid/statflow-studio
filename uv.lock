@@ -1650,7 +1650,7 @@ wheels = [
 
 [[package]]
 name = "statflow-core"
-version = "0.6.0a4"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
